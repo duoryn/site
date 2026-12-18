@@ -1,0 +1,11 @@
+{
+  "files": {
+    "includes": ["**", "!!src/generated", "!!**/node_modules", "!!dist", "!!reports"]
+  },
+  "formatter": {
+    "indentStyle": "space", "lineWidth": 110
+  },
+  "javascript": {
+    "formatter": {"quoteStyle":"single", "semicolons":"asNeeded","trailingCommas":"all"}
+  }
+}

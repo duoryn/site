@@ -1,0 +1,422 @@
+.inner {
+  padding: clamp(46px, 5vw, 80px) 0 clamp(68px, 7vw, 100px);
+}
+.narrow {
+  max-width: 850px;
+  margin-inline: auto;
+}
+.intro {
+  margin-bottom: 44px;
+}
+.intro .lead {
+  margin-top: 20px;
+  max-width: 750px;
+}
+.intro h1 {
+  font-size: clamp(2.55rem, 4.8vw, 4.2rem);
+  letter-spacing: -0.058em;
+}
+.box,
+.download-box,
+.command {
+  border: 1px solid var(--line);
+  background: var(--box);
+  border-radius: 14px;
+  min-width: 0;
+}
+.download-box {
+  padding: clamp(22px, 4vw, 44px);
+  background: radial-gradient(ellipse at 100% 0, #0574de1f, transparent 65%), var(--box);
+}
+.download-box h2 {
+  margin-bottom: 8px;
+}
+.digest {
+  margin-top: 29px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.digest a {
+  color: var(--accent);
+  font-weight: 550;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.92rem;
+}
+.digest code {
+  padding: 0;
+  border: 0;
+  color: var(--muted);
+  display: block;
+  background: none;
+  font-size: 0.79rem;
+  margin-top: 5px;
+}
+.command {
+  gap: 8px;
+  padding: 15px 14px 15px 19px;
+  background: var(--soft);
+  margin: 19px 0;
+}
+.command pre {
+  min-width: 0;
+  padding: 5px 0;
+  color: var(--aqua);
+}
+.guide,
+.prose {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  line-height: 1.72;
+  color: var(--sub);
+  font-size: 1.055rem;
+}
+.guide.narrow {
+  max-width: 850px;
+}
+.guide h2,
+.doc-title h2,
+.example h2 {
+  font-size: clamp(1.7rem, 3vw, 2.38rem);
+  margin-bottom: 17px;
+}
+.guide h2 {
+  margin-top: 55px;
+}
+.guide h3,
+.prose h3 {
+  margin: 40px 0 17px;
+  font-size: 1.5rem;
+}
+.prose h4 {
+  margin: 24px 0 15px;
+  font-size: 1.22rem;
+  letter-spacing: -0.028em;
+}
+.guide p,
+.prose p,
+.prose ul {
+  margin-bottom: 18px;
+}
+.guide p {
+  max-width: 82ch;
+}
+.guide a.inline-link {
+  font-size: 1rem;
+  max-width: 100%;
+}
+.prose ul {
+  padding-left: 22px;
+}
+.prose li + li {
+  margin-top: 9px;
+}
+.prose pre,
+.context pre,
+.description pre {
+  border-radius: 10px;
+  padding: 20px 22px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  margin: 24px 0;
+}
+.prose pre:has(.line) {
+  padding: 18px 0;
+}
+.prose h3 a:hover,
+.prose h4 a:hover {
+  color: var(--accent);
+}
+.prose :target {
+  color: var(--accent);
+}
+.docs-layout {
+  display: grid;
+  grid-template-columns: 245px minmax(0, 850px);
+  gap: 7%;
+}
+.toc {
+  align-self: start;
+  position: sticky;
+  top: 32px;
+  max-height: calc(100dvh - 64px);
+  overflow: auto;
+  scrollbar-width: thin;
+  padding-inline: 4px;
+}
+.toc a {
+  display: block;
+  font-size: 0.925rem;
+  line-height: 1.38;
+}
+.toc-item {
+  color: var(--muted);
+  border-left: 1px solid var(--line);
+  padding: 5px 15px;
+}
+.toc a.toc-item {
+  color: var(--sub);
+}
+.toc a.toc-item:hover,
+.toc a:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.toc-title {
+  font-weight: 640;
+  margin: 20px 0 9px;
+}
+.toc .toc-start {
+  font-weight: 600;
+  color: var(--accent);
+}
+.docs section {
+  margin: 45px 0 60px;
+  border-top: 1px solid var(--line);
+  padding-top: 32px;
+}
+.doc-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.doc-title h2 {
+  margin: 0;
+}
+.doc-title a.inline-link {
+  font-size: 0.9rem;
+}
+.table-wrap {
+  max-width: 100%;
+  margin: 26px 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+}
+table.pm-table {
+  border-collapse: collapse;
+  width: 100%;
+  background: var(--box);
+  color: var(--sub);
+  font: 0.94rem / 1.56 var(--text);
+}
+table.pm-table :is(th, td) {
+  padding: 14px 17px;
+  background: transparent;
+  border-bottom: 1px solid var(--line);
+  color: var(--sub);
+  white-space: normal;
+  text-align: left;
+}
+table.pm-table th {
+  font-weight: 640;
+  color: var(--fg);
+}
+table.pm-table tr:last-child td {
+  border-bottom: 0;
+}
+table.pm-table thead {
+  background: var(--raised);
+}
+table.pm-table caption {
+  padding: 16px 17px;
+  font-weight: 640;
+  font-size: 1rem;
+  color: var(--accent);
+  text-align: left;
+  background: var(--box);
+}
+table.pm-table :is(td, th) code {
+  font-size: 0.86rem;
+}
+.prose table.pm-table {
+  min-width: 550px;
+}
+.bench table.pm-table :is(th, td) {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.bench table.pm-table :is(th, td):not(:first-child) {
+  text-align: right;
+}
+.jump-links,
+.cards,
+.resources,
+.resource > span,
+.example {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.jump-links {
+  flex-wrap: wrap;
+  margin-bottom: 58px;
+}
+.jump-links a {
+  padding: 8px 15px;
+  color: var(--sub);
+  background: var(--box);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: 0.93rem;
+}
+.jump-links a:hover,
+.resource:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.example {
+  align-items: start;
+  gap: 6%;
+  display: grid;
+  grid-template-columns: 0.8fr 1.4fr;
+  padding-block: 52px;
+  border-top: 1px solid var(--line);
+}
+.description {
+  padding-top: 8px;
+}
+.description p {
+  font-size: 1.08rem;
+}
+.description .cta {
+  gap: 24px;
+  margin-top: 26px;
+}
+.description .inline-link {
+  font-size: 0.94rem;
+}
+.description p.label {
+  margin-top: 32px;
+  font: 0.85rem var(--mono);
+  color: var(--muted);
+}
+.description pre {
+  margin: 12px 0 0;
+  color: var(--accent);
+  white-space: pre-wrap;
+  padding: 16px;
+}
+.resources,
+.cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+.resource {
+  padding: 27px;
+  align-self: stretch;
+}
+.resource > span {
+  font: 600 1.3rem var(--display);
+  letter-spacing: -0.025em;
+  justify-content: space-between;
+}
+.resource p {
+  margin: 10px 0 20px;
+}
+.resource code {
+  display: inline-block;
+  padding: 3px 9px;
+  font-size: 0.83rem;
+}
+.context {
+  display: flex;
+  gap: 15px;
+  align-items: start;
+  padding: 22px;
+}
+.context pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: none;
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+@media (max-width: 940px) {
+  .docs-layout {
+    gap: 4%;
+    grid-template-columns: 196px minmax(0, 1fr);
+  }
+  .cards {
+    grid-template-columns: 1fr;
+  }
+  .example {
+    gap: 24px;
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 740px) {
+  .docs-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .docs {
+    width: 100%;
+    order: 1;
+  }
+  .toc {
+    position: static;
+    max-height: none;
+  }
+  .toc nav {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .toc nav .toc-item,
+  .toc-start {
+    display: none;
+  }
+  .toc-title {
+    margin: 0;
+  }
+  .resources {
+    grid-template-columns: 1fr;
+  }
+  .jump-links {
+    margin-bottom: 35px;
+    gap: 8px;
+  }
+  .jump-links a {
+    padding: 6px 11px;
+    font-size: 0.86rem;
+  }
+  .intro {
+    margin-bottom: 30px;
+  }
+  .guide,
+  .prose,
+  .description p {
+    font-size: 1rem;
+  }
+  .example {
+    padding-block: 34px;
+  }
+  .context {
+    padding: 16px;
+  }
+  .guide pre,
+  .prose pre {
+    font-size: 0.82rem;
+  }
+  .command {
+    padding: 11px;
+  }
+  .resource {
+    padding: 20px;
+  }
+  .intro h1 {
+    letter-spacing: -0.055em;
+  }
+}
+.table-wrap:focus-visible {
+  outline-offset: 2px;
+}

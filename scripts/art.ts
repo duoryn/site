@@ -1,0 +1,217 @@
+// Orthographic illustration in three planes. Geometry is deterministic across builds.
+import { readFileSync, writeFileSync, copyFileSync, existsSync } from 'node:fs'
+const point = (x: number, y: number) => `${x.toFixed(1)},${y.toFixed(1)}`
+const path = (d: string, opts: string) => `<path d="${d}" ${opts}/>`
+const line = (d: string, stroke: string, w = 1, a = 1) =>
+  path(d, `fill="none" stroke="${stroke}" stroke-width="${w}" opacity="${a}"`)
+const poly = (d: string, fill: string, stroke = 'none', w = 0.8, a = 1) =>
+  path(
+    d + 'Z',
+    `fill="${fill}" stroke="${stroke}" stroke-width="${w}" opacity="${a}" stroke-linejoin="round"`,
+  )
+function gradient(id: string, colors: string[], x1 = 0, y1 = 0, x2 = 1, y2 = 1) {
+  return `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${colors.map((c, i) => `<stop offset="${i / (colors.length - 1)}" stop-color="${c}"/>`).join('')}</linearGradient>`
+}
+const halo = (id: string, color: string) =>
+  `<radialGradient id="${id}"><stop stop-color="${color}"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>`
+const glow = (x: number, y: number, rx: number, ry: number, id: string, opacity: number) =>
+  `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#${id})" opacity="${opacity}"/>`
+const plate = (x: number, y: number, w: number, h: number) =>
+  `M${point(x - w, y)}L${point(x, y - h)} ${point(x + w, y)} ${point(x, y + h)}`
+const dw = 222,
+  dh = 110,
+  X = 382,
+  top = 200,
+  base = 404
+const defs = [
+  gradient('silicon', ['#0b2449', '#153564', '#091c3a', '#163660', '#061126']),
+  gradient(
+    'edge',
+    ['#0582d8', '#091c64', '#1758cb', '#69bfff', '#174bb9', '#102a68', '#091b49', '#438dec'],
+    0,
+    0,
+    1,
+    0,
+  ),
+  gradient('slab', ['#43649e', '#0e2045', '#102441', '#061326', '#162b4e', '#0b1b36', '#314b80'], 0, 0, 1, 0),
+  gradient('surface', ['#216ff1', '#5fcbff', '#338aff', '#154bcb', '#4fc7ff']),
+  gradient('left', ['#0658da', '#163bb5', '#12246e'], 0, 0, 0.2, 1),
+  gradient('right', ['#36afff', '#1356dc', '#153fb9'], 0, 0, 1, 0.4),
+  gradient('border', ['#266ce1', '#83d2ff', '#2055b7', '#63bfff', '#2353b7']),
+  gradient('jadeL', ['#48ffe1', '#04d4b0', '#008a83', '#0bc4be'], 0, 0, 0.25, 1),
+  gradient('jadeR', ['#60ffde', '#00d5b3', '#077569', '#2af1cf'], 0, 0, 0.8, 1),
+  gradient('jade', ['#43ffd7', '#a9fff2', '#60ffde', '#0acda4'], 0.1, 0.4, 0.9, 0.6),
+  halo('blue', '#0051ff'),
+  halo('ice', '#5adfff'),
+  halo('mint', '#06ffcf'),
+  halo('white', '#ffffff'),
+].join('')
+let seed = 379123
+function rng() {
+  seed = (seed * 16807) % 2147483647
+  return seed / 2147483647
+}
+function grid(y: number, n: number, width: number, height: number, color: string, alpha: number) {
+  let d = ''
+  for (let i = 0; i <= n; i++) {
+    const x = (width * i) / n,
+      t = (height * i) / n
+    d += `M${point(X - x, y - height + t)}l${width},${height}M${point(X + x, y - height + t)}l-${width},${height}`
+  }
+  return line(d, color, 0.8, alpha)
+}
+function block(r: number, h: number, mint = false) {
+  const t = r * 0.5
+  const border = mint ? '#84ffec' : '#55a8ff'
+  const L = `M-${r},0L0,${t}v${h}L-${r},${h}`,
+    R = `M${r},0L0,${t}v${h}L${r},${h}`
+  let s =
+    poly(L, mint ? 'url(#jadeL)' : 'url(#left)', border, 0.65) +
+    poly(R, mint ? 'url(#jadeR)' : 'url(#right)', border, 0.65)
+  s += poly(plate(0, 0, r, t), mint ? 'url(#jade)' : 'url(#surface)', mint ? '#d5fff9' : '#99e6ff', 0.85)
+  if (mint) {
+    s += line(plate(0, 0, r - 4, t - 2) + 'Z', '#f2ffff', 1, 0.75)
+    s += line(`M0,${t + 1}v${h - 2}M-${r},0l${r},${t} ${r},-${t}`, 'white', 1.6, 0.95)
+    s += poly(`M-${r - 4},5L-4,${t + 2}v${h - 8}L-${r - 4},${h - 4}`, '#0dddbd', '#9dfff2', 0.8, 0.48)
+    for (let i = 0; i < 40; i++) {
+      const x = (rng() - 0.5) * (r - 2) * 2
+      s += `<circle cx="${x}" cy="${t - Math.abs(x) * 0.5 + 2 + rng() * (h - 4)}" r="${rng() * 0.94}" fill="white" opacity=".58"/>`
+    }
+    s += glow(-r * 0.6, 0, r * 0.7, t * 0.85, 'white', 0.78) + glow(0, t, r * 0.3, h * 0.33, 'white', 0.95)
+  }
+  return s
+}
+const iso = (i: number, j: number, y: number, size: number) =>
+  [X + (i - j) * size, y + (i + j) * size * 0.5] as const
+export function planes() {
+  seed = 379123
+  let floor = glow(X, base, dw + 106, dh + 67, 'blue', 0.47)
+  const wide = dw + 9,
+    deep = dh + 5
+  const side = (y: number, h: number) =>
+    `M${X - wide} ${y}l${wide} ${deep} ${wide} -${deep}v${h}l-${wide} ${deep} -${wide} -${deep}Z`
+  floor += poly(side(base + 6, 20), 'url(#slab)', '#4669ab')
+  floor += poly(side(base + 5, 6), 'url(#edge)', '#2078f7')
+  floor += poly(side(base, 5), 'url(#slab)', '#5784cc')
+  for (let i = 1; i < 61; i++) {
+    const x = (wide * i) / 61,
+      dy = (deep * i) / 61
+    for (const k of [1, -1])
+      floor += line(
+        `M${point(X + k * x, base + deep - dy + 14)}v8`,
+        i % 4 === 0 ? '#3d8aff' : '#030c1e',
+        2,
+        0.8,
+      )
+  }
+  floor += poly(plate(X, base, wide, deep), 'url(#silicon)', 'url(#border)', 1.4)
+  floor += poly(plate(X, base, dw - 3, dh - 1), '#081728', '#6a9ada', 0.8)
+  floor += grid(base, 16, dw - 4, dh - 2, '#4787c7', 0.38)
+  for (let i = -7; i <= 7; i++)
+    for (let j = -7; j <= 7; j++) {
+      const [x, y] = iso(i, j, base, 13.5)
+      floor += poly(plate(x, y, 1.6, 0.8), rng() < 0.1 ? '#6edfff' : '#346390')
+      if (rng() < 0.17) floor += poly(plate(x + 13.5, y, 12.5, 6.1), '#1142af', '#4089d3', 0.5, 0.4)
+    }
+  for (let i = -9; i <= 9; i++) {
+    const k = i * 9
+    for (const sign of [-1, 1]) {
+      const p = `M${point(X + sign * (38 + k), base + 50 - k / 2)}l${sign * 37},18.5 ${sign * 14},-7 ${sign * 20},10`
+      floor += line(p, '#3b97ef', 0.9, 0.53)
+    }
+  }
+  floor += glow(X, base, 159, 75, 'mint', 0.53)
+  let stream = ''
+  for (let i = 0; i < 136; i++) {
+    const [x, y] = iso((rng() - 0.5) * 12, (rng() - 0.5) * 12, base, 17.7)
+    const l = (y - base) * 0.55 + 34 + rng() * 125
+    const c = rng() < 0.36 ? '#25e4ff' : '#438cff'
+    stream += line(`M${point(x, y)}v-${l.toFixed(1)}`, c, 0.62, 0.12 + rng() * 0.5)
+    stream += line(`M${point(x, y - rng() * l)}v-${(2 + rng() * 22).toFixed(1)}`, c, 0.97, 0.58)
+    if (rng() < 0.46) stream += glow(x, y, 4, 2, 'ice', 0.95)
+  }
+  let retained = ''
+  for (const [x, y] of [
+    [X - 50, base - 71],
+    [X + 47, base - 47],
+  ] as const) {
+    retained += glow(x, y + 20, 111, 96, 'mint', 0.6) + glow(x, y + 59, 60, 26, 'mint', 0.9)
+    retained += `<g transform="translate(${x} ${y})">${block(36, 41, true)}</g>`
+  }
+  const voxels = `<defs><g id="bit">${block(17.1, 21)}</g></defs>`
+  let slab = voxels + glow(X, top + 10, dw + 100, dh + 103, 'blue', 0.8)
+  slab += poly(plate(X, top + 24, dw, dh), '#071b61', '#3495ff', 1, 0.49)
+  slab += grid(top + 24, 12, dw, dh, '#337bfe', 0.64)
+  for (let depth = 0; depth <= 22; depth++)
+    for (let i = 0; i < 12; i++) {
+      const j = depth - i
+      if (j < 0 || j > 11) continue
+      const [x, y] = iso(i - 5.5, j - 5.5, top, 18.5)
+      const edge = Math.max(Math.abs(x - X) / dw, (top - y) / dh)
+      const v = rng()
+      if (edge > 0.52 && v < 0.29) continue
+      const rise = (edge > 0.42 && v > 0.5 ? rng() ** 2 * 75 : 0) + (v < 0.25 ? 5 : 0)
+      slab += `<g transform="translate(${point(x, y - rise)})"><use href="#bit"/>`
+      if (v < 0.8)
+        slab += poly(plate(0, 0, 16.7, 8.35), v < 0.34 ? '#8cf4ff' : '#061fb8', 'none', 0, 0.2 + rng() * 0.54)
+      if (v < 0.16) slab += glow(0, 0, 30, 21, 'ice', 0.9) + line(plate(0, 0, 17, 8.5) + 'Z', '#d6ffff', 1)
+      slab += '</g>'
+    }
+  let bits = voxels
+  for (let i = 0; i < 390; i++) {
+    const side = rng() < 0.5 ? -1 : 1
+    const offset = Math.pow(rng(), 0.66)
+    const x = X + side * (64 + offset * 232 * rng() ** 0.32)
+    const y = top - 25 + (rng() - 0.5) * (196 + 88 * offset)
+    const size = (0.045 + rng() ** 3 * 0.72) * (1 - offset * 0.55)
+    bits += `<use href="#bit" transform="translate(${point(x, y)}) scale(${size.toFixed(2)})" opacity="${(0.34 + rng() * 0.66).toFixed(2)}"/>`
+    if (rng() < 0.17) bits += glow(x, y, 6, 6, 'ice', 0.45)
+  }
+  return { floor, stream, retained, slab, bits }
+}
+const svg = (content: string) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="760" height="580" viewBox="0 0 760 580"><defs>${defs}</defs>${content.replaceAll('<use href', '<use xlink:href')}</svg>`
+
+export function draw() {
+  const art = planes()
+  for (const [name, content] of Object.entries(art))
+    writeFileSync(`public/generated/${name}.svg`, svg(content))
+  copyFileSync('scripts/social.png', 'public/generated/social.png')
+}
+
+// Only regenerating the checked-in social card needs the local fonts.
+if (import.meta.main) {
+  const { Resvg } = await import('@resvg/resvg-js')
+  const fontFiles = [
+    '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
+    '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
+  ]
+  if (!fontFiles.every(existsSync)) throw Error('Install fonts-dejavu-core to regenerate the social card.')
+  const art = planes()
+  const full = svg(
+    Object.values(art)
+      .join('')
+      .replaceAll('<defs><g id="bit">' + block(17.1, 21) + '</g></defs>', '')
+      .replace('<use href="#bit"', `<defs><g id="bit">${block(17.1, 21)}</g></defs><use href="#bit"`),
+  )
+  const mark = readFileSync('public/favicon.svg', 'utf8')
+  const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
+    <rect width="1200" height="630" fill="#070c16"/>
+    <g transform="translate(512 10) scale(1.04)">${full}</g>
+    <g transform="translate(64 80) scale(1.08)">${mark}</g>
+    <g font-family="DejaVu Sans" font-weight="bold" fill="white"><text x="145" y="130" font-size="47">Duoryn</text>
+    <text x="70" y="300" font-size="65" letter-spacing="-3">Keep only</text>
+    <text x="70" y="380" font-size="65" letter-spacing="-3" fill="#5ef8d1">what you need.</text>
+    <text x="72" y="510" font-weight="normal" font-size="28" fill="#aebed8">The Duoryn programming language</text></g></svg>`
+  writeFileSync(
+    'scripts/social.png',
+    new Resvg(og, {
+      font: {
+        loadSystemFonts: false,
+        fontFiles,
+      },
+    })
+      .render()
+      .asPng(),
+  )
+}

@@ -1,0 +1,73 @@
+import { download, menu, moon, sun, x } from '@prismora/icons'
+import { For, type LayoutProps } from 'fyrqo'
+import { Logo, Icon } from '../components/Common'
+import { Controls } from '../components/Controls'
+import { navigation } from '../lib/site'
+import release from '../generated/release.json'
+
+function Nav(p: { path: string }) {
+  return (
+    <nav aria-label="Main">
+      <For each={navigation}>
+        {([route, label]) => (
+          <a href={route} aria-current={p.path === route ? 'page' : undefined}>
+            {label}
+          </a>
+        )}
+      </For>
+    </nav>
+  )
+}
+export default function Layout(props: LayoutProps) {
+  return (
+    <>
+      <a class="skip" href="#main">
+        Skip to content
+      </a>
+      <header class="top">
+        <div class="wrap navbar">
+          <Logo />
+          <div class="wide">
+            <Nav path={props.url.pathname} />
+          </div>
+          <div class="actions">
+            <button id="theme" class="icon-button" aria-label="Switch color theme" title="Switch color theme">
+              <Icon i={sun} />
+              <Icon i={moon} />
+            </button>
+            <a class="pm-button btn secondary compact" href="/get-started#download">
+              <Icon i={download} />
+              Download
+            </a>
+            <details class="menu">
+              <summary aria-label="Navigation menu">
+                <Icon i={menu} />
+                <Icon i={x} />
+              </summary>
+              <div class="sheet">
+                <Nav path={props.url.pathname} />
+                <a href="/get-started">Get started</a>
+              </div>
+            </details>
+          </div>
+        </div>
+      </header>
+      <main id="main" tabindex="-1">
+        {props.children}
+      </main>
+      <footer>
+        <div class="wrap footer">
+          <div>
+            <Logo />
+            <p>Duoryn {release.version} · Experimental</p>
+          </div>
+          <nav aria-label="Footer">
+            <For each={navigation}>{([route, label]) => <a href={route}>{label}</a>}</For>
+            <a href="/llms.txt">llms.txt</a>
+          </nav>
+        </div>
+      </footer>
+      <Controls client:load />
+    </>
+  )
+}

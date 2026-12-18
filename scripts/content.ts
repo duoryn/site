@@ -1,0 +1,161 @@
+import { mkdirSync, writeFileSync, copyFileSync, rmSync } from 'node:fs'
+import { buildThemeCss, defineTheme } from '@prismora/elements/theme'
+import { Marked } from 'marked'
+import { unpack, version, target, samples, guides, archive, digest, prepareRuntime } from './release'
+import { draw } from './art'
+import { routes, site, topicNames, titles } from '../src/lib/site'
+import { escapeText, codeHtml } from '../src/lib/code'
+import records from '../release/examples.json'
+import measurements from '../release/evolution.json'
+
+const files = await unpack()
+if (records.version !== version || measurements.measurements['0.4'].after_scan.live_bytes !== 2)
+  throw Error('Refresh release data first.')
+prepareRuntime(files)
+for (const dir of [
+  'src/generated',
+  'public/generated',
+  'public/downloads',
+  'public/examples',
+  'public/docs',
+  'public/source',
+  'public/data',
+]) {
+  rmSync(dir, { recursive: true, force: true })
+  mkdirSync(dir, { recursive: true })
+}
+const write = (name: string, data: string | Uint8Array) => writeFileSync(name, data)
+const json = (name: string, value: unknown) => write(name, JSON.stringify(value, null, 2) + '\n')
+const publicFile = (file: string) => write('public/' + file, files.get(file)!)
+for (const name of [archive, archive + '.sha256']) copyFileSync('release/' + name, 'public/downloads/' + name)
+for (const name of ['results', 'evolution', 'evolution-unpinned', 'examples'])
+  copyFileSync(`release/${name}.json`, `public/data/${name}.json`)
+for (const [name, bytes] of files) {
+  if (name.startsWith('examples/')) publicFile(name)
+  if (name.startsWith('src/')) write('public/source/' + name.slice(4), bytes)
+}
+const sources = Object.fromEntries(
+  samples.map((k) => [k, new TextDecoder().decode(files.get(`examples/${k}.duo`)!)]),
+)
+json('src/generated/source.json', sources)
+json('src/generated/release.json', {
+  version,
+  target,
+  archive,
+  digest,
+  size: files.get('duoryn')!.length,
+  staticOnly: process.env.CF_PAGES === '1',
+})
+const index = `# Duoryn ${version}
+
+> Experimental self-hosted programming language for Linux x86-64. Use trusted sources locally.
+
+## Guides
+${guides.map((k) => `- [${topicNames[k]}](${site}/docs/${k}.md)`).join('\n')}
+- [Machine-readable release](${site}/duoryn.json)
+- [Verified outputs and memory decisions](${site}/data/examples.json)
+
+## Examples
+${samples.map((k) => `- [${titles[k]}](${site}/examples/${k}.duo)`).join('\n')}
+
+## Compiler workflow
+
+Save a single file as main.duo. Use ./duoryn check main.duo --json to validate it.
+Use ./duoryn lint main.duo --json for unused locals and ./duoryn lsp for live diagnostics.
+Use ./duoryn explain main.duo --memory --json to inspect future reads.
+Use ./duoryn run main.duo only for trusted programs. The simulate command executes code and reports metrics on stderr.
+The public editor supports downloading a program. A local playground installation runs the native compiler in a Linux sandbox.
+`
+const docs: Record<string, string> = {}
+let full = index
+for (const key of guides) {
+  const md = new TextDecoder()
+    .decode(files.get(`docs/${key}.md`)!)
+    .replaceAll('](../examples/', '](/examples/')
+    .replaceAll('](../src/', '](/source/')
+    .replace(/\]\((memory|architecture|language)\.md\)/g, '](/docs/$1.md)')
+  const absolute = md.replaceAll('](/', '](' + site + '/')
+  write(`public/docs/${key}.md`, absolute)
+  full += '\n\n' + absolute
+  const parser = new Marked({
+    renderer: {
+      heading({ tokens, depth, text }) {
+        if (depth === 1) return ''
+        const id =
+          key +
+          '-' +
+          text
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/-$/, '')
+        return `<h${depth + 1} id="${id}"><a href="#${id}">${this.parser.parseInline(tokens)}</a></h${depth + 1}>`
+      },
+      code({ lang, text }) {
+        return `<pre tabindex="0"><code>${lang === 'duoryn' ? codeHtml(text) : escapeText(text)}</code></pre>`
+      },
+    },
+  })
+  docs[key] = (parser.parse(md.replace(/\]\(\/docs\/(\w+)\.md\)/g, '](#$1)'), { async: false }) as string)
+    .replaceAll('<table>', '<div class="table-wrap" tabindex="0"><table class="pm-table">')
+    .replaceAll('</table>', '</table></div>')
+}
+json('src/generated/docs.json', docs)
+write('public/llms.txt', index)
+write(
+  'public/llms-full.txt',
+  full +
+    samples
+      .map(
+        (k) =>
+          `\n\n## ${titles[k]} · ${k}.duo\n\n\`\`\`duoryn\n${sources[k]}\`\`\`\n\nOutput\n\n\`\`\`text\n${records.output[k]}\`\`\`\n`,
+      )
+      .join(''),
+)
+json('public/duoryn.json', {
+  name: 'Duoryn',
+  version,
+  status: 'experimental',
+  target,
+  extension: '.duo',
+  download: { url: site + '/downloads/' + archive, sha256: digest },
+  docs: guides.map((k) => site + '/docs/' + k + '.md'),
+  commands: [
+    'check main.duo --json',
+    'lint main.duo --json',
+    'profile main.duo --json',
+    'lsp',
+    'explain main.duo --memory --json',
+    'run main.duo',
+    'simulate main.duo --json',
+  ].map((c) => './duoryn ' + c),
+  examples: samples.map((key) => ({
+    title: titles[key],
+    source: site + '/examples/' + key + '.duo',
+    stdout: records.output[key],
+  })),
+  measurements: [
+    site + '/data/results.json',
+    site + '/data/evolution.json',
+    site + '/data/evolution-unpinned.json',
+  ],
+  languageModelContext: site + '/llms-full.txt',
+})
+write('public/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${site}/sitemap.xml\n`)
+write(
+  'public/sitemap.xml',
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${routes.map((path) => `<url><loc>${site + path}</loc></url>`).join('\n')}\n</urlset>\n`,
+)
+write(
+  'src/generated/theme.css',
+  buildThemeCss(
+    defineTheme({
+      name: 'duoryn',
+      seed: '#30e5c0',
+      secondary: '#508bff',
+      surface: 'flat',
+      typography: { font: 'grotesk', scale: 1.2 },
+      radius: { base: 10, control: 1, surface: 1.5, chip: 0.55 },
+    }),
+  ),
+)
+draw()

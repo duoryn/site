@@ -1,0 +1,44 @@
+{
+  "name": "duoryn-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "bun": ">=1.4.0"
+  },
+  "scripts": {
+    "sync:release": "bun scripts/sync-release.ts",
+    "content": "bun scripts/content.ts",
+    "dev": "bun run content && DUORYN_DEV_RUNNER=1 fyrqo dev",
+    "build": "bun run content && fyrqo build && bun scripts/check-output.ts",
+    "preview": "bun server/preview.ts",
+    "typecheck": "bun run content && fyrqo sync && tsc --noEmit",
+    "test": "bun test tests/unit.test.ts",
+    "e2e": "bun tests/browser.ts",
+    "audit:home": "bun scripts/audit.ts",
+    "test:release": "bun scripts/verify-download.ts",
+    "format": "biome format --write src scripts server tests fyrqo.config.ts",
+    "check:format": "biome format src scripts server tests fyrqo.config.ts",
+    "verify": "bun run typecheck && bun run build && bun run test && bun run test:release && bun run e2e"
+  },
+  "dependencies": {
+    "@prismora/elements": "0.12.8",
+    "@prismora/fonts": "0.12.8",
+    "@prismora/icons": "0.12.8",
+    "fyrqo": "0.17.5",
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.3",
+    "@codemirror/language": "6.13.1",
+    "@lezer/highlight": "1.2.5"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.5",
+    "typescript": "7.0.2",
+    "@resvg/resvg-js": "2.6.2",
+    "marked": "18.4.1",
+    "playwright-core": "1.65.2",
+    "axe-core": "4.14.1",
+    "@biomejs/biome": "2.6.10"
+  }
+}

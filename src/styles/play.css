@@ -1,0 +1,353 @@
+.play-area {
+  padding: 44px 0 65px;
+}
+.play-title,
+.toolbar,
+.tool-group,
+.panel-title,
+.panel-title > span,
+.stdin span,
+.play-bottom,
+.play-notes {
+  display: flex;
+  align-items: center;
+}
+.play-title,
+.toolbar,
+.panel-title,
+.play-bottom {
+  justify-content: space-between;
+}
+.play-title {
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.play-title h1 {
+  font-size: clamp(2.2rem, 3.4vw, 3.45rem);
+}
+.play-title span,
+.play-bottom,
+.play-notes p {
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.play-title span {
+  font: 0.82rem var(--mono);
+}
+.workspace {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--soft);
+  overflow: hidden;
+}
+.toolbar {
+  padding: 13px 20px;
+  gap: 14px;
+  background: var(--box);
+}
+.tool-group {
+  gap: 10px;
+}
+.toolbar pm-select {
+  width: 205px;
+  max-width: 100%;
+  --pm-color-bg: var(--box);
+  --pm-color-fg: var(--fg);
+}
+.toolbar pm-select:not(:defined) {
+  display: block;
+  height: 40px;
+  overflow: hidden;
+  visibility: hidden;
+}
+.toolbar pm-select::part(control) {
+  min-height: 40px;
+  font-size: 0.93rem;
+  font-weight: 550;
+}
+.toolbar .mini {
+  font-size: 0.93rem;
+  color: var(--sub);
+  min-height: 39px;
+}
+.toolbar .btn.compact {
+  min-width: 96px;
+}
+.toolbar .btn#stop {
+  color: #ff9999;
+}
+[data-mode="light"] .toolbar .btn#stop {
+  color: #9c291a;
+}
+.panes {
+  display: grid;
+  grid-template-columns: 58% 42%;
+  border-block: 1px solid var(--line);
+}
+.source-pane,
+.console-pane {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.panel-title {
+  border-bottom: 1px solid var(--line);
+  padding: 3px 12px 3px 20px;
+  min-height: 48px;
+}
+.panel-title > span,
+.stdin span {
+  gap: 9px;
+  font-size: 0.91rem;
+  font-weight: 570;
+}
+.panel-title > span .icon,
+.stdin span .icon {
+  color: var(--accent);
+  width: 17px;
+}
+.panel-title .tool-group {
+  gap: 1px;
+}
+.panel-title .icon-button svg {
+  width: 17px;
+  height: 17px;
+}
+#editor {
+  height: clamp(390px, 52vh, 670px);
+  position: relative;
+}
+#plain,
+#stdin {
+  resize: none;
+  border: none;
+  font: 0.94rem / 1.65 var(--mono);
+  background: none;
+  color: var(--fg);
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#plain {
+  padding: 20px;
+}
+#editor .cm-editor {
+  height: 100%;
+  color: var(--fg);
+}
+#editor .cm-editor.cm-focused {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+#editor .cm-scroller {
+  font: 0.94rem / 1.75 var(--mono);
+  scrollbar-width: thin;
+  overflow: auto;
+}
+#editor .cm-content {
+  caret-color: var(--accent);
+  padding: 16px 0;
+}
+#editor .cm-gutters {
+  background: var(--soft);
+  color: var(--muted);
+  border-right: 1px solid var(--line);
+}
+#editor .cm-line {
+  padding-inline: 15px;
+}
+#editor .cm-cursor {
+  border-left: 2px solid var(--accent);
+}
+#editor .cm-activeLine,
+#editor .cm-activeLineGutter {
+  background-color: var(--wash);
+}
+#editor .cm-lineNumbers .cm-gutterElement {
+  padding: 0 14px 0 18px;
+}
+#editor .cm-selectionBackground {
+  background-color: color-mix(in srgb, var(--blue) 32%, transparent);
+}
+.console-pane {
+  border-left: 1px solid var(--line);
+  background: var(--bg);
+}
+.local-help {
+  padding: 20px;
+  color: var(--sub);
+  overflow: auto;
+  line-height: 1.55;
+  font-size: 0.96rem;
+}
+.local-help p + p,
+.local-help .command + p {
+  margin-top: 16px;
+}
+.local-help a {
+  color: var(--blue);
+  text-decoration: underline;
+}
+.local-help .command {
+  margin-top: 12px;
+}
+.local-help .command pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.85rem;
+}
+#console {
+  flex: 1 1 0;
+  min-height: 205px;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 20px;
+  outline-offset: -2px;
+}
+#console,
+#console pre {
+  font: 0.915rem / 1.7 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#command {
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+#command:empty {
+  margin: 0;
+}
+#status {
+  color: var(--muted);
+  font: 400 0.91rem var(--text);
+}
+#command:not(:empty) ~ #status {
+  margin-top: 18px;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+}
+#status[data-state="ok"] {
+  color: var(--accent);
+}
+#stderr,
+#status[data-state="error"] {
+  color: #ff9898;
+}
+[data-mode="light"] :is(#stderr, #status[data-state="error"]) {
+  color: #ae2e25;
+}
+#jump {
+  margin: 12px 0;
+  color: var(--blue);
+  text-decoration: underline;
+}
+.stdin {
+  border-top: 1px solid var(--line);
+  padding: 13px 20px;
+  display: block;
+  background: var(--soft);
+}
+.stdin span {
+  color: var(--sub);
+}
+#stdin {
+  height: 76px;
+  margin-top: 8px;
+  font-size: 0.86rem;
+}
+#stdin::placeholder {
+  color: var(--muted);
+}
+.play-bottom {
+  padding: 12px 20px;
+  font-size: 0.83rem;
+  background: var(--box);
+}
+.play-notes {
+  gap: 10px;
+  align-items: start;
+  flex-direction: column;
+  max-width: 910px;
+  margin: 22px 0;
+}
+@media (max-width: 830px) {
+  .toolbar {
+    padding: 10px 12px;
+    gap: 6px;
+  }
+  .toolbar .tool-group {
+    gap: 5px;
+  }
+  .tool-group pm-select {
+    width: 180px;
+  }
+  .panes {
+    grid-template-columns: 1fr;
+  }
+  .console-pane {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  #console {
+    flex: initial;
+    height: 236px;
+  }
+  #editor {
+    height: 360px;
+  }
+  .toolbar {
+    flex-wrap: wrap;
+  }
+  .play-title {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .play-area {
+    padding-top: 28px;
+  }
+}
+@media (max-width: 620px) {
+  .play-title span,
+  .play-bottom span + span {
+    display: none;
+  }
+  .play-title {
+    margin-bottom: 16px;
+  }
+  .toolbar > .tool-group {
+    justify-content: space-between;
+    flex: 1 0 100%;
+  }
+  .toolbar .mini {
+    font-size: 0.84rem;
+    padding-inline: 4px;
+  }
+  .toolbar .btn.compact {
+    min-width: 78px;
+  }
+  #editor {
+    height: 294px;
+  }
+  #editor .cm-scroller {
+    font-size: 0.84rem;
+  }
+  #editor .cm-lineNumbers .cm-gutterElement {
+    padding-inline: 9px;
+  }
+  #editor .cm-line {
+    padding-inline: 9px;
+  }
+  #console {
+    height: 180px;
+    min-height: 170px;
+    padding: 14px;
+  }
+  .panel-title {
+    min-height: 40px;
+    padding: 0 10px 0 14px;
+  }
+  .toolbar pm-select {
+    flex-grow: 1;
+    max-width: 74%;
+  }
+}

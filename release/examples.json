@@ -1,0 +1,141 @@
+{
+  "version": "0.4.0",
+  "output": {
+    "future": "67108864\n65\n65\nBoth buffers released.\n",
+    "hello": "Hello, humanity!\n",
+    "shop": "tea\n6.75\n",
+    "ai": "4\n",
+    "blocks": "Snapshots intact. All payloads released.\n",
+    "retention": "16\nAAAAAAAAAAAAAAAA\n",
+    "results": "89\nNo scores yet\n"
+  },
+  "proof": {
+    "ok": true,
+    "functions": [
+      {
+        "name": "checksum",
+        "signature": "fn checksum(data: Bytes) -> Int noalloc",
+        "retains_bytes": null,
+        "may_allocate": false,
+        "effects": [],
+        "memory": [
+          {
+            "binding": "data",
+            "line": 2,
+            "action": "parameter",
+            "positions": [],
+            "fields": [],
+            "retained_bytes": null,
+            "reason": "dynamic index or full traversal"
+          }
+        ],
+        "line": 2,
+        "completion_events": [
+          {
+            "binding": "data",
+            "type": "Bytes",
+            "line": 4
+          }
+        ],
+        "calls": []
+      },
+      {
+        "name": "process",
+        "signature": "fn process(packet: Bytes)",
+        "retains_bytes": null,
+        "may_allocate": true,
+        "effects": [
+          "console"
+        ],
+        "memory": [
+          {
+            "binding": "packet",
+            "line": 8,
+            "action": "parameter",
+            "positions": [],
+            "fields": [],
+            "retained_bytes": null,
+            "reason": "dynamic index or full traversal"
+          },
+          {
+            "binding": "packet",
+            "line": 9,
+            "action": "automatic",
+            "positions": [
+              0,
+              -1
+            ],
+            "fields": [],
+            "retained_bytes": 2,
+            "reason": "fixed future reads"
+          },
+          {
+            "binding": "packet",
+            "line": 11,
+            "action": "contract",
+            "positions": [
+              0,
+              -1
+            ],
+            "fields": [],
+            "retained_bytes": 2,
+            "reason": "fixed future reads"
+          },
+          {
+            "binding": "packet",
+            "line": 13,
+            "action": "automatic",
+            "positions": [
+              0,
+              -1
+            ],
+            "fields": [],
+            "retained_bytes": 2,
+            "reason": "fixed future reads"
+          }
+        ],
+        "line": 8,
+        "completion_events": [
+          {
+            "binding": "packet",
+            "type": "Bytes",
+            "line": 17
+          }
+        ],
+        "calls": [
+          "checksum"
+        ]
+      },
+      {
+        "name": "main",
+        "signature": "fn main()",
+        "retains_bytes": null,
+        "may_allocate": true,
+        "effects": [
+          "console"
+        ],
+        "memory": [],
+        "line": 21,
+        "completion_events": [],
+        "calls": [
+          "process"
+        ]
+      }
+    ]
+  },
+  "stats": {
+    "peak_bytes": 67108866,
+    "live_bytes": 0,
+    "copied_bytes": 2,
+    "shared_bytes": 0,
+    "mapped_bytes": 8192,
+    "peak_mapped_bytes": 67117056,
+    "metadata_bytes": 96,
+    "peak_metadata_bytes": 176,
+    "reused_slot_bytes": 32,
+    "released_by_projection_bytes": 67108862,
+    "packed_list_bytes": 0,
+    "peak_packed_list_bytes": 0,
+    "reused_prefix_bytes": 0
+  }
+}

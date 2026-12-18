@@ -1,0 +1,11 @@
+@import "@prismora/fonts/dm-sans.css";
+@import "@prismora/fonts/space-grotesk.css";
+@import "@prismora/fonts/fira-code.css";
+@import "@prismora/elements/css/foundation.css";
+@import "./generated/theme.css";
+@import "@prismora/elements/css/components/button.css";
+@import "@prismora/elements/css/components/table.css";
+@import "./styles/base.css";
+@import "./styles/home.css";
+@import "./styles/pages.css";
+@import "./styles/play.css";
