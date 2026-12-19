@@ -61,6 +61,8 @@ Each route has a unique title, description, canonical URL, JSON-LD, Open Graph a
 
 Open the [console input lesson](https://www.duoryn.com/learn#input) and select **Open in playground**. Change the name in **Standard input**, then press **Run**, **Ctrl+Enter** or **⌘+Enter**. Select **Check** to validate a program or **Explain** to inspect memory decisions. **Stop** ends the current operation. Download `main.duo` from the editor toolbar. Each example has a separate draft in browser storage. **Reset** restores the selected example and its input.
 
+The playground has two collections. **Examples** contains complete programs and **New program**. **Lessons** contains the nine numbered exercises. Switching collections restores the last selection and its input in this tab. Use **View lesson** to return to the guide at that exercise.
+
 The [lesson source](src/lib/lessons.ts) supplies the guide, the playground, [Markdown](https://www.duoryn.com/docs/learn.md) and the AI reference. The guide stays readable with JavaScript disabled. Interactive editing and execution require JavaScript.
 
 ## How browser execution works

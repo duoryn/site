@@ -19,6 +19,19 @@ import { lessons } from '../../lib/lessons'
 import sources from '../../generated/source.json'
 import release from '../../generated/release.json'
 
+// Describe what the complete programs do. Lessons use numbered topic names.
+const programs = {
+  hello: titles.hello,
+  input: 'Greet by name',
+  shop: 'Shopping total',
+  results: 'Highest score',
+  ai: titles.ai,
+  future: 'Scan 64 MiB',
+  blocks: titles.blocks,
+  retention: titles.retention,
+  new: 'New program',
+} satisfies Record<keyof typeof titles | 'input' | 'new', string>
+
 export const head = metadata(
   '/playground',
   'Duoryn Playground — Write and run code',
@@ -30,7 +43,15 @@ export default function Playground() {
     <div class="wrap play-area">
       <div class="play-title">
         <h1>Playground</h1>
-        <a class="learn-back" href="/learn">
+        <div class="program-groups" role="group" aria-label="Program collection">
+          <button aria-pressed="true" aria-controls="program">
+            Examples
+          </button>
+          <button aria-pressed="false" aria-controls="lesson">
+            Lessons
+          </button>
+        </div>
+        <a id="guide" class="learn-back" href="/learn">
           Learn Duoryn
         </a>
         <span>
@@ -38,7 +59,7 @@ export default function Playground() {
         </span>
       </div>
       <For each={lessons}>
-        {(lesson, i) => (
+        {(lesson) => (
           <aside
             class="current-lesson"
             data-lesson={'learn-' + lesson.id}
@@ -46,10 +67,7 @@ export default function Playground() {
             data-input={lesson.input ?? ''}
             hidden
           >
-            <a href={'/learn#' + lesson.id}>
-              Lesson {i + 1} · {lesson.topic}
-            </a>
-            <span>{lesson.task}</span>
+            <strong>Try it</strong> <span>{lesson.task}</span>
           </aside>
         )}
       </For>
@@ -57,15 +75,18 @@ export default function Playground() {
         <div class="toolbar">
           <div class="tool-group">
             <pm-select id="program" label="Load example" hide-label mobile value="hello">
-              <For
-                each={Object.entries(titles).sort(
-                  ([a], [b]) => Number(b === 'hello') - Number(a === 'hello'),
-                )}
-              >
+              <For each={Object.entries(programs)}>
                 {([name, title]) => <option value={name}>{title}</option>}
               </For>
-              <option value="input">Console input</option>
-              <option value="new">New program</option>
+            </pm-select>
+            <pm-select
+              id="lesson"
+              label="Load lesson"
+              hide-label
+              mobile
+              value={'learn-' + lessons[0]!.id}
+              hidden
+            >
               <For each={lessons}>
                 {(lesson, i) => (
                   <option value={'learn-' + lesson.id}>
@@ -74,7 +95,7 @@ export default function Playground() {
                 )}
               </For>
             </pm-select>
-            <button class="mini" id="reset" title="Restore example">
+            <button class="mini" id="reset" title="Restore original code and input">
               <Icon i={rotateCcw} />
               Reset
             </button>

@@ -252,7 +252,9 @@ pre:focus-visible {
   width: 37px;
   height: 37px;
 }
-.top nav,
+.top nav {
+  gap: clamp(12px, 5vw - 30px, 42px);
+}
 .footer nav {
   gap: clamp(22px, 2.7vw, 42px);
 }
@@ -527,9 +529,7 @@ pm-copy-button::part(base):hover {
 @media (max-width: 970px) {
   .navbar {
     height: 70px;
-  }
-  .top nav {
-    gap: 18px;
+    gap: 16px;
   }
   .wrap {
     width: 91%;

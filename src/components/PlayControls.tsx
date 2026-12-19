@@ -12,10 +12,17 @@ const examples: Record<string, string> = {
 
 export function PlayControls() {
   onMount(() => {
-    const select = document.getElementById('program') as PmSelect
     void import('@prismora/elements/select')
     const plain = document.getElementById('plain') as HTMLTextAreaElement
     const el = (name: string) => document.getElementById(name)!
+    const groups = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('.program-groups button'),
+      (button) => ({
+        button,
+        picker: el(button.getAttribute('aria-controls')!) as PmSelect,
+      }),
+    )
+    const guide = el('guide') as HTMLAnchorElement
     const events = new AbortController()
     const { signal } = events
     const actionButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-action]'))
@@ -27,6 +34,7 @@ export function PlayControls() {
     let key = new URLSearchParams(location.search).get('example') ?? 'hello'
     if (!Object.hasOwn(examples, key)) key = 'hello'
     const drafts = new Map<string, string>()
+    const inputs = new Map<string, string>()
     const storageKey = () => 'duoryn:draft:' + key
     let source = ''
     function save(text: string) {
@@ -53,7 +61,15 @@ export function PlayControls() {
         /* session-only */
       }
       source = (!reset ? saved : undefined) ?? examples[key]!
-      select.value = key
+      const learning = key.startsWith('learn-')
+      for (const { button, picker } of groups) {
+        const active = picker.id === (learning ? 'lesson' : 'program')
+        button.setAttribute('aria-pressed', String(active))
+        picker.hidden = !active
+        if (active) picker.value = key
+      }
+      guide.href = learning ? '/learn#' + key.slice('learn-'.length) : '/learn'
+      guide.textContent = learning ? 'View lesson' : 'Learn Duoryn'
       if (cm) cm.set(source)
       else plain.value = source
       if (reset) save(source)
@@ -63,12 +79,16 @@ export function PlayControls() {
         lesson.hidden = lesson.dataset.lesson !== key
         if (!lesson.hidden) stdin.value = lesson.dataset.input ?? ''
       }
+      if (!reset) stdin.value = inputs.get(key) ?? stdin.value
       clear()
       el('status').textContent = 'Press Run to see your output here.'
     }
     function busy(value: boolean) {
       stdin.readOnly = value
-      select.disabled = value
+      for (const { button, picker } of groups) {
+        button.disabled = value
+        picker.disabled = value
+      }
       ;(el('reset') as HTMLButtonElement).disabled = value
       ;(el('clear-output') as HTMLButtonElement).disabled = value
       for (const b of actionButtons) {
@@ -170,16 +190,19 @@ export function PlayControls() {
       .catch(() => {
         el('saved').textContent = 'Plain text editor'
       })
-    select.addEventListener(
-      'pm-change',
-      () => {
-        if (!select.value || !Object.hasOwn(examples, select.value)) return
-        key = select.value
+    for (const { button, picker } of groups) {
+      // Each picker keeps its selection while the other collection is open.
+      const choose = () => {
+        const next = picker.value || picker.getAttribute('value')
+        if (controller || !next || next === key || !Object.hasOwn(examples, next)) return
+        inputs.set(key, stdin.value)
+        key = next
         history.replaceState(null, '', '?example=' + key)
         load()
-      },
-      { signal },
-    )
+      }
+      button.addEventListener('click', choose, { signal })
+      picker.addEventListener('pm-change', choose, { signal })
+    }
     for (const btn of actionButtons)
       btn.addEventListener('click', () => void run(btn.dataset.action as Mode), { signal })
     const click = (id: string, fn: () => void) => el(id).addEventListener('click', fn, { signal })
