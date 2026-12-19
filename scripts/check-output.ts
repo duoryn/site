@@ -2,6 +2,7 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs'
 import { homedir } from 'node:os'
 import assert from 'node:assert/strict'
 import { site, routes } from '../src/lib/site'
+import { assets, brandPath, sizes, surfaces } from '../src/lib/brand'
 import { digest, archive, hash, samples, guides } from './release'
 import { localRunner, outputDir } from './target'
 
@@ -88,6 +89,7 @@ for (const path of [...routes, '/404']) {
   const html = read(page(path))
   assert(html.startsWith('<!doctype html><html lang="en">'))
   assert(html.includes('<main id="main"'))
+  assert(html.split('<footer>')[1]?.includes('href="/brand"'), 'Missing brand link on ' + path)
   assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1, `Missing or repeated heading at ${path}`)
   assert(!html.includes(homedir() + '/') && !html.includes(process.cwd() + '/'))
   assert(!html.includes('undefined</'))
@@ -105,6 +107,26 @@ for (const f of ['/llms.txt', '/llms-full.txt', ...guides.map((k) => '/docs/' + 
   for (const [, url] of read(f).matchAll(/\]\((https:\/\/[^)]+)\)/g)) internal(url!, f)
 }
 const meta = JSON.parse(read('/duoryn.json'))
+assert.equal(meta.brandAssets, site + '/brand')
+const brand = read('/brand.html')
+const files = new Set<string>()
+for (const asset of assets) {
+  const { width, height } = sizes[asset]
+  for (const surface of surfaces) {
+    const path = brandPath(asset, surface)
+    const vector = read(path + '.svg')
+    const png = readFileSync(root + path + '.png')
+    assert(brand.includes('href="' + path + '.svg"') && brand.includes('href="' + path + '.png"'))
+    assert(vector.includes(`viewBox="0 0 ${width} ${height}"`))
+    assert(!/<(?:text|script|image|foreignObject)\b|href=/.test(vector))
+    assert.equal(vector.split('<path ').length - 1, asset === 'logo' ? 4 : 3)
+    assert.equal(png.readUInt32BE(0), 0x89504e47)
+    assert.equal(png.readUInt32BE(16), width)
+    assert.equal(png.readUInt32BE(20), height)
+    files.add(hash(png))
+  }
+}
+assert.equal(files.size, 4, 'Duplicated brand variants')
 const { bufferBenchmark: comparison, readCases } = JSON.parse(read('/data/examples.json'))
 assert.deepEqual(
   readCases.map((item: { liveBytes: number }) => item.liveBytes),

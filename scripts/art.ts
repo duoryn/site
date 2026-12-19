@@ -1,5 +1,5 @@
 // Orthographic illustration in three planes. Geometry is deterministic across builds.
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import type { Route } from '../src/lib/site'
 const point = (x: number, y: number) => `${x.toFixed(1)},${y.toFixed(1)}`
 const path = (d: string, opts: string) => `<path d="${d}" ${opts}/>`
@@ -173,6 +173,13 @@ export function planes() {
 const svg = (content: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="760" height="580" viewBox="0 0 760 580"><defs>${defs}</defs>${content.replaceAll('<use href', '<use xlink:href')}</svg>`
 
+export function iconBody() {
+  const source = readFileSync('public/favicon.svg', 'utf8')
+  const body = source.match(/<svg[^>]*viewBox="0 0 64 64"[^>]*>([\s\S]*)<\/svg>/)?.[1]
+  if (!body) throw Error('Expected the Duoryn icon on a 64 by 64 canvas')
+  return body.trim()
+}
+
 export function draw() {
   const art = planes()
   for (const [name, content] of Object.entries(art))
@@ -192,6 +199,12 @@ export function previewArt(route: Route) {
     layer(x, y, block(size, h, mint))
   let scene = glow(X, 243, 312, 265, 'blue', 0.48) + art.floor + art.stream
   switch (route) {
+    case '/brand': {
+      const icon = iconBody()
+      scene += glow(X, 188, 260, 212, 'mint', 0.62)
+      scene += `<g transform="translate(238 56) scale(4.5)">${icon}</g>`
+      break
+    }
     case '/benchmarks':
     case '/get-started': {
       const stairs = route === '/get-started'

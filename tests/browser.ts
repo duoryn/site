@@ -35,6 +35,87 @@ async function fits(p: Page, width: number, height = 900) {
   }))
   assert(measure.content <= measure.width + 1, `Overflow on ${p.url()} at ${width} (${measure.content})`)
 }
+async function brandDownloads(page: Page) {
+  await page.locator('footer a[href="/brand"]').click()
+  await page.waitForSelector('#asset-form button[type="submit"]:enabled')
+  const download = async (selector: string) => {
+    const response = page.waitForEvent('download')
+    await page.click(selector)
+    const file = await response
+    return { name: file.suggestedFilename(), bytes: Buffer.from(await Bun.file(await file.path()).bytes()) }
+  }
+  const svg = await download('[value="svg"]')
+  assert.equal(svg.name, 'duoryn-logo-on-dark-1200x320.svg')
+  assert.equal(svg.bytes.toString(), await Bun.file('public/generated/brand/duoryn-logo-on-dark.svg').text())
+  const size = page.locator('#asset-size')
+  await page.locator('[name="asset"]:checked').press('ArrowRight')
+  assert.equal(await size.innerText(), '512 × 512 px · 1:1')
+  await page.click('[value="light"] + span')
+  await page.click('[value="16:9"] + span')
+  await page.click('[data-width="1024"]')
+  assert.equal(await size.innerText(), '1024 × 576 px · 16:9')
+  await page.fill('[name="height"]', '450')
+  assert.equal(await size.innerText(), '800 × 450 px · 16:9')
+  const png = await download('[value="png"]')
+  assert.equal(png.name, 'duoryn-icon-on-light-800x450.png')
+  assert.equal(png.bytes.readUInt32BE(0), 0x89504e47)
+  assert.equal(png.bytes.readUInt32BE(16), 800)
+  assert.equal(png.bytes.readUInt32BE(20), 450)
+  const samples = async (bytes: Buffer) =>
+    page.evaluate(async (data) => {
+      const image = new Image()
+      image.src = 'data:image/png;base64,' + data
+      await image.decode()
+      const canvas = document.createElement('canvas')
+      canvas.width = image.width
+      canvas.height = image.height
+      const ctx = canvas.getContext('2d')!
+      ctx.drawImage(image, 0, 0)
+      const point = (x: number, y: number) => Array.from(ctx.getImageData(x, y, 1, 1).data)
+      return [
+        point(0, 0),
+        point(image.width / 2, image.height / 2),
+        point(image.width * 0.1, image.height / 2),
+      ]
+    }, bytes.toString('base64'))
+  // A transparent landscape canvas keeps the central chevron and empty side margins.
+  assert.deepEqual(await samples(png.bytes), [
+    [0, 0, 0, 0],
+    [0, 125, 154, 255],
+    [0, 0, 0, 0],
+  ])
+  await page.check('[name="mono"]')
+  await page.uncheck('[name="transparent"]')
+  await page.click('[value="custom"] + span')
+  await page.fill('[name="width"]', '317')
+  await page.fill('[name="height"]', '211')
+  assert.equal(await size.innerText(), '317 × 211 px · 317:211')
+  const solid = await download('[value="png"]')
+  assert.equal(solid.name, 'duoryn-icon-on-light-mono-solid-317x211.png')
+  assert.deepEqual(await samples(solid.bytes), [
+    [247, 250, 252, 255],
+    [16, 26, 43, 255],
+    [247, 250, 252, 255],
+  ])
+  const mono = await download('[value="svg"]')
+  assert.match(mono.bytes.toString(), /viewBox="0 0 317 211"/)
+  assert.doesNotMatch(mono.bytes.toString(), /linearGradient/)
+  await page.fill('[name="width"]', '0')
+  await page.click('[value="png"]')
+  assert.match(await page.locator('#asset-error').innerText(), /whole numbers/)
+  await page.fill('[name="width"]', '8192')
+  await page.fill('[name="height"]', '4096')
+  await page.click('[value="png"]')
+  assert.match(await page.locator('#asset-error').innerText(), /Reduce the size/)
+  await page.click('.asset-heading button')
+  await page.waitForFunction(
+    () => document.querySelector('#asset-size')?.textContent === '1200 × 320 px · 15:4',
+  )
+  assert.equal(await size.innerText(), '1200 × 320 px · 15:4')
+  assert.equal(await page.locator('#asset-error').textContent(), '')
+  assert.equal((await download('.asset-links a[href$="icon-on-light.png"]')).name, 'duoryn-icon-on-light.png')
+  console.log('Verified brand assets, SVG paths, PNG pixels, ratios, dimensions, validation and reset')
+}
 async function exercise(browser: Browser, name: string) {
   const page = await browser.newPage({ reducedMotion: 'reduce' })
   watch(page)
@@ -88,6 +169,7 @@ async function exercise(browser: Browser, name: string) {
   await page.reload()
   assert.equal(await page.locator('html').getAttribute('data-mode'), 'light')
   await page.locator('#theme').click()
+  await brandDownloads(page)
   await fits(page, 390)
   await page.locator('summary').click()
   await page.keyboard.press('Escape')
@@ -223,6 +305,15 @@ async function touch(browser: Browser, name: string) {
   await p.tap('.sheet a[href="/get-started#os-support"]')
   await p.waitForSelector('#os-support')
   await fits(p, 390, 844)
+  await p.tap('footer a[href="/brand"]')
+  await p.waitForSelector('#asset-form button[type="submit"]:enabled')
+  await p.tap('[value="icon"] + span')
+  await p.tap('[value="4:5"] + span')
+  await p.tap('[data-width="256"]')
+  assert.equal(await p.locator('#asset-size').innerText(), '256 × 320 px · 4:5')
+  const download = p.waitForEvent('download')
+  await p.tap('button[value="png"]')
+  assert.equal((await download).suggestedFilename(), 'duoryn-icon-on-dark-256x320.png')
   await p.tap('.menu summary')
   await p.tap('.sheet a[href="/docs"]')
   await p.tap('details.toc summary')
@@ -335,6 +426,8 @@ async function audit(browser: Browser) {
   assert.equal(await noJS.locator('.barrow:visible').count(), 5)
   await noJS.goto(base + '/docs')
   assert(await noJS.locator('#memory').isVisible())
+  await noJS.goto(base + '/brand')
+  assert.equal(await noJS.locator('.asset-gallery a[download]:visible').count(), 8)
   await noJS.close()
   await ctx.close()
 }

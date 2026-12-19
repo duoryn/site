@@ -266,6 +266,7 @@ pre:focus-visible {
 }
 .top nav a:hover,
 .footer nav a:hover,
+.footer nav a[aria-current="page"],
 .top nav a[aria-current="page"] {
   color: var(--accent);
 }

@@ -1,0 +1,414 @@
+.brand-page .intro {
+  margin-bottom: 34px;
+}
+.brand-page .intro .lead {
+  margin-top: 14px;
+  max-width: none;
+}
+.asset-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(440px, 42%, 516px);
+  border-radius: 18px;
+}
+.asset-preview,
+#asset-form {
+  padding: clamp(20px, 2.3vw, 35px);
+  min-width: 0;
+}
+.asset-preview {
+  --ratio: 3.75;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  border-radius: 18px 0 0 18px;
+  background: var(--soft);
+}
+.asset-heading,
+.asset-heading span,
+.asset-preview figcaption,
+.asset-links,
+.asset-options span,
+.asset-switches,
+.asset-switches label,
+.width-presets {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.asset-heading,
+.asset-preview figcaption {
+  justify-content: space-between;
+}
+.asset-heading span {
+  font: 600 1.08rem var(--display);
+}
+.asset-heading .icon {
+  color: var(--muted);
+}
+.asset-heading .mini {
+  min-height: 44px;
+  margin-right: -8px;
+}
+.asset-preview figcaption {
+  flex-wrap: wrap;
+  color: var(--sub);
+  font-size: 0.9rem;
+}
+#asset-size {
+  font: 0.84rem var(--mono);
+}
+.asset-stage {
+  display: grid;
+  place-items: center;
+  position: relative;
+  margin-block: 16px 24px;
+  background: radial-gradient(circle at 1px 1px, var(--line) 1px, transparent 1.3px) center / 18px 18px;
+  container-type: size;
+}
+.asset-frame {
+  width: min(90cqw, calc(90cqh * var(--ratio)));
+  aspect-ratio: var(--ratio);
+  position: relative;
+  outline: 1px solid var(--muted);
+  display: grid;
+  place-items: center;
+  background: repeating-conic-gradient(#ffffff0a 0 25%, transparent 0 50%) center / 22px 22px #080c14;
+}
+[data-surface="light"] .asset-frame {
+  background: repeating-conic-gradient(#0000000b 0 25%, transparent 0 50%) center / 22px 22px #f7fafc;
+}
+.asset-frame:before,
+.asset-frame:after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: var(--box);
+  border: 1px solid var(--muted);
+}
+.asset-frame:before {
+  left: -5px;
+  top: -5px;
+}
+.asset-frame:after {
+  right: -5px;
+  bottom: -5px;
+}
+.asset-frame img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+#asset-form {
+  display: grid;
+  gap: 17px;
+  border-left: 1px solid var(--line);
+}
+.asset-pair,
+.asset-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.asset-options,
+.asset-options legend {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  min-width: 0;
+}
+.asset-options legend,
+.dimension {
+  color: var(--fg);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.asset-options > div {
+  display: flex;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  padding: 3px;
+  margin-top: 7px;
+}
+.asset-options label {
+  position: relative;
+  flex: auto;
+  min-width: 44px;
+  cursor: pointer;
+}
+.asset-options input {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.asset-options span {
+  gap: 6px;
+  justify-content: center;
+  min-height: 46px;
+  color: var(--sub);
+  font-size: 0.9rem;
+  font-weight: 550;
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+.asset-options .icon {
+  width: 17px;
+}
+.asset-options input:checked + span {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--box));
+  background: var(--wash);
+  font-weight: 700;
+}
+.asset-options input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.asset-switches {
+  column-gap: 20px;
+  row-gap: 0;
+  flex-wrap: wrap;
+  margin-block: -10px;
+}
+.asset-switches label {
+  color: var(--sub);
+  cursor: pointer;
+  font-size: 0.92rem;
+  min-height: 46px;
+}
+.asset-switches input {
+  margin: 0;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+.dimension > span {
+  display: block;
+  margin-top: 7px;
+  position: relative;
+}
+.dimension input {
+  min-width: 0;
+  width: 100%;
+  height: 48px;
+  background: var(--soft);
+  border-radius: 9px;
+  border: 1px solid var(--muted);
+  font: 500 1rem var(--mono);
+  padding: 0 40px 0 13px;
+}
+.dimension span span {
+  position: absolute;
+  top: 11px;
+  right: 14px;
+  color: var(--muted);
+}
+.width-presets {
+  gap: 6px;
+  margin-block: -8px;
+}
+.width-presets button {
+  min-width: 44px;
+  flex: 1;
+  color: var(--sub);
+  border-radius: 8px;
+  min-height: 44px;
+  font: 500 0.85rem var(--mono);
+  border: 1px solid var(--line);
+}
+.width-presets button:hover,
+.asset-options label:hover span {
+  color: var(--accent);
+  background: var(--wash);
+}
+#size-hint,
+#asset-status,
+#asset-error {
+  font-size: 0.89rem;
+  line-height: 1.5;
+}
+#asset-status {
+  color: var(--accent);
+}
+#asset-error {
+  color: var(--gold);
+}
+#asset-error:empty,
+#asset-status:empty {
+  display: none;
+}
+.dimension input[aria-invalid="true"] {
+  border-color: var(--gold);
+}
+.asset-buttons .btn {
+  padding-inline: 6px;
+  gap: 7px;
+}
+.asset-library {
+  margin-top: clamp(42px, 6vw, 82px);
+}
+.asset-library h2 {
+  font-size: clamp(1.85rem, 3vw, 2.7rem);
+}
+.asset-library h2 + p {
+  margin: 14px 0 26px;
+}
+.asset-gallery {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+.asset-gallery article {
+  overflow: hidden;
+}
+.asset-thumbnail {
+  background: #080c14;
+  height: 152px;
+  display: grid;
+  place-items: center;
+  border-bottom: 1px solid var(--line);
+}
+.asset-thumbnail[data-surface="light"] {
+  background: #f7fafc;
+}
+.asset-thumbnail img {
+  width: 80%;
+  height: auto;
+  max-height: 92px;
+  object-fit: contain;
+}
+.asset-gallery h3 {
+  font-size: 1.06rem;
+  letter-spacing: -0.025em;
+  margin: 22px 19px 8px;
+}
+.asset-gallery p {
+  font: 0.86rem var(--mono);
+  margin-inline: 19px;
+}
+.asset-links {
+  margin: 12px 19px 10px;
+  gap: 24px;
+}
+.asset-links .inline-link {
+  font-size: 0.92rem;
+  min-height: 44px;
+}
+@media (max-width: 1080px) {
+  .asset-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 830px) {
+  .asset-editor {
+    grid-template-columns: 100%;
+  }
+  .asset-preview {
+    grid-template-rows: auto clamp(148px, 31vw, 242px) auto;
+    border-radius: 16px 16px 0 0;
+    padding: 8px 18px 16px;
+  }
+  .asset-stage {
+    margin: 0 0 10px;
+  }
+  #asset-form {
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+}
+@media (max-width: 540px) {
+  .brand-page .intro {
+    margin-bottom: 22px;
+  }
+  .asset-gallery {
+    grid-template-columns: 100%;
+  }
+  #asset-form {
+    padding: 17px;
+    gap: 15px;
+  }
+  .asset-options span,
+  .asset-switches label {
+    font-size: 0.83rem;
+  }
+  .asset-options .icon {
+    display: none;
+  }
+  .asset-pair,
+  .asset-buttons {
+    gap: 10px;
+  }
+  .asset-switches {
+    column-gap: 14px;
+  }
+  .asset-preview figcaption,
+  #asset-size {
+    font-size: 0.77rem;
+  }
+  .asset-buttons .btn {
+    font-size: 0.87rem;
+  }
+  .asset-buttons .btn .icon {
+    display: none;
+  }
+  .asset-options > div {
+    padding: 2px;
+  }
+}
+@media (max-width: 830px) and (min-height: 740px) {
+  .asset-preview {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    border-bottom: 1px solid var(--line);
+    grid-template-rows: auto clamp(128px, 18svh, 208px) auto;
+  }
+  #asset-form :focus-visible {
+    scroll-margin-top: calc(18svh + 135px);
+  }
+}
+@media (max-width: 390px) {
+  #asset-form {
+    padding: 13px;
+  }
+  .asset-options span,
+  .width-presets button {
+    font-size: 0.77rem;
+  }
+  .asset-switches {
+    justify-content: space-between;
+    column-gap: 6px;
+  }
+  .asset-switches label {
+    font-size: 0.79rem;
+    gap: 6px;
+  }
+  .asset-preview figcaption {
+    justify-content: center;
+  }
+  #asset-info {
+    display: none;
+  }
+  .asset-buttons .btn {
+    font-size: 0.82rem;
+  }
+  .dimension input {
+    padding-left: 8px;
+    padding-right: 30px;
+  }
+  .dimension span span {
+    right: 9px;
+  }
+}
+@media (forced-colors: active) {
+  .asset-options input:checked + span {
+    border: 2px solid Highlight;
+  }
+}
+@media (scripting: none) {
+  .asset-editor {
+    display: none;
+  }
+}

@@ -7,7 +7,7 @@ export const navigation = [
   ['/benchmarks', 'Benchmarks'],
   ['/ai', 'For AI'],
 ] as const
-export const routes = ['/', '/get-started', ...navigation.map(([url]) => url)] as const
+export const routes = ['/', '/get-started', ...navigation.map(([url]) => url), '/brand'] as const
 export type Route = (typeof routes)[number]
 const imageDescriptions = {
   '/': 'Blue memory blocks dissolve above two retained blocks. Duoryn keeps only what you need.',
@@ -17,6 +17,7 @@ const imageDescriptions = {
   '/playground': 'The Duoryn playground. A terminal prompt floats above a circuit board.',
   '/benchmarks': 'Duoryn benchmarks. An illustrated bar chart represents the performance measurements.',
   '/ai': 'Duoryn for AI assistants. A network of connected nodes floats above the processor.',
+  '/brand': 'Duoryn brand assets. The blue and mint Duoryn icon floats above a circuit board.',
 } satisfies Record<Route, string>
 export const topicNames = { language: 'Language', memory: 'Memory', architecture: 'Compiler' }
 export const titles = {
@@ -41,7 +42,9 @@ export type Sample = keyof typeof titles
 export function pageSchema(path: string) {
   const route = routes.find((r) => r === path)
   if (!route) return
-  const name = navigation.find(([url]) => url === route)?.[1] ?? (route === '/' ? 'Duoryn' : 'Get started')
+  const name =
+    navigation.find(([url]) => url === route)?.[1] ??
+    (route === '/' ? 'Duoryn' : route === '/brand' ? 'Brand assets' : 'Get started')
   return JSON.stringify({
     '@context': 'https://schema.org',
     '@type': route === '/examples' ? 'CollectionPage' : 'WebPage',

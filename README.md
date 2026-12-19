@@ -43,7 +43,7 @@ See the Cloudflare guides for [build settings](https://developers.cloudflare.com
 
 ## Search and link previews
 
-Each route has a unique title, description, canonical URL, JSON-LD, Open Graph and X card metadata. Fyrqo uses [the card template](src/og.tsx), [Duoryn illustrations](scripts/art.ts) and a local Space Grotesk font to generate seven 1200 × 630 PNGs under `dist/static/og/`. The homepage card is `/og/index.png`. The build checks the image bytes and dimensions, sitemap, robots directives and links. The 404 page is excluded from the sitemap and marked `noindex`.
+Each route has a unique title, description, canonical URL, JSON-LD, Open Graph and X card metadata. Fyrqo uses [the card template](src/og.tsx), [Duoryn illustrations](scripts/art.ts) and a local Space Grotesk font to generate eight 1200 × 630 PNGs under `dist/static/og/`. The homepage card is `/og/index.png`. The build checks the image bytes and dimensions, sitemap, robots directives and links. The 404 page is excluded from the sitemap and marked `noindex`.
 
 ## Explore locally
 
@@ -56,8 +56,17 @@ Each route has a unique title, description, canonical URL, JSON-LD, Open Graph a
 | `/playground` | Editor, saved drafts and source downloads. The local console adds input, diagnostics and memory explanations |
 | `/benchmarks` | Interactive charts, the five programs’ buffer operations, raw measurements and methodology |
 | `/ai` | Assistant prompt, versioned context, metadata and compiler output |
+| `/brand` | Logo and icon downloads with custom themes, dimensions and aspect ratios |
 
 Open `/playground?example=future` to start with the memory example. **Reset** restores the selected example. Each example has a separate draft in browser storage. **Ctrl+Enter** or **⌘+Enter** downloads the program on the static site. In the local console the shortcut runs the program with the supplied standard input. Select **Check** to validate a program or **Explain** to inspect its memory decisions. Only Run, Check and Explain send source to the loopback service.
+
+## Brand assets
+
+Open [Brand assets](https://www.duoryn.com/brand) from the footer. Choose the logo or icon, select the surface it will appear on and choose full color or monochrome. The preview shows transparent areas with a checkerboard. Turn off **Transparent background** to include the selected surface in the file.
+
+Preset ratios link width and height to the nearest pixel. **Custom** lets you set each dimension independently from 1 to 8,192 pixels. The artwork stays centered and keeps its proportions. PNG exports are limited to 16,777,216 pixels to bound browser memory use. SVG exports keep the vector artwork at any zoom.
+
+The build generates transparent SVG and PNG files for both surfaces from [the icon](public/favicon.svg) and the outlined Space Grotesk wordmark. The eight direct links under **Quick downloads** work without JavaScript. Custom exports run entirely in the browser.
 
 ## Reading the illustrations
 

@@ -3,6 +3,7 @@ import { buildThemeCss, defineTheme } from '@prismora/elements/theme'
 import { Marked } from 'marked'
 import { unpack, version, target, samples, guides, archive, digest, prepareRuntime } from './release'
 import { draw } from './art'
+import { generateBrand } from './brand'
 import { localRunner } from './target'
 import { routes, site, topicNames, titles } from '../src/lib/site'
 import { escapeText, codeHtml } from '../src/lib/code'
@@ -139,6 +140,7 @@ json('public/duoryn.json', {
     native: [{ os: 'Linux', architecture: 'x86_64', pageBytes: 4096, status: 'experimental' }],
   },
   extension: '.duo',
+  brandAssets: site + '/brand',
   download: { url: site + '/downloads/' + archive, sha256: digest },
   docs: guides.map((k) => site + '/docs/' + k + '.md'),
   commands: [
@@ -181,3 +183,4 @@ write(
   ),
 )
 draw()
+await generateBrand()

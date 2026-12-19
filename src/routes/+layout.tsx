@@ -67,6 +67,9 @@ export default function Layout(props: LayoutProps) {
           <nav aria-label="Footer">
             <For each={navigation}>{([route, label]) => <a href={route}>{label}</a>}</For>
             <a href="/get-started#os-support">OS support</a>
+            <a href="/brand" aria-current={props.url.pathname === '/brand' ? 'page' : undefined}>
+              Brand assets
+            </a>
             <a href="/llms.txt">llms.txt</a>
           </nav>
         </div>

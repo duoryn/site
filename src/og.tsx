@@ -10,6 +10,7 @@ const headlines = {
   '/playground': ['Duoryn', 'playground.', 'Edit code and save main.duo'],
   '/benchmarks': ['Native', 'benchmarks.', 'Duoryn, C, C++, Rust and Zig'],
   '/ai': ['Duoryn for', 'AI assistants.', 'Prompts, reference files and examples'],
+  '/brand': ['Duoryn', 'brand assets.', 'Download the logo and icon in SVG or PNG'],
 } satisfies Record<Route, [string, string, string]>
 
 const image = (svg: string) => 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64')
