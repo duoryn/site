@@ -31,6 +31,29 @@
 .download-box h2 {
   margin-bottom: 8px;
 }
+.download-box h3 {
+  margin: 26px 0 6px;
+  font-size: 1.1rem;
+}
+.os-support {
+  margin: 0 0 24px;
+  font-size: 0.95rem;
+}
+.os-support > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 3px 20px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.os-support dd {
+  margin: 0;
+  color: var(--muted);
+}
+.os-support > div:first-child dd {
+  color: var(--accent);
+}
 .digest {
   margin-top: 29px;
   padding-top: 20px;
@@ -145,6 +168,29 @@
   scrollbar-width: thin;
   padding-inline: 4px;
 }
+.toc summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 46px;
+  font-weight: 620;
+  color: var(--fg);
+  list-style: none;
+  cursor: pointer;
+}
+.toc[open] summary .icon {
+  transform: rotate(180deg);
+}
+.toc[open] summary {
+  color: var(--accent);
+}
+@media (pointer: coarse) {
+  .toc a {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+}
 .toc a {
   display: block;
   font-size: 0.925rem;
@@ -192,11 +238,13 @@
 }
 .table-wrap {
   max-width: 100%;
+  container-type: inline-size;
   margin: 26px 0;
   overflow: auto;
   scrollbar-width: thin;
   border: 1px solid var(--line);
   border-radius: 11px;
+  overscroll-behavior-x: contain;
 }
 table.pm-table {
   border-collapse: collapse;
@@ -243,6 +291,26 @@ table.pm-table :is(td, th) code {
 }
 .bench table.pm-table :is(th, td):not(:first-child) {
   text-align: right;
+}
+@container (max-width: 720px) {
+  table.pm-table :is(th, td) {
+    padding: 12px;
+  }
+  .bench table.pm-table tr > th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    max-width: 36cqi;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    background: var(--box);
+    box-shadow:
+      1px 0 var(--line),
+      6px 0 10px #0001;
+  }
+  .bench table.pm-table thead tr > th:first-child {
+    background: var(--raised);
+  }
 }
 .jump-links,
 .cards,
@@ -363,17 +431,28 @@ table.pm-table :is(td, th) code {
     order: 1;
   }
   .toc {
-    position: static;
+    width: 100%;
+    top: 0;
+    z-index: 3;
+    padding: 0 14px;
+    background: var(--box);
+    border: 1px solid var(--line);
+    border-radius: 10px;
     max-height: none;
   }
   .toc nav {
-    display: flex;
-    gap: 16px;
-    flex-wrap: wrap;
+    max-height: 60dvh;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 2px 6px 12px;
   }
-  .toc nav .toc-item,
-  .toc-start {
-    display: none;
+  .toc nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .docs :is(section, h3, h4) {
+    scroll-margin-top: 36px;
   }
   .toc-title {
     margin: 0;
@@ -406,6 +485,10 @@ table.pm-table :is(td, th) code {
   .guide pre,
   .prose pre {
     font-size: 0.82rem;
+  }
+  .guide .command {
+    align-items: start;
+    gap: 8px;
   }
   .command {
     padding: 11px;

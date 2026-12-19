@@ -2,7 +2,7 @@ import { download, menu, moon, sun, x } from '@prismora/icons'
 import { For, type LayoutProps } from 'fyrqo'
 import { Logo, Icon } from '../components/Common'
 import { Controls } from '../components/Controls'
-import { navigation } from '../lib/site'
+import { navigation, pageSchema } from '../lib/site'
 import release from '../generated/release.json'
 
 function Nav(p: { path: string }) {
@@ -19,8 +19,10 @@ function Nav(p: { path: string }) {
   )
 }
 export default function Layout(props: LayoutProps) {
+  const schema = pageSchema(props.url.pathname)
   return (
     <>
+      {schema && <script type="application/ld+json" innerHTML={schema} />}
       <a class="skip" href="#main">
         Skip to content
       </a>
@@ -47,6 +49,7 @@ export default function Layout(props: LayoutProps) {
               <div class="sheet">
                 <Nav path={props.url.pathname} />
                 <a href="/get-started">Get started</a>
+                <a href="/get-started#os-support">OS support</a>
               </div>
             </details>
           </div>
@@ -63,6 +66,7 @@ export default function Layout(props: LayoutProps) {
           </div>
           <nav aria-label="Footer">
             <For each={navigation}>{([route, label]) => <a href={route}>{label}</a>}</For>
+            <a href="/get-started#os-support">OS support</a>
             <a href="/llms.txt">llms.txt</a>
           </nav>
         </div>

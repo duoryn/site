@@ -34,6 +34,11 @@
 .play-title span {
   font: 0.82rem var(--mono);
 }
+.play-title a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .workspace {
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -325,6 +330,9 @@
   .toolbar .btn.compact {
     min-width: 78px;
   }
+  .toolbar #download-source {
+    flex: 1;
+  }
   #editor {
     height: 294px;
   }
@@ -348,6 +356,41 @@
   }
   .toolbar pm-select {
     flex-grow: 1;
-    max-width: 74%;
+    min-width: 0;
+    max-width: calc(100% - 72px);
+  }
+}
+@media (max-width: 830px), (pointer: coarse) {
+  .play-title a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  #editor .cm-scroller,
+  #editor .cm-content,
+  #plain,
+  #stdin {
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+  .toolbar .mini,
+  .toolbar .btn.compact,
+  .toolbar pm-select::part(control) {
+    min-height: 44px;
+  }
+  #editor .cm-lineNumbers .cm-gutterElement {
+    padding-inline: 8px;
+  }
+  #editor .cm-line {
+    padding-inline: 8px;
+  }
+  #editor,
+  #stdin {
+    scroll-margin-block: 16px;
+  }
+}
+@media (max-width: 830px) and (max-height: 520px) {
+  #editor {
+    height: clamp(185px, 60dvh, 280px);
   }
 }

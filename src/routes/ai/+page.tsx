@@ -4,7 +4,8 @@ import { Command, Intro, Icon, Copy, Try } from '../../components/Common'
 import { metadata } from '../../lib/site'
 import release from '../../generated/release.json'
 
-const context = `Write a single-file Duoryn ${release.version} program for Linux x86-64.
+const context = `Write a single-file Duoryn ${release.version} program.
+Check the current OS support in the release metadata before suggesting a native build.
 Read the supplied language guide and examples. Start with fn main().
 Use only supported modules. Declare effects explicitly when needed.
 Explain any retention limits and flag uncertain assumptions.
@@ -19,7 +20,7 @@ const resources = [
 ]
 export const head = metadata(
   '/ai',
-  'Duoryn for AI assistants',
+  'Duoryn for AI assistants — Prompts and language reference',
   'Ground your coding assistant in versioned Duoryn reference files, compiler diagnostics and verified output.',
 )
 export default function AI() {
@@ -55,7 +56,10 @@ export default function AI() {
           <Copy value={context} label="Copy prompt" />
         </div>
         <h2>Read the compiler’s response</h2>
-        <Command command={'./duoryn check main.duo --json\n./duoryn explain main.duo --memory --json'} />
+        <Command
+          label="Request JSON diagnostics"
+          command={'./duoryn check main.duo --json\n./duoryn explain main.duo --memory --json'}
+        />
         <p>
           Errors include a stable code, a file, a one-based line and a UTF-8 byte column. A null retention
           bound means the compiler could not prove a finite limit. Review the{' '}

@@ -1,5 +1,6 @@
 import { For } from 'fyrqo'
-import { Intro, Link } from '../../components/Common'
+import { chevronDown } from '@prismora/icons'
+import { Intro, Link, Icon } from '../../components/Common'
 import { metadata, topicNames } from '../../lib/site'
 import docs from '../../generated/docs.json'
 import release from '../../generated/release.json'
@@ -12,13 +13,16 @@ const headings = (key: keyof typeof docs) =>
   }))
 export const head = metadata(
   '/docs',
-  'Duoryn documentation',
-  'Explore language syntax, memory retention contracts, effects, compiler architecture, the native Linux target, local installation and database migration.',
+  'Duoryn documentation — Syntax, memory and compiler',
+  'Learn Duoryn syntax, effects and memory retention contracts. Read the compiler guide and explore native application development with worked examples.',
 )
 export default function Docs() {
   return (
     <div class="wrap inner docs-layout">
-      <aside class="toc">
+      <details class="toc">
+        <summary>
+          On this page <Icon i={chevronDown} />
+        </summary>
         <nav aria-label="Documentation">
           <a class="toc-start" href="/get-started">
             Get started
@@ -40,7 +44,7 @@ export default function Docs() {
             )}
           </For>
         </nav>
-      </aside>
+      </details>
       <div class="docs">
         <Intro
           kicker={`Duoryn ${release.version}`}

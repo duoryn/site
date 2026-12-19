@@ -1,5 +1,5 @@
 import { Intro, Link } from '../components/Common'
-export const head = { title: 'Page not found · Duoryn' }
+export const head = { title: 'Page not found · Duoryn', meta: [{ name: 'robots', content: 'noindex' }] }
 export default function NotFound() {
   return (
     <div class="wrap inner">

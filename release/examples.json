@@ -137,5 +137,66 @@
     "packed_list_bytes": 0,
     "peak_packed_list_bytes": 0,
     "reused_prefix_bytes": 0
-  }
+  },
+  "bufferBenchmark": {
+    "input": 67108864,
+    "output": 1065025,
+    "stats": {
+      "peak_bytes": 67108880,
+      "live_bytes": 0,
+      "copied_bytes": 16,
+      "shared_bytes": 0,
+      "mapped_bytes": 8192,
+      "peak_mapped_bytes": 67117056,
+      "metadata_bytes": 96,
+      "peak_metadata_bytes": 160,
+      "reused_slot_bytes": 64,
+      "released_by_projection_bytes": 0,
+      "packed_list_bytes": 0,
+      "peak_packed_list_bytes": 0,
+      "reused_prefix_bytes": 0
+    },
+    "completion": [
+      {
+        "binding": "prefix",
+        "type": "Bytes",
+        "line": 11
+      },
+      {
+        "binding": "data",
+        "type": "Bytes",
+        "line": 10
+      }
+    ]
+  },
+  "readCases": [
+    {
+      "label": "Length",
+      "expression": "packet.len",
+      "liveBytes": 0,
+      "source": "fn checksum(data: Bytes) -> Int noalloc uses none {\n    var sum = 0\n    for b in data { sum += b }\n    return sum\n}\n\nfn later(packet: Bytes, i: Int) {\n    assert(checksum(packet) == 4362076160)\n    print(memoryLive())\n    print(packet.len)\n}\n\nfn main() {\n    later(bytes(64 * 1024 * 1024, 65), 42)\n}\n",
+      "output": "0\n67108864\n"
+    },
+    {
+      "label": "First",
+      "expression": "packet[0]",
+      "liveBytes": 1,
+      "source": "fn checksum(data: Bytes) -> Int noalloc uses none {\n    var sum = 0\n    for b in data { sum += b }\n    return sum\n}\n\nfn later(packet: Bytes, i: Int) {\n    assert(checksum(packet) == 4362076160)\n    print(memoryLive())\n    print(packet[0])\n}\n\nfn main() {\n    later(bytes(64 * 1024 * 1024, 65), 42)\n}\n",
+      "output": "1\n65\n"
+    },
+    {
+      "label": "Both ends",
+      "expression": "packet[0] + packet[packet.len - 1]",
+      "liveBytes": 2,
+      "source": "fn checksum(data: Bytes) -> Int noalloc uses none {\n    var sum = 0\n    for b in data { sum += b }\n    return sum\n}\n\nfn later(packet: Bytes, i: Int) {\n    assert(checksum(packet) == 4362076160)\n    print(memoryLive())\n    print(packet[0] + packet[packet.len - 1])\n}\n\nfn main() {\n    later(bytes(64 * 1024 * 1024, 65), 42)\n}\n",
+      "output": "2\n130\n"
+    },
+    {
+      "label": "Variable",
+      "expression": "packet[i]",
+      "liveBytes": 67108864,
+      "source": "fn checksum(data: Bytes) -> Int noalloc uses none {\n    var sum = 0\n    for b in data { sum += b }\n    return sum\n}\n\nfn later(packet: Bytes, i: Int) {\n    assert(checksum(packet) == 4362076160)\n    print(memoryLive())\n    print(packet[i])\n}\n\nfn main() {\n    later(bytes(64 * 1024 * 1024, 65), 42)\n}\n",
+      "output": "67108864\n65\n"
+    }
+  ]
 }

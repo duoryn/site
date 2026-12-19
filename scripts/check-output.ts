@@ -1,10 +1,11 @@
-import { readFileSync, existsSync } from 'node:fs'
+import { readFileSync, existsSync, readdirSync } from 'node:fs'
 import { homedir } from 'node:os'
 import assert from 'node:assert/strict'
 import { site, routes } from '../src/lib/site'
 import { digest, archive, hash, samples, guides } from './release'
+import { localRunner, outputDir } from './target'
 
-const root = 'dist/static'
+const root = outputDir(localRunner) + '/static'
 const page = (path: string) => (path === '/' ? '/index.html' : path + '.html')
 const read = (path: string) => readFileSync(root + path, 'utf8')
 const urlPath = (path: string) => (path === '/404' || routes.some((r) => r === path) ? page(path) : path)
@@ -17,15 +18,85 @@ function internal(href: string, from: string) {
     assert.ok(read(path).includes(`id="${u.hash.slice(1)}"`), `Missing anchor ${href} linked from ${from}`)
 }
 assert.equal(site, 'https://www.duoryn.com')
+for (const entry of readdirSync(root, { recursive: true, withFileTypes: true })) {
+  const file = entry.parentPath + '/' + entry.name
+  assert(!entry.isSymbolicLink(), 'Unexpected symlink in static output at ' + file)
+  assert(
+    !/^(?:_worker\.js|functions|server|\.runtime|api|wrangler\.(?:toml|jsonc?))$/.test(entry.name),
+    'Server file in static output at ' + file,
+  )
+  if (!localRunner && entry.name.endsWith('.js')) {
+    assert(!readFileSync(file, 'utf8').includes('/api/run'), 'Local runner in public bundle at ' + file)
+  }
+}
+assert(!existsSync('functions'), 'Keep Pages Functions out of the static site')
+const pageTitles = new Set<string>()
+const descriptions = new Set<string>()
+const previews = new Set<string>()
+const sitemap = Array.from(read('/sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g), (m) => m[1])
+assert.deepEqual(
+  sitemap,
+  routes.map((route) => site + route),
+)
+function verifyMetadata(html: string, route: string) {
+  const url = site + route
+  const head = html.split('</head>')[0]!
+  const tags = new Map<string, string>()
+  for (const [, name, value] of head.matchAll(/<meta (?:name|property)="([^"]+)" content="([^"]*)"/g)) {
+    assert(!tags.has(name!), `Repeated ${name} at ${route}`)
+    tags.set(name!, value!)
+  }
+  const title = head.match(/<title>([^<]+)<\/title>/)?.[1]
+  const description = tags.get('description')
+  assert(title && !pageTitles.has(title), 'Missing or repeated title at ' + route)
+  assert(description && !descriptions.has(description), 'Missing or repeated description at ' + route)
+  pageTitles.add(title)
+  descriptions.add(description)
+  assert.equal(tags.get('robots'), 'max-image-preview:large')
+  assert.equal(tags.get('og:url'), url)
+  for (const prefix of ['og', 'twitter']) {
+    assert.equal(tags.get(prefix + ':title'), title)
+    assert.equal(tags.get(prefix + ':description'), description)
+    assert(tags.get(prefix + ':image:alt'))
+  }
+  assert.equal(tags.get('twitter:card'), 'summary_large_image')
+  assert.equal(tags.get('og:image:type'), 'image/png')
+  const image = tags.get('og:image')
+  assert(image && image.startsWith(site + '/og/'))
+  assert.equal(tags.get('twitter:image'), image)
+  const png = readFileSync(root + new URL(image).pathname)
+  assert.equal(png.readUInt32BE(0), 0x89504e47)
+  assert.equal(png.readUInt32BE(16), 1200)
+  assert.equal(png.readUInt32BE(20), 630)
+  assert.equal(tags.get('og:image:width'), '1200')
+  assert.equal(tags.get('og:image:height'), '630')
+  assert(!previews.has(hash(png)), 'Repeated preview artwork at ' + route)
+  previews.add(hash(png))
+  const schemas = Array.from(html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g), (m) =>
+    JSON.parse(m[1]!),
+  )
+  const website = schemas.find((s) => s['@type'] === 'WebSite')
+  const pageInfo = schemas.find((s) => s['@type'] === 'WebPage' || s['@type'] === 'CollectionPage')
+  assert.equal(website?.url, site + '/')
+  assert.equal(website.about['@type'], 'ComputerLanguage')
+  internal(website.publisher.logo, route)
+  assert.equal(pageInfo?.url, url)
+  assert.equal(pageInfo.isPartOf['@id'], website['@id'])
+  assert.equal(pageInfo.primaryImageOfPage.url, image)
+}
 for (const path of [...routes, '/404']) {
   const html = read(page(path))
+  assert(html.startsWith('<!doctype html><html lang="en">'))
+  assert(html.includes('<main id="main"'))
   assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1, `Missing or repeated heading at ${path}`)
   assert(!html.includes(homedir() + '/') && !html.includes(process.cwd() + '/'))
   assert(!html.includes('undefined</'))
   assert(!/https?:\/\/duoryn\.com\b/.test(html), 'Unexpected apex URL at ' + path)
   if (path !== '/404') {
     assert(html.includes(`rel="canonical" href="${site}${path}"`), `No canonical URL at ${path}`)
-    assert(read('/sitemap.xml').includes(`<loc>${site}${path}</loc>`))
+    verifyMetadata(html, path)
+  } else {
+    assert(html.includes('name="robots" content="noindex"'))
   }
   for (const [, target] of html.matchAll(/(?:src|href)="([^"]+)"/g)) internal(target!, path)
 }
@@ -34,6 +105,23 @@ for (const f of ['/llms.txt', '/llms-full.txt', ...guides.map((k) => '/docs/' + 
   for (const [, url] of read(f).matchAll(/\]\((https:\/\/[^)]+)\)/g)) internal(url!, f)
 }
 const meta = JSON.parse(read('/duoryn.json'))
+const { bufferBenchmark: comparison, readCases } = JSON.parse(read('/data/examples.json'))
+assert.deepEqual(
+  readCases.map((item: { liveBytes: number }) => item.liveBytes),
+  [0, 1, 2, 67108864],
+)
+for (const item of readCases) assert(read('/index.html').includes(item.expression))
+const buffer = JSON.parse(read('/data/results.json')).buffer
+assert.equal(comparison.input, 64 * 1024 * 1024)
+assert.equal(comparison.input, buffer.input)
+assert.equal(comparison.output, buffer.output)
+assert.equal(comparison.stats.copied_bytes, 16)
+assert.equal(comparison.stats.live_bytes, 0)
+for (const path of ['/', '/benchmarks']) {
+  const html = read(page(path))
+  assert.equal(html.split('class="buffer-row"').length - 1, 5)
+  assert(html.includes(buffer.output.toLocaleString('en-US')))
+}
 assert.equal(meta.download.sha256, digest)
 assert.equal(meta.download.url, site + '/downloads/' + archive)
 assert.equal(meta.languageModelContext, site + '/llms-full.txt')
@@ -46,16 +134,17 @@ for (const link of [
   assert.equal(new URL(link).origin, site)
   internal(link, '/duoryn.json')
 }
-assert(readFileSync(root + '/generated/social.png').equals(readFileSync('scripts/social.png')))
 assert.equal(hash(readFileSync(root + '/downloads/' + archive)), digest)
 assert.equal(read('/downloads/' + archive + '.sha256').trim(), digest + '  ' + archive)
 for (const name of samples) assert(read('/llms-full.txt').includes(read('/examples/' + name + '.duo')))
 assert(!existsSync(root + '/.runtime') && !existsSync(root + '/api/run'))
 const playground = read('/playground.html')
-if (process.env.CF_PAGES === '1') {
+if (!localRunner) {
   assert(playground.includes('Save main.duo') && playground.includes('Run locally'))
   assert(!playground.includes('data-action="run"') && !playground.includes('id="stdin"'))
 } else {
   assert(playground.includes('data-action="run"') && playground.includes('id="stdin"'))
 }
-console.log(`Verified ${routes.length} routes, 404, links, AI context and release digest.`)
+console.log(
+  `Verified ${routes.length} static pages, ${previews.size} preview cards, metadata, 404, links, AI context and release digest.`,
+)

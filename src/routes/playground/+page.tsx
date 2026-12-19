@@ -24,7 +24,7 @@ export const head = metadata(
     ? 'Duoryn Playground — Edit and download code'
     : 'Duoryn Playground — Write and run code',
   release.staticOnly
-    ? 'Edit Duoryn examples in your browser, save a draft and download your program to run locally on Linux.'
+    ? 'Edit Duoryn examples in your browser, save a draft and download your program to run locally.'
     : 'Try the Duoryn compiler in a local playground with code editing, standard input, diagnostics, and console output.',
 )
 
@@ -33,7 +33,9 @@ export default function Playground() {
     <div class="wrap play-area">
       <div class="play-title">
         <h1>Playground</h1>
-        <span>Duoryn {release.version} · Linux x86-64</span>
+        <span>
+          Duoryn {release.version} · <a href="/get-started#os-support">OS support</a>
+        </span>
       </div>
       <div class="workspace">
         <div class="toolbar">
@@ -113,7 +115,14 @@ export default function Playground() {
               </div>
             </div>
             <div id="editor">
-              <textarea aria-label="Duoryn source" id="plain" spellcheck="false">
+              <textarea
+                aria-label="Duoryn source"
+                id="plain"
+                spellcheck="false"
+                autocapitalize="off"
+                autocorrect="off"
+                autocomplete="off"
+              >
                 {sources.hello}
               </textarea>
             </div>
@@ -128,12 +137,15 @@ export default function Playground() {
               <div class="local-help">
                 <p>
                   Your code stays in your browser. Save <code>main.duo</code> in the folder where you unpacked
-                  the <a href="/get-started#download">Linux compiler</a>.
+                  the <a href="/get-started#download">Duoryn compiler</a>.
                 </p>
                 <p>Open a terminal in that folder to check and run your program.</p>
-                <Command command={'./duoryn check main.duo\n./duoryn run main.duo'} />
+                <Command
+                  label="Check and run main.duo"
+                  command={'./duoryn check main.duo\n./duoryn run main.duo'}
+                />
                 <p>Inspect which memory the compiler can release.</p>
-                <Command command="./duoryn explain main.duo --memory" />
+                <Command label="Explain memory use" command="./duoryn explain main.duo --memory" />
                 <p>
                   For an integrated console,{' '}
                   <a href="https://github.com/duoryn/site#start-locally">run the playground locally</a>.
@@ -196,8 +208,8 @@ export default function Playground() {
       {!release.staticOnly && (
         <div class="play-notes">
           <p>
-            The local runner compiles and runs each program in separate Linux sandboxes. Enter input before
-            running. Programs have no access to host files, the network or child processes.
+            The local runner compiles and runs each program in separate sandboxes. Enter input before running.
+            Programs have no access to host files, the network or child processes.
           </p>
           <p>32 KiB source · 8 KiB input · 64 KiB output · 256 MiB address space · 3 CPU seconds per phase</p>
         </div>

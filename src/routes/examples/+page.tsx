@@ -7,7 +7,7 @@ import records from '../../../release/examples.json'
 const names: Sample[] = ['hello', 'future', 'shop', 'ai', 'blocks', 'retention', 'results']
 export const head = metadata(
   '/examples',
-  'Duoryn examples',
+  'Duoryn code examples — Memory, records and AI inference',
   'Read, edit and download seven tested Duoryn programs, including memory management, data records and AI inference.',
 )
 export default function Examples() {
@@ -45,7 +45,7 @@ export default function Examples() {
                 </span>
                 <Copy value={sources[k]} />
               </div>
-              <Code code={sources[k]} />
+              <Code code={sources[k]} label={titles[k]} />
             </div>
           </section>
         )}

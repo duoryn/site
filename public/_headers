@@ -1,0 +1,6 @@
+/examples/*.duo
+  Content-Type: text/plain; charset=utf-8
+/source/*.duo
+  Content-Type: text/plain; charset=utf-8
+/downloads/*.sha256
+  Content-Type: text/plain; charset=utf-8

@@ -3,6 +3,7 @@ import { buildThemeCss, defineTheme } from '@prismora/elements/theme'
 import { Marked } from 'marked'
 import { unpack, version, target, samples, guides, archive, digest, prepareRuntime } from './release'
 import { draw } from './art'
+import { localRunner } from './target'
 import { routes, site, topicNames, titles } from '../src/lib/site'
 import { escapeText, codeHtml } from '../src/lib/code'
 import records from '../release/examples.json'
@@ -11,7 +12,7 @@ import measurements from '../release/evolution.json'
 const files = await unpack()
 if (records.version !== version || measurements.measurements['0.4'].after_scan.live_bytes !== 2)
   throw Error('Refresh release data first.')
-prepareRuntime(files)
+if (localRunner) prepareRuntime(files)
 for (const dir of [
   'src/generated',
   'public/generated',
@@ -44,16 +45,27 @@ json('src/generated/release.json', {
   archive,
   digest,
   size: files.get('duoryn')!.length,
-  staticOnly: process.env.CF_PAGES === '1',
+  staticOnly: !localRunner,
 })
 const index = `# Duoryn ${version}
 
-> Experimental self-hosted programming language for Linux x86-64. Use trusted sources locally.
+> Experimental, self-hosted, general-purpose programming language. Use trusted sources locally.
+
+## OS support
+
+The current native build supports Linux x86-64 with 4 KiB pages. See [OS support](${site}/get-started#os-support) for availability.
 
 ## Guides
 ${guides.map((k) => `- [${topicNames[k]}](${site}/docs/${k}.md)`).join('\n')}
 - [Machine-readable release](${site}/duoryn.json)
 - [Verified outputs and memory decisions](${site}/data/examples.json)
+
+## Memory after a scan
+
+The [interactive example](${site}/#reads) measures live payload after a full scan of a 64 MiB buffer. The logical length stays unchanged. These numbers exclude metadata and process overhead.
+${records.readCases.map((item) => `- ${item.expression} retains ${item.liveBytes} payload bytes`).join('\n')}
+
+The [cross-language benchmark](${site}/benchmarks#comparison) uses a separate program that saves a 16-byte prefix. See [individual measurements](${site}/data/results.json) for both workloads.
 
 ## Examples
 ${samples.map((k) => `- [${titles[k]}](${site}/examples/${k}.duo)`).join('\n')}
@@ -64,11 +76,13 @@ Save a single file as main.duo. Use ./duoryn check main.duo --json to validate i
 Use ./duoryn lint main.duo --json for unused locals and ./duoryn lsp for live diagnostics.
 Use ./duoryn explain main.duo --memory --json to inspect future reads.
 Use ./duoryn run main.duo only for trusted programs. The simulate command executes code and reports metrics on stderr.
-The public editor supports downloading a program. A local playground installation runs the native compiler in a Linux sandbox.
+The public editor supports downloading a program. A local playground installation runs the native compiler in a sandbox.
 `
 const docs: Record<string, string> = {}
 let full = index
 for (const key of guides) {
+  let example = 0
+  let table = 0
   const md = new TextDecoder()
     .decode(files.get(`docs/${key}.md`)!)
     .replaceAll('](../examples/', '](/examples/')
@@ -91,12 +105,16 @@ for (const key of guides) {
         return `<h${depth + 1} id="${id}"><a href="#${id}">${this.parser.parseInline(tokens)}</a></h${depth + 1}>`
       },
       code({ lang, text }) {
-        return `<pre tabindex="0"><code>${lang === 'duoryn' ? codeHtml(text) : escapeText(text)}</code></pre>`
+        return `<pre tabindex="0" role="region" aria-label="${topicNames[key]} example ${++example}"><code>${lang === 'duoryn' ? codeHtml(text) : escapeText(text)}</code></pre>`
       },
     },
   })
   docs[key] = (parser.parse(md.replace(/\]\(\/docs\/(\w+)\.md\)/g, '](#$1)'), { async: false }) as string)
-    .replaceAll('<table>', '<div class="table-wrap" tabindex="0"><table class="pm-table">')
+    .replaceAll(
+      '<table>',
+      () =>
+        `<div class="table-wrap" tabindex="0" role="region" aria-label="${topicNames[key]} reference table ${++table}"><table class="pm-table">`,
+    )
     .replaceAll('</table>', '</table></div>')
 }
 json('src/generated/docs.json', docs)
@@ -116,6 +134,10 @@ json('public/duoryn.json', {
   version,
   status: 'experimental',
   target,
+  osSupport: {
+    url: site + '/get-started#os-support',
+    native: [{ os: 'Linux', architecture: 'x86_64', pageBytes: 4096, status: 'experimental' }],
+  },
   extension: '.duo',
   download: { url: site + '/downloads/' + archive, sha256: digest },
   docs: guides.map((k) => site + '/docs/' + k + '.md'),

@@ -56,6 +56,8 @@ export function editor(parent: HTMLElement, initial: string, save: (code: string
         EditorView.contentAttributes.of({
           'aria-label': 'Duoryn source',
           spellcheck: 'false',
+          autocapitalize: 'off',
+          autocorrect: 'off',
           'aria-multiline': 'true',
         }),
         lineNumbers(),

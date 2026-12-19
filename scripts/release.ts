@@ -6,7 +6,7 @@ export const version = '0.4.0'
 export const target = 'linux-x86_64'
 export const stem = `duoryn-${version}-${target}`
 export const archive = stem + '.tar.gz'
-export const digest = '1686fe88a450a2e47371b5f7fa6b5d003b65aa31db369e7d256dfa0a51ffbfd2'
+export const digest = '7660babb9ccc8d8bc04e9364cbd8ef6005187cf2de8200472166a51ccbae102c'
 export const compilerHash = 'eb75e477e50451d7d45901392aada39d9d15740baf49abb4171c4a033cb6280b'
 export const hash = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex')
 export const samples = ['future', 'hello', 'shop', 'ai', 'blocks', 'retention', 'results'] as const

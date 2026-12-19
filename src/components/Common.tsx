@@ -53,17 +53,17 @@ export function Link(p: { href: string; text: string; diagonal?: boolean }) {
 export function Copy(p: { value: string; label?: string }) {
   return <pm-copy-button variant="ghost" label={p.label ?? 'Copy code'} value={p.value} />
 }
-export function Code(p: { code: string; from?: number }) {
+export function Code(p: { code: string; label: string; from?: number }) {
   return (
-    <pre class="source" tabindex="0">
+    <pre class="source" tabindex="0" role="region" aria-label={p.label + ' source'}>
       <code innerHTML={codeHtml(p.code, p.from)} />
     </pre>
   )
 }
-export function Command(p: { command: string }) {
+export function Command(p: { command: string; label: string }) {
   return (
     <div class="command">
-      <pre tabindex="0">
+      <pre tabindex="0" role="region" aria-label={p.label}>
         <code>{p.command}</code>
       </pre>
       <Copy value={p.command} label="Copy command" />

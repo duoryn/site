@@ -387,7 +387,7 @@
   font: 0.87rem var(--mono);
   text-align: right;
 }
-.barrow:nth-child(2) {
+.barrow[data-primary="true"] {
   color: var(--accent);
 }
 .bar,
@@ -402,7 +402,7 @@
   background: var(--blue);
   transform-origin: left;
 }
-.barrow:nth-child(2) .bar {
+.barrow[data-primary="true"] .bar {
   background: var(--accent);
 }
 .pipeline {
@@ -488,7 +488,10 @@
   .bytes i {
     transition: background 0.36s ease-out;
   }
-  @supports (animation-timeline: view()) {
+  .bar {
+    transition: scale 0.42s ease;
+  }
+  @supports (animation-timeline: view()) and (animation-range: entry) {
     .bar {
       animation: grow linear both;
       animation-timeline: view();
@@ -624,6 +627,9 @@
   .sample {
     grid-template-columns: 1fr;
   }
+  .editor .source {
+    max-height: none;
+  }
   .trace {
     border: 0;
     border-top: 1px solid var(--line);
@@ -639,6 +645,7 @@
   .open-link {
     font-size: 0;
     gap: 0;
+    margin-right: -10px;
   }
   .open-link svg {
     width: 22px;
@@ -730,7 +737,7 @@
     padding: 18px;
   }
   .barrow {
-    grid-template-columns: 5rem 1fr 5.2rem;
+    grid-template-columns: 5rem minmax(0, 1fr) 5.6rem;
     gap: 8px;
   }
   .barrow b,
@@ -768,10 +775,22 @@
     padding: 0 9px;
   }
   .tabs {
-    gap: 9px;
+    gap: 6px;
   }
   .tabs button {
     font-size: 0.75rem;
+  }
+}
+@media (max-width: 359px) {
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0 8px;
+  }
+  .tabs button {
+    justify-content: center;
+    padding-block: 10px;
+    font-size: 0.85rem;
   }
 }
 /* The starting point has no previous measurement. */

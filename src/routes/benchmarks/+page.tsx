@@ -1,6 +1,8 @@
 import { For } from 'fyrqo'
 import { Intro, Link } from '../../components/Common'
 import { Chart, languages } from '../../components/Bench'
+import { Comparison } from '../../components/Comparison'
+import { Motion } from '../../components/Motion'
 import { metadata } from '../../lib/site'
 import results from '../../../release/results.json'
 import history from '../../../release/evolution.json'
@@ -17,8 +19,8 @@ const tasks = ['buffer', 'arithmetic'] as const
 const format = (n: number) => n.toLocaleString('en-US')
 export const head = metadata(
   '/benchmarks',
-  'Duoryn benchmarks',
-  'Inspect raw measurements comparing Duoryn, C, C++, Rust and Zig on Linux, with timing ranges, memory and build sizes.',
+  'Duoryn benchmarks — C, C++, Rust and Zig',
+  'Compare Duoryn, C, C++, Rust and Zig on two workloads. Inspect timing ranges, peak memory, binary sizes and raw measurement data.',
 )
 export default function Benchmarks() {
   return (
@@ -26,12 +28,14 @@ export default function Benchmarks() {
       <Intro
         kicker="Benchmarks"
         title="Measured on real programs."
-        intro={`Two workloads, ${languages.length} languages and ${results.trials} timed runs per program. We measured these programs on a shared Linux machine on 18 December 2026. Results vary with workload and hardware.`}
+        intro={`Two workloads, ${languages.length} languages and ${results.trials} timed runs per program. We measured these programs on a shared machine on 18 December 2026. Results vary with workload and hardware.`}
       />
       <div class="cards">
         <Chart task="buffer" />
         <Chart task="arithmetic" />
       </div>
+      <Comparison />
+      <Motion client:load />
       <div class="guide bench">
         <h2>Cross-language measurements</h2>
         <p>
@@ -40,9 +44,9 @@ export default function Benchmarks() {
         </p>
         <For each={tasks}>
           {(task) => (
-            <div class="table-wrap" tabindex="0">
+            <div class="table-wrap" tabindex="0" role="region" aria-labelledby={'caption-' + task}>
               <table class="pm-table">
-                <caption>{task === 'buffer' ? 'Buffer' : 'Arithmetic'}</caption>
+                <caption id={'caption-' + task}>{task === 'buffer' ? 'Buffer' : 'Arithmetic'}</caption>
                 <thead>
                   <tr>
                     <th>Language</th>
@@ -99,9 +103,9 @@ export default function Benchmarks() {
           measures retained data. Resident set size (RSS) also counts code, allocator storage and other
           resident pages.
         </p>
-        <div class="table-wrap" tabindex="0">
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="caption-phases">
           <table class="pm-table">
-            <caption>Duoryn 0.2 and 0.4</caption>
+            <caption id="caption-phases">Duoryn 0.2 and 0.4</caption>
             <thead>
               <tr>
                 <th>Phase</th>

@@ -74,7 +74,7 @@ export function Showcase() {
             )}
           </For>
         </div>
-        <a class="open-link" id="edit-link" href="/playground?example=future">
+        <a class="open-link" id="edit-link" href="/playground?example=future" aria-label="Open in playground">
           Open in playground <Icon i={arrowUpRight} />
         </a>
       </div>
@@ -98,7 +98,7 @@ export function Showcase() {
                   </span>
                   <Copy value={code} label="Copy full example" />
                 </div>
-                <Code code={snippet} from={key === 'future' ? 8 : 1} />
+                <Code code={snippet} label={titles[key]} from={key === 'future' ? 8 : 1} />
               </div>
               {key === 'future' ? (
                 <div class="trace">

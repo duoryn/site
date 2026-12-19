@@ -1,7 +1,6 @@
 import type { PmSelect } from '@prismora/elements/select'
 import { onMount } from 'fyrqo'
 import sources from '../generated/source.json'
-import release from '../generated/release.json'
 import type { Result, Mode } from '../../server/runner'
 
 const examples: Record<string, string> = {
@@ -55,7 +54,7 @@ export function PlayControls() {
       else plain.value = source
       if (reset) save(source)
       el('saved').textContent = !reset && saved !== undefined ? 'Draft restored' : 'Local session'
-      if (release.staticOnly || !stdin) return
+      if (!stdin) return
       stdin.value = key === 'input' ? 'Ada' : ''
       clear()
       el('status').textContent = 'Run the program to see its output here.'
@@ -71,7 +70,7 @@ export function PlayControls() {
       el('stop').hidden = !value
     }
     async function run(mode: Mode = 'run') {
-      if (release.staticOnly) {
+      if (import.meta.env.FYRQO_PUBLIC_LOCAL_RUNNER !== '1') {
         el('download-source').click()
         return
       }
@@ -152,11 +151,11 @@ export function PlayControls() {
     for (const btn of actionButtons)
       btn.addEventListener('click', () => void run(btn.dataset.action as Mode), { signal })
     const click = (id: string, fn: () => void) => el(id).addEventListener('click', fn, { signal })
-    if (!release.staticOnly) click('stop', () => controller?.abort())
+    if (stdin) click('stop', () => controller?.abort())
     click('reset', () => {
       if (source === examples[key] || confirm('Restore the example and discard your edits?')) load(true)
     })
-    if (!release.staticOnly) click('clear-output', clear)
+    if (stdin) click('clear-output', clear)
     click('download-source', () => {
       const a = document.createElement('a')
       a.href = URL.createObjectURL(new Blob([source], { type: 'text/plain' }))
@@ -173,7 +172,7 @@ export function PlayControls() {
       }
     }
     click('copy-source', () => void copy(source))
-    if (!release.staticOnly)
+    if (stdin)
       click(
         'copy-output',
         () => void copy((el('stdout').textContent ?? '') + (el('stderr').textContent ?? '')),

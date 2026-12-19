@@ -2,13 +2,16 @@ import { arrowRight, chevronRight, cpu, fileCode, layers, terminal, bot, arrowUp
 import { Start, Try, Link, Icon } from '../components/Common'
 import { Illustration, Showcase, Walkthrough } from '../components/Memory'
 import { Chart, trials } from '../components/Bench'
+import { Comparison } from '../components/Comparison'
+import { Motion } from '../components/Motion'
+import { Features, Reads } from '../components/Features'
 import { metadata } from '../lib/site'
 import release from '../generated/release.json'
 
 export const head = metadata(
   '/',
-  'Duoryn — A self-hosted programming language',
-  'Build native Linux applications in Duoryn. Explore how future reads guide memory reclamation, try live code, and inspect measured performance.',
+  'Duoryn — A general-purpose programming language',
+  'Duoryn compiles to native code and frees memory based on what your program reads next. Explore the language, edit examples and compare benchmarks.',
 )
 export default function Home() {
   return (
@@ -45,15 +48,12 @@ export default function Home() {
         <section class="feature two">
           <div>
             <p class="eyebrow">Memory management</p>
-            <h2>
-              One scan.
-              <br />
-              Two bytes left.
-            </h2>
+            <h2>What stays after a scan?</h2>
             <p>
-              The packet keeps its original length and indexes. After the checksum, Duoryn can prove the
-              program will only read the first and last bytes. It releases the rest of the payload.
+              Each program scans the same 64 MiB packet. Only the next read changes. See how much payload
+              Duoryn kept in each <a href="/data/examples.json">measured run</a>.
             </p>
+            <Reads />
             <Link href="/docs#memory" text="Read the memory guide" />
           </div>
           <div class="principles">
@@ -86,26 +86,28 @@ export default function Home() {
             </article>
           </div>
         </section>
+        <Comparison />
         <section class="feature two performance">
           <div>
             <p class="eyebrow">Performance</p>
             <h2>See the numbers.</h2>
             <p>
-              Each bar shows the median of {trials} runs on the same Linux CPU core. Each program fills a 64
-              MiB buffer, reads one byte per page and keeps a 16-byte prefix.
+              Compare the median of {trials} runs on the same CPU core, peak resident memory, build time and
+              executable size. The chart uses the 16-byte prefix benchmark.
             </p>
             <Link href="/benchmarks" text="Compare all measurements" />
           </div>
           <Chart task="buffer" />
         </section>
+        <Features />
         <section class="feature native">
           <p class="eyebrow">Self-hosted toolchain</p>
           <h2>Built in Duoryn.</h2>
           <p>
             The compiler, code generator, standard library and runtime are written in Duoryn. Native
-            applications include the runtime functions they use and call Linux directly.
+            applications include the runtime functions they use and call the operating system directly.
           </p>
-          <div class="pipeline">
+          <div class="pipeline" data-scene="compiler">
             <span>
               <Icon i={fileCode} />
               Source <small>.duo</small>
@@ -118,11 +120,12 @@ export default function Home() {
             <Icon i={arrowRight} />
             <span>
               <Icon i={cpu} />
-              Native program <small>Linux x86-64</small>
+              Native program <small>Machine code</small>
             </span>
           </div>
           <Link href="/docs#architecture" text="Explore the compiler" />
         </section>
+        <Motion client:load />
         <section class="finish two">
           <div>
             <h2>Write your first program.</h2>

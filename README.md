@@ -1,20 +1,26 @@
 # [Duoryn website](https://www.duoryn.com/)
 
-The website and local playground for the [Duoryn programming language](https://github.com/duoryn/duoryn). [Fyrqo 0.17.5](https://github.com/fyrqo/fyrqo) prerenders the site. [Prismora 0.12.8](https://github.com/axxra/prismora) supplies the theme, the `pm-select` example picker with a mobile sheet, controls, icons and locally hosted fonts. The playground loads CodeMirror only on its own page. The pinned archive supplies Duoryn's native compiler and runtime.
+The website and playground for the [Duoryn programming language](https://github.com/duoryn/duoryn). [Fyrqo 0.18.0](https://github.com/fyrqo/fyrqo/releases/tag/fyrqo%400.18.0) prerenders every page with its static adapter. [Prismora 0.12.9](https://github.com/axxra/prismora/releases/tag/v0.12.9) supplies the theme, the `pm-select` example picker with a mobile sheet, controls, icons and locally hosted fonts. The playground loads CodeMirror only on its own page.
 
 ## Start locally
 
-Use Linux x86-64 and Bun 1.4 or later. The local execution service depends on Bubblewrap at `/usr/bin/bwrap`, util-linux `prlimit` at `/usr/bin/prlimit`, and support for unprivileged user namespaces and seccomp. The static build uses the checked-in social card. To regenerate that image, install Ubuntu's `fonts-dejavu-core` package and run `bun scripts/art.ts`.
+Use Bun 1.4 or later. From a clean checkout, build and preview exactly the files that will be published.
 
 ```sh
 git clone https://github.com/duoryn/site.git
 cd site
 bun install --frozen-lockfile --ignore-scripts
 bun run build
-bun run preview
+bun run preview:static
 ```
 
-Open [the local homepage](http://127.0.0.1:4080/) or [the playground](http://127.0.0.1:4080/playground). Set `PORT` to change the local port. Restart preview after rebuilding. Use `bun run dev` for the Fyrqo development server with live changes and the same local runner. Add `--offline` to the install command to require a populated Bun cache. The site build reads local files only.
+Open the URL printed by Fyrqo. The static editor saves drafts in the browser and downloads `main.duo`. The site build uses locked packages and local release files. It needs no system fonts, native execution service or sibling checkout.
+
+### Local console and OS support
+
+Run `bun run preview` to build the separate local playground under `.runtime/site/static` and start [the local console](http://127.0.0.1:4080/playground). Set `PORT` to change the port. Use `bun run dev` for live changes. Both commands leave `dist/static` untouched.
+
+The [current native build](https://github.com/duoryn/duoryn#os-support) supports Linux x86-64 with 4 KiB pages. The local execution service also needs Bubblewrap at `/usr/bin/bwrap`, util-linux `prlimit` at `/usr/bin/prlimit`, and support for unprivileged user namespaces and seccomp.
 
 ## Cloudflare Pages
 
@@ -31,31 +37,43 @@ Connect [duoryn/site](https://github.com/duoryn/site) to Pages using Git integra
 | `SKIP_DEPENDENCY_INSTALL` | `1` |
 | Production custom domain | `www.duoryn.com` |
 
-The build command installs the locked dependencies explicitly. Cloudflare sets `CF_PAGES=1`. Reproduce the Pages export locally with `CF_PAGES=1 bun run build` after installation. The export includes the site, downloads, metadata, headers and a custom 404 page. The browser editor saves drafts and downloads `main.duo`. Compile and run the file on Linux or use the local playground for an integrated console. The Pages build keeps the execution service and its working files out of the static directory.
+The command installs locked dependencies explicitly. Publish only `dist/static`. The same `bun run build` works on a local machine and on Pages. It generates static HTML, assets, downloads, headers and a custom 404 page. The public bundle excludes the local execution endpoint. No Cloudflare adapter, Worker or Pages Function is required.
 
 See the Cloudflare guides for [build settings](https://developers.cloudflare.com/pages/configuration/build-configuration/), [build variables](https://developers.cloudflare.com/pages/configuration/build-image/) and [custom domains](https://developers.cloudflare.com/pages/configuration/custom-domains/).
+
+## Search and link previews
+
+Each route has a unique title, description, canonical URL, JSON-LD, Open Graph and X card metadata. Fyrqo uses [the card template](src/og.tsx), [Duoryn illustrations](scripts/art.ts) and a local Space Grotesk font to generate seven 1200 × 630 PNGs under `dist/static/og/`. The homepage card is `/og/index.png`. The build checks the image bytes and dimensions, sitemap, robots directives and links. The 404 page is excluded from the sitemap and marked `noindex`.
 
 ## Explore locally
 
 | Route | Contents |
 | --- | --- |
-| `/` | Illustrated memory walkthrough with a replay control, interactive code and measured performance |
-| `/get-started` | Pinned Linux download, digest, setup commands and first project |
+| `/` | Interactive memory walkthrough, five-language comparison, feature diagrams and example code |
+| `/get-started` | OS support, download, digest, setup commands and first project |
 | `/docs` | Language, memory and compiler guides |
 | `/examples` | Seven verified programs with source, downloads and output |
-| `/playground` | Editor with saved drafts, console, standard input, compiler diagnostics and memory explanations |
-| `/benchmarks` | Medians, ranges, build times, RSS and methodology |
+| `/playground` | Editor, saved drafts and source downloads. The local console adds input, diagnostics and memory explanations |
+| `/benchmarks` | Interactive charts, the five programs’ buffer operations, raw measurements and methodology |
 | `/ai` | Assistant prompt, versioned context, metadata and compiler output |
 
-Open `/playground?example=future` to start with the memory example. Edit the program, enter any lines of standard input before running and press **Ctrl+Enter** or **⌘+Enter**. Select **Check** to validate a program or **Explain** to inspect its memory decisions. **Reset** restores the selected example. Each example has a separate draft in browser storage. Console output arrives on completion. Only Run, Check and Explain send source to the loopback service. There is no shell.
+Open `/playground?example=future` to start with the memory example. **Reset** restores the selected example. Each example has a separate draft in browser storage. **Ctrl+Enter** or **⌘+Enter** downloads the program on the static site. In the local console the shortcut runs the program with the supplied standard input. Select **Check** to validate a program or **Explain** to inspect its memory decisions. Only Run, Check and Explain send source to the loopback service.
 
-## How execution works
+## Reading the illustrations
+
+The homepage checksum example keeps just the two bytes that the program reads later. The [next read controls](https://www.duoryn.com/#reads) compare this with a length check, a single fixed read and a variable index. The four programs and their measured outputs live in [examples.json](release/examples.json).
+
+The separate [buffer comparison](https://www.duoryn.com/benchmarks#comparison) follows the same task in Duoryn, C, C++, Rust and Zig. All five programs explicitly save a 16-byte prefix before looping over a 64 MiB buffer. Choose Fill, Copy, Read or Release to inspect each operation. Animation timing and block sizes are illustrative. The charts use the measurements in [results.json](release/results.json). Switch between runtime, peak resident memory, build time and executable size.
+
+The diagrams for snapshots, return contracts, lists and results, and AI inference link to the corresponding editable programs. Reduced motion keeps the step controls and disables autoplay.
+
+## How local execution works
 
 The site starts a local, same-origin `POST /api/run` endpoint. The body contains `source` and `input` strings and a `mode` of `run`, `check` or `explain`. Its response contains `stdout`, `stderr`, `exitCode`, `reason` and elapsed milliseconds (`elapsed`). HTTP errors return an `error` string. The compiler reads a temporary main.duo. Run compiles to an ELF in a private output directory. A second sandbox receives just that program. Check and Explain run only the isolated compiler. The server removes the per-request directory when finished.
 
 Each phase has its own namespaces, seccomp allowlist, file descriptor limit, 256 MiB address space, three CPU seconds and four seconds of wall time. Requests accept up to 32 KiB of source and 8 KiB of standard input. The runner captures up to 64 KiB of output and allows two simultaneous requests. File and network applications and process-based parallelism require a separate installation. The runner fails closed if the local sandbox cannot start.
 
-The preview server binds to loopback. Keep this service local. Public execution requires a separate deployment and security review. Static hosting alone delivers the prerendered pages and downloadable files. A static-only playground reports when the local execution service is unavailable.
+The preview server binds to loopback. Keep this service local. Public execution would require a browser target for the compiler and runtime or a separately reviewed execution service.
 
 ## Verify
 
@@ -64,7 +82,7 @@ bun run check:format
 bun run verify
 ```
 
-Verification covers type checking, production build, links, checksums, the native examples, isolation limits, three compiler rebuilds, 100,000 randomized cases, installation and rollback from the served tarball, browser interactions, mobile layouts and axe accessibility checks. Browser checks use installed Google Chrome (`CHROME_PATH` overrides the default), Firefox and WebKit from Playwright. Browser screenshots go to the ignored `reports/` directory.
+Verification covers type checking, both builds, prerendered content with JavaScript disabled, metadata, links, checksums, the native examples, isolation limits, three compiler rebuilds, 100,000 randomized cases, installation and rollback from the served tarball, browser interactions, mobile layouts and axe accessibility checks. Browser checks use installed Google Chrome (`CHROME_PATH` overrides the default), Firefox and WebKit from Playwright. Browser screenshots go to the ignored `reports/` directory.
 
 For the optional local mobile Lighthouse audit, install the isolated audit tools first. These tools use their own Node executable.
 
@@ -77,6 +95,6 @@ Scores below 95 fail the audit. View `reports/lighthouse.html` for details. Loca
 
 ## Refresh content
 
-Normal builds use the checked-in snapshot under `release/`. No sibling checkout is required. To refresh it from the local language and measurement workspaces, run `bun run sync:release`. Optional arguments give the Duoryn root and the directory containing the three benchmark JSON files. The command checks pinned digests and executes the trusted release examples in a temporary directory. Comparison implementations stay in their own workspace.
+Normal builds use the checked-in snapshot under `release/`. No sibling checkout is required. To refresh it from the local language and measurement workspaces, run `bun run sync:release`. Optional arguments give the Duoryn root and the benchmark directory containing the three benchmark JSON files and `buffer/main.duo`. The command checks pinned digests, executes the trusted release examples and checks the Duoryn buffer trace in a temporary directory. Comparison implementations stay in their own workspace.
 
 For a new release, review the compiler and archive hashes in `scripts/release.ts`, the expected memory decisions, platform, example selection and benchmark methodology together. Regenerate the snapshot and run verification before changing the release status. Generated content includes `/llms.txt`, `/llms-full.txt`, `/duoryn.json`, Markdown, source files, benchmark JSON, structured metadata, social artwork and the sitemap. Canonical URLs point at the reserved domain. See [PENDING.md](PENDING.md) for online work.

@@ -1,5 +1,6 @@
 // Orthographic illustration in three planes. Geometry is deterministic across builds.
-import { readFileSync, writeFileSync, copyFileSync, existsSync } from 'node:fs'
+import { writeFileSync } from 'node:fs'
+import type { Route } from '../src/lib/site'
 const point = (x: number, y: number) => `${x.toFixed(1)},${y.toFixed(1)}`
 const path = (d: string, opts: string) => `<path d="${d}" ${opts}/>`
 const line = (d: string, stroke: string, w = 1, a = 1) =>
@@ -176,42 +177,99 @@ export function draw() {
   const art = planes()
   for (const [name, content] of Object.entries(art))
     writeFileSync(`public/generated/${name}.svg`, svg(content))
-  copyFileSync('scripts/social.png', 'public/generated/social.png')
 }
 
-// Only regenerating the checked-in social card needs the local fonts.
-if (import.meta.main) {
-  const { Resvg } = await import('@resvg/resvg-js')
-  const fontFiles = [
-    '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
-    '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
-  ]
-  if (!fontFiles.every(existsSync)) throw Error('Install fonts-dejavu-core to regenerate the social card.')
+// The link previews reuse the homepage's isometric board and colour palette.
+export function previewArt(route: Route) {
   const art = planes()
-  const full = svg(
-    Object.values(art)
-      .join('')
-      .replaceAll('<defs><g id="bit">' + block(17.1, 21) + '</g></defs>', '')
-      .replace('<use href="#bit"', `<defs><g id="bit">${block(17.1, 21)}</g></defs><use href="#bit"`),
-  )
-  const mark = readFileSync('public/favicon.svg', 'utf8')
-  const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
-    <rect width="1200" height="630" fill="#070c16"/>
-    <g transform="translate(512 10) scale(1.04)">${full}</g>
-    <g transform="translate(64 80) scale(1.08)">${mark}</g>
-    <g font-family="DejaVu Sans" font-weight="bold" fill="white"><text x="145" y="130" font-size="47">Duoryn</text>
-    <text x="70" y="300" font-size="65" letter-spacing="-3">Keep only</text>
-    <text x="70" y="380" font-size="65" letter-spacing="-3" fill="#5ef8d1">what you need.</text>
-    <text x="72" y="510" font-weight="normal" font-size="28" fill="#aebed8">The Duoryn programming language</text></g></svg>`
-  writeFileSync(
-    'scripts/social.png',
-    new Resvg(og, {
-      font: {
-        loadSystemFonts: false,
-        fontFiles,
-      },
-    })
-      .render()
-      .asPng(),
-  )
+  if (route === '/') {
+    const voxel = '<defs><g id="bit">' + block(17.1, 21) + '</g></defs>'
+    return svg(voxel + Object.values(art).join('').replaceAll(voxel, ''))
+  }
+  const layer = (x: number, y: number, body: string) => `<g transform="translate(${x} ${y})">${body}</g>`
+  const cube = (x: number, y: number, size: number, h: number, mint = false) =>
+    glow(x, y + h / 2, size * 2.1, Math.min(size + h, y + h / 2), mint ? 'mint' : 'blue', 0.72) +
+    layer(x, y, block(size, h, mint))
+  let scene = glow(X, 243, 312, 265, 'blue', 0.48) + art.floor + art.stream
+  switch (route) {
+    case '/benchmarks':
+    case '/get-started': {
+      const stairs = route === '/get-started'
+      const sizes = stairs ? [44, 92, 140, 188] : [94, 180, 120, 218, 170]
+      sizes.forEach((h, i) => {
+        const x = X + (i - (sizes.length - 1) / 2) * 78
+        const y = 369 - h - (stairs ? i * 12 : 0)
+        scene += cube(x, y, 37, h, stairs ? false : i === 3)
+        if (stairs && i === sizes.length - 1) scene += cube(x, y - 67, 29, 32, true)
+      })
+      break
+    }
+    case '/examples': {
+      for (let i = 0; i < 6; i++) {
+        const angle = (Math.PI * i) / 3
+        const x = X + 154 * Math.cos(angle)
+        const y = 240 + 159 * Math.sin(angle)
+        scene += cube(x, y, 45, 49)
+      }
+      scene += cube(X, 215, 64, 70, true)
+      break
+    }
+    case '/docs': {
+      for (let i = 0; i < 3; i++) {
+        const y = 295 - i * 81
+        scene += cube(X, y, 166, 19, i === 2)
+      }
+      for (let i = 0; i < 5; i++) {
+        const x = X - 11 - i * 20
+        scene += line(`M${x},${87 + i * 10}l${i === 4 ? '58,29' : '101,50.5'}`, '#073b59', 6)
+      }
+      break
+    }
+    case '/playground':
+      scene += `<g transform="translate(209 96) skewY(-6)">
+        <rect x="-7" y="6" width="350" height="243" rx="22" fill="url(#edge)" stroke="#438fff" stroke-width="3"/>
+        <rect width="350" height="243" rx="22" fill="url(#silicon)" stroke="url(#border)" stroke-width="4"/>
+        <path d="M1 51h348" stroke="#559bff" stroke-width="2"/>
+        <circle cx="32" cy="26" r="7" fill="#4cfbd7"/><circle cx="56" cy="26" r="7" fill="#5cafff"/><circle cx="80" cy="26" r="7" fill="#3981ff"/>
+        <path d="M72 100l61 45-61 45M167 190h111" stroke="#5effda" fill="none" stroke-linejoin="round" stroke-width="18"/>
+      </g>`
+      break
+    case '/ai': {
+      const nodes = [
+        [X, 212],
+        [X, 76],
+        [X - 139, 134],
+        [X + 139, 134],
+        [X - 139, 280],
+        [X + 139, 280],
+        [X, 350],
+      ] as const
+      for (const [a, b] of [
+        [1, 2],
+        [1, 3],
+        [2, 4],
+        [3, 5],
+        [4, 6],
+        [5, 6],
+        [0, 1],
+        [0, 2],
+        [0, 3],
+        [0, 4],
+        [0, 5],
+        [0, 6],
+      ] as const)
+        scene += line(
+          `M${point(nodes[a][0], nodes[a][1])}L${point(nodes[b][0], nodes[b][1])}`,
+          '#5af9ef',
+          4,
+          0.88,
+        )
+      nodes.forEach(([x, y], i) => {
+        const radius = i === 0 ? 49 : 29
+        scene += cube(x, y - radius / 2, radius, radius, i === 0)
+      })
+      break
+    }
+  }
+  return svg(scene)
 }

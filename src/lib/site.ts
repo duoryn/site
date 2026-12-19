@@ -7,7 +7,17 @@ export const navigation = [
   ['/benchmarks', 'Benchmarks'],
   ['/ai', 'For AI'],
 ] as const
-export const routes = ['/', '/get-started', ...navigation.map(([url]) => url)]
+export const routes = ['/', '/get-started', ...navigation.map(([url]) => url)] as const
+export type Route = (typeof routes)[number]
+const imageDescriptions = {
+  '/': 'Blue memory blocks dissolve above two retained blocks. Duoryn keeps only what you need.',
+  '/get-started': 'Get started with Duoryn. A staircase of blocks leads up to a glowing cube.',
+  '/docs': 'Duoryn language documentation. Stacked pages illustrate the syntax and memory guides.',
+  '/examples': 'Seven Duoryn examples represented by seven floating blocks.',
+  '/playground': 'The Duoryn playground. A terminal prompt floats above a circuit board.',
+  '/benchmarks': 'Duoryn benchmarks. An illustrated bar chart represents the performance measurements.',
+  '/ai': 'Duoryn for AI assistants. A network of connected nodes floats above the processor.',
+} satisfies Record<Route, string>
 export const topicNames = { language: 'Language', memory: 'Memory', architecture: 'Compiler' }
 export const titles = {
   future: 'Memory',
@@ -28,19 +38,45 @@ export const explanations = {
   retention: 'Ask the compiler to check a 16-byte limit on the returned value.',
 }
 export type Sample = keyof typeof titles
-export function metadata(path: string, title: string, description: string) {
+export function pageSchema(path: string) {
+  const route = routes.find((r) => r === path)
+  if (!route) return
+  const name = navigation.find(([url]) => url === route)?.[1] ?? (route === '/' ? 'Duoryn' : 'Get started')
+  return JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': route === '/examples' ? 'CollectionPage' : 'WebPage',
+    '@id': site + route + '#page',
+    url: site + route,
+    name,
+    inLanguage: 'en',
+    isPartOf: { '@id': site + '/#website' },
+    about: { '@id': site + '/#language' },
+    primaryImageOfPage: {
+      '@type': 'ImageObject',
+      url: site + '/og' + (route === '/' ? '/index' : route) + '.png',
+      width: 1200,
+      height: 630,
+      caption: imageDescriptions[route],
+    },
+  }).replaceAll('<', '\\u003c')
+}
+export function metadata(path: Route, title: string, description: string) {
   const url = site + path
+  const alt = imageDescriptions[path]
   return {
     title,
     description,
     links: [{ rel: 'canonical', href: url }],
     meta: [
+      { name: 'robots', content: 'max-image-preview:large' },
       { property: 'og:title', content: title },
       { property: 'og:description', content: description },
       { property: 'og:url', content: url },
       { property: 'og:type', content: 'website' },
-      { property: 'og:image', content: site + '/generated/social.png' },
       { name: 'twitter:card', content: 'summary_large_image' },
+      { name: 'twitter:title', content: title },
+      { name: 'twitter:description', content: description },
+      { name: 'twitter:image:alt', content: alt },
     ],
   }
 }
