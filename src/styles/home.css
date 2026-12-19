@@ -184,7 +184,10 @@
 .tabs button[aria-selected="true"] {
   color: var(--accent);
 }
-.tabs button:hover {
+.showcase button:disabled {
+  opacity: 0.6;
+}
+.tabs button:enabled:hover {
   color: var(--fg);
 }
 .tabs button[aria-selected="true"]:after {

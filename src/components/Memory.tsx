@@ -62,6 +62,7 @@ export function Showcase() {
             {(key) => (
               <button
                 role="tab"
+                disabled
                 id={'tab-' + key}
                 aria-selected={key === 'future' ? 'true' : 'false'}
                 aria-controls={'sample-' + key}
@@ -107,7 +108,7 @@ export function Showcase() {
                       <Icon i={activity} />
                       Live payload
                     </span>
-                    <button class="replay mini" data-replay="true">
+                    <button class="replay mini" data-replay="true" disabled>
                       <Icon i={rotateCcw} />
                       <span>Replay</span>
                     </button>
@@ -123,7 +124,11 @@ export function Showcase() {
                   <div class="steps" role="group" aria-label="Memory walkthrough">
                     <For each={events}>
                       {(row, index) => (
-                        <button data-step={String(index)} aria-pressed={index === 1 ? 'true' : 'false'}>
+                        <button
+                          disabled
+                          data-step={String(index)}
+                          aria-pressed={index === 1 ? 'true' : 'false'}
+                        >
                           {row[0]}
                         </button>
                       )}
@@ -241,6 +246,8 @@ export function Walkthrough() {
       },
       { signal },
     )
+    // A client navigation can display the static page before this module arrives.
+    for (const button of [...tabs, ...steps, replay]) button.disabled = false
     choose(1)
     if (!motion.matches) run()
     return () => {
