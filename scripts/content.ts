@@ -106,7 +106,6 @@ const docs: Record<string, string> = {}
 let full = index + '\n' + learning
 for (const key of guides) {
   let example = 0
-  let table = 0
   const md =
     key === 'overview'
       ? overview(sources.future!, true)
@@ -134,20 +133,37 @@ for (const key of guides) {
             .replace(/-$/, '')
         return `<h${depth + 1} id="${id}"><a href="#${id}">${this.parser.parseInline(tokens)}</a></h${depth + 1}>`
       },
+      table({ header, rows }) {
+        // Keep real row and column headers in the static HTML. Prismora stacks
+        // each definition at narrow widths and labels additional numeric cells.
+        const labels = header.map(({ text }) => escapeText(text))
+        const compact = rows.every(
+          ([key]) => key && (key.text.length <= 14 || key.tokens[0]?.type === 'link'),
+        )
+        const align = (i: number) => (header[i]?.align === 'right' ? ' data-align="end"' : '')
+        const headings = header
+          .map(({ tokens }, i) => `<th scope="col"${align(i)}>${this.parser.parseInline(tokens)}</th>`)
+          .join('')
+        const body = rows
+          .map((row) => {
+            const cells = row.map(({ tokens }, i) => {
+              const html = this.parser.parseInline(tokens)
+              if (i === 0) return `<th scope="row">${html}</th>`
+              const label = i > 1 ? ` data-label="${labels[i]}"` : ''
+              return `<td${align(i)}${label}>${html}</td>`
+            })
+            return `<tr>${cells.join('')}</tr>`
+          })
+          .join('')
+        return `<div class="table-wrap pm-table-wrap" data-stack="auto"><table class="pm-table" data-hover${compact ? ' data-compact' : ''} aria-label="${labels.join(' · ')}"><thead><tr>${headings}</tr></thead><tbody>${body}</tbody></table></div>`
+      },
       code({ lang, text }) {
         return `<pre tabindex="0" role="region" aria-label="${topicNames[key]} example ${++example}"><code>${lang === 'duoryn' ? codeHtml(text) : escapeText(text)}</code></pre>`
       },
     },
   })
   const page = md.replace(/\]\(\/docs\/(\w+)\.md\)/g, '](#$1)').replaceAll('](/docs#', '](#')
-  docs[key] = (parser.parse(page, { async: false }) as string)
-    .replaceAll('<th>', '<th scope="col">')
-    .replaceAll(
-      '<table>',
-      () =>
-        `<div class="table-wrap" tabindex="0" role="region" aria-label="${topicNames[key]} reference table ${++table}"><table class="pm-table">`,
-    )
-    .replaceAll('</table>', '</table></div>')
+  docs[key] = parser.parse(page, { async: false }) as string
 }
 json('src/generated/docs.json', docs)
 write('public/llms.txt', index)

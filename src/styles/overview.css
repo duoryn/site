@@ -139,7 +139,3 @@
     gap: 33px;
   }
 }
-#overview .pm-table td:last-child {
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}

@@ -1,5 +1,6 @@
 import { For } from 'fyrqo'
-import { Intro, Link } from '../../components/Common'
+import { moveHorizontal } from '@prismora/icons'
+import { Icon, Intro, Link } from '../../components/Common'
 import { Chart, languages } from '../../components/Bench'
 import { Comparison } from '../../components/Comparison'
 import { Motion } from '../../components/Motion'
@@ -22,6 +23,19 @@ export const head = metadata(
   'Duoryn benchmarks — C, C++, Rust and Zig',
   'Compare Duoryn, C, C++, Rust and Zig on two workloads. Inspect timing ranges, peak memory, binary sizes and raw measurement data.',
 )
+function TableCaption({ id, title }: { id: string; title: string }) {
+  return (
+    <caption id={'caption-' + id}>
+      <span>
+        {title}
+        <span class="scroll-hint" aria-hidden="true">
+          <Icon i={moveHorizontal} />
+          Scroll
+        </span>
+      </span>
+    </caption>
+  )
+}
 export default function Benchmarks() {
   return (
     <div class="wrap inner">
@@ -46,17 +60,22 @@ export default function Benchmarks() {
         </p>
         <For each={tasks}>
           {(task) => (
-            <div class="table-wrap" tabindex="0" role="region" aria-labelledby={'caption-' + task}>
-              <table class="pm-table">
-                <caption id={'caption-' + task}>{task === 'buffer' ? 'Buffer' : 'Arithmetic'}</caption>
+            <div
+              class="table-wrap pm-table-wrap"
+              tabindex="0"
+              role="region"
+              aria-labelledby={'caption-' + task}
+            >
+              <table class="pm-table" data-hover="">
+                <TableCaption id={task} title={task === 'buffer' ? 'Buffer' : 'Arithmetic'} />
                 <thead>
                   <tr>
-                    <th>Language</th>
-                    <th>Build (ms)</th>
-                    <th>Run (ms)</th>
-                    <th>Range (ms)</th>
-                    <th>Peak RSS (KiB)</th>
-                    <th>Binary (B)</th>
+                    <th scope="col">Language</th>
+                    <th scope="col">Build (ms)</th>
+                    <th scope="col">Run (ms)</th>
+                    <th scope="col">Range (ms)</th>
+                    <th scope="col">Peak RSS (KiB)</th>
+                    <th scope="col">Binary (B)</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -110,16 +129,16 @@ export default function Benchmarks() {
           resident pages. <a href="/docs#overview">Follow the packet through the program</a> to see how later
           reads affect storage.
         </p>
-        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="caption-phases">
-          <table class="pm-table">
-            <caption id="caption-phases">Duoryn 0.2 and 0.4</caption>
+        <div class="table-wrap pm-table-wrap" tabindex="0" role="region" aria-labelledby="caption-phases">
+          <table class="pm-table" data-hover="">
+            <TableCaption id="phases" title="Duoryn 0.2 and 0.4" />
             <thead>
               <tr>
-                <th>Phase</th>
-                <th>0.2 payload (B)</th>
-                <th>0.4 payload (B)</th>
-                <th>0.2 RSS (KiB)</th>
-                <th>0.4 RSS (KiB)</th>
+                <th scope="col">Phase</th>
+                <th scope="col">0.2 payload (B)</th>
+                <th scope="col">0.4 payload (B)</th>
+                <th scope="col">0.2 RSS (KiB)</th>
+                <th scope="col">0.4 RSS (KiB)</th>
               </tr>
             </thead>
             <tbody>

@@ -33,8 +33,57 @@ async function fits(p: Page, width: number, height = 900) {
   const measure = await p.evaluate(() => ({
     width: document.documentElement.clientWidth,
     content: document.documentElement.scrollWidth,
+    clipped: Array.from(document.querySelectorAll('.source, .command pre, .prose pre, .tabs, .line'))
+      .filter((el) => el.scrollWidth > el.clientWidth + 1)
+      .map((el) => el.className || el.tagName),
   }))
+  assert.deepEqual(measure.clipped, [], 'Code overflow on ' + p.url() + ' at ' + width)
   assert(measure.content <= measure.width + 1, `Overflow on ${p.url()} at ${width} (${measure.content})`)
+}
+async function checkTables(page: Page) {
+  const docs = new URL(page.url()).pathname === '/docs'
+  const tables = page.locator('.pm-table-wrap > table.pm-table')
+  assert.equal(await tables.count(), docs ? 9 : 3)
+  const issues = await tables.evaluateAll((tables, docs) => {
+    const problems = new Set<string>()
+    const range = document.createRange()
+    for (const table of tables) {
+      const frame = table.parentElement!
+      const column = table.querySelector('thead th[scope="col"]')!
+      const title = column.textContent
+      if (Number.parseFloat(getComputedStyle(column).fontSize) < 14) problems.add(title + ' small header')
+      const scrolls = frame.scrollWidth > frame.clientWidth + 1
+      if (docs) {
+        if (scrolls) problems.add(title + ' overflow')
+        const label = table.querySelector('tbody th[scope="row"]')!
+        const stacked =
+          label.getBoundingClientRect().bottom <= label.nextElementSibling!.getBoundingClientRect().top + 1
+        const narrow =
+          frame.clientWidth < 36 * Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
+        if (stacked !== narrow) problems.add(title + ' wrong layout')
+        if (!column.getClientRects().length) problems.add(title + ' missing column header')
+      } else if (scrolls) {
+        const hint = table.querySelector('.scroll-hint')!.getBoundingClientRect()
+        const box = frame.getBoundingClientRect()
+        if (!hint.width || hint.left < box.left || hint.right > box.right)
+          problems.add(title + ' hidden scroll hint')
+      }
+      // An entire table can fit while individual words wrap into fragments.
+      const text = document.createTreeWalker(table, NodeFilter.SHOW_TEXT)
+      while (text.nextNode()) {
+        const node = text.currentNode
+        for (const word of node.textContent!.matchAll(/[A-Za-z]\w{2,}/g)) {
+          range.setStart(node, word.index)
+          range.setEnd(node, word.index + word[0].length)
+          const lines = Array.from(range.getClientRects()).filter((rect) => rect.width && rect.height)
+          if (lines.length > 1 && lines.at(-1)!.top - lines[0]!.top > 6)
+            problems.add(title + ' split ' + word[0])
+        }
+      }
+    }
+    return [...problems]
+  }, docs)
+  assert.deepEqual(issues, [], page.url() + ' at ' + page.viewportSize()?.width + 'px')
 }
 async function brandDownloads(page: Page) {
   await page.locator('footer a[href="/brand"]').click()
@@ -285,6 +334,15 @@ async function exercise(browser: Browser, name: string) {
   assert.equal(await page.locator('#status').innerText(), '')
   await choose('shop')
   assert.equal(await run(), records.output.shop)
+  for (const route of ['/docs#language-contracts', '/benchmarks']) {
+    await page.goto(base + route)
+    if (route.startsWith('/docs'))
+      await page.waitForSelector('.toc a[href="#language-contracts"][aria-current="location"]')
+    for (const width of [1440, 1024, 768, 390, 320]) {
+      await fits(page, width)
+      await checkTables(page)
+    }
+  }
   await page.close()
   console.log(
     name,
@@ -312,14 +370,11 @@ async function touch(browser: Browser, name: string) {
       const problems = await p.evaluate(() => {
         const issues: string[] = []
         for (const el of document.querySelectorAll(
-          'header .actions > a, .menu summary, button, .jump-links a, pm-copy-button, .toc summary',
+          'header .actions > a, .menu summary, button, .jump-links a, pm-copy-button, .toc summary, .pm-check-label',
         )) {
           const rect = el.getBoundingClientRect()
           if (rect.height && (rect.width < 43.5 || rect.height < 43.5))
             issues.push((el.id || el.className || el.tagName) + ' tap target')
-        }
-        for (const el of document.querySelectorAll('.source, .command pre, .prose pre, .tabs, .line')) {
-          if (el.scrollWidth > el.clientWidth + 1) issues.push(el.className + ' horizontal overflow')
         }
         return [...new Set(issues)]
       })
@@ -523,6 +578,7 @@ async function audit(browser: Browser) {
   assert.equal(await noJS.locator('#overview tbody tr').count(), 5)
   for (const width of [320, 768, 1440]) {
     await fits(noJS, width)
+    await checkTables(noJS)
     assert(
       await noJS
         .locator('#overview figure')

@@ -179,10 +179,10 @@
   min-height: 46px;
 }
 .asset-switches input {
-  margin: 0;
-  width: 18px;
-  height: 18px;
-  accent-color: var(--accent);
+  --pm-sf-control-bg: var(--soft);
+  --pm-sf-control-border: var(--muted);
+  --pm-tone-solid: var(--accent);
+  --pm-tone-on-solid: var(--bg);
 }
 .dimension > span {
   display: block;

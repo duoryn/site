@@ -184,6 +184,23 @@
 .toc[open] summary {
   color: var(--accent);
 }
+@media (min-width: 741px) {
+  .toc summary {
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 1;
+  }
+  .toc .toc-start {
+    padding-block: 6px;
+  }
+}
+.toc nav a[aria-current="location"] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--wash);
+  border-radius: 0 6px 6px 0;
+}
 @media (pointer: coarse) {
   .toc a {
     min-height: 44px;
@@ -237,79 +254,175 @@
   font-size: 0.9rem;
 }
 .table-wrap {
+  --pm-sf-border: var(--line);
+  --pm-sf-groove: var(--line);
+  --pm-sf-hover: var(--wash);
+  --pm-color-border: var(--line);
+  --pm-color-fg-muted: var(--sub);
+  --pm-font-size-xs: 0.9rem;
+  --pm-font-size-sm: 0.95rem;
   max-width: 100%;
-  container-type: inline-size;
   margin: 26px 0;
-  overflow: auto;
+  background: var(--box);
+  border-radius: 12px;
   scrollbar-width: thin;
-  border: 1px solid var(--line);
-  border-radius: 11px;
-  overscroll-behavior-x: contain;
+  overscroll-behavior-inline: contain;
 }
 table.pm-table {
-  border-collapse: collapse;
-  width: 100%;
-  background: var(--box);
   color: var(--sub);
-  font: 0.94rem / 1.56 var(--text);
+  line-height: 1.6;
+  overflow-wrap: normal;
 }
 table.pm-table :is(th, td) {
   padding: 14px 17px;
-  background: transparent;
-  border-bottom: 1px solid var(--line);
-  color: var(--sub);
-  white-space: normal;
-  text-align: left;
 }
 table.pm-table th {
-  font-weight: 640;
+  font-size: inherit;
   color: var(--fg);
+  font-weight: 620;
 }
-table.pm-table tr:last-child td {
-  border-bottom: 0;
-}
-table.pm-table thead {
+table.pm-table thead th {
+  font-size: 0.9rem;
   background: var(--raised);
 }
+table.pm-table tbody tr:last-child th {
+  border-block-end: 0;
+}
 table.pm-table caption {
+  text-align: left;
+}
+table.pm-table caption > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  width: 100cqi;
+  position: sticky;
+  left: 0;
   padding: 16px 17px;
   font-weight: 640;
   font-size: 1rem;
   color: var(--accent);
-  text-align: left;
-  background: var(--box);
 }
-table.pm-table :is(td, th) code {
-  font-size: 0.86rem;
+.prose table.pm-table :is(th, td) {
+  vertical-align: top;
 }
-.prose table.pm-table {
-  min-width: 550px;
+/* Column widths only apply to the wide table. Stacked row headings need the full line. */
+.prose table.pm-table thead th:first-child {
+  width: 31%;
+}
+.prose table.pm-table[data-compact] thead th:first-child {
+  width: 19%;
+  min-width: 9rem;
+}
+.prose table.pm-table td {
+  text-wrap: pretty;
+}
+.prose table.pm-table th[scope="row"] {
+  font-weight: 500;
+}
+.prose table.pm-table code {
+  display: inline-block;
+  max-width: 100%;
+  font-size: 0.89rem;
+  line-height: 1.36;
+  overflow-wrap: break-word;
+}
+.prose table.pm-table a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@container pm-table (width < 36rem) {
+  /* Keep the column associations available to readers navigating by cell. */
+  .prose table.pm-table thead {
+    display: block;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: clip;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .prose table.pm-table thead tr {
+    display: table-row;
+    overflow: visible;
+  }
+  .prose table.pm-table thead th {
+    display: table-cell;
+  }
+  .prose table.pm-table tbody tr {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 16px;
+  }
+  .prose table.pm-table tbody :is(th, td) {
+    width: auto;
+    padding: 0;
+    border: none;
+    overflow-wrap: break-word;
+  }
+  /* Descriptions can mix prose, links and code. Keep them in one text flow. */
+  .prose table.pm-table td:not([data-label]) {
+    display: block;
+  }
+  .prose table.pm-table td[data-label] {
+    grid-template-columns: 1fr auto;
+    font-variant-numeric: tabular-nums;
+  }
+  .prose table.pm-table td[data-label]::before {
+    text-align: left;
+  }
+}
+.bench .table-wrap {
+  container-type: inline-size;
+}
+.bench .pm-table {
+  min-width: 40rem;
+}
+.bench .scroll-hint {
+  display: none;
+}
+@container (width < 40rem) {
+  .bench table.pm-table caption > span {
+    padding: 12px;
+  }
+  .bench .scroll-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 0.835rem;
+    font-weight: 500;
+  }
+  .scroll-hint svg {
+    width: 16px;
+  }
 }
 .bench table.pm-table :is(th, td) {
   white-space: nowrap;
-  font-variant-numeric: tabular-nums;
 }
 .bench table.pm-table :is(th, td):not(:first-child) {
-  text-align: right;
+  text-align: end;
 }
-@container (max-width: 720px) {
+@container (max-width: 50rem) {
   table.pm-table :is(th, td) {
     padding: 12px;
   }
-  :is(.bench, #overview) table.pm-table tr > th:first-child,
-  #overview table.pm-table tr > td:first-child {
+  .bench table.pm-table th:first-child {
     position: sticky;
     left: 0;
     z-index: 1;
-    max-width: 36cqi;
+    min-width: 7rem;
+    width: clamp(7rem, 30cqi, 10rem);
     white-space: normal;
-    overflow-wrap: anywhere;
     background: var(--box);
     box-shadow:
       1px 0 var(--line),
       6px 0 10px #0001;
   }
-  :is(.bench, #overview) table.pm-table thead tr > th:first-child {
+  .bench table.pm-table thead th:first-child {
     background: var(--raised);
   }
 }

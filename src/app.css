@@ -5,6 +5,7 @@
 @import "./generated/theme.css";
 @import "@prismora/elements/css/components/button.css";
 @import "@prismora/elements/css/components/table.css";
+@import "@prismora/elements/css/components/checkbox.css";
 @import "./styles/base.css";
 @import "./styles/home.css";
 @import "./styles/pages.css";

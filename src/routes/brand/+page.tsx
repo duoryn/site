@@ -108,12 +108,12 @@ export default function Brand() {
             />
           </div>
           <div class="asset-switches">
-            <label>
-              <input type="checkbox" name="mono" />
+            <label class="pm-check-label">
+              <input class="pm-checkbox" type="checkbox" name="mono" />
               <span>Monochrome</span>
             </label>
-            <label>
-              <input type="checkbox" name="transparent" checked />
+            <label class="pm-check-label">
+              <input class="pm-checkbox" type="checkbox" name="transparent" checked />
               <span>Transparent background</span>
             </label>
           </div>
