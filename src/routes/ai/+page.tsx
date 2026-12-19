@@ -49,7 +49,8 @@ export default function AI() {
         <h2>Start a coding session</h2>
         <p>
           Attach <a href="/llms-full.txt">llms-full.txt</a>, copy this prompt and describe what you want to
-          build.
+          build. The <a href="/docs/overview.md">short guide to how Duoryn works</a> includes the measurements
+          and a memory contract to check.
         </p>
         <div class="context box">
           <pre>{context}</pre>

@@ -426,6 +426,24 @@ async function audit(browser: Browser) {
   assert.equal(await noJS.locator('.barrow:visible').count(), 5)
   await noJS.goto(base + '/docs')
   assert(await noJS.locator('#memory').isVisible())
+  assert.equal(await noJS.locator('#overview figure:visible').count(), 4)
+  assert.equal(
+    await noJS
+      .locator('#overview .read-result strong')
+      .allTextContents()
+      .then((a) => a.join('/')),
+    '0 bytes/1 byte/2 bytes/64 MiB',
+  )
+  assert.equal(await noJS.locator('#overview tbody tr').count(), 5)
+  for (const width of [320, 768, 1440]) {
+    await fits(noJS, width)
+    assert(
+      await noJS
+        .locator('#overview figure')
+        .evaluateAll((figures) => figures.every((el) => el.scrollWidth <= el.clientWidth + 1)),
+      'Diagram overflow at ' + width,
+    )
+  }
   await noJS.goto(base + '/brand')
   assert.equal(await noJS.locator('.asset-gallery a[download]:visible').count(), 8)
   await noJS.close()

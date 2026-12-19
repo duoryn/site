@@ -296,7 +296,8 @@ table.pm-table :is(td, th) code {
   table.pm-table :is(th, td) {
     padding: 12px;
   }
-  .bench table.pm-table tr > th:first-child {
+  :is(.bench, #overview) table.pm-table tr > th:first-child,
+  #overview table.pm-table tr > td:first-child {
     position: sticky;
     left: 0;
     z-index: 1;
@@ -308,7 +309,7 @@ table.pm-table :is(td, th) code {
       1px 0 var(--line),
       6px 0 10px #0001;
   }
-  .bench table.pm-table thead tr > th:first-child {
+  :is(.bench, #overview) table.pm-table thead tr > th:first-child {
     background: var(--raised);
   }
 }

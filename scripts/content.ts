@@ -3,6 +3,7 @@ import { buildThemeCss, defineTheme } from '@prismora/elements/theme'
 import { Marked } from 'marked'
 import { unpack, version, target, samples, guides, archive, digest, prepareRuntime } from './release'
 import { draw } from './art'
+import { overview } from './overview'
 import { generateBrand } from './brand'
 import { localRunner } from './target'
 import { benchmarkSource, routes, site, topicNames, titles } from '../src/lib/site'
@@ -84,12 +85,18 @@ let full = index
 for (const key of guides) {
   let example = 0
   let table = 0
-  const md = new TextDecoder()
-    .decode(files.get(`docs/${key}.md`)!)
-    .replaceAll('](../examples/', '](/examples/')
-    .replaceAll('](../src/', '](/source/')
-    .replace(/\]\((memory|architecture|language)\.md\)/g, '](/docs/$1.md)')
-  const absolute = md.replaceAll('](/', '](' + site + '/')
+  const md =
+    key === 'overview'
+      ? overview(sources.future!, true)
+      : new TextDecoder()
+          .decode(files.get(`docs/${key}.md`)!)
+          .replaceAll('](../examples/', '](/examples/')
+          .replaceAll('](../src/', '](/source/')
+          .replace(/\]\((memory|architecture|language)\.md\)/g, '](/docs/$1.md)')
+  const absolute = (key === 'overview' ? overview(sources.future!, false) : md).replaceAll(
+    '](/',
+    '](' + site + '/',
+  )
   write(`public/docs/${key}.md`, absolute)
   full += '\n\n' + absolute
   const parser = new Marked({
@@ -110,7 +117,9 @@ for (const key of guides) {
       },
     },
   })
-  docs[key] = (parser.parse(md.replace(/\]\(\/docs\/(\w+)\.md\)/g, '](#$1)'), { async: false }) as string)
+  const page = md.replace(/\]\(\/docs\/(\w+)\.md\)/g, '](#$1)').replaceAll('](/docs#', '](#')
+  docs[key] = (parser.parse(page, { async: false }) as string)
+    .replaceAll('<th>', '<th scope="col">')
     .replaceAll(
       '<table>',
       () =>

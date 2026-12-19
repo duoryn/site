@@ -14,7 +14,7 @@ const headings = (key: keyof typeof docs) =>
 export const head = metadata(
   '/docs',
   'Duoryn documentation — Syntax, memory and compiler',
-  'Learn Duoryn syntax, effects and memory retention contracts. Read the compiler guide and explore native application development with worked examples.',
+  'See how Duoryn keeps two bytes of a 64 MiB packet. Compare memory management in C, C++, Rust and Zig, then explore syntax, contracts and the native compiler.',
 )
 export default function Docs() {
   return (
@@ -49,7 +49,7 @@ export default function Docs() {
         <Intro
           kicker={`Duoryn ${release.version}`}
           title="Documentation"
-          intro="Read the language reference, follow an allocation through a program, or explore the compiler."
+          intro="Follow one packet through a program, compare five languages, then explore the language and compiler references."
         />
         <For each={keys}>
           {(k) => (

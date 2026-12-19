@@ -22,7 +22,12 @@ const imageDescriptions = {
   '/ai': 'Duoryn for AI assistants. A network of connected nodes floats above the processor.',
   '/brand': 'Duoryn brand assets. The blue and mint Duoryn icon floats above a circuit board.',
 } satisfies Record<Route, string>
-export const topicNames = { language: 'Language', memory: 'Memory', architecture: 'Compiler' }
+export const topicNames = {
+  overview: 'How Duoryn works',
+  language: 'Language',
+  memory: 'Memory',
+  architecture: 'Compiler',
+}
 export const titles = {
   future: 'Memory',
   hello: 'Hello world',

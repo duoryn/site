@@ -107,6 +107,15 @@ for (const f of ['/llms.txt', '/llms-full.txt', ...guides.map((k) => '/docs/' + 
   for (const [, url] of read(f).matchAll(/\]\((https:\/\/[^)]+)\)/g)) internal(url!, f)
 }
 const meta = JSON.parse(read('/duoryn.json'))
+const guide = read('/docs/overview.md')
+const docs = read('/docs.html')
+assert.equal(meta.docs[0], site + '/docs/overview.md')
+assert(read('/llms-full.txt').includes(guide) && read('/llms.txt').includes(meta.docs[0]))
+assert(!guide.includes('{{') && !guide.includes('<figure'))
+for (const part of ['reads', 'rss', 'pages', 'build'])
+  assert(docs.includes('class="overview-figure overview-' + part + '"'))
+for (const text of ['E304', '67,108,862', '132,404', '65,580', '0 bytes', '1 byte', '2 bytes', '64 MiB'])
+  assert(docs.includes(text) && guide.includes(text), 'Missing from the overview — ' + text)
 assert.equal(meta.brandAssets, site + '/brand')
 assert.equal(meta.benchmarkSource, benchmarkSource)
 for (const task of ['buffer', 'arithmetic'])
@@ -137,6 +146,10 @@ assert.deepEqual(
 )
 for (const item of readCases) assert(read('/index.html').includes(item.expression))
 const buffer = JSON.parse(read('/data/results.json')).buffer
+for (const sample of Object.values<{ median_ms: number }>(buffer.languages)) {
+  const time = sample.median_ms.toFixed(3) + ' ms'
+  assert(guide.includes(time) && docs.includes(time), 'Stale comparison in overview — ' + time)
+}
 assert.equal(comparison.input, 64 * 1024 * 1024)
 assert.equal(comparison.input, buffer.input)
 assert.equal(comparison.output, buffer.output)

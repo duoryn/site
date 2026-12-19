@@ -10,7 +10,7 @@ export const digest = '7660babb9ccc8d8bc04e9364cbd8ef6005187cf2de8200472166a51cc
 export const compilerHash = 'eb75e477e50451d7d45901392aada39d9d15740baf49abb4171c4a033cb6280b'
 export const hash = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex')
 export const samples = ['future', 'hello', 'shop', 'ai', 'blocks', 'retention', 'results'] as const
-export const guides = ['language', 'memory', 'architecture'] as const
+export const guides = ['overview', 'language', 'memory', 'architecture'] as const
 
 export async function unpack(folder = 'release') {
   const bytes = readFileSync(join(folder, archive))

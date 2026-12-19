@@ -1,12 +1,12 @@
 # Pending work
 
-Development and verification use local services. Public hosting and execution for www.duoryn.com are separate launch steps.
+Cloudflare Pages serves the static site at www.duoryn.com. Native program execution stays in the local playground.
 
 ## Online launch
 
-- [ ] Connect the site repository to Cloudflare Pages, add www.duoryn.com as a custom domain and confirm DNS, HTTPS and the apex redirect.
-- [ ] Deploy the static build with its generated security headers, correct file types, compression and cache controls.
-- [ ] Publish the approved release and checksums. Confirm distribution terms before public downloads.
+- [x] Connect the site repository to Cloudflare Pages, add www.duoryn.com as a custom domain and confirm DNS, HTTPS and the apex redirect.
+- [x] Deploy the static build and confirm the documentation response includes the generated security headers.
+- [ ] Review distribution terms and publish a tagged release. The site currently offers the experimental candidate and its checksum.
 - [ ] For in-browser execution, evaluate a Duoryn WebAssembly target with console input, output, memory limits and cancellation in a browser worker. The static site already supports editing and downloading programs. Keep the local loopback runner private.
 - [ ] Verify live metadata, social cards, canonical links, search engine submission, public downloads and monitoring.
 - [ ] Coordinate the future package registry and public language tooling with the language project.

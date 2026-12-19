@@ -51,7 +51,7 @@ Each route has a unique title, description, canonical URL, JSON-LD, Open Graph a
 | --- | --- |
 | `/` | Interactive memory walkthrough, five-language comparison, feature diagrams and example code |
 | `/get-started` | OS support, download, digest, setup commands and first project |
-| `/docs` | Language, memory and compiler guides |
+| `/docs` | Illustrated overview, language, memory and compiler guides |
 | `/examples` | Seven verified programs with source, downloads and output |
 | `/playground` | Editor, saved drafts and source downloads. The local console adds input, diagnostics and memory explanations |
 | `/benchmarks` | Interactive charts, the five programs’ buffer operations, raw measurements and methodology |
@@ -69,6 +69,8 @@ Preset ratios link width and height to the nearest pixel. **Custom** lets you se
 The build generates transparent SVG and PNG files for both surfaces from [the icon](public/favicon.svg) and the outlined Space Grotesk wordmark. The eight direct links under **Quick downloads** work without JavaScript. Custom exports run entirely in the browser.
 
 ## Reading the illustrations
+
+[How Duoryn works](https://www.duoryn.com/docs#overview) starts with four possible reads of the same packet. It shows process memory across three releases, page isolation, five ways to release a buffer and the path from source to executable. The diagrams work without client JavaScript. The build combines [the guide text](docs/overview.md) with the pinned compiler example and measurement records. It publishes a [Markdown edition](https://www.duoryn.com/docs/overview.md) with equivalent tables and includes it in the AI reference. The release archive stays unchanged.
 
 The homepage checksum example keeps just the two bytes that the program reads later. The [next read controls](https://www.duoryn.com/#reads) compare this with a length check, a single fixed read and a variable index. The four programs and their measured outputs live in [examples.json](release/examples.json).
 

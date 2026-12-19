@@ -54,7 +54,7 @@ export default function Home() {
               Duoryn kept in each <a href="/data/examples.json">measured run</a>.
             </p>
             <Reads />
-            <Link href="/docs#memory" text="Read the memory guide" />
+            <Link href="/docs#overview" text="See how Duoryn works" />
           </div>
           <div class="principles">
             <article>

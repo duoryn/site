@@ -42,6 +42,18 @@ describe('release', () => {
       }
     }
   })
+  test('the four guide programs reproduce their outputs and reject an unprovable limit', async () => {
+    for (const item of records.readCases) {
+      const result = await run(item.source)
+      expect(result.exitCode).toBe(0)
+      expect(result.stdout).toBe(item.output)
+    }
+    const dynamic = records.readCases.find((item) => item.expression === 'packet[i]')!
+    const source = dynamic.source.replace('print(memoryLive())', 'retains packet <= 2B')
+    const rejected = await run(source, '', 'check')
+    expect(rejected.exitCode).toBe(1)
+    expect(rejected.stderr).toContain('E304')
+  })
   test('escapes code for static previews', () => {
     const html = highlight('fn main() { print("<b>&") } // <svg>')
     expect(html).toContain('&lt;b&gt;&amp;')

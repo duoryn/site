@@ -107,7 +107,8 @@ export default function Benchmarks() {
         <p>
           A separate benchmark checksums a 64 MiB packet and later reads its two endpoints. Live payload
           measures retained data. Resident set size (RSS) also counts code, allocator storage and other
-          resident pages.
+          resident pages. <a href="/docs#overview">Follow the packet through the program</a> to see how later
+          reads affect storage.
         </p>
         <div class="table-wrap" tabindex="0" role="region" aria-labelledby="caption-phases">
           <table class="pm-table">
