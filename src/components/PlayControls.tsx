@@ -1,5 +1,6 @@
 import type { PmSelect } from '@prismora/elements/select'
 import { onMount } from 'fyrqo'
+import { runBrowser } from '../lib/run-browser'
 import sources from '../generated/source.json'
 import type { Result, Mode } from '../../server/runner'
 
@@ -18,9 +19,11 @@ export function PlayControls() {
     const events = new AbortController()
     const { signal } = events
     const actionButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-action]'))
-    const stdin = document.querySelector<HTMLTextAreaElement>('#stdin')
+    const stdin = el('stdin') as HTMLTextAreaElement
     let controller: AbortController | undefined
     let cm: ReturnType<typeof import('../lib/editor').editor> | undefined
+    const lessons = document.querySelectorAll<HTMLElement>('[data-lesson]')
+    for (const lesson of lessons) examples[lesson.dataset.lesson!] = lesson.dataset.source! + '\n'
     let key = new URLSearchParams(location.search).get('example') ?? 'hello'
     if (!Object.hasOwn(examples, key)) key = 'hello'
     const drafts = new Map<string, string>()
@@ -37,6 +40,7 @@ export function PlayControls() {
       }
     }
     function clear() {
+      el('console').scrollTop = 0
       for (const id of ['stdout', 'stderr', 'status', 'command']) el(id).textContent = ''
       el('jump').hidden = true
       delete el('status').dataset.state
@@ -54,12 +58,16 @@ export function PlayControls() {
       else plain.value = source
       if (reset) save(source)
       el('saved').textContent = !reset && saved !== undefined ? 'Draft restored' : 'Local session'
-      if (!stdin) return
       stdin.value = key === 'input' ? 'Ada' : ''
+      for (const lesson of lessons) {
+        lesson.hidden = lesson.dataset.lesson !== key
+        if (!lesson.hidden) stdin.value = lesson.dataset.input ?? ''
+      }
       clear()
-      el('status').textContent = 'Run the program to see its output here.'
+      el('status').textContent = 'Press Run to see your output here.'
     }
     function busy(value: boolean) {
+      stdin.readOnly = value
       select.disabled = value
       ;(el('reset') as HTMLButtonElement).disabled = value
       ;(el('clear-output') as HTMLButtonElement).disabled = value
@@ -70,36 +78,57 @@ export function PlayControls() {
       el('stop').hidden = !value
     }
     async function run(mode: Mode = 'run') {
-      if (import.meta.env.FYRQO_PUBLIC_LOCAL_RUNNER !== '1') {
-        el('download-source').click()
-        return
-      }
-      if (controller || !stdin) return
+      if (controller) return
+      if (matchMedia('(max-width: 830px)').matches && document.activeElement instanceof HTMLElement)
+        document.activeElement.blur()
       const operation = new AbortController()
       controller = operation
       clear()
       busy(true)
       el('command').textContent = `$ duoryn ${mode} main.duo${mode === 'explain' ? ' --memory' : ''}`
       const status = el('status')
-      status.textContent = mode === 'run' ? 'Compiling and running…' : 'Checking…'
-      const timer = window.setTimeout(() => operation.abort('timeout'), 11000)
+      const ready = () => {
+        status.textContent =
+          mode === 'run' ? 'Compiling and running…' : mode === 'check' ? 'Checking…' : 'Analyzing memory…'
+      }
+      let timer = window.setTimeout(() => operation.abort('timeout'), 20000)
       try {
-        const response = await fetch('/api/run', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ source, mode, input: stdin.value }),
-          signal: operation.signal,
-        })
-        if (!response.headers.get('content-type')?.includes('application/json'))
-          throw Error('Runner unavailable. Start the local website with bun run preview.')
-        const result = (await response.json()) as Result & { error?: string }
-        if (!response.ok) throw Error(result.error || 'Could not run this program.')
+        let result: Result
+        if (import.meta.env.FYRQO_PUBLIC_LOCAL_RUNNER === '1') {
+          ready()
+          const response = await fetch('/api/run', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ source, mode, input: stdin.value }),
+            signal: operation.signal,
+          })
+          if (!response.headers.get('content-type')?.includes('application/json'))
+            throw Error('Runner unavailable. Start the local website with bun run preview.')
+          const body = (await response.json()) as Result & { error?: string }
+          if (!response.ok) throw Error(body.error || 'Could not run this program.')
+          result = body
+        } else {
+          status.textContent = 'Loading Duoryn…'
+          result = await runBrowser(
+            document.querySelector<HTMLElement>('.workspace')!.dataset.worker!,
+            { source, input: stdin.value, mode },
+            operation.signal,
+            () => {
+              clearTimeout(timer)
+              timer = window.setTimeout(() => operation.abort('timeout'), 10000)
+              ready()
+            },
+          )
+        }
         el('stdout').textContent = result.stdout
         el('stderr').textContent = result.stderr
         const line = result.stderr.match(/main\.duo:(\d+):/)
         if (line && cm) {
           el('jump').textContent = 'Go to line ' + line[1]
-          el('jump').onclick = () => cm?.goto(Number(line[1]))
+          el('jump').onclick = () => {
+            el('editor').scrollIntoView({ block: 'center' })
+            cm?.goto(Number(line[1]))
+          }
           el('jump').hidden = false
         }
         status.dataset.state = result.exitCode === 0 && !result.reason ? 'ok' : 'error'
@@ -112,11 +141,14 @@ export function PlayControls() {
             : 'Stopped.'
           : err instanceof Error
             ? err.message
-            : 'Local runner unavailable.'
+            : 'Could not run this program.'
       } finally {
         clearTimeout(timer)
         busy(false)
         controller = undefined
+        if (!signal.aborted && matchMedia('(max-width: 830px)').matches) {
+          el('console').scrollIntoView({ block: 'nearest' })
+        }
       }
     }
     load()
@@ -151,11 +183,11 @@ export function PlayControls() {
     for (const btn of actionButtons)
       btn.addEventListener('click', () => void run(btn.dataset.action as Mode), { signal })
     const click = (id: string, fn: () => void) => el(id).addEventListener('click', fn, { signal })
-    if (stdin) click('stop', () => controller?.abort())
+    click('stop', () => controller?.abort())
     click('reset', () => {
       if (source === examples[key] || confirm('Restore the example and discard your edits?')) load(true)
     })
-    if (stdin) click('clear-output', clear)
+    click('clear-output', clear)
     click('download-source', () => {
       const a = document.createElement('a')
       a.href = URL.createObjectURL(new Blob([source], { type: 'text/plain' }))
@@ -172,11 +204,7 @@ export function PlayControls() {
       }
     }
     click('copy-source', () => void copy(source))
-    if (stdin)
-      click(
-        'copy-output',
-        () => void copy((el('stdout').textContent ?? '') + (el('stderr').textContent ?? '')),
-      )
+    click('copy-output', () => void copy((el('stdout').textContent ?? '') + (el('stderr').textContent ?? '')))
     return () => {
       events.abort()
       controller?.abort()

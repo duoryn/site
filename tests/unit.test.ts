@@ -1,3 +1,9 @@
+import { mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { tmpdir } from 'node:os'
+import { lessons } from '../src/lib/lessons'
+import { compile, execute as executeBrowser } from '../src/browser/host'
+import { translate } from '../src/browser/translate'
 import { describe, expect, test } from 'bun:test'
 import { execute, limits, runRequest, type Mode } from '../server/runner'
 import { highlight } from '../src/lib/code'
@@ -127,5 +133,106 @@ describe('sandboxed Duoryn compiler', () => {
     expect((await req({ source: ' ' })).status).toBe(400)
     expect((await req({ source: 'ä'.repeat(17000) })).status).toBe(413)
     expect((await req({ input: 'x'.repeat(8193) })).status).toBe(413)
+  })
+})
+
+describe('Duoryn in WebAssembly', () => {
+  const compiler = new WebAssembly.Module(translate(files.get('duoryn')!))
+  const library = Object.fromEntries(
+    [...files]
+      .filter(([name]) => name.startsWith('std/'))
+      .map(([name, bytes]) => ['/' + name, new TextDecoder().decode(bytes)]),
+  )
+  const browser = (source: string, input = '', mode: Mode = 'run') =>
+    executeBrowser(compiler, library, { source, input, mode })
+  test('matches the native compiler byte for byte before program translation', () => {
+    const cwd = mkdtempSync(resolve(tmpdir(), 'duoryn-compiler-'))
+    try {
+      for (const name of samples) {
+        const source = decode(name)
+        const result = compile(compiler, library, source, 'run')
+        expect(result.exitCode).toBe(0)
+        writeFileSync(resolve(cwd, 'main.duo'), source)
+        const native = Bun.spawnSync([resolve('.runtime/duoryn'), 'build', 'main.duo', '-o', name], { cwd })
+        expect(native.exitCode).toBe(0)
+        expect(hash(result.image)).toBe(hash(readFileSync(resolve(cwd, name))))
+      }
+    } finally {
+      rmSync(cwd, { recursive: true, force: true })
+    }
+  })
+  for (const name of samples) {
+    test('runs ' + name, () => {
+      const result = browser(decode(name))
+      expect(result.stderr).toBe('')
+      expect(result.exitCode).toBe(0)
+      expect(result.stdout).toBe(records.output[name])
+    })
+  }
+  for (const lesson of lessons) {
+    test('lesson ' + lesson.id + ' runs as printed in both consoles', async () => {
+      for (const result of [browser(lesson.code, lesson.input), await run(lesson.code, lesson.input)]) {
+        expect(result.stderr).toBe('')
+        expect(result.exitCode).toBe(0)
+        expect(result.stdout).toBe(lesson.output + '\n')
+      }
+    })
+  }
+  test('matches diagnostics, memory contracts and explanations', async () => {
+    const source = lessons.find((l) => l.id === 'memory')!.code
+    const extra = source.replace('print(memoryLive())', 'print(packet[1]) print(memoryLive())')
+    const fixed = extra.replace('2B', '3B')
+    expect(browser(extra, '', 'check').stderr).toContain('E304')
+    expect(browser(fixed).stdout).toBe('532480\n65\n3\n65\n65\n')
+    for (const [code, mode] of [
+      [source, 'explain'],
+      [extra, 'check'],
+      [fixed, 'check'],
+      ['fn main() { print(missing) }', 'run'],
+    ] as const) {
+      const native = await run(code, '', mode)
+      const result = browser(code, '', mode)
+      expect(result.stdout).toBe(native.stdout)
+      expect(result.stderr).toBe(native.stderr)
+      expect(result.exitCode).toBe(native.exitCode)
+    }
+  })
+  test('processes user input, recursion, arithmetic and runtime errors', async () => {
+    const programs = [
+      ['fn main() uses input, console { print(input() + "!") print(input()) }', 'Welcome ☀\n世界'],
+      [decode('math'), ''],
+      [decode('generic'), ''],
+      ['fn f(n:Int,k:Int){print(n/k) print(n%k) print(n/17) print(n%17)} fn main(){f(-44,5) f(412,3)}', ''],
+      ['fn main(){let a=[42] print(a[5])}', ''],
+      ['fn f(n:Int){print(n+1)} fn main(){f(9223372036854775807)}', ''],
+      ['fn f(n:Int){print(n*3)} fn main(){f(9223372036854775807)}', ''],
+    ] as const
+    for (const [code, input] of programs) {
+      const result = browser(code, input)
+      const native = await run(code, input)
+      expect(result.stdout).toBe(native.stdout)
+      expect(result.exitCode).toBe(native.exitCode)
+      if (native.exitCode === 0) expect(result.stderr).toBe('')
+      else expect(result.stderr).not.toBe('')
+    }
+  })
+  test('limits memory, output and UTF-8 input and source bytes', () => {
+    expect(() => browser('🌐'.repeat(8193))).toThrow('32 KiB')
+    expect(() => browser(decode('hello'), 'ö'.repeat(4097))).toThrow('8 KiB')
+    expect(browser('fn main(){ let x=bytes(536870912,1) print(x[0]) }').stderr).toContain('out of memory')
+    const noisy = browser('fn main(){ for i in 0..18000 { print("hello") } }')
+    expect(noisy.exitCode).toBe(1)
+    expect(noisy.stdout.length).toBeLessThanOrEqual(65536)
+    expect(noisy.stderr).toContain('64 KiB')
+  })
+  test('keeps program instances separate from the compiler and host', () => {
+    for (const path of ['/etc/hostname', 'main.duo', '/std/math.duo']) {
+      const result = browser('fn main() uses files, console { print(readFile("' + path + '").asText()) }')
+      expect(result.exitCode).toBe(1)
+      expect(result.stdout).toBe('')
+      expect(result.stderr).toContain('native Duoryn')
+    }
+    expect(() => browser(decode('parallel'))).toThrow('native Duoryn')
+    expect(() => translate(new Uint8Array(4096))).toThrow('Unexpected Duoryn')
   })
 })

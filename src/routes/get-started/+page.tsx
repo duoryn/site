@@ -18,6 +18,9 @@ export default function GetStarted() {
         title="Run your first program."
         intro="The download includes the compiler, source, standard library and examples. You can also start in the playground."
       />
+      <p class="learn-first">
+        New to programming? <a href="/learn">Start with the browser lessons</a> before installing Duoryn.
+      </p>
       <section class="download-box" id="download">
         <h2>Duoryn {release.version}</h2>
         <h3 id="os-support">OS support</h3>

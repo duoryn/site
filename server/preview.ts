@@ -22,6 +22,7 @@ const types: Record<string, string> = {
   sha256: 'text/plain; charset=utf-8',
   md: 'text/markdown; charset=utf-8',
   gz: 'application/gzip',
+  wasm: 'application/wasm',
   woff2: 'font/woff2',
 }
 export function preview(port = 4080, local = false) {
@@ -31,7 +32,7 @@ export function preview(port = 4080, local = false) {
   if (!files.has('index.html')) throw Error('Run bun run build before preview')
   const gzip = new Map<string, Uint8Array<ArrayBuffer>>()
   for (const file of files) {
-    if (/\.(html|svg|js|css|txt|md|xml|json|duo)$/.test(file)) {
+    if (/\.(html|svg|js|wasm|css|txt|md|xml|json|duo)$/.test(file)) {
       gzip.set(file, Bun.gzipSync(readFileSync(root + file)))
     }
   }

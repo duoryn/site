@@ -2,10 +2,12 @@ import { mkdirSync, writeFileSync, copyFileSync, rmSync } from 'node:fs'
 import { buildThemeCss, defineTheme } from '@prismora/elements/theme'
 import { Marked } from 'marked'
 import { unpack, version, target, samples, guides, archive, digest, prepareRuntime } from './release'
+import { buildBrowser } from './browser'
 import { draw } from './art'
 import { overview } from './overview'
 import { generateBrand } from './brand'
 import { localRunner } from './target'
+import { lessons } from '../src/lib/lessons'
 import { benchmarkSource, routes, site, topicNames, titles } from '../src/lib/site'
 import { escapeText, codeHtml } from '../src/lib/code'
 import records from '../release/examples.json'
@@ -48,7 +50,26 @@ json('src/generated/release.json', {
   digest,
   size: files.get('duoryn')!.length,
   staticOnly: !localRunner,
+  worker: localRunner ? '' : await buildBrowser(files),
 })
+const learning =
+  '# Learn Duoryn\n\n' +
+  lessons
+    .map((l, i) =>
+      [
+        '## ' + (i + 1) + '. ' + l.title,
+        l.intro,
+        '```duoryn\n' + l.code + '\n```',
+        ...(l.input ? ['Standard input\n\n```text\n' + l.input + '\n```'] : []),
+        'Expected output\n\n```text\n' + l.output + '\n```',
+        '[Open in the playground](' + site + '/playground?example=learn-' + l.id + ')',
+        '**Try it** — ' + l.task,
+        '**Hint** — ' + l.hint,
+      ].join('\n\n'),
+    )
+    .join('\n\n') +
+  '\n'
+write('public/docs/learn.md', learning)
 const index = `# Duoryn ${version}
 
 > Experimental, self-hosted, general-purpose programming language. Use trusted sources locally.
@@ -58,6 +79,7 @@ const index = `# Duoryn ${version}
 The current native build supports Linux x86-64 with 4 KiB pages. See [OS support](${site}/get-started#os-support) for availability.
 
 ## Guides
+- [Learn Duoryn with nine lessons](${site}/docs/learn.md)
 ${guides.map((k) => `- [${topicNames[k]}](${site}/docs/${k}.md)`).join('\n')}
 - [Machine-readable release](${site}/duoryn.json)
 - [Verified outputs and memory decisions](${site}/data/examples.json)
@@ -78,10 +100,10 @@ Save a single file as main.duo. Use ./duoryn check main.duo --json to validate i
 Use ./duoryn lint main.duo --json for unused locals and ./duoryn lsp for live diagnostics.
 Use ./duoryn explain main.duo --memory --json to inspect future reads.
 Use ./duoryn run main.duo only for trusted programs. The simulate command executes code and reports metrics on stderr.
-The public editor supports downloading a program. A local playground installation runs the native compiler in a sandbox.
+The public playground runs single-file console programs with the Duoryn compiler in a WebAssembly worker. Check and Explain use the same compiler. Native file, network and parallel programs require a local installation.
 `
 const docs: Record<string, string> = {}
-let full = index
+let full = index + '\n' + learning
 for (const key of guides) {
   let example = 0
   let table = 0
@@ -152,7 +174,8 @@ json('public/duoryn.json', {
   brandAssets: site + '/brand',
   benchmarkSource,
   download: { url: site + '/downloads/' + archive, sha256: digest },
-  docs: guides.map((k) => site + '/docs/' + k + '.md'),
+  docs: [...guides, 'learn'].map((k) => site + '/docs/' + k + '.md'),
+  learn: site + '/learn',
   commands: [
     'check main.duo --json',
     'lint main.duo --json',

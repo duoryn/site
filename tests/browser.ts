@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import { preview } from '../server/preview'
 import { digest, archive, hash } from '../scripts/release'
 import { routes } from '../src/lib/site'
+import { lessons } from '../src/lib/lessons'
 import records from '../release/examples.json'
 import results from '../release/results.json'
 import type { AxeResults } from 'axe-core'
@@ -181,11 +182,12 @@ async function exercise(browser: Browser, name: string) {
   await page.waitForFunction(() => !!customElements.get('pm-select'))
   const picker = page.locator('pm-select#program')
   const choose = async (key: string) => {
-    const native = picker.locator('select')
-    if (await native.count()) await native.selectOption(key)
+    // Prismora swaps the sheet trigger for a select after a viewport change.
+    // Wait for the expected control, even if the previous one is still mounted.
+    if (page.viewportSize()!.width === 1280) await picker.locator('select').selectOption(key)
     else {
-      const label = await picker.locator('option[value="' + key + '"]').textContent()
-      await picker.getByRole('combobox').click()
+      const label = await picker.locator(':scope > option[value="' + key + '"]').textContent()
+      await picker.locator('button[role="combobox"]').click()
       await page.getByRole('option', { name: label!, exact: true }).click()
     }
     await page.waitForFunction(
@@ -199,34 +201,22 @@ async function exercise(browser: Browser, name: string) {
     await page.keyboard.insertText(code)
     await page.waitForFunction((expected) => localStorage.getItem('duoryn:draft:new') === expected, code)
   }
-  if (staticOnly) {
-    assert.equal(await page.locator('[data-action="run"], #stdin').count(), 0)
-    await choose('future')
-    await fits(page, 320)
-    await fits(page, 1280)
-    await choose('new')
-    const source = 'fn main() { print(39 + 3) }'
-    await replace(source)
-    await page.reload()
-    await page.waitForSelector('.cm-content')
-    for (const action of ['save', 'shortcut']) {
-      const download = page.waitForEvent('download')
-      if (action === 'save') await page.click('#download-source')
-      else await page.locator('.cm-content').press('Control+Enter')
-      const file = await download
-      assert.equal(file.suggestedFilename(), 'main.duo')
-      assert.equal(await Bun.file(await file.path()).text(), source)
-    }
-    await page.close()
-    console.log(name, 'verified static navigation, example selection, drafts and source downloads')
-    return
-  }
+  await fits(page, 320)
+  await fits(page, 1280)
+  await fits(page, 390)
   const run = async (action = 'run', state = 'ok') => {
     await page.click('[data-action="' + action + '"]')
     await page.locator('#status[data-state="' + state + '"]').waitFor()
     return page.locator('#stdout').textContent()
   }
   assert.equal(await run(), records.output.hello)
+  for (const lesson of lessons) {
+    const panel = page.locator('[data-lesson="learn-' + lesson.id + '"]')
+    assert.equal(await panel.getAttribute('data-source'), lesson.code)
+  }
+  await choose('learn-memory')
+  assert.equal(await run(), '532480\n2\n65\n65\n')
+  assert.match((await run('explain'))!, /packet/)
   await choose('input')
   await page.fill('#stdin', 'Delta')
   assert.equal(await run(), 'Hello, Delta!\n')
@@ -246,6 +236,11 @@ async function exercise(browser: Browser, name: string) {
   await page.reload()
   await page.waitForSelector('.cm-content')
   assert.equal(await run(), '42\n')
+  const download = page.waitForEvent('download')
+  await page.click('#download-source')
+  const file = await download
+  assert.equal(file.suggestedFilename(), 'main.duo')
+  assert.equal(await Bun.file(await file.path()).text(), 'fn main() { print(39 + 3) }')
   await replace('fn main() { print(missing) }')
   await run('run', 'error')
   assert.match(await page.locator('#stderr').innerText(), /E205/)
@@ -341,7 +336,7 @@ async function touch(browser: Browser, name: string) {
   }
   await p.goto(base + '/playground')
   await p.waitForSelector('.cm-content')
-  await p.locator('pm-select#program').getByRole('combobox').tap()
+  await p.locator('pm-select#program button[role="combobox"]').tap()
   await p.getByRole('option', { name: 'New program', exact: true }).tap()
   await p.waitForFunction(() => location.search === '?example=new')
   await p.tap('.cm-content')
@@ -350,8 +345,39 @@ async function touch(browser: Browser, name: string) {
   await p.keyboard.insertText('Hello')
   await p.waitForFunction(() => localStorage.getItem('duoryn:draft:new')?.includes('Hello'))
   await fits(p, 390, 844)
+  await p.tap('.learn-back')
+  await p.waitForSelector('details.toc')
+  await p.tap('details.toc summary')
+  await p.tap('.toc a[href="#input"]')
+  await p.waitForURL('**/learn#input')
+  await p.tap('#input .hint summary')
+  assert(await p.locator('#input .hint p').isVisible())
+  await p.tap('#input .lesson-actions .btn')
+  await p.waitForSelector('.cm-content')
+  await p.waitForSelector('[data-lesson="learn-input"]:visible')
+  assert.equal(await p.inputValue('#stdin'), 'Ada')
+  await p.tap('a[href="#stdin"]')
+  await p.fill('#stdin', 'Zoë')
+  await p.tap('[data-action="run"]')
+  await p.waitForSelector('#status[data-state="ok"]')
+  assert.equal(await p.textContent('#stdout'), 'Welcome, Zoë!\n')
+  await p.waitForFunction(() => {
+    const rect = document.querySelector('#stdout')!.getBoundingClientRect()
+    return (
+      rect.top >= document.querySelector('.toolbar')!.getBoundingClientRect().bottom &&
+      rect.bottom <= innerHeight
+    )
+  })
+  await p.tap('a[href="#editor"]')
+  await p.tap('.current-lesson:visible a')
+  await p.waitForURL('**/learn#input')
+  await p.tap('#input .lesson-actions a[href="#conditions"]')
+  await p.waitForURL('**/learn#conditions')
   await p.close()
-  console.log(name, 'passed touch layouts, landscape navigation, docs, tables, mobile picker and editing')
+  console.log(
+    name,
+    'passed lessons, mobile execution, touch layouts, landscape navigation, docs, tables, mobile picker and editing',
+  )
 }
 async function audit(browser: Browser) {
   const ctx = await browser.newContext({
@@ -424,6 +450,16 @@ async function audit(browser: Browser) {
   assert.match(await noJS.locator('#sample-future').innerText(), /checksum/)
   assert.equal(await noJS.locator('.operation [data-at="3"]:visible').count(), 5)
   assert.equal(await noJS.locator('.barrow:visible').count(), 5)
+  await noJS.goto(base + '/learn')
+  assert.equal(await noJS.locator('section.lesson').count(), lessons.length)
+  for (const lesson of lessons) {
+    const section = noJS.locator('#' + lesson.id)
+    assert.equal(await section.locator('.lesson-output pre').last().textContent(), lesson.output)
+    assert.equal(
+      await section.locator('.lesson-actions .btn').getAttribute('href'),
+      '/playground?example=learn-' + lesson.id,
+    )
+  }
   await noJS.goto(base + '/docs')
   assert(await noJS.locator('#memory').isVisible())
   assert.equal(await noJS.locator('#overview figure:visible').count(), 4)

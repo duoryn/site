@@ -8,7 +8,7 @@ const names: Sample[] = ['hello', 'future', 'shop', 'ai', 'blocks', 'retention',
 export const head = metadata(
   '/examples',
   'Duoryn code examples — Memory, records and AI inference',
-  'Read, edit and download seven tested Duoryn programs, including memory management, data records and AI inference.',
+  'Read, edit and run seven tested Duoryn programs, including memory management, data records and AI inference.',
 )
 export default function Examples() {
   return (

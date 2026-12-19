@@ -14,7 +14,7 @@ bun run build
 bun run preview:static
 ```
 
-Open the URL printed by Fyrqo. The static editor saves drafts in the browser and downloads `main.duo`. The site build uses locked packages and local release files. It needs no system fonts, native execution service or sibling checkout.
+Open the URL printed by Fyrqo. The public [playground](https://www.duoryn.com/playground) runs Duoryn in your browser. Try the [nine lessons](https://www.duoryn.com/learn) without installing the compiler. The site build uses locked packages and local release files. It needs no system fonts, native execution service or sibling checkout.
 
 ### Local console and OS support
 
@@ -43,7 +43,7 @@ See the Cloudflare guides for [build settings](https://developers.cloudflare.com
 
 ## Search and link previews
 
-Each route has a unique title, description, canonical URL, JSON-LD, Open Graph and X card metadata. Fyrqo uses [the card template](src/og.tsx), [Duoryn illustrations](scripts/art.ts) and a local Space Grotesk font to generate eight 1200 × 630 PNGs under `dist/static/og/`. The homepage card is `/og/index.png`. The build checks the image bytes and dimensions, sitemap, robots directives and links. The 404 page is excluded from the sitemap and marked `noindex`.
+Each route has a unique title, description, canonical URL, JSON-LD, Open Graph and X card metadata. Fyrqo uses [the card template](src/og.tsx), [Duoryn illustrations](scripts/art.ts) and a local Space Grotesk font to generate nine 1200 × 630 PNGs under `dist/static/og/`. The homepage card is `/og/index.png`. The build checks the image bytes and dimensions, sitemap, robots directives and links. The 404 page is excluded from the sitemap and marked `noindex`.
 
 ## Explore locally
 
@@ -51,14 +51,25 @@ Each route has a unique title, description, canonical URL, JSON-LD, Open Graph a
 | --- | --- |
 | `/` | Interactive memory walkthrough, five-language comparison, feature diagrams and example code |
 | `/get-started` | OS support, download, digest, setup commands and first project |
+| `/learn` | Nine hands-on lessons with editable programs, expected results, exercises and hints |
 | `/docs` | Illustrated overview, language, memory and compiler guides |
 | `/examples` | Seven verified programs with source, downloads and output |
-| `/playground` | Editor, saved drafts and source downloads. The local console adds input, diagnostics and memory explanations |
+| `/playground` | Editor, console input and output, diagnostics, memory explanations, drafts and source downloads |
 | `/benchmarks` | Interactive charts, the five programs’ buffer operations, raw measurements and methodology |
 | `/ai` | Assistant prompt, versioned context, metadata and compiler output |
 | `/brand` | Logo and icon downloads with custom themes, dimensions and aspect ratios |
 
-Open `/playground?example=future` to start with the memory example. **Reset** restores the selected example. Each example has a separate draft in browser storage. **Ctrl+Enter** or **⌘+Enter** downloads the program on the static site. In the local console the shortcut runs the program with the supplied standard input. Select **Check** to validate a program or **Explain** to inspect its memory decisions. Only Run, Check and Explain send source to the loopback service.
+Open the [console input lesson](https://www.duoryn.com/learn#input) and select **Open in playground**. Change the name in **Standard input**, then press **Run**, **Ctrl+Enter** or **⌘+Enter**. Select **Check** to validate a program or **Explain** to inspect memory decisions. **Stop** ends the current operation. Download `main.duo` from the editor toolbar. Each example has a separate draft in browser storage. **Reset** restores the selected example and its input.
+
+The [lesson source](src/lib/lessons.ts) supplies the guide, the playground, [Markdown](https://www.duoryn.com/docs/learn.md) and the AI reference. The guide stays readable with JavaScript disabled. Interactive editing and execution require JavaScript.
+
+## How browser execution works
+
+1. The static build verifies the release archive and compiler digest. [The translator](src/browser/translate.ts) maps the pinned Duoryn 0.4.0 compiler’s instruction templates to WebAssembly. It rejects unsupported templates. This bridge belongs to the website. The native compiler and its targets are unchanged.
+2. On Run, Check or Explain the browser loads a same-origin worker and the compiler. The compiler reads `main.duo` and the bundled standard library from memory. The public site sends neither source nor input to an execution service.
+3. For Run, the worker translates the resulting program and executes it in a separate WebAssembly instance with console I/O. Check and Explain return compiler diagnostics directly. Closing the worker ends the operation, including an infinite loop.
+
+The browser accepts 32 KiB of source, 8 KiB of input and 64 KiB of combined output. Linear memory is capped at 192 MiB per instance. Startup has a 20-second timeout, then compilation and execution share 10 seconds. The displayed time excludes worker startup and compiler download. Use the native installation for filesystem access, networking, parallel work or performance measurements. Browser memory counters describe Duoryn payloads. Releasing pages allows reuse within an instance and does not shrink its WebAssembly memory.
 
 ## Brand assets
 
@@ -80,11 +91,11 @@ The diagrams for snapshots, return contracts, lists and results, and AI inferenc
 
 ## How local execution works
 
-The site starts a local, same-origin `POST /api/run` endpoint. The body contains `source` and `input` strings and a `mode` of `run`, `check` or `explain`. Its response contains `stdout`, `stderr`, `exitCode`, `reason` and elapsed milliseconds (`elapsed`). HTTP errors return an `error` string. The compiler reads a temporary main.duo. Run compiles to an ELF in a private output directory. A second sandbox receives just that program. Check and Explain run only the isolated compiler. The server removes the per-request directory when finished.
+Only the native preview starts a local, same-origin `POST /api/run` endpoint. The body contains `source` and `input` strings and a `mode` of `run`, `check` or `explain`. Its response contains `stdout`, `stderr`, `exitCode`, `reason` and elapsed milliseconds (`elapsed`). HTTP errors return an `error` string. The compiler reads a temporary main.duo. Run compiles to an ELF in a private output directory. A second sandbox receives just that program. Check and Explain run only the isolated compiler. The server removes the per-request directory when finished.
 
 Each phase has its own namespaces, seccomp allowlist, file descriptor limit, 256 MiB address space, three CPU seconds and four seconds of wall time. Requests accept up to 32 KiB of source and 8 KiB of standard input. The runner captures up to 64 KiB of output and allows two simultaneous requests. File and network applications and process-based parallelism require a separate installation. The runner fails closed if the local sandbox cannot start.
 
-The preview server binds to loopback. Keep this service local. Public execution would require a browser target for the compiler and runtime or a separately reviewed execution service.
+The preview server binds to loopback. Keep this service local. Only the browser-based playground is published to Pages.
 
 ## Verify
 
@@ -93,7 +104,7 @@ bun run check:format
 bun run verify
 ```
 
-Verification covers type checking, both builds, prerendered content with JavaScript disabled, metadata, links, checksums, the native examples, isolation limits, three compiler rebuilds, 100,000 randomized cases, installation and rollback from the served tarball, browser interactions, mobile layouts and axe accessibility checks. Browser checks use installed Google Chrome (`CHROME_PATH` overrides the default), Firefox and WebKit from Playwright. Browser screenshots go to the ignored `reports/` directory.
+Verification covers type checking, both builds, prerendered content with JavaScript disabled, metadata, links, checksums, all nine lessons in both consoles, byte-for-byte comparisons of the seven example builds, isolation limits, three compiler rebuilds, 100,000 randomized cases, installation and rollback from the served tarball, browser interactions, mobile layouts and axe accessibility checks. Browser checks use installed Google Chrome (`CHROME_PATH` overrides the default), Firefox and WebKit from Playwright. Browser screenshots go to the ignored `reports/` directory.
 
 For the optional local mobile Lighthouse audit, install the isolated audit tools first. These tools use their own Node executable.
 

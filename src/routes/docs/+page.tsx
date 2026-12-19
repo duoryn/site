@@ -24,6 +24,9 @@ export default function Docs() {
           On this page <Icon i={chevronDown} />
         </summary>
         <nav aria-label="Documentation">
+          <a class="toc-start" href="/learn">
+            Learn Duoryn
+          </a>
           <a class="toc-start" href="/get-started">
             Get started
           </a>
@@ -51,6 +54,7 @@ export default function Docs() {
           title="Documentation"
           intro="Follow one packet through a program, compare five languages, then explore the language and compiler references."
         />
+        <Link href="/learn" text="Start with nine hands-on lessons" />
         <For each={keys}>
           {(k) => (
             <section id={k}>

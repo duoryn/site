@@ -5,9 +5,10 @@ import type { Route } from './lib/site'
 const headlines = {
   '/': ['Keep only', 'what you need.', 'The Duoryn programming language'],
   '/get-started': ['Get started', 'with Duoryn.', 'Download, build and run a program'],
+  '/learn': ['Learn', 'Duoryn.', 'Nine lessons to run in your browser'],
   '/docs': ['Language', 'reference.', 'Syntax, memory and the compiler'],
   '/examples': ['Code', 'examples.', 'Seven programs to read and edit'],
-  '/playground': ['Duoryn', 'playground.', 'Edit code and save main.duo'],
+  '/playground': ['Duoryn', 'playground.', 'Write and run code in your browser'],
   '/benchmarks': ['Native', 'benchmarks.', 'Duoryn, C, C++, Rust and Zig'],
   '/ai': ['Duoryn for', 'AI assistants.', 'Prompts, reference files and examples'],
   '/brand': ['Duoryn', 'brand assets.', 'Download the logo and icon in SVG or PNG'],

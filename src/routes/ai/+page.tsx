@@ -13,7 +13,7 @@ Check the result with ./duoryn check main.duo --json.
 Inspect ./duoryn explain main.duo --memory --json for allocation decisions.
 Ask me before running any generated code on my machine.`
 const resources = [
-  ['Language context', '/llms-full.txt', 'All three guides, seven examples and their verified outputs.'],
+  ['Language context', '/llms-full.txt', 'Learning path, reference guides and examples with their outputs.'],
   ['Resource index', '/llms.txt', 'A compact list of references and compiler commands.'],
   ['Release metadata', '/duoryn.json', 'Version, platform, checksum, source links and outputs.'],
   ['Compiler evidence', '/data/examples.json', 'Memory decisions, measurements and example output.'],

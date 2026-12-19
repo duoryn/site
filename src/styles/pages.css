@@ -504,3 +504,117 @@ table.pm-table :is(td, th) code {
 .table-wrap:focus-visible {
   outline-offset: 2px;
 }
+.learn-first {
+  margin: -12px 0 26px;
+}
+.learn .toc a {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.learn .toc .lesson-link {
+  border-bottom: 1px solid var(--line);
+  font-weight: 550;
+}
+.lesson-link span {
+  font: 0.85rem var(--mono);
+  color: var(--accent);
+}
+.learn .lesson {
+  padding-top: 32px;
+  margin: 32px 0;
+}
+.lesson .eyebrow {
+  margin-bottom: 10px;
+}
+.lesson h2 {
+  font-size: clamp(1.66rem, 3vw, 2.12rem);
+  margin-bottom: 14px;
+}
+.lesson > p:not(.eyebrow),
+.lesson-exercise p {
+  max-width: 72ch;
+  font-size: 1.04rem;
+}
+.lesson .box {
+  margin-block: 21px;
+  overflow: clip;
+}
+.lesson-output {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 36px;
+  padding: 15px 22px;
+  border-top: 1px solid var(--line);
+  background: var(--soft);
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.lesson-output pre {
+  color: var(--accent);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-top: 3px;
+}
+.lesson-exercise {
+  border-left: 3px solid var(--accent);
+  padding-left: 16px;
+}
+.lesson-exercise strong {
+  color: var(--fg);
+}
+.lesson-actions,
+.hint summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+.lesson-actions {
+  margin-top: 20px;
+}
+.lesson-actions a.inline-link {
+  min-height: 44px;
+  font-size: 0.94rem;
+}
+.hint {
+  margin-top: 10px;
+  color: var(--sub);
+}
+.hint summary {
+  gap: 9px;
+  width: fit-content;
+  min-height: 44px;
+  list-style: none;
+  font-size: 0.94rem;
+}
+.hint[open] .icon {
+  transform: rotate(180deg);
+}
+@media (max-width: 520px) {
+  .learn.inner {
+    padding-top: 20px;
+  }
+  .learn .intro .lead {
+    margin-top: 12px;
+  }
+  .learn .lesson {
+    margin-top: 24px;
+    padding-top: 22px;
+  }
+  .lesson-actions {
+    justify-content: space-between;
+    gap: 4px 12px;
+  }
+  .lesson-actions .btn {
+    padding: 0 14px;
+    font-size: 0.9rem;
+  }
+  .lesson-actions a.inline-link {
+    font-size: 0.88rem;
+  }
+  .lesson-output {
+    padding: 12px 16px;
+  }
+}

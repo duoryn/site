@@ -4,6 +4,7 @@ export const benchmarkSource =
   'https://github.com/duoryn/benchmarks/tree/422491e0d3f09f8493d9fd81c632c8fc3ad1b126'
 export const benchmarkLanguages = ['Duoryn 0.4', 'C', 'C++', 'Rust', 'Zig'] as const
 export const navigation = [
+  ['/learn', 'Learn'],
   ['/docs', 'Docs'],
   ['/examples', 'Examples'],
   ['/playground', 'Playground'],
@@ -15,6 +16,7 @@ export type Route = (typeof routes)[number]
 const imageDescriptions = {
   '/': 'Blue memory blocks dissolve above two retained blocks. Duoryn keeps only what you need.',
   '/get-started': 'Get started with Duoryn. A staircase of blocks leads up to a glowing cube.',
+  '/learn': 'Learn Duoryn. Nine blocks represent the nine hands-on lessons.',
   '/docs': 'Duoryn language documentation. Stacked pages illustrate the syntax and memory guides.',
   '/examples': 'Seven Duoryn examples represented by seven floating blocks.',
   '/playground': 'The Duoryn playground. A terminal prompt floats above a circuit board.',

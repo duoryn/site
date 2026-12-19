@@ -102,7 +102,12 @@ for (const path of [...routes, '/404']) {
   }
   for (const [, target] of html.matchAll(/(?:src|href)="([^"]+)"/g)) internal(target!, path)
 }
-for (const f of ['/llms.txt', '/llms-full.txt', ...guides.map((k) => '/docs/' + k + '.md')]) {
+for (const f of [
+  '/llms.txt',
+  '/llms-full.txt',
+  '/docs/learn.md',
+  ...guides.map((k) => '/docs/' + k + '.md'),
+]) {
   assert(!/https?:\/\/duoryn\.com\b/.test(read(f)), 'Unexpected apex URL in ' + f)
   for (const [, url] of read(f).matchAll(/\]\((https:\/\/[^)]+)\)/g)) internal(url!, f)
 }
@@ -177,11 +182,23 @@ assert.equal(read('/downloads/' + archive + '.sha256').trim(), digest + '  ' + a
 for (const name of samples) assert(read('/llms-full.txt').includes(read('/examples/' + name + '.duo')))
 assert(!existsSync(root + '/.runtime') && !existsSync(root + '/api/run'))
 const playground = read('/playground.html')
+for (const action of ['check', 'run', 'explain']) assert(playground.includes('data-action="' + action + '"'))
+assert(
+  playground.includes('id="stdin"') &&
+    playground.includes('id="stop"') &&
+    playground.includes('id="download-source"'),
+)
+const lessons = read('/learn.html')
+assert.equal(lessons.split('class="lesson"').length - 1, 9)
+assert(read('/llms-full.txt').includes(read('/docs/learn.md')))
 if (!localRunner) {
-  assert(playground.includes('Save main.duo') && playground.includes('Run locally'))
-  assert(!playground.includes('data-action="run"') && !playground.includes('id="stdin"'))
-} else {
-  assert(playground.includes('data-action="run"') && playground.includes('id="stdin"'))
+  const worker = playground.match(/data-worker="([^"]+\.js)"/)?.[1]
+  assert(worker)
+  const compiler = read(worker).match(/\/generated\/duoryn-[a-f0-9]+\.wasm/)?.[0]
+  assert(compiler)
+  assert(WebAssembly.validate(new Uint8Array(readFileSync(root + compiler))))
+  const headers = read('/_headers')
+  assert(headers.includes("'wasm-unsafe-eval'") && !headers.includes("'unsafe-eval'"))
 }
 console.log(
   `Verified ${routes.length} static pages, ${previews.size} preview cards, metadata, 404, links, AI context and release digest.`,

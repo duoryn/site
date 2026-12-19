@@ -12,20 +12,17 @@ import {
   copy,
 } from '@prismora/icons'
 import { For } from 'fyrqo'
-import { Icon, Command } from '../../components/Common'
+import { Icon } from '../../components/Common'
 import { PlayControls } from '../../components/PlayControls'
 import { metadata, titles } from '../../lib/site'
+import { lessons } from '../../lib/lessons'
 import sources from '../../generated/source.json'
 import release from '../../generated/release.json'
 
 export const head = metadata(
   '/playground',
-  release.staticOnly
-    ? 'Duoryn Playground — Edit and download code'
-    : 'Duoryn Playground — Write and run code',
-  release.staticOnly
-    ? 'Edit Duoryn examples in your browser, save a draft and download your program to run locally.'
-    : 'Try the Duoryn compiler in a local playground with code editing, standard input, diagnostics, and console output.',
+  'Duoryn Playground — Write and run code',
+  'Write and run Duoryn in your browser. Try examples, read console input, check code and inspect compiler memory decisions.',
 )
 
 export default function Playground() {
@@ -33,11 +30,30 @@ export default function Playground() {
     <div class="wrap play-area">
       <div class="play-title">
         <h1>Playground</h1>
+        <a class="learn-back" href="/learn">
+          Learn Duoryn
+        </a>
         <span>
-          Duoryn {release.version} · <a href="/get-started#os-support">OS support</a>
+          Duoryn {release.version} · {release.staticOnly ? 'WebAssembly' : 'Native'}
         </span>
       </div>
-      <div class="workspace">
+      <For each={lessons}>
+        {(lesson, i) => (
+          <aside
+            class="current-lesson"
+            data-lesson={'learn-' + lesson.id}
+            data-source={lesson.code}
+            data-input={lesson.input ?? ''}
+            hidden
+          >
+            <a href={'/learn#' + lesson.id}>
+              Lesson {i + 1} · {lesson.topic}
+            </a>
+            <span>{lesson.task}</span>
+          </aside>
+        )}
+      </For>
+      <div class="workspace" data-worker={release.worker}>
         <div class="toolbar">
           <div class="tool-group">
             <pm-select id="program" label="Load example" hide-label mobile value="hello">
@@ -50,6 +66,13 @@ export default function Playground() {
               </For>
               <option value="input">Console input</option>
               <option value="new">New program</option>
+              <For each={lessons}>
+                {(lesson, i) => (
+                  <option value={'learn-' + lesson.id}>
+                    {i + 1} · {lesson.topic}
+                  </option>
+                )}
+              </For>
             </pm-select>
             <button class="mini" id="reset" title="Restore example">
               <Icon i={rotateCcw} />
@@ -57,38 +80,22 @@ export default function Playground() {
             </button>
           </div>
           <div class="tool-group">
-            {release.staticOnly ? (
-              <button
-                class="pm-button btn compact primary"
-                id="download-source"
-                title="Download main.duo (Ctrl or ⌘ + Enter)"
-              >
-                <Icon i={download} /> Save main.duo
-              </button>
-            ) : (
-              <>
-                <button class="mini" data-action="check">
-                  <Icon i={checkCheck} />
-                  Check
-                </button>
-                <button class="mini" data-action="explain" title="Inspect memory decisions">
-                  <Icon i={layers} />
-                  Explain
-                </button>
-                <button
-                  class="pm-button btn compact primary"
-                  data-action="run"
-                  title="Run (Ctrl or ⌘ + Enter)"
-                >
-                  <Icon i={play} />
-                  Run
-                </button>
-                <button class="pm-button btn compact secondary" id="stop" hidden>
-                  <Icon i={square} />
-                  Stop
-                </button>
-              </>
-            )}
+            <button class="mini" data-action="check">
+              <Icon i={checkCheck} />
+              Check
+            </button>
+            <button class="mini" data-action="explain" title="Inspect memory decisions">
+              <Icon i={layers} />
+              Explain
+            </button>
+            <button class="pm-button btn compact primary" data-action="run" title="Run (Ctrl or ⌘ + Enter)">
+              <Icon i={play} />
+              Run
+            </button>
+            <button class="pm-button btn compact secondary" id="stop" hidden>
+              <Icon i={square} />
+              Stop
+            </button>
           </div>
         </div>
         <div class="panes">
@@ -99,19 +106,21 @@ export default function Playground() {
                 main.duo
               </span>
               <div class="tool-group">
+                <a class="pane-jump" href="#stdin">
+                  Input ↓
+                </a>
                 <button class="icon-button" id="copy-source" aria-label="Copy program" title="Copy program">
                   <Icon i={copy} />
                 </button>
-                {!release.staticOnly && (
-                  <button
-                    class="icon-button"
-                    id="download-source"
-                    aria-label="Download main.duo"
-                    title="Download main.duo"
-                  >
-                    <Icon i={download} />
-                  </button>
-                )}
+
+                <button
+                  class="icon-button"
+                  id="download-source"
+                  aria-label="Download main.duo"
+                  title="Download main.duo"
+                >
+                  <Icon i={download} />
+                </button>
               </div>
             </div>
             <div id="editor">
@@ -127,85 +136,74 @@ export default function Playground() {
               </textarea>
             </div>
           </section>
-          {release.staticOnly ? (
-            <section class="console-pane" aria-label="Run locally">
-              <div class="panel-title">
-                <span>
-                  <Icon i={terminal} /> Run locally
-                </span>
+          <section class="console-pane" aria-label="Program console">
+            <div class="panel-title">
+              <span>
+                <Icon i={terminal} />
+                Console
+              </span>
+              <div class="tool-group">
+                <a class="pane-jump" href="#editor">
+                  Code ↑
+                </a>
+                <button class="icon-button" id="copy-output" aria-label="Copy output" title="Copy output">
+                  <Icon i={copy} />
+                </button>
+                <button
+                  class="icon-button"
+                  id="clear-output"
+                  aria-label="Clear console"
+                  title="Clear console"
+                >
+                  <Icon i={trash2} />
+                </button>
               </div>
-              <div class="local-help">
-                <p>
-                  Your code stays in your browser. Save <code>main.duo</code> in the folder where you unpacked
-                  the <a href="/get-started#download">Duoryn compiler</a>.
-                </p>
-                <p>Open a terminal in that folder to check and run your program.</p>
-                <Command
-                  label="Check and run main.duo"
-                  command={'./duoryn check main.duo\n./duoryn run main.duo'}
-                />
-                <p>Inspect which memory the compiler can release.</p>
-                <Command label="Explain memory use" command="./duoryn explain main.duo --memory" />
-                <p>
-                  For an integrated console,{' '}
-                  <a href="https://github.com/duoryn/site#start-locally">run the playground locally</a>.
-                </p>
+            </div>
+            <div id="console" tabindex="0" role="log" aria-label="Execution log">
+              <div id="command"></div>
+              <pre id="stdout"></pre>
+              <pre id="stderr"></pre>
+              <button id="jump" hidden></button>
+              <div id="status" role="status">
+                Press Run to see your output here.
               </div>
-            </section>
-          ) : (
-            <section class="console-pane" aria-label="Program console">
-              <div class="panel-title">
-                <span>
-                  <Icon i={terminal} />
-                  Console
-                </span>
-                <div class="tool-group">
-                  <button class="icon-button" id="copy-output" aria-label="Copy output" title="Copy output">
-                    <Icon i={copy} />
-                  </button>
-                  <button
-                    class="icon-button"
-                    id="clear-output"
-                    aria-label="Clear console"
-                    title="Clear console"
-                  >
-                    <Icon i={trash2} />
-                  </button>
-                </div>
-              </div>
-              <div id="console" tabindex="0" role="log" aria-label="Execution log">
-                <div id="command"></div>
-                <pre id="stdout"></pre>
-                <pre id="stderr"></pre>
-                <button id="jump" hidden></button>
-                <div id="status" role="status">
-                  Run the program to see its output here.
-                </div>
-              </div>
-              <label class="stdin" for="stdin">
-                <span>
-                  <Icon i={keyboard} />
-                  Standard input
-                </span>
-                <textarea
-                  id="stdin"
-                  spellcheck="false"
-                  placeholder="One line per input() call"
-                  rows={3}
-                ></textarea>
-              </label>
-            </section>
-          )}
+            </div>
+            <label class="stdin" for="stdin">
+              <span>
+                <Icon i={keyboard} />
+                Standard input
+              </span>
+              <textarea
+                id="stdin"
+                spellcheck="false"
+                placeholder="One line per input() call"
+                rows={3}
+              ></textarea>
+            </label>
+          </section>
         </div>
         <div class="play-bottom">
           <span id="saved" role="status">
             Local session
           </span>
-          <span>Ctrl / ⌘ + Enter to {release.staticOnly ? 'save' : 'run'}</span>
+          <span>Ctrl / ⌘ + Enter to run</span>
         </div>
       </div>
       <noscript>Enable JavaScript to use the interactive editor.</noscript>
-      {!release.staticOnly && (
+      {release.staticOnly ? (
+        <div class="play-notes">
+          <p>
+            Duoryn compiles and runs in this tab. Type input before running. Your code stays on this device.
+          </p>
+          <p>
+            32 KiB source · 8 KiB input · 64 KiB output · 192 MiB per WebAssembly instance · 10 seconds per
+            operation
+          </p>
+          <p>
+            For files, networking or parallel work, <a href="/get-started">install the native compiler</a>.
+          </p>
+        </div>
+      ) : (
         <div class="play-notes">
           <p>
             The local runner compiles and runs each program in separate sandboxes. Enter input before running.

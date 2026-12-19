@@ -64,5 +64,11 @@ export default defineConfig({
       `<script>try{document.documentElement.dataset.mode=localStorage.getItem("duoryn:theme")==="light"?"light":"dark"}catch{document.documentElement.dataset.mode="dark"}</script>`,
     ].join(''),
   },
-  plugins: [securityHeaders({ csp: true, frameOptions: true, crossOriginOpenerPolicy: true })],
+  plugins: [
+    securityHeaders({
+      csp: localRunner ? true : { 'script-src': ["'self'", "'wasm-unsafe-eval'"], 'worker-src': ["'self'"] },
+      frameOptions: true,
+      crossOriginOpenerPolicy: true,
+    }),
+  ],
 })

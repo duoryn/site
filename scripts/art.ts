@@ -217,6 +217,14 @@ export function previewArt(route: Route) {
       })
       break
     }
+    case '/learn': {
+      for (let i = 0; i < 3; i++)
+        for (let j = 0; j < 3; j++) {
+          const h = 36 + 22 * (2 - i)
+          scene += cube(X + (i - j) * 94, 202 + (i + j) * 48 - h, 44, h, i === 1 && j === 1)
+        }
+      break
+    }
     case '/examples': {
       for (let i = 0; i < 6; i++) {
         const angle = (Math.PI * i) / 3
