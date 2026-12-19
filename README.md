@@ -104,6 +104,8 @@ Scores below 95 fail the audit. View `reports/lighthouse.html` for details. Loca
 
 ## Refresh content
 
+The [benchmark repository](https://github.com/duoryn/benchmarks) contains the comparison programs, runner and individual samples. Keep `benchmarkSource` in [the site configuration](src/lib/site.ts) pinned to the same revision as the published results.
+
 Normal builds use the checked-in snapshot under `release/`. No sibling checkout is required. To refresh it from the local language and measurement workspaces, run `bun run sync:release`. Optional arguments give the Duoryn root and the benchmark directory containing the three benchmark JSON files and `buffer/main.duo`. The command checks pinned digests, executes the trusted release examples and checks the Duoryn buffer trace in a temporary directory. Comparison implementations stay in their own workspace.
 
 For a new release, review the compiler and archive hashes in `scripts/release.ts`, the expected memory decisions, platform, example selection and benchmark methodology together. Regenerate the snapshot and run verification before changing the release status. Generated content includes `/llms.txt`, `/llms-full.txt`, `/duoryn.json`, Markdown, source files, benchmark JSON, structured metadata, social artwork and the sitemap. Canonical URLs point at the reserved domain. See [PENDING.md](PENDING.md) for online work.

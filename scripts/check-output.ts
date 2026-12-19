@@ -1,7 +1,7 @@
 import { readFileSync, existsSync, readdirSync } from 'node:fs'
 import { homedir } from 'node:os'
 import assert from 'node:assert/strict'
-import { site, routes } from '../src/lib/site'
+import { benchmarkSource, site, routes } from '../src/lib/site'
 import { assets, brandPath, sizes, surfaces } from '../src/lib/brand'
 import { digest, archive, hash, samples, guides } from './release'
 import { localRunner, outputDir } from './target'
@@ -108,6 +108,9 @@ for (const f of ['/llms.txt', '/llms-full.txt', ...guides.map((k) => '/docs/' + 
 }
 const meta = JSON.parse(read('/duoryn.json'))
 assert.equal(meta.brandAssets, site + '/brand')
+assert.equal(meta.benchmarkSource, benchmarkSource)
+for (const task of ['buffer', 'arithmetic'])
+  assert(read('/benchmarks.html').includes(benchmarkSource + '/benchmarks/' + task))
 const brand = read('/brand.html')
 const files = new Set<string>()
 for (const asset of assets) {

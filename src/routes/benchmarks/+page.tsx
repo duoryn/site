@@ -3,7 +3,7 @@ import { Intro, Link } from '../../components/Common'
 import { Chart, languages } from '../../components/Bench'
 import { Comparison } from '../../components/Comparison'
 import { Motion } from '../../components/Motion'
-import { metadata } from '../../lib/site'
+import { benchmarkSource, metadata } from '../../lib/site'
 import results from '../../../release/results.json'
 import history from '../../../release/evolution.json'
 import shortRun from '../../../release/evolution-unpinned.json'
@@ -39,8 +39,10 @@ export default function Benchmarks() {
       <div class="guide bench">
         <h2>Cross-language measurements</h2>
         <p>
-          The buffer program fills 64 MiB, keeps a 16-byte prefix and sums a byte per 4 KiB page plus the last
-          prefix byte. The arithmetic program performs 8,000,000 modular steps. Every run checks its output.
+          The <a href={benchmarkSource + '/benchmarks/buffer'}>buffer program</a> fills 64 MiB, keeps a
+          16-byte prefix and sums a byte per 4 KiB page plus the last prefix byte. The{' '}
+          <a href={benchmarkSource + '/benchmarks/arithmetic'}>arithmetic program</a> performs 8,000,000
+          modular steps. Every run checks its output.
         </p>
         <For each={tasks}>
           {(task) => (
@@ -81,6 +83,10 @@ export default function Benchmarks() {
           )}
         </For>
         <h3>How the comparison was run</h3>
+        <p>
+          <a href={benchmarkSource + '#set-up-a-checkout'}>Reproduce the measurements</a> with the same
+          compiler revision, programs and benchmark scripts.
+        </p>
         <p>
           {results.cpu} · {results.platform}. We timed {results.builds} warm builds per program. After{' '}
           {results.warmups} warmup runs, we interleaved {results.trials} timed runs per program on CPU{' '}

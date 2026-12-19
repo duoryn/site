@@ -1,7 +1,7 @@
 import { For } from 'fyrqo'
 import { play, pause } from '@prismora/icons'
 import { Icon } from './Common'
-import { benchmarkLanguages } from '../lib/site'
+import { benchmarkLanguages, benchmarkSource } from '../lib/site'
 import results from '../../release/results.json'
 
 const phases = [
@@ -114,9 +114,9 @@ export function Comparison() {
         </div>
       </div>
       <p class="board-note">
-        These steps describe the benchmark implementations. Optimizers may change the instructions.{' '}
-        <a href="/data/examples.json">Duoryn’s trace</a> records 16 bytes copied and zero live payload bytes
-        after the final read.
+        These steps follow the <a href={benchmarkSource + '/benchmarks/buffer'}>five buffer programs</a>.
+        Optimizers may change the instructions. <a href="/data/examples.json">Duoryn’s trace</a> records 16
+        bytes copied and zero live payload bytes after the final read.
       </p>
     </section>
   )

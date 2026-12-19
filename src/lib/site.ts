@@ -1,4 +1,7 @@
 export const site = 'https://www.duoryn.com'
+// Keep the program links aligned with this release's measurement snapshot.
+export const benchmarkSource =
+  'https://github.com/duoryn/benchmarks/tree/422491e0d3f09f8493d9fd81c632c8fc3ad1b126'
 export const benchmarkLanguages = ['Duoryn 0.4', 'C', 'C++', 'Rust', 'Zig'] as const
 export const navigation = [
   ['/docs', 'Docs'],

@@ -5,7 +5,7 @@ import { unpack, version, target, samples, guides, archive, digest, prepareRunti
 import { draw } from './art'
 import { generateBrand } from './brand'
 import { localRunner } from './target'
-import { routes, site, topicNames, titles } from '../src/lib/site'
+import { benchmarkSource, routes, site, topicNames, titles } from '../src/lib/site'
 import { escapeText, codeHtml } from '../src/lib/code'
 import records from '../release/examples.json'
 import measurements from '../release/evolution.json'
@@ -66,7 +66,7 @@ ${guides.map((k) => `- [${topicNames[k]}](${site}/docs/${k}.md)`).join('\n')}
 The [interactive example](${site}/#reads) measures live payload after a full scan of a 64 MiB buffer. The logical length stays unchanged. These numbers exclude metadata and process overhead.
 ${records.readCases.map((item) => `- ${item.expression} retains ${item.liveBytes} payload bytes`).join('\n')}
 
-The [cross-language benchmark](${site}/benchmarks#comparison) uses a separate program that saves a 16-byte prefix. See [individual measurements](${site}/data/results.json) for both workloads.
+The [cross-language benchmark](${site}/benchmarks#comparison) uses a separate program that saves a 16-byte prefix. See the [individual measurements](${site}/data/results.json) and [benchmark source](${benchmarkSource}) for both workloads.
 
 ## Examples
 ${samples.map((k) => `- [${titles[k]}](${site}/examples/${k}.duo)`).join('\n')}
@@ -141,6 +141,7 @@ json('public/duoryn.json', {
   },
   extension: '.duo',
   brandAssets: site + '/brand',
+  benchmarkSource,
   download: { url: site + '/downloads/' + archive, sha256: digest },
   docs: guides.map((k) => site + '/docs/' + k + '.md'),
   commands: [
