@@ -1,5 +1,6 @@
 import { For } from 'fyrqo'
-import { chevronDown, play } from '@prismora/icons'
+import { bookText, fileText, chevronDown, play } from '@prismora/icons'
+import { GuideNav } from '../../components/GuideNav'
 import { Intro, Icon, Link, Code, Copy } from '../../components/Common'
 import { metadata } from '../../lib/site'
 import { lessons } from '../../lib/lessons'
@@ -12,29 +13,29 @@ export const head = metadata(
 
 export default function Learn() {
   return (
-    <div class="wrap inner docs-layout learn">
-      <details class="toc">
-        <summary>
-          Choose a lesson <Icon i={chevronDown} />
-        </summary>
-        <nav aria-label="Learning path">
+    <div class="wrap inner docs-layout pm-docs learn">
+      <GuideNav page="learn">
+        <div class="pm-nav-group">
           <For each={lessons}>
             {(item, i) => (
-              <a href={'#' + item.id} class="lesson-link">
-                <span>{String(i + 1).padStart(2, '0')}</span>
-                {item.topic}
+              <a href={'#' + item.id} class="pm-nav-link lesson-link">
+                <span class="lesson-number">{String(i + 1).padStart(2, '0')}</span>
+                <span class="pm-nav-label">{item.topic}</span>
               </a>
             )}
           </For>
-          <a class="toc-title" href="/docs#language">
-            Language reference
+        </div>
+        <div class="pm-nav-group">
+          <p class="pm-nav-heading">Resources</p>
+          <a class="pm-nav-link" href="/docs#language">
+            <Icon i={bookText} /> Language reference
           </a>
-          <a class="toc-start" href="/docs/learn.md">
-            Markdown guide
+          <a class="pm-nav-link" href="/docs/learn.md">
+            <Icon i={fileText} /> Markdown guide
           </a>
-        </nav>
-      </details>
-      <div class="docs">
+        </div>
+      </GuideNav>
+      <article class="docs pm-docs-main">
         <Intro
           kicker="9 lessons · No installation"
           title="Learn Duoryn"
@@ -101,7 +102,7 @@ export default function Learn() {
             <a href="/get-started">build a native application</a>.
           </p>
         </div>
-      </div>
+      </article>
     </div>
   )
 }

@@ -1,3 +1,4 @@
+import '../../styles/play.css'
 import {
   checkCheck,
   download,
@@ -95,7 +96,13 @@ export default function Playground() {
                 )}
               </For>
             </pm-select>
-            <button class="mini" id="reset" title="Restore original code and input">
+            <button
+              class="mini"
+              id="reset"
+              aria-haspopup="dialog"
+              aria-controls="reset-dialog"
+              title="Restore original code and input"
+            >
               <Icon i={rotateCcw} />
               Reset
             </button>
@@ -210,6 +217,20 @@ export default function Playground() {
           <span>Ctrl / ⌘ + Enter to run</span>
         </div>
       </div>
+      <pm-dialog
+        id="reset-dialog"
+        heading="Reset this program?"
+        description="This will replace your saved code and standard input with the original values and clear the console."
+        size="sm"
+        mobile
+      >
+        <button slot="footer" class="pm-button btn secondary" id="keep-edits">
+          Cancel
+        </button>
+        <button slot="footer" class="pm-button btn primary" id="discard-edits">
+          <Icon i={rotateCcw} /> Reset program
+        </button>
+      </pm-dialog>
       <noscript>Enable JavaScript to use the interactive editor.</noscript>
       {release.staticOnly ? (
         <div class="play-notes">

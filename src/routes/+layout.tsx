@@ -5,12 +5,15 @@ import { Controls } from '../components/Controls'
 import { navigation, pageSchema } from '../lib/site'
 import release from '../generated/release.json'
 
+// The active playground link returns to the editor without dropping its example query.
+const navHref = (route: string, path: string) => (route === '/playground' && path === route ? '#main' : route)
+
 function Nav(p: { path: string }) {
   return (
     <nav aria-label="Main">
       <For each={navigation}>
         {([route, label]) => (
-          <a href={route} aria-current={p.path === route ? 'page' : undefined}>
+          <a href={navHref(route, p.path)} aria-current={p.path === route ? 'page' : undefined}>
             {label}
           </a>
         )}
@@ -26,6 +29,7 @@ export default function Layout(props: LayoutProps) {
       <a class="skip" href="#main">
         Skip to content
       </a>
+      <div class="pm-page-progress" aria-hidden="true" />
       <header class="top">
         <div class="wrap navbar">
           <Logo />
@@ -55,7 +59,7 @@ export default function Layout(props: LayoutProps) {
           </div>
         </div>
       </header>
-      <main id="main" tabindex="-1">
+      <main id="main" tabindex="-1" data-persist={props.url.pathname}>
         {props.children}
       </main>
       <footer>
@@ -65,7 +69,9 @@ export default function Layout(props: LayoutProps) {
             <p>Duoryn {release.version} · Experimental</p>
           </div>
           <nav aria-label="Footer">
-            <For each={navigation}>{([route, label]) => <a href={route}>{label}</a>}</For>
+            <For each={navigation}>
+              {([route, label]) => <a href={navHref(route, props.url.pathname)}>{label}</a>}
+            </For>
             <a href="/get-started#os-support">OS support</a>
             <a href="/brand" aria-current={props.url.pathname === '/brand' ? 'page' : undefined}>
               Brand assets

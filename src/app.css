@@ -4,12 +4,6 @@
 @import "@prismora/elements/css/foundation.css";
 @import "./generated/theme.css";
 @import "@prismora/elements/css/components/button.css";
-@import "@prismora/elements/css/components/table.css";
-@import "@prismora/elements/css/components/checkbox.css";
+@import "@prismora/elements/css/components/site.css";
 @import "./styles/base.css";
-@import "./styles/home.css";
 @import "./styles/pages.css";
-@import "./styles/overview.css";
-@import "./styles/play.css";
-@import "./styles/illustrations.css";
-@import "./styles/brand.css";

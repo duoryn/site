@@ -1,5 +1,5 @@
 .inner {
-  padding: clamp(46px, 5vw, 80px) 0 clamp(68px, 7vw, 100px);
+  padding-block: clamp(46px, 5vw, 80px) clamp(68px, 7vw, 100px);
 }
 .narrow {
   max-width: 850px;
@@ -154,86 +154,6 @@
 .prose :target {
   color: var(--accent);
 }
-.docs-layout {
-  display: grid;
-  grid-template-columns: 245px minmax(0, 850px);
-  gap: 7%;
-}
-.toc {
-  align-self: start;
-  position: sticky;
-  top: 32px;
-  max-height: calc(100dvh - 64px);
-  overflow: auto;
-  scrollbar-width: thin;
-  padding-inline: 4px;
-}
-.toc summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 46px;
-  font-weight: 620;
-  color: var(--fg);
-  list-style: none;
-  cursor: pointer;
-}
-.toc[open] summary .icon {
-  transform: rotate(180deg);
-}
-.toc[open] summary {
-  color: var(--accent);
-}
-@media (min-width: 741px) {
-  .toc summary {
-    position: sticky;
-    top: 0;
-    background: var(--bg);
-    z-index: 1;
-  }
-  .toc .toc-start {
-    padding-block: 6px;
-  }
-}
-.toc nav a[aria-current="location"] {
-  color: var(--accent);
-  border-color: var(--accent);
-  background: var(--wash);
-  border-radius: 0 6px 6px 0;
-}
-@media (pointer: coarse) {
-  .toc a {
-    min-height: 44px;
-    display: flex;
-    align-items: center;
-  }
-}
-.toc a {
-  display: block;
-  font-size: 0.925rem;
-  line-height: 1.38;
-}
-.toc-item {
-  color: var(--muted);
-  border-left: 1px solid var(--line);
-  padding: 5px 15px;
-}
-.toc a.toc-item {
-  color: var(--sub);
-}
-.toc a.toc-item:hover,
-.toc a:hover {
-  color: var(--accent);
-  border-color: var(--accent);
-}
-.toc-title {
-  font-weight: 640;
-  margin: 20px 0 9px;
-}
-.toc .toc-start {
-  font-weight: 600;
-  color: var(--accent);
-}
 .docs section {
   margin: 45px 0 60px;
   border-top: 1px solid var(--line);
@@ -252,179 +172,6 @@
 }
 .doc-title a.inline-link {
   font-size: 0.9rem;
-}
-.table-wrap {
-  --pm-sf-border: var(--line);
-  --pm-sf-groove: var(--line);
-  --pm-sf-hover: var(--wash);
-  --pm-color-border: var(--line);
-  --pm-color-fg-muted: var(--sub);
-  --pm-font-size-xs: 0.9rem;
-  --pm-font-size-sm: 0.95rem;
-  max-width: 100%;
-  margin: 26px 0;
-  background: var(--box);
-  border-radius: 12px;
-  scrollbar-width: thin;
-  overscroll-behavior-inline: contain;
-}
-table.pm-table {
-  color: var(--sub);
-  line-height: 1.6;
-  overflow-wrap: normal;
-}
-table.pm-table :is(th, td) {
-  padding: 14px 17px;
-}
-table.pm-table th {
-  font-size: inherit;
-  color: var(--fg);
-  font-weight: 620;
-}
-table.pm-table thead th {
-  font-size: 0.9rem;
-  background: var(--raised);
-}
-table.pm-table tbody tr:last-child th {
-  border-block-end: 0;
-}
-table.pm-table caption {
-  text-align: left;
-}
-table.pm-table caption > span {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 12px;
-  flex-wrap: wrap;
-  width: 100cqi;
-  position: sticky;
-  left: 0;
-  padding: 16px 17px;
-  font-weight: 640;
-  font-size: 1rem;
-  color: var(--accent);
-}
-.prose table.pm-table :is(th, td) {
-  vertical-align: top;
-}
-/* Column widths only apply to the wide table. Stacked row headings need the full line. */
-.prose table.pm-table thead th:first-child {
-  width: 31%;
-}
-.prose table.pm-table[data-compact] thead th:first-child {
-  width: 19%;
-  min-width: 9rem;
-}
-.prose table.pm-table td {
-  text-wrap: pretty;
-}
-.prose table.pm-table th[scope="row"] {
-  font-weight: 500;
-}
-.prose table.pm-table code {
-  display: inline-block;
-  max-width: 100%;
-  font-size: 0.89rem;
-  line-height: 1.36;
-  overflow-wrap: break-word;
-}
-.prose table.pm-table a {
-  color: var(--accent);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-@container pm-table (width < 36rem) {
-  /* Keep the column associations available to readers navigating by cell. */
-  .prose table.pm-table thead {
-    display: block;
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: clip;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .prose table.pm-table thead tr {
-    display: table-row;
-    overflow: visible;
-  }
-  .prose table.pm-table thead th {
-    display: table-cell;
-  }
-  .prose table.pm-table tbody tr {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-    padding: 16px;
-  }
-  .prose table.pm-table tbody :is(th, td) {
-    width: auto;
-    padding: 0;
-    border: none;
-    overflow-wrap: break-word;
-  }
-  /* Descriptions can mix prose, links and code. Keep them in one text flow. */
-  .prose table.pm-table td:not([data-label]) {
-    display: block;
-  }
-  .prose table.pm-table td[data-label] {
-    grid-template-columns: 1fr auto;
-    font-variant-numeric: tabular-nums;
-  }
-  .prose table.pm-table td[data-label]::before {
-    text-align: left;
-  }
-}
-.bench .table-wrap {
-  container-type: inline-size;
-}
-.bench .pm-table {
-  min-width: 40rem;
-}
-.bench .scroll-hint {
-  display: none;
-}
-@container (width < 40rem) {
-  .bench table.pm-table caption > span {
-    padding: 12px;
-  }
-  .bench .scroll-hint {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--muted);
-    font-size: 0.835rem;
-    font-weight: 500;
-  }
-  .scroll-hint svg {
-    width: 16px;
-  }
-}
-.bench table.pm-table :is(th, td) {
-  white-space: nowrap;
-}
-.bench table.pm-table :is(th, td):not(:first-child) {
-  text-align: end;
-}
-@container (max-width: 50rem) {
-  table.pm-table :is(th, td) {
-    padding: 12px;
-  }
-  .bench table.pm-table th:first-child {
-    position: sticky;
-    left: 0;
-    z-index: 1;
-    min-width: 7rem;
-    width: clamp(7rem, 30cqi, 10rem);
-    white-space: normal;
-    background: var(--box);
-    box-shadow:
-      1px 0 var(--line),
-      6px 0 10px #0001;
-  }
-  .bench table.pm-table thead th:first-child {
-    background: var(--raised);
-  }
 }
 .jump-links,
 .cards,
@@ -522,10 +269,6 @@ table.pm-table caption > span {
   padding: 0;
 }
 @media (max-width: 940px) {
-  .docs-layout {
-    gap: 4%;
-    grid-template-columns: 196px minmax(0, 1fr);
-  }
   .cards {
     grid-template-columns: 1fr;
   }
@@ -535,42 +278,6 @@ table.pm-table caption > span {
   }
 }
 @media (max-width: 740px) {
-  .docs-layout {
-    display: flex;
-    flex-direction: column;
-    gap: 28px;
-  }
-  .docs {
-    width: 100%;
-    order: 1;
-  }
-  .toc {
-    width: 100%;
-    top: 0;
-    z-index: 3;
-    padding: 0 14px;
-    background: var(--box);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    max-height: none;
-  }
-  .toc nav {
-    max-height: 60dvh;
-    overflow: auto;
-    overscroll-behavior: contain;
-    padding: 2px 6px 12px;
-  }
-  .toc nav a {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-  }
-  .docs :is(section, h3, h4) {
-    scroll-margin-top: 36px;
-  }
-  .toc-title {
-    margin: 0;
-  }
   .resources {
     grid-template-columns: 1fr;
   }
@@ -614,25 +321,8 @@ table.pm-table caption > span {
     letter-spacing: -0.055em;
   }
 }
-.table-wrap:focus-visible {
-  outline-offset: 2px;
-}
 .learn-first {
   margin: -12px 0 26px;
-}
-.learn .toc a {
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.learn .toc .lesson-link {
-  border-bottom: 1px solid var(--line);
-  font-weight: 550;
-}
-.lesson-link span {
-  font: 0.85rem var(--mono);
-  color: var(--accent);
 }
 .learn .lesson {
   padding-top: 32px;

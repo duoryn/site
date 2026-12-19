@@ -1,3 +1,5 @@
+import '../styles/home.css'
+import '../styles/illustrations.css'
 import { arrowRight, chevronRight, cpu, fileCode, layers, terminal, bot, arrowUpRight } from '@prismora/icons'
 import { Start, Try, Link, Icon } from '../components/Common'
 import { Illustration, Showcase, Walkthrough } from '../components/Memory'

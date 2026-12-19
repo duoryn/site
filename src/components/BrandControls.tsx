@@ -114,7 +114,15 @@ export function BrandControls() {
       },
       { signal },
     )
-    form.addEventListener('invalid', () => validate(true), { signal, capture: true })
+    form.addEventListener(
+      'invalid',
+      (event) => {
+        event.preventDefault()
+        validate(true)
+        if (event.target === form.querySelector(':invalid')) (event.target as HTMLInputElement).focus()
+      },
+      { signal, capture: true },
+    )
     // A user-initiated reset restores the form values after the event listeners return.
     form.addEventListener('reset', () => requestAnimationFrame(render), { signal })
     for (const button of form.querySelectorAll<HTMLButtonElement>('[data-width]')) {

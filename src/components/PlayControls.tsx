@@ -1,3 +1,4 @@
+import type { PmDialog } from '@prismora/elements/dialog'
 import type { PmSelect } from '@prismora/elements/select'
 import { onMount } from 'fyrqo'
 import { runBrowser } from '../lib/run-browser'
@@ -13,6 +14,7 @@ const examples: Record<string, string> = {
 export function PlayControls() {
   onMount(() => {
     void import('@prismora/elements/select')
+    const resetDialog = document.querySelector<PmDialog>('pm-dialog#reset-dialog')!
     const plain = document.getElementById('plain') as HTMLTextAreaElement
     const el = (name: string) => document.getElementById(name)!
     const groups = Array.from(
@@ -37,6 +39,7 @@ export function PlayControls() {
     const inputs = new Map<string, string>()
     const storageKey = () => 'duoryn:draft:' + key
     let source = ''
+    let originalInput = ''
     function save(text: string) {
       source = text
       drafts.set(key, text)
@@ -79,7 +82,9 @@ export function PlayControls() {
         lesson.hidden = lesson.dataset.lesson !== key
         if (!lesson.hidden) stdin.value = lesson.dataset.input ?? ''
       }
-      if (!reset) stdin.value = inputs.get(key) ?? stdin.value
+      originalInput = stdin.value
+      if (reset) inputs.delete(key)
+      else stdin.value = inputs.get(key) ?? originalInput
       clear()
       el('status').textContent = 'Press Run to see your output here.'
     }
@@ -197,7 +202,7 @@ export function PlayControls() {
         if (controller || !next || next === key || !Object.hasOwn(examples, next)) return
         inputs.set(key, stdin.value)
         key = next
-        history.replaceState(null, '', '?example=' + key)
+        history.replaceState(history.state, '', '?example=' + key)
         load()
       }
       button.addEventListener('click', choose, { signal })
@@ -207,8 +212,21 @@ export function PlayControls() {
       btn.addEventListener('click', () => void run(btn.dataset.action as Mode), { signal })
     const click = (id: string, fn: () => void) => el(id).addEventListener('click', fn, { signal })
     click('stop', () => controller?.abort())
-    click('reset', () => {
-      if (source === examples[key] || confirm('Restore the example and discard your edits?')) load(true)
+    click('reset', async () => {
+      if (source === examples[key] && stdin.value === originalInput) return load(true)
+      try {
+        await import('@prismora/elements/dialog')
+      } catch {
+        if (!signal.aborted) el('saved').textContent = 'Could not open Reset. Your edits are safe.'
+        return
+      }
+      if (!signal.aborted && !controller) resetDialog.show()
+    })
+    resetDialog.addEventListener('pm-open', () => el('keep-edits').focus(), { signal })
+    click('keep-edits', () => void resetDialog.hide())
+    click('discard-edits', () => {
+      load(true)
+      void resetDialog.hide()
     })
     click('clear-output', clear)
     click('download-source', () => {

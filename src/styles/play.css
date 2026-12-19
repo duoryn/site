@@ -464,3 +464,23 @@
     height: clamp(205px, 34svh, 290px);
   }
 }
+
+#reset-dialog:not(:defined) {
+  display: none;
+}
+#reset-dialog::part(body) {
+  display: none;
+}
+#reset-dialog::part(footer) {
+  margin-block-start: 6px;
+}
+#reset-dialog .btn {
+  min-height: 44px;
+  font-size: 0.94rem;
+  padding: 0 16px;
+}
+@media (width < 25rem) {
+  #reset-dialog .btn {
+    flex: 1 0 100%;
+  }
+}

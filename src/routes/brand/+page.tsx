@@ -1,3 +1,4 @@
+import '../../styles/brand.css'
 import { For } from 'fyrqo'
 import { download, moon, sun, rotateCcw, scan, type IconData } from '@prismora/icons'
 import { Icon } from '../../components/Common'

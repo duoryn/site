@@ -1,3 +1,5 @@
+import '../../styles/tables.css'
+import '../../styles/illustrations.css'
 import { For } from 'fyrqo'
 import { moveHorizontal } from '@prismora/icons'
 import { Icon, Intro, Link } from '../../components/Common'

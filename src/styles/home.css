@@ -351,60 +351,6 @@
   font-size: 1rem;
   margin-top: 8px;
 }
-.chart {
-  border: 1px solid var(--line);
-  border-radius: 15px;
-  padding: 28px;
-  background: var(--box);
-  min-width: 0;
-}
-.chart figcaption {
-  font: 600 1.2rem var(--display);
-  letter-spacing: -0.03em;
-  margin-bottom: 28px;
-}
-.chart figcaption span {
-  display: block;
-  color: var(--muted);
-  font: 400 0.88rem var(--text);
-  margin-top: 6px;
-  letter-spacing: 0;
-}
-.barrow {
-  display: grid;
-  grid-template-columns: 6rem 1fr 6.3rem;
-  gap: 10px;
-  align-items: center;
-}
-.barrow + .barrow {
-  margin-top: 18px;
-}
-.barrow b {
-  font-size: 0.95rem;
-  font-weight: 570;
-}
-.barrow span {
-  font: 0.87rem var(--mono);
-  text-align: right;
-}
-.barrow[data-primary="true"] {
-  color: var(--accent);
-}
-.bar,
-.track {
-  height: 12px;
-  border-radius: 3px;
-}
-.track {
-  background: var(--line);
-}
-.bar {
-  background: var(--blue);
-  transform-origin: left;
-}
-.barrow[data-primary="true"] .bar {
-  background: var(--accent);
-}
 .pipeline {
   display: flex;
   align-items: center;
@@ -488,16 +434,6 @@
   .bytes i {
     transition: background 0.36s ease-out;
   }
-  .bar {
-    transition: scale 0.42s ease;
-  }
-  @supports (animation-timeline: view()) and (animation-range: entry) {
-    .bar {
-      animation: grow linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 95%;
-    }
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .replay {
@@ -570,14 +506,6 @@
   }
   76% {
     opacity: 0.12;
-  }
-}
-@keyframes grow {
-  from {
-    transform: scaleX(0.08);
-  }
-  to {
-    transform: scaleX(1);
   }
 }
 @media (max-width: 1050px) {
@@ -733,17 +661,6 @@
     width: 6px;
     height: 6px;
   }
-  .chart {
-    padding: 18px;
-  }
-  .barrow {
-    grid-template-columns: 5rem minmax(0, 1fr) 5.6rem;
-    gap: 8px;
-  }
-  .barrow b,
-  .barrow span {
-    font-size: 0.79rem;
-  }
 }
 @media (max-width: 480px) {
   .tab-head {
@@ -812,7 +729,6 @@
   .steps button[aria-pressed="true"] {
     border-bottom: 2px solid Highlight;
   }
-  .bar,
   .bytes i {
     border: 1px solid CanvasText;
   }

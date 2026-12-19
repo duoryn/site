@@ -697,3 +697,45 @@ pre:has(.line) code {
     gap: 0;
   }
 }
+
+:is(pm-dialog, pm-drawer) {
+  --pm-color-fg: var(--fg);
+  --pm-color-fg-muted: var(--sub);
+  --pm-sf-border: var(--line);
+  --pm-sf-float-bg: var(--box);
+  --pm-dialog-backdrop: rgb(3 8 16 / 58%);
+}
+:is(pm-dialog, pm-drawer)::part(title) {
+  font: 650 1.32rem / 1.25 var(--display);
+  letter-spacing: -0.025em;
+}
+:is(pm-dialog, pm-drawer)::part(close) {
+  min-height: 44px;
+  min-width: 44px;
+  color: var(--sub);
+}
+html:has(:is(pm-dialog, pm-drawer)[open]) {
+  overflow: hidden;
+}
+
+.pm-page-progress {
+  --pm-progress: var(--fyrqo-nav-progress, 0);
+  --pm-progress-visible: 0;
+  --pm-page-progress-end: var(--blue);
+}
+:root[data-nav] .pm-page-progress {
+  --pm-progress-visible: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .top {
+    view-transition-name: site-header;
+  }
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 160ms;
+  }
+  html:has(.docs-layout) {
+    scroll-behavior: smooth;
+  }
+}

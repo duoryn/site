@@ -8,7 +8,9 @@ export default defineConfig({
   portable: false,
   outDir: outputDir(localRunner),
   env: { public: { FYRQO_PUBLIC_LOCAL_RUNNER: {} } },
-  budgets: { clientJs: 120, css: 30 },
+  budgets: { clientJs: 132, css: 30 },
+  navigation: { mode: 'client', prefetch: 'hover', viewTransition: true },
+  css: { split: 'layout' },
   adapter: staticAdapter({ origin: site }),
   icon: { src: 'public/favicon.svg', background: '#070c16', appleTouchPadding: 0.08 },
   og: {

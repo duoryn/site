@@ -4,7 +4,7 @@ import { mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { preview } from '../server/preview'
 import { digest, archive, hash } from '../scripts/release'
-import { routes } from '../src/lib/site'
+import { routes, site } from '../src/lib/site'
 import { lessons } from '../src/lib/lessons'
 import records from '../release/examples.json'
 import results from '../release/results.json'
@@ -19,6 +19,10 @@ const downloadsPath = resolve('reports/downloads')
 mkdirSync(downloadsPath, { recursive: true })
 function watch(p: Page) {
   p.setDefaultTimeout(7000)
+  p.on('dialog', async (dialog) => {
+    errors.push('Unexpected browser prompt on ' + p.url() + ' ' + dialog.message())
+    await dialog.dismiss()
+  })
   p.on('pageerror', (e) => errors.push(p.url() + ' ' + e.message))
   p.on('request', (req) => {
     if (staticOnly && (req.method() !== 'GET' || req.url() === base + '/api/run'))
@@ -294,6 +298,18 @@ async function exercise(browser: Browser, name: string) {
   await page.waitForURL('**/playground?example=input')
   assert.equal(await page.inputValue('#stdin'), 'Delta')
   assert.equal(await run(), 'Hello, Delta!\n')
+  // Input alone is an edit. Closing the dialog must preserve it and the last output.
+  await page.click('#reset')
+  await page.waitForSelector('#keep-edits:focus')
+  await page.keyboard.press('Escape')
+  await page.waitForSelector('#reset-dialog:not([open])', { state: 'attached' })
+  assert.equal(await page.inputValue('#stdin'), 'Delta')
+  assert.equal(await page.textContent('#stdout'), 'Hello, Delta!\n')
+  await page.click('#reset')
+  await page.click('#discard-edits')
+  await page.waitForSelector('#discard-edits', { state: 'hidden' })
+  assert.equal(await page.inputValue('#stdin'), 'Ada')
+  assert.equal(await page.textContent('#stdout'), '')
   await choose('results')
   assert.equal(await run(), records.output.results)
   await choose('future')
@@ -304,6 +320,9 @@ async function exercise(browser: Browser, name: string) {
   await fits(page, 1280)
   await choose('new')
   await replace('fn main() { print(39 + 3) }')
+  await page.click('#reset')
+  await page.click('#keep-edits')
+  assert.equal(await page.locator('.cm-content').innerText(), 'fn main() { print(39 + 3) }')
   await lessonsButton.click()
   await choose('learn-variables')
   assert.equal(await run(), '40\n')
@@ -332,6 +351,9 @@ async function exercise(browser: Browser, name: string) {
   assert.match(await page.locator('#status').innerText(), /Stopped/)
   await page.click('#clear-output')
   assert.equal(await page.locator('#status').innerText(), '')
+  await page.click('#reset')
+  await page.click('#discard-edits')
+  await page.waitForFunction(() => localStorage.getItem('duoryn:draft:new') === 'fn main() {\n    \n}\n')
   await choose('shop')
   assert.equal(await run(), records.output.shop)
   for (const route of ['/docs#language-contracts', '/benchmarks']) {
@@ -348,6 +370,97 @@ async function exercise(browser: Browser, name: string) {
     name,
     'passed navigation, layout, drafts, edited code, stdin, run/check/explain, errors and stop',
   )
+}
+async function clientNavigation(browser: Browser, name: string) {
+  const p = await browser.newPage({
+    viewport: { width: 1578, height: 900 },
+    reducedMotion: name === 'chromium' ? 'no-preference' : 'reduce',
+  })
+  watch(p)
+  await p.goto(base + '/ai')
+  await p.waitForFunction(() => !!customElements.get('fyrqo-outlet'))
+  const loads: string[] = []
+  p.on('request', (req) => {
+    if (req.isNavigationRequest()) loads.push(req.url())
+  })
+  async function arrived(path: string) {
+    await p.waitForURL(base + path)
+    const route = path.split(/[?#]/)[0]!
+    await p.waitForSelector('link[rel="canonical"][href="' + site + route + '"]', { state: 'attached' })
+    assert.deepEqual(loads, [], name + ' full page load to ' + path)
+    assert.equal(await p.locator('main h1:visible').count(), 1)
+    assert.equal(await p.locator('link[rel="canonical"]').count(), 1)
+  }
+  for (const path of ['/learn', '/docs']) {
+    await p.click('header .wide a[href="' + path + '"]')
+    await arrived(path)
+    assert.equal(await p.locator('.pm-docs-open:visible, .pm-docs-nav summary').count(), 0)
+    for (const width of [1578, 1024, 820]) {
+      await fits(p, width)
+      const issues = await p.locator('.pm-docs-nav').evaluate((index) => {
+        const box = index.getBoundingClientRect()
+        const clipped = Array.from(index.querySelectorAll<HTMLElement>('.pm-nav-link')).filter((link) => {
+          const row = link.getBoundingClientRect()
+          return (
+            row.left < box.left + 4 || row.right > box.right - 4 || link.scrollWidth > link.clientWidth + 1
+          )
+        })
+        return clipped.map((link) => link.textContent)
+      })
+      assert.deepEqual(issues, [], name + ' clipped navigation at ' + width)
+    }
+    await fits(p, 1578)
+  }
+  await p.click('.toc a[href="#language-contracts"]')
+  await p.waitForSelector('.toc a[href="#language-contracts"][aria-current="location"]')
+  await p.click('.toc a[href="/learn"]')
+  await arrived('/learn')
+  await p.click('#input .lesson-actions a.btn')
+  await arrived('/playground?example=learn-input')
+  await p.waitForSelector('.cm-content')
+  await p.click('.cm-content')
+  await p.keyboard.press('Control+a')
+  await p.keyboard.insertText('fn main() { print(17) }')
+  await p.waitForFunction(() => localStorage.getItem('duoryn:draft:learn-input')?.includes('print(17)'))
+  await p.click('header .wide a[aria-current="page"]')
+  await arrived('/playground?example=learn-input#main')
+  assert.match(await p.locator('.cm-content').innerText(), /print\(17\)/)
+  await p.click('#guide')
+  await arrived('/learn#input')
+  await p.waitForSelector('.toc a[href="#input"][aria-current="location"]')
+  await p.goBack()
+  await arrived('/playground?example=learn-input#main')
+  await p.waitForSelector('.cm-content')
+  assert.match(await p.locator('.cm-content').innerText(), /print\(17\)/)
+  await p.goForward()
+  await arrived('/learn#input')
+  for (const path of ['/examples', '/benchmarks', '/get-started', '/brand', '/']) {
+    const selector =
+      path === '/brand'
+        ? 'footer a[href="/brand"]'
+        : path === '/get-started'
+          ? 'header a[href="/get-started#download"]'
+          : 'header a[href="' + path + '"]'
+    await p.locator(selector).first().click()
+    await arrived(path === '/get-started' ? path + '#download' : path)
+    if (path === '/brand' || path === '/') {
+      await p.evaluate(() => {
+        document.addEventListener('fyrqo:navigate-end', () => (document.body.dataset.revisited = 'true'), {
+          once: true,
+        })
+      })
+      await p.locator(selector).first().click()
+      await p.waitForSelector('body[data-revisited]')
+      await p.evaluate(() => delete document.body.dataset.revisited)
+      await p.waitForSelector(path === '/brand' ? '#asset-form [type="submit"]:enabled' : '.metrics:visible')
+    }
+  }
+  await p.click('#theme')
+  assert.equal(await p.locator('html').getAttribute('data-mode'), 'light')
+  await p.click('#tab-hello')
+  await p.waitForSelector('#sample-hello:visible')
+  await p.close()
+  console.log(name, 'passed all routes, history, drafts and side navigation without a document reload')
 }
 async function touch(browser: Browser, name: string) {
   const p = await browser.newPage({
@@ -370,7 +483,7 @@ async function touch(browser: Browser, name: string) {
       const problems = await p.evaluate(() => {
         const issues: string[] = []
         for (const el of document.querySelectorAll(
-          'header .actions > a, .menu summary, button, .jump-links a, pm-copy-button, .toc summary, .pm-check-label',
+          'header .actions > a, .menu summary, button, .jump-links a, pm-copy-button, .pm-docs-open, .pm-check-label',
         )) {
           const rect = el.getBoundingClientRect()
           if (rect.height && (rect.width < 43.5 || rect.height < 43.5))
@@ -396,14 +509,34 @@ async function touch(browser: Browser, name: string) {
   await p.tap('button[value="png"]')
   assert.equal((await download).suggestedFilename(), 'duoryn-icon-on-dark-256x320.png')
   await p.tap('.menu summary')
+  await p.tap('.sheet a[href="/learn"]')
+  await p.tap('.menu summary')
   await p.tap('.sheet a[href="/docs"]')
-  await p.tap('details.toc summary')
-  await p.tap('.toc a[href="#memory"]')
-  await p.waitForFunction(() => location.hash === '#memory' && !document.querySelector('.toc[open]'))
+  await p.tap('.pm-docs-open')
+  await p.getByRole('dialog', { name: 'Docs index' }).waitFor()
+  await p.waitForSelector('pm-drawer[open] .toc')
+  await p.keyboard.press('Escape')
+  await p.waitForSelector('pm-drawer[open]', { state: 'detached' })
+  await p.tap('.pm-docs-open')
+  await p.tap('pm-drawer .toc a[href="#memory"]')
+  await p.waitForFunction(() => location.hash === '#memory' && !document.querySelector('pm-drawer[open]'))
   await p.waitForFunction(() => {
     const top = document.querySelector('#memory')!.getBoundingClientRect().top
-    return top >= document.querySelector('.toc')!.getBoundingClientRect().bottom - 1 && top < innerHeight
+    return (
+      top >= document.querySelector('.pm-docs-open')!.getBoundingClientRect().bottom - 1 && top < innerHeight
+    )
   })
+  // The drawer is lazy. Returning to a previously visited guide must update its title too.
+  await p.tap('.pm-docs-open')
+  await p.tap('pm-drawer a[href="/learn"]')
+  await p.waitForURL('**/learn')
+  await p.tap('.pm-docs-open')
+  await p.getByRole('dialog', { name: 'Lessons' }).waitFor()
+  await p.tap('pm-drawer a[href="/docs#language"]')
+  await p.waitForURL('**/docs#language')
+  await p.tap('.pm-docs-open')
+  await p.getByRole('dialog', { name: 'Docs index' }).waitFor()
+  await p.keyboard.press('Escape')
   await p.goto(base + '/benchmarks')
   await p.tap('[data-phase-index="1"]')
   assert.equal(await p.locator('.operation [data-at="1"]:visible').count(), 5)
@@ -432,10 +565,12 @@ async function touch(browser: Browser, name: string) {
   await p.waitForFunction(() => localStorage.getItem('duoryn:draft:new')?.includes('Hello'))
   await fits(p, 390, 844)
   await p.tap('.learn-back')
-  await p.waitForSelector('details.toc')
-  await p.tap('details.toc summary')
+  await p.waitForSelector('.pm-docs-open')
+  await p.tap('.pm-docs-open')
+  await p.waitForSelector('pm-drawer[open] .toc')
   await p.tap('.toc a[href="#input"]')
   await p.waitForURL('**/learn#input')
+  await p.waitForSelector('pm-drawer[open]', { state: 'detached' })
   await p.tap('#input .hint summary')
   assert(await p.locator('#input .hint p').isVisible())
   await p.tap('#input .lesson-actions .btn')
@@ -444,6 +579,10 @@ async function touch(browser: Browser, name: string) {
   assert.equal(await p.inputValue('#stdin'), 'Ada')
   await p.tap('a[href="#stdin"]')
   await p.fill('#stdin', 'Zoë')
+  await p.tap('#reset')
+  await p.getByRole('dialog', { name: 'Reset this program?' }).waitFor()
+  await p.tap('#keep-edits')
+  assert.equal(await p.inputValue('#stdin'), 'Zoë')
   await p.tap('[data-action="run"]')
   await p.waitForSelector('#status[data-state="ok"]')
   assert.equal(await p.textContent('#stdout'), 'Welcome, Zoë!\n')
@@ -557,6 +696,12 @@ async function audit(browser: Browser) {
   assert.equal(await noJS.locator('.barrow:visible').count(), 5)
   await noJS.goto(base + '/learn')
   assert.equal(await noJS.locator('section.lesson').count(), lessons.length)
+  await fits(noJS, 1440)
+  assert.equal(await noJS.locator('.pm-docs-nav .lesson-link:visible').count(), lessons.length)
+  await fits(noJS, 375)
+  await noJS.click('.pm-docs-open')
+  await noJS.click('.lesson-link[href="#input"]')
+  await noJS.waitForURL('**/learn#input')
   for (const lesson of lessons) {
     const section = noJS.locator('#' + lesson.id)
     assert.equal(await section.locator('.lesson-output pre').last().textContent(), lesson.output)
@@ -599,6 +744,7 @@ try {
     })
     try {
       await exercise(browser, engine.name())
+      await clientNavigation(browser, engine.name())
       if (engine !== firefox) await touch(browser, engine.name())
       if (engine === chromium) await audit(browser)
     } finally {

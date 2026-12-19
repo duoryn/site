@@ -1,5 +1,8 @@
+import '../../styles/tables.css'
+import '../../styles/overview.css'
 import { For } from 'fyrqo'
-import { chevronDown } from '@prismora/icons'
+import { bookOpen, rocket } from '@prismora/icons'
+import { GuideNav } from '../../components/GuideNav'
 import { Intro, Link, Icon } from '../../components/Common'
 import { metadata, topicNames } from '../../lib/site'
 import docs from '../../generated/docs.json'
@@ -18,37 +21,38 @@ export const head = metadata(
 )
 export default function Docs() {
   return (
-    <div class="wrap inner docs-layout">
-      <details class="toc">
-        <summary>
-          On this page <Icon i={chevronDown} />
-        </summary>
-        <nav aria-label="Documentation">
-          <a class="toc-start" href="/learn">
+    <div class="wrap inner docs-layout pm-docs">
+      <GuideNav page="docs">
+        <div class="pm-nav-group">
+          <a class="pm-nav-link" href="/learn">
+            <Icon i={bookOpen} />
             Learn Duoryn
           </a>
-          <a class="toc-start" href="/get-started">
+          <a class="pm-nav-link" href="/get-started">
+            <Icon i={rocket} />
             Get started
           </a>
-          <For each={keys}>
-            {(k) => (
-              <div>
-                <a class="toc-title" href={'#' + k}>
-                  {topicNames[k]}
-                </a>
+        </div>
+        <For each={keys}>
+          {(k) => (
+            <div class="pm-nav-item">
+              <a class="pm-nav-link toc-title" href={'#' + k}>
+                <span class="pm-nav-label">{topicNames[k]}</span>
+              </a>
+              <div class="pm-nav-children" data-guide="">
                 <For each={headings(k)}>
                   {(h) => (
-                    <a class="toc-item" href={'#' + h.id}>
-                      {h.label}
+                    <a class="pm-nav-link" href={'#' + h.id}>
+                      <span class="pm-nav-label">{h.label}</span>
                     </a>
                   )}
                 </For>
               </div>
-            )}
-          </For>
-        </nav>
-      </details>
-      <div class="docs">
+            </div>
+          )}
+        </For>
+      </GuideNav>
+      <article class="docs pm-docs-main">
         <Intro
           kicker={`Duoryn ${release.version}`}
           title="Documentation"
@@ -67,7 +71,7 @@ export default function Docs() {
           )}
         </For>
         <Link href="/examples" text="Browse examples" />
-      </div>
+      </article>
     </div>
   )
 }

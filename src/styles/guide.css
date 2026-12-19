@@ -1,0 +1,123 @@
+@import "@prismora/elements/css/components/nav.css";
+
+.docs-layout {
+  --pm-docs-measure: 53.125rem;
+  --pm-docs-nav-width: clamp(14rem, 23vw, 19rem);
+  --pm-docs-top: max(24px, env(safe-area-inset-top));
+  --pm-sf-border: var(--line);
+  --pm-color-fg: var(--fg);
+  --pm-color-fg-muted: var(--sub);
+  --pm-current-mark: var(--accent);
+  --pm-current-bg: var(--wash);
+  --pm-current-fg: var(--accent);
+  --pm-sf-hover: var(--raised);
+  column-gap: clamp(2rem, 4vw, 4.125rem);
+}
+.pm-docs-nav {
+  margin: 0;
+  padding: 6px 14px 12px 6px;
+  scrollbar-gutter: stable;
+  scrollbar-color: var(--line) transparent;
+  scroll-padding-block: 8px;
+}
+.docs-layout .pm-nav-heading {
+  font: 620 0.78rem / 1.6 var(--text);
+  color: var(--muted);
+  letter-spacing: 0.085em;
+  padding: 0 8px 8px;
+}
+.toc {
+  font-size: 0.93rem;
+  line-height: 1.42;
+  gap: 18px;
+  text-align: start;
+}
+.toc .pm-nav-link {
+  min-height: 36px;
+  padding: 7px 12px;
+  color: var(--sub);
+  border-radius: 0 8px 8px 0;
+}
+.toc .pm-nav-label {
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: break-word;
+}
+.toc .toc-title {
+  color: var(--fg);
+  font-weight: 650;
+}
+.toc .icon {
+  width: 17px;
+  height: 17px;
+}
+.toc .lesson-link {
+  min-height: 44px;
+  gap: 14px;
+}
+.lesson-number {
+  font: 0.84rem var(--mono);
+  color: var(--muted);
+}
+.toc .pm-nav-link:is(:hover, :focus-visible, [aria-current]),
+.toc .pm-nav-link[aria-current] .lesson-number {
+  color: var(--accent);
+}
+.toc .pm-nav-link:focus-visible {
+  outline-offset: 2px;
+}
+.guide-drawer {
+  display: contents;
+  --pm-drawer-size: min(22rem, 90vw);
+}
+.guide-drawer::part(body) {
+  padding: 6px 12px;
+}
+@media (width < 50rem), (pointer: coarse) {
+  .toc .pm-nav-link {
+    min-height: 44px;
+  }
+}
+@media (width < 50rem) {
+  .docs-layout.inner {
+    padding-block-start: 18px;
+    row-gap: 28px;
+  }
+  .docs-layout .pm-docs-open {
+    position: sticky;
+    top: calc(8px + env(safe-area-inset-top));
+    box-shadow: 0 0 0 calc(8px + env(safe-area-inset-top)) var(--bg);
+    z-index: 3;
+    display: flex;
+    justify-content: start;
+    gap: 10px;
+    width: 100%;
+    min-height: 46px;
+    color: var(--fg);
+    background: var(--box);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 14px;
+  }
+  .pm-docs-open .icon {
+    color: var(--accent);
+  }
+  #reading {
+    margin-inline-start: auto;
+    min-width: 0;
+    white-space: normal;
+    text-align: end;
+    font-size: 0.875rem;
+    font-weight: 450;
+    color: var(--sub);
+  }
+  /* The index link still works if the drawer cannot load or scripting is off. */
+  #guide-index:target {
+    display: block;
+    order: 2;
+    scroll-margin-top: 44px;
+  }
+  .docs :is(section, h3, h4) {
+    scroll-margin-top: calc(44px + env(safe-area-inset-top));
+  }
+}

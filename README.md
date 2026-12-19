@@ -2,6 +2,8 @@
 
 The website and playground for the [Duoryn programming language](https://github.com/duoryn/duoryn). [Fyrqo 0.20.1](https://github.com/fyrqo/fyrqo/releases/tag/fyrqo%400.20.1) prerenders every page with its static adapter. [Prismora 0.14.0](https://github.com/axxra/prismora/releases/tag/v0.14.0) supplies the theme, the `pm-select` example picker with a mobile sheet, controls, icons and locally hosted fonts. The playground loads CodeMirror only on its own page.
 
+Fyrqo handles internal links with client navigation, hover prefetching and view transitions. Each route keeps its static HTML and loads its own styles. Learn and Docs share Prismora side navigation with a drawer on narrow screens. Reset uses a Prismora dialog whenever code or standard input has changed.
+
 ## Start locally
 
 Use Bun 1.4 or later. From a clean checkout, build and preview exactly the files that will be published.
@@ -106,7 +108,7 @@ bun run check:format
 bun run verify
 ```
 
-Verification covers type checking, both builds, prerendered content with JavaScript disabled, metadata, links, checksums, all nine lessons in both consoles, byte-for-byte comparisons of the seven example builds, isolation limits, three compiler rebuilds, 100,000 randomized cases, installation and rollback from the served tarball, browser interactions, mobile layouts and axe accessibility checks. Table checks catch split words, clipped scroll hints and incorrect stacking on narrow screens. Browser checks use installed Google Chrome (`CHROME_PATH` overrides the default), Firefox and WebKit from Playwright. Browser screenshots go to the ignored `reports/` directory.
+Verification covers type checking, both builds, prerendered content with JavaScript disabled, metadata, links, checksums, all nine lessons in both consoles, byte-for-byte comparisons of the seven example builds, isolation limits, three compiler rebuilds, 100,000 randomized cases, installation and rollback from the served tarball, browser interactions, mobile layouts and axe accessibility checks. Navigation checks cover all routes, repeat visits, browser history and draft restoration. Table checks catch split words, clipped scroll hints and incorrect stacking on narrow screens. Browser checks use installed Google Chrome (`CHROME_PATH` overrides the default), Firefox and WebKit from Playwright. Browser screenshots go to the ignored `reports/` directory.
 
 For the optional local mobile Lighthouse audit, install the isolated audit tools first. These tools use their own Node executable.
 
