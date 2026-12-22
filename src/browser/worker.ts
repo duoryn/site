@@ -1,4 +1,4 @@
-import { execute, type Request } from './host'
+import { execute, type Request } from '../generated/host'
 
 // Replaced by Bun at build time from the pinned release archive.
 declare const COMPILER_WASM: string

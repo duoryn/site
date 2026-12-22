@@ -1,4 +1,4 @@
-import type { Request } from '../browser/host'
+import type { Request } from '../generated/host'
 import type { Result } from '../../server/runner'
 
 // One worker per operation. Termination also stops synchronously looping Wasm.

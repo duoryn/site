@@ -1,34 +1,103 @@
 import { createHash } from 'node:crypto'
-import { chmodSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 export const version = '0.4.0'
 export const target = 'linux-x86_64'
 export const stem = `duoryn-${version}-${target}`
 export const archive = stem + '.tar.gz'
-export const digest = '7660babb9ccc8d8bc04e9364cbd8ef6005187cf2de8200472166a51ccbae102c'
+const webStem = `duoryn-${version}-playground`
+export const webArchive = webStem + '.tar.gz'
 export const compilerHash = 'eb75e477e50451d7d45901392aada39d9d15740baf49abb4171c4a033cb6280b'
 export const hash = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex')
 export const samples = ['future', 'hello', 'shop', 'ai', 'blocks', 'retention', 'results'] as const
 export const guides = ['overview', 'language', 'memory', 'architecture'] as const
+const releases = 'https://github.com/duoryn/duoryn/releases'
+export const releasePage = releases + '/tag/v' + version
+export const assetUrl = (file: string) => releases + '/download/v' + version + '/' + file
 
-export async function unpack(folder = 'release') {
-  const bytes = readFileSync(join(folder, archive))
-  if (hash(bytes) !== digest) throw new Error('Unexpected Duoryn archive digest')
+// Pin all public downloads together. Verify before unpacking the compiler or
+// using the release's WebAssembly engine and TypeScript in the worker build.
+const pins = new Map<string, string>()
+for (const line of readFileSync('release/SHA256SUMS', 'utf8').trim().split(/\r?\n/)) {
+  const [, checksum, name] = /^([a-f0-9]{64})  ([a-zA-Z0-9._-]+)$/.exec(line) ?? []
+  if (!checksum || !name?.startsWith('duoryn-' + version + '-') || pins.has(name))
+    throw Error('Invalid release manifest')
+  pins.set(name, checksum)
+}
+function pin(file: string) {
+  const checksum = pins.get(file)
+  if (!checksum) throw Error('Missing release pin for ' + file)
+  return checksum
+}
+export const digest = pin(archive)
+export const packages = [
+  ['linux-x86_64', 'Linux x86-64', 'Native'],
+  ['linux-arm64', 'Linux ARM64', 'Portable'],
+  ['macos-arm64', 'macOS Apple silicon', 'Portable'],
+  ['macos-x86_64', 'macOS Intel', 'Portable'],
+  ['windows-x86_64', 'Windows x64', 'Portable'],
+  ['windows-arm64', 'Windows ARM64', 'Portable'],
+] as const
+export const downloads = packages.map(([platform, name, edition]) => {
+  const format = platform.startsWith('windows') ? '.zip' : '.tar.gz'
+  const filename = 'duoryn-' + version + '-' + platform + format
+  return { platform, name, edition, format, url: assetUrl(filename), sha256: pin(filename) }
+})
+export const moduleDownload = {
+  url: assetUrl('duoryn-' + version + '-portable.mjs'),
+  sha256: pin('duoryn-' + version + '-portable.mjs'),
+}
+
+export async function fetchAsset(name: string) {
+  const response = await fetch(assetUrl(name), { signal: AbortSignal.timeout(60000) })
+  if (!response.ok) throw Error('GitHub Releases returned ' + response.status + ' for ' + name)
+  return response.bytes()
+}
+
+export async function releaseBytes(file: string) {
+  const expected = pin(file)
+  const cache = join('.runtime/releases', expected)
+  const override = process.env.DUORYN_RELEASE_DIR
+  const local = override ? join(override, file) : cache
+  const cached = override || existsSync(local)
+  const bytes = cached ? readFileSync(local) : await fetchAsset(file)
+  if (hash(bytes) !== expected) throw Error('Incorrect GitHub release digest for ' + file)
+  if (!cached) {
+    mkdirSync('.runtime/releases', { recursive: true })
+    writeFileSync(cache, bytes)
+  }
+  return bytes
+}
+
+export async function unpack(kind: 'native' | 'web' = 'native') {
+  const web = kind === 'web'
+  const bytes = await releaseBytes(web ? webArchive : archive)
+  const prefix = (web ? webStem : stem) + '/'
   const entries = await new Bun.Archive(bytes).files()
   const files = new Map<string, Uint8Array>()
   for (const [path, file] of entries) {
-    if (!path.startsWith(stem + '/')) continue
-    const name = path.slice(stem.length + 1)
-    if (!/^(duoryn|(docs|examples|src|std)\/[\w-]+\.(duo|md))$/.test(name)) continue
+    if (!path.startsWith(prefix)) continue
+    const name = path.slice(prefix.length)
+    if (
+      !/^(duoryn|host\.ts|translate\.ts|compiler\.(wasm|size|sha256)|(docs|examples|src|std)\/[\w-]+\.(duo|md))$/.test(
+        name,
+      )
+    )
+      continue
     files.set(name, await file.bytes())
   }
-  if (!files.has('duoryn') || hash(files.get('duoryn')!) !== compilerHash)
-    throw new Error('Unexpected compiler')
+  if (web) {
+    if (
+      new TextDecoder().decode(files.get('compiler.sha256')).trim() !== compilerHash ||
+      !['host.ts', 'translate.ts', 'compiler.wasm', 'compiler.size'].every((name) => files.has(name))
+    )
+      throw Error('Unexpected playground package')
+  } else if (!files.has('duoryn') || hash(files.get('duoryn')!) !== compilerHash)
+    throw Error('Unexpected compiler')
   return files
 }
 
-// Only the pinned executable and library are visible to the web runner.
 export function prepareRuntime(files: Map<string, Uint8Array>) {
   mkdirSync('.runtime/std', { recursive: true })
   for (const [name, bytes] of files) {

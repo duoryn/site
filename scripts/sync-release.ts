@@ -2,14 +2,10 @@ import { mkdirSync, mkdtempSync, rmSync, readFileSync, writeFileSync, copyFileSy
 import { benchmarkLanguages } from '../src/lib/site'
 import { resolve } from 'node:path'
 import { tmpdir } from 'node:os'
-import { archive, digest, compilerHash, unpack, samples, version } from './release'
+import { compilerHash, unpack, samples, version } from './release'
 
-const lang = resolve(process.argv[2] ?? '../duoryn')
-const bench = resolve(process.argv[3] ?? '../duoryn-benchmarks/benchmarks')
-const dist = resolve(lang, 'dist')
-const checksum = readFileSync(resolve(dist, archive + '.sha256'), 'utf8').trim()
-if (checksum !== `${digest}  ${archive}`) throw Error('Check the release pin and checksum first')
-const files = await unpack(dist)
+const bench = resolve(process.argv[2] ?? '../duoryn-benchmarks/benchmarks')
+const files = await unpack()
 const temp = mkdtempSync(tmpdir() + '/duoryn-samples-')
 try {
   for (const [path, contents] of files) {
@@ -97,8 +93,6 @@ fn main() {
   )
     throw Error('Example, release and measurement mismatch')
   mkdirSync('release', { recursive: true })
-  for (const suffix of ['', '.sha256'])
-    copyFileSync(dist + '/' + archive + suffix, 'release/' + archive + suffix)
   for (const name of ['results.json', 'evolution.json', 'evolution-unpinned.json'])
     copyFileSync(bench + '/' + name, 'release/' + name)
   writeFileSync(

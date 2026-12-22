@@ -2,8 +2,6 @@
   Content-Type: text/plain; charset=utf-8
 /source/*.duo
   Content-Type: text/plain; charset=utf-8
-/downloads/*.sha256
-  Content-Type: text/plain; charset=utf-8
 /generated/*.wasm
   Content-Type: application/wasm
   Cache-Control: public, max-age=31536000, immutable

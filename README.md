@@ -16,7 +16,9 @@ bun run build
 bun run preview:static
 ```
 
-Open the URL printed by Fyrqo. The public [playground](https://www.duoryn.com/playground) runs Duoryn in your browser. Try the [nine lessons](https://www.duoryn.com/learn) without installing the compiler. The site build uses locked packages and local release files. It needs no system fonts, native execution service or sibling checkout.
+Open the URL printed by Fyrqo. The public [playground](https://www.duoryn.com/playground) runs Duoryn in your browser. Try the [nine lessons](https://www.duoryn.com/learn) without installing the compiler. The site uses locked dependencies and the [GitHub release](https://github.com/duoryn/duoryn/releases/tag/v0.4.0). The first static build downloads the pinned playground bundle. Its compiler, examples and guides come from the same compiler tag. Static builds never download native installers. The console and native tests fetch the Linux archive separately. No sibling checkout is needed for the public build.
+
+The build caches verified inputs in the ignored `.runtime/releases/` directory. For an offline build with dependencies installed, set `DUORYN_RELEASE_DIR` to a directory of downloaded release assets with their original filenames. Both paths check every package against [the pinned SHA-256 manifest](release/SHA256SUMS) before use. The explicit release download test always checks GitHub directly.
 
 ### Local console and OS support
 
@@ -69,7 +71,7 @@ The [lesson source](src/lib/lessons.ts) supplies the guide, the playground, [Mar
 
 ## How browser execution works
 
-1. The static build verifies the release archive and compiler digest. [The translator](src/browser/translate.ts) maps the pinned Duoryn 0.4.0 compiler’s instruction templates to WebAssembly. It rejects unsupported templates. This bridge belongs to the website. The native compiler and its targets are unchanged.
+1. The [compiler release workflow](https://github.com/duoryn/duoryn/blob/main/.github/workflows/release.yml) builds the WebAssembly compiler and includes the [portable translator and host](https://github.com/duoryn/duoryn/tree/main/portable) in a dedicated playground bundle. The site verifies that bundle, then packages the worker with the exact release inputs.
 2. On Run, Check or Explain the browser loads a same-origin worker and the compiler. The compiler reads `main.duo` and the bundled standard library from memory. The public site sends neither source nor input to an execution service.
 3. For Run, the worker translates the resulting program and executes it in a separate WebAssembly instance with console I/O. Check and Explain return compiler diagnostics directly. Closing the worker ends the operation, including an infinite loop.
 
@@ -108,9 +110,9 @@ bun run check:format
 bun run verify
 ```
 
-Verification covers type checking, both builds, prerendered content with JavaScript disabled, metadata, links, checksums, all nine lessons in both consoles, byte-for-byte comparisons of the seven example builds, isolation limits, three compiler rebuilds, 100,000 randomized cases, installation and rollback from the served tarball, browser interactions, mobile layouts and axe accessibility checks. Navigation checks cover all routes, repeat visits, browser history and draft restoration. Table checks catch split words, clipped scroll hints and incorrect stacking on narrow screens. Browser checks use installed Google Chrome (`CHROME_PATH` overrides the default), Firefox and WebKit from Playwright. Browser screenshots go to the ignored `reports/` directory.
+Verification covers type checking, both builds, prerendered content with JavaScript disabled, metadata, links, checksums, all nine lessons in both consoles, byte-for-byte comparisons of the seven example builds, isolation limits, three compiler rebuilds, 100,000 randomized cases, installation and rollback from the GitHub release, browser interactions, mobile layouts and axe accessibility checks. Navigation checks cover all routes, repeat visits, browser history and draft restoration. Table checks catch split words, clipped scroll hints and incorrect stacking on narrow screens. Browser checks use installed Google Chrome (`CHROME_PATH` overrides the default), Firefox and WebKit from Playwright. Browser screenshots go to the ignored `reports/` directory.
 
-For local compiler work, run `bun scripts/candidate.ts` with a sibling compiler checkout, or set `DUORYN` to a candidate executable. It compares native and translated compilation byte for byte, then compares program output. The development benchmark data lives in `release/development.json`, `release/development-many.json` and `release/matched-development.json`. Refresh these together from the same verified benchmark run. These development comparisons leave the archive and browser seed pinned to 0.4.0.
+For local compiler work, run `bun run content` and then `bun scripts/candidate.ts` with a sibling compiler checkout, or set `DUORYN` to a candidate executable. It compares native and translated compilation byte for byte, then compares program output. The development benchmark data lives in `release/development.json`, `release/development-many.json` and `release/matched-development.json`. Refresh these together from the same verified benchmark run. These development comparisons leave the archive and browser seed pinned to 0.4.0.
 
 For the optional local mobile Lighthouse audit, install the isolated audit tools first. These tools use their own Node executable.
 
@@ -125,6 +127,8 @@ Scores below 95 fail the audit. View `reports/lighthouse.html` for details. Loca
 
 The [benchmark repository](https://github.com/duoryn/benchmarks) contains the comparison programs, runner and individual samples. Keep `benchmarkSource` in [the site configuration](src/lib/site.ts) pinned to the same revision as the published results.
 
-Normal builds use the checked-in snapshot under `release/`. No sibling checkout is required. To refresh it from the local language and measurement workspaces, run `bun run sync:release`. Optional arguments give the Duoryn root and the benchmark directory containing the three benchmark JSON files and `buffer/main.duo`. The command checks pinned digests, executes the trusted release examples and checks the Duoryn buffer trace in a temporary directory. Comparison implementations stay in their own workspace.
+Release packages are built and distributed only by [duoryn/duoryn on GitHub](https://github.com/duoryn/duoryn/releases). Never commit an installer or copy it into the public site. Existing /downloads links redirect to the corresponding versioned GitHub assets through [the Pages redirects](public/_redirects).
 
-For a new release, review the compiler and archive hashes in `scripts/release.ts`, the expected memory decisions, platform, example selection and benchmark methodology together. Regenerate the snapshot and run verification before changing the release status. Generated content includes `/llms.txt`, `/llms-full.txt`, `/duoryn.json`, Markdown, source files, benchmark JSON, structured metadata, social artwork and the sitemap. Canonical URLs point at the reserved domain. See [PENDING.md](PENDING.md) for online work.
+For a version change, review the release, then update `version` and `compilerHash` in `scripts/release.ts` and pin the reviewed `SHA256SUMS` in `release/`. Check the platform names, example selection and benchmark methodology. Refresh the examples and measurements with `bun run sync:release` on Linux x86-64. The optional first argument specifies the directory with the three historical benchmark JSON files and `buffer/main.duo`. The command checks the package and runs trusted examples in a temporary directory. Run `bun run verify` before deploying.
+
+Generated content includes the Markdown guides, machine-readable release metadata, benchmark data, previews and sitemap. See [PENDING.md](PENDING.md) for online work.

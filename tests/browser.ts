@@ -3,7 +3,7 @@ import { strict as assert } from 'node:assert'
 import { mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { preview } from '../server/preview'
-import { digest, archive, hash } from '../scripts/release'
+import { downloads, releasePage } from '../scripts/release'
 import { routes, site } from '../src/lib/site'
 import { lessons } from '../src/lib/lessons'
 import records from '../release/examples.json'
@@ -684,8 +684,11 @@ async function audit(browser: Browser) {
     }
     console.log('Checked', path)
   }
-  const file = await p.request.get(base + '/downloads/' + archive)
-  assert.equal(hash(await file.body()), digest)
+  await p.goto(base + '/get-started')
+  for (const url of [releasePage, ...downloads.map((item) => item.url)]) {
+    assert.equal(await p.locator('main a[href="' + url + '"]').count(), 1)
+  }
+  assert.equal(await p.locator('a[href^="/downloads/"]').count(), 0)
   assert.equal((await p.request.get(base + '/missing')).status(), 404)
   if (staticOnly) assert.equal((await p.request.get(base + '/api/run')).status(), 404)
   const noJS = await browser.newPage({ javaScriptEnabled: false })

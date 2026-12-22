@@ -1,5 +1,4 @@
 import { writeFileSync } from 'node:fs'
-import { translate } from '../src/browser/translate'
 import { hash } from './release'
 
 function asset(name: string, extension: string, bytes: Uint8Array) {
@@ -11,7 +10,7 @@ function asset(name: string, extension: string, bytes: Uint8Array) {
 // Runs on the Pages build host without executing the native compiler. The
 // worker and its compiler are fetched on demand only by the playground.
 export async function buildBrowser(files: Map<string, Uint8Array>) {
-  const wasm = translate(files.get('duoryn')!)
+  const wasm = files.get('compiler.wasm')!
   await WebAssembly.compile(wasm)
   const library = Object.fromEntries(
     ['math', 'http'].map((name) => {

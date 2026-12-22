@@ -3,7 +3,17 @@ import { homedir } from 'node:os'
 import assert from 'node:assert/strict'
 import { benchmarkSource, site, routes } from '../src/lib/site'
 import { assets, brandPath, sizes, surfaces } from '../src/lib/brand'
-import { digest, archive, hash, samples, guides } from './release'
+import {
+  digest,
+  archive,
+  hash,
+  samples,
+  guides,
+  assetUrl,
+  downloads,
+  releasePage,
+  moduleDownload,
+} from './release'
 import { localRunner, outputDir } from './target'
 
 const root = outputDir(localRunner) + '/static'
@@ -170,7 +180,19 @@ for (const path of ['/', '/benchmarks']) {
   assert(html.includes(buffer.output.toLocaleString('en-US')))
 }
 assert.equal(meta.download.sha256, digest)
-assert.equal(meta.download.url, site + '/downloads/' + archive)
+assert.equal(meta.download.url, assetUrl(archive))
+assert.equal(meta.releasePage, releasePage)
+assert.deepEqual(meta.downloads, downloads)
+assert.equal(meta.osSupport.portable.length, 5)
+const setup = read('/get-started.html')
+for (const url of [releasePage, assetUrl('SHA256SUMS'), moduleDownload.url, ...downloads.map((d) => d.url)]) {
+  assert(setup.includes('href="' + url + '"'), 'Missing GitHub release link ' + url)
+}
+assert(!setup.includes('href="/downloads/'))
+assert(!existsSync(root + '/downloads'))
+for (const name of [archive, archive + '.sha256']) {
+  assert(read('/_redirects').includes('/downloads/' + name + ' ' + assetUrl(name) + ' 302'))
+}
 assert.equal(meta.languageModelContext, site + '/llms-full.txt')
 assert(read('/robots.txt').includes('Sitemap: ' + site + '/sitemap.xml'))
 for (const link of [
@@ -181,8 +203,6 @@ for (const link of [
   assert.equal(new URL(link).origin, site)
   internal(link, '/duoryn.json')
 }
-assert.equal(hash(readFileSync(root + '/downloads/' + archive)), digest)
-assert.equal(read('/downloads/' + archive + '.sha256').trim(), digest + '  ' + archive)
 for (const name of samples) assert(read('/llms-full.txt').includes(read('/examples/' + name + '.duo')))
 assert(!existsSync(root + '/.runtime') && !existsSync(root + '/api/run'))
 const playground = read('/playground.html')

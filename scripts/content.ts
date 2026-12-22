@@ -1,7 +1,20 @@
 import { mkdirSync, writeFileSync, copyFileSync, rmSync } from 'node:fs'
 import { buildThemeCss, defineTheme } from '@prismora/elements/theme'
 import { Marked } from 'marked'
-import { unpack, version, target, samples, guides, archive, digest, prepareRuntime } from './release'
+import {
+  unpack,
+  version,
+  target,
+  samples,
+  guides,
+  archive,
+  digest,
+  prepareRuntime,
+  assetUrl,
+  releasePage,
+  downloads,
+  moduleDownload,
+} from './release'
 import { buildBrowser } from './browser'
 import { draw } from './art'
 import { overview } from './overview'
@@ -13,14 +26,15 @@ import { escapeText, codeHtml } from '../src/lib/code'
 import records from '../release/examples.json'
 import measurements from '../release/evolution.json'
 
-const files = await unpack()
+const files = await unpack('web')
 if (records.version !== version || measurements.measurements['0.4'].after_scan.live_bytes !== 2)
   throw Error('Refresh release data first.')
-if (localRunner) prepareRuntime(files)
+if (localRunner) prepareRuntime(await unpack())
+// Discard native downloads left in older local build trees.
+rmSync('public/downloads', { recursive: true, force: true })
 for (const dir of [
   'src/generated',
   'public/generated',
-  'public/downloads',
   'public/examples',
   'public/docs',
   'public/source',
@@ -32,7 +46,7 @@ for (const dir of [
 const write = (name: string, data: string | Uint8Array) => writeFileSync(name, data)
 const json = (name: string, value: unknown) => write(name, JSON.stringify(value, null, 2) + '\n')
 const publicFile = (file: string) => write('public/' + file, files.get(file)!)
-for (const name of [archive, archive + '.sha256']) copyFileSync('release/' + name, 'public/downloads/' + name)
+for (const name of ['host.ts', 'translate.ts']) write('src/generated/' + name, files.get(name)!)
 for (const name of [
   'results',
   'evolution',
@@ -56,7 +70,12 @@ json('src/generated/release.json', {
   target,
   archive,
   digest,
-  size: files.get('duoryn')!.length,
+  releasePage,
+  downloads,
+  moduleDownload,
+  sums: assetUrl('SHA256SUMS'),
+  checksum: assetUrl(archive + '.sha256'),
+  size: Number(new TextDecoder().decode(files.get('compiler.size'))),
   staticOnly: !localRunner,
   worker: localRunner ? '' : await buildBrowser(files),
 })
@@ -84,7 +103,7 @@ const index = `# Duoryn ${version}
 
 ## OS support
 
-The current native build supports Linux x86-64 with 4 KiB pages. See [OS support](${site}/get-started#os-support) for availability.
+[GitHub Releases](${releasePage}) hosts the Linux x86-64 native compiler (4 KiB pages) and portable WebAssembly console editions for macOS, Windows and Linux ARM64. See [OS support](${site}/get-started#os-support) for downloads and limits.
 
 ## Guides
 - [Learn Duoryn with nine lessons](${site}/docs/learn.md)
@@ -192,12 +211,17 @@ json('public/duoryn.json', {
   target,
   osSupport: {
     url: site + '/get-started#os-support',
+    portable: downloads.filter((d) => d.edition === 'Portable').map((d) => d.platform),
     native: [{ os: 'Linux', architecture: 'x86_64', pageBytes: 4096, status: 'experimental' }],
   },
   extension: '.duo',
   brandAssets: site + '/brand',
   benchmarkSource,
-  download: { url: site + '/downloads/' + archive, sha256: digest },
+  releasePage,
+  downloads,
+  moduleDownload,
+  checksums: assetUrl('SHA256SUMS'),
+  download: { url: assetUrl(archive), sha256: digest },
   docs: [...guides, 'learn'].map((k) => site + '/docs/' + k + '.md'),
   learn: site + '/learn',
   commands: [

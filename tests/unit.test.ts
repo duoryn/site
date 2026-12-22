@@ -2,12 +2,21 @@ import { mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { lessons } from '../src/lib/lessons'
-import { compile, execute as executeBrowser } from '../src/browser/host'
-import { translate } from '../src/browser/translate'
+import { compile, execute as executeBrowser } from '../src/generated/host'
+import { translate } from '../src/generated/translate'
 import { describe, expect, test } from 'bun:test'
 import { execute, limits, runRequest, type Mode } from '../server/runner'
 import { highlight } from '../src/lib/code'
-import { unpack, version, prepareRuntime, samples, hash, digest, archive } from '../scripts/release'
+import {
+  unpack,
+  version,
+  prepareRuntime,
+  samples,
+  hash,
+  digest,
+  archive,
+  releaseBytes,
+} from '../scripts/release'
 import records from '../release/examples.json'
 import { benchmarkLanguages } from '../src/lib/site'
 import bench from '../release/results.json'
@@ -19,7 +28,9 @@ const run = (source: string, input = '', mode: Mode = 'run', signal = new AbortC
 const decode = (name: string) => new TextDecoder().decode(files.get('examples/' + name + '.duo'))
 describe('release', () => {
   test('pins the archive and verifies its live payload assertion', async () => {
-    expect(hash(await Bun.file('release/' + archive).bytes())).toBe(digest)
+    expect(hash(await releaseBytes(archive))).toBe(digest)
+    const web = await unpack('web')
+    expect(hash(web.get('compiler.wasm')!)).toBe(hash(translate(files.get('duoryn')!)))
     expect(records.version).toBe(version)
     const proof = records.proof.functions
       .flatMap((f) => f.memory)

@@ -2,19 +2,24 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, writeFileSync, rmSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { preview } from '../server/preview'
-import { archive, stem, version, digest, hash, compilerHash } from './release'
+import { archive, stem, version, digest, hash, compilerHash, fetchAsset, webArchive } from './release'
 
-const server = preview(0)
 const temp = mkdtempSync(join(tmpdir(), 'duoryn-install-'))
 try {
-  for (const filename of [archive, archive + '.sha256']) {
-    const result = await fetch(new URL('/downloads/' + filename, server.url))
-    assert(result.ok)
-    const bytes = await result.bytes()
-    if (filename === archive) assert.equal(hash(bytes), digest)
-    writeFileSync(join(temp, filename), bytes)
+  const sums = readFileSync('release/SHA256SUMS', 'utf8')
+  const live = await fetchAsset('SHA256SUMS')
+  assert.equal(new TextDecoder().decode(live), sums)
+  for (const filename of [archive, webArchive]) {
+    const bytes = await fetchAsset(filename)
+    assert(sums.split('\n').includes(hash(bytes) + '  ' + filename))
+    if (filename === archive) {
+      assert.equal(hash(bytes), digest)
+      writeFileSync(join(temp, filename), bytes)
+    }
   }
+  const checksum = await fetchAsset(archive + '.sha256')
+  assert.equal(new TextDecoder().decode(checksum).trim(), digest + '  ' + archive)
+  writeFileSync(join(temp, archive + '.sha256'), checksum)
   function cmd(cwd: string, ...args: string[]) {
     const proc = Bun.spawnSync(args, { cwd, env: { PATH: '/nonexistent' }, timeout: 60000 })
     assert.equal(proc.exitCode, 0, args.join(' ') + '\n' + proc.stderr.toString())
@@ -50,6 +55,5 @@ try {
   }
   console.log('Quickstart commands and archive verified from an empty directory.')
 } finally {
-  server.stop(true)
   rmSync(temp, { recursive: true, force: true })
 }
