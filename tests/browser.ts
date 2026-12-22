@@ -47,7 +47,11 @@ async function fits(p: Page, width: number, height = 900) {
 async function checkTables(page: Page) {
   const docs = new URL(page.url()).pathname === '/docs'
   const tables = page.locator('.pm-table-wrap > table.pm-table')
-  assert.equal(await tables.count(), docs ? 9 : 3)
+  assert.equal(await tables.count(), docs ? 9 : 5)
+  if (!docs) {
+    assert.equal(await page.locator('[aria-labelledby="caption-everyday"] tbody tr').count(), 5)
+    assert.equal(await page.locator('[aria-labelledby="caption-log"] tbody tr').count(), 7)
+  }
   const issues = await tables.evaluateAll((tables, docs) => {
     const problems = new Set<string>()
     const range = document.createRange()

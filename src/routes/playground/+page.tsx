@@ -59,6 +59,9 @@ export default function Playground() {
           Duoryn {release.version} · {release.staticOnly ? 'WebAssembly' : 'Native'}
         </span>
       </div>
+      {release.staticOnly && (
+        <p>Browser stack limits vary. Deep recursion can stop earlier here than in a native build.</p>
+      )}
       <For each={lessons}>
         {(lesson) => (
           <aside

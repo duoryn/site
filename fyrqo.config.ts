@@ -70,6 +70,8 @@ export default defineConfig({
     securityHeaders({
       csp: localRunner ? true : { 'script-src': ["'self'", "'wasm-unsafe-eval'"], 'worker-src': ["'self'"] },
       frameOptions: true,
+      permissionsPolicy: true,
+      hsts: localRunner ? false : { maxAge: 31536000, includeSubDomains: false, preload: false },
       crossOriginOpenerPolicy: true,
     }),
   ],

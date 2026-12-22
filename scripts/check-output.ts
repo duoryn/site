@@ -19,6 +19,10 @@ function internal(href: string, from: string) {
     assert.ok(read(path).includes(`id="${u.hash.slice(1)}"`), `Missing anchor ${href} linked from ${from}`)
 }
 assert.equal(site, 'https://www.duoryn.com')
+for (const name of ['development', 'development-many', 'matched-development']) {
+  assert.equal(read('/data/' + name + '.json'), readFileSync('release/' + name + '.json', 'utf8'))
+}
+assert(read('/benchmarks.html').includes('Reading a 256 MiB log'))
 for (const entry of readdirSync(root, { recursive: true, withFileTypes: true })) {
   const file = entry.parentPath + '/' + entry.name
   assert(!entry.isSymbolicLink(), 'Unexpected symlink in static output at ' + file)
@@ -198,6 +202,8 @@ if (!localRunner) {
   assert(compiler)
   assert(WebAssembly.validate(new Uint8Array(readFileSync(root + compiler))))
   const headers = read('/_headers')
+  assert(headers.includes('Strict-Transport-Security: max-age=31536000'))
+  assert(headers.includes('Permissions-Policy: camera=()'))
   assert(headers.includes("'wasm-unsafe-eval'") && !headers.includes("'unsafe-eval'"))
 }
 console.log(

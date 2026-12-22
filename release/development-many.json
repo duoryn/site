@@ -1,0 +1,119 @@
+{
+  "compiler": "duoryn 0.4.1-dev (self-hosted, linux-x86_64)",
+  "sha256": {
+    "Duoryn": "818cefcc082f303d28367552b9a064d419d373c0bff3ab8dfc2e672cefe2ba73"
+  },
+  "cpu": "AMD Ryzen AI 7 350 w/ Radeon 860M",
+  "kernel": "7.0.0-48-generic",
+  "load": [
+    2.95556640625,
+    2.97216796875
+  ],
+  "speed_cpu": 0,
+  "shuffle_seed": 71212,
+  "requested_runs": 3,
+  "log_mib": 64,
+  "error_percent": 100.0,
+  "log": {
+    "Duoryn, whole file": {
+      "ms": 188.8,
+      "peak": 90.1,
+      "held": 26.4,
+      "samples_ms": [
+        196.032,
+        188.833,
+        186.103
+      ]
+    },
+    "Duoryn, whole file, list of lists": {
+      "ms": 191.0,
+      "peak": 96.9,
+      "held": 33.2,
+      "samples_ms": [
+        212.484,
+        187.772,
+        190.987
+      ]
+    },
+    "Duoryn, pieces from standard input": {
+      "ms": 198.5,
+      "peak": 34.4,
+      "held": 33.2,
+      "samples_ms": [
+        195.026,
+        198.463,
+        204.64
+      ]
+    },
+    "Duoryn, pieces of the file": {
+      "ms": 121.7,
+      "peak": 27.8,
+      "held": 26.4,
+      "samples_ms": [
+        127.409,
+        121.704,
+        114.688
+      ]
+    },
+    "Rust, whole file, copied IDs": {
+      "ms": 72.0,
+      "peak": 96.4,
+      "held": 32.6,
+      "samples_ms": [
+        72.025,
+        85.194,
+        71.813
+      ]
+    },
+    "Rust, line by line": {
+      "ms": 41.0,
+      "peak": 32.7,
+      "held": 32.7,
+      "samples_ms": [
+        49.714,
+        40.583,
+        40.97
+      ]
+    },
+    "Go, whole file, plain slices": {
+      "ms": 71.3,
+      "peak": 129.9,
+      "held": 129.9,
+      "samples_ms": [
+        71.258,
+        68.519,
+        72.934
+      ]
+    },
+    "Go, whole file, copied IDs": {
+      "ms": 76.4,
+      "peak": 146.7,
+      "held": 146.7,
+      "samples_ms": [
+        76.447,
+        75.315,
+        78.44
+      ]
+    },
+    "Go, line by line": {
+      "ms": 79.4,
+      "peak": 56.7,
+      "held": 51.8,
+      "samples_ms": [
+        80.042,
+        78.932,
+        79.418
+      ]
+    },
+    "Python, line by line": {
+      "ms": 218.7,
+      "peak": 40.6,
+      "held": 40.6,
+      "samples_ms": [
+        218.656,
+        218.335,
+        220.206
+      ]
+    }
+  }
+}

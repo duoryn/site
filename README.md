@@ -110,6 +110,8 @@ bun run verify
 
 Verification covers type checking, both builds, prerendered content with JavaScript disabled, metadata, links, checksums, all nine lessons in both consoles, byte-for-byte comparisons of the seven example builds, isolation limits, three compiler rebuilds, 100,000 randomized cases, installation and rollback from the served tarball, browser interactions, mobile layouts and axe accessibility checks. Navigation checks cover all routes, repeat visits, browser history and draft restoration. Table checks catch split words, clipped scroll hints and incorrect stacking on narrow screens. Browser checks use installed Google Chrome (`CHROME_PATH` overrides the default), Firefox and WebKit from Playwright. Browser screenshots go to the ignored `reports/` directory.
 
+For local compiler work, run `bun scripts/candidate.ts` with a sibling compiler checkout, or set `DUORYN` to a candidate executable. It compares native and translated compilation byte for byte, then compares program output. The development benchmark data lives in `release/development.json`, `release/development-many.json` and `release/matched-development.json`. Refresh these together from the same verified benchmark run. These development comparisons leave the archive and browser seed pinned to 0.4.0.
+
 For the optional local mobile Lighthouse audit, install the isolated audit tools first. These tools use their own Node executable.
 
 ```sh

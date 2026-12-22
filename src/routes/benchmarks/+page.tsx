@@ -7,6 +7,9 @@ import { Chart, languages } from '../../components/Bench'
 import { Comparison } from '../../components/Comparison'
 import { Motion } from '../../components/Motion'
 import { benchmarkSource, metadata } from '../../lib/site'
+import everyday from '../../../release/development.json'
+import dense from '../../../release/development-many.json'
+import matched from '../../../release/matched-development.json'
 import results from '../../../release/results.json'
 import history from '../../../release/evolution.json'
 import shortRun from '../../../release/evolution-unpinned.json'
@@ -38,13 +41,135 @@ function TableCaption({ id, title }: { id: string; title: string }) {
     </caption>
   )
 }
+const programs = [
+  ['fib', 'Function calls'],
+  ['sieve', 'Byte reads and writes'],
+  ['collatz', 'Integer arithmetic'],
+  ['mandel', 'Floating point'],
+  ['trees', 'Small objects'],
+] as const
+const readers = [
+  ['Duoryn 0.4.0, whole file', everyday.log['Duoryn, whole file']],
+  ['Duoryn dev, whole file', everyday.log['Candidate, whole file']],
+  ['Duoryn dev, 1 MiB chunks', everyday.log['Candidate, pieces of the file']],
+  ['Duoryn dev, 256 KiB windows', everyday.log['Candidate, bounded windows']],
+  ['Go, line by line', everyday.log['Go, line by line']],
+  ['Rust, line by line', everyday.log['Rust, line by line']],
+  ['Python, line by line', everyday.log['Python, line by line']],
+] as const
+function Everyday() {
+  return (
+    <>
+      <h2 id="everyday">Everyday programs</h2>
+      <p>
+        Go, Rust and C finished all five CPU tasks faster than the Duoryn development build. The largest
+        memory difference came from the tree program. Duoryn used {everyday.speed.trees.Candidate.peak} MiB at
+        peak, compared with {everyday.speed.trees.Rust.peak} MiB for Rust and {everyday.speed.trees.Go.peak}{' '}
+        MiB for Go.
+      </p>
+      <p>
+        The December 22 run used a shared {everyday.cpu} machine. These times include startup and output. The
+        table shows the median of five runs on one CPU. Dev means 0.4.1-dev, an unreleased compiler. The
+        download and playground still use 0.4.0.
+      </p>
+      <div class="table-wrap pm-table-wrap" tabindex="0" role="region" aria-labelledby="caption-everyday">
+        <table class="pm-table" data-hover="">
+          <TableCaption id="everyday" title="Elapsed time per program (ms)" />
+          <thead>
+            <tr>
+              <th scope="col">Program</th>
+              <th scope="col">0.4.0</th>
+              <th scope="col">Dev</th>
+              <th scope="col">C</th>
+              <th scope="col">Rust</th>
+              <th scope="col">Rust checked</th>
+              <th scope="col">Go</th>
+            </tr>
+          </thead>
+          <tbody>
+            <For each={programs}>
+              {([key, label]) => {
+                const row = everyday.speed[key]
+                return (
+                  <tr>
+                    <th scope="row">{label}</th>
+                    <td>{row.Duoryn.ms}</td>
+                    <td>{row.Candidate.ms}</td>
+                    <td>{row.C.ms}</td>
+                    <td>{row.Rust.ms}</td>
+                    <td>{row['Rust checked'].ms}</td>
+                    <td>{row.Go.ms}</td>
+                  </tr>
+                )
+              }}
+            </For>
+          </tbody>
+        </table>
+      </div>
+      <h3>Reading a 256 MiB log</h3>
+      <p>
+        Each reader counts lines, sums response times and keeps the request IDs from error lines. About 1% of
+        lines contain errors. The readers wait after printing totals so we can measure resident memory with
+        the IDs still in use. The timed portion ends before the wait.
+      </p>
+      <div class="table-wrap pm-table-wrap" tabindex="0" role="region" aria-labelledby="caption-log">
+        <table class="pm-table" data-hover="">
+          <TableCaption id="log" title="Log reader time and resident memory" />
+          <thead>
+            <tr>
+              <th scope="col">Reader</th>
+              <th scope="col">Time (ms)</th>
+              <th scope="col">Peak (MiB)</th>
+              <th scope="col">Holding IDs (MiB)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <For each={readers}>
+              {([name, row]) => (
+                <tr>
+                  <th scope="row">{name}</th>
+                  <td>{row.ms}</td>
+                  <td>{row.peak}</td>
+                  <td>{row.held}</td>
+                </tr>
+              )}
+            </For>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Log readers ran three times without CPU pinning. The slowest whole-file baseline ran once. Go and Rust
+        finished sooner. The bounded Duoryn reader used less memory by rereading incomplete lines across
+        windows and copying short IDs. This workload does not rely on exact-byte projection.
+      </p>
+      <p>
+        When every line in a 64 MiB log was an error, the Duoryn chunk reader held{' '}
+        {dense.log['Duoryn, pieces of the file'].held} MiB for 568,064 IDs. Rust held{' '}
+        {dense.log['Rust, line by line'].held} MiB and completed the scan faster.
+      </p>
+      <p>
+        Inspect the <a href="/data/development.json">paired run with Zig and Python</a> and the{' '}
+        <a href="/data/development-many.json">high error rate run</a>. Each file includes compiler digests and
+        timings. See the{' '}
+        <a href="https://github.com/duoryn/benchmarks/tree/cc5d8e6c8f21a11b2faf4e91450a44217cf2eb63/benchmarks/everyday">
+          programs and test runner
+        </a>{' '}
+        and the{' '}
+        <a href="https://github.com/duoryn/duoryn/blob/6bf129d14195542a5c00bb4cb3a4354043b4a45f/examples/log-reader.duo">
+          bounded reader source
+        </a>{' '}
+        used in this run.
+      </p>
+    </>
+  )
+}
 export default function Benchmarks() {
   return (
     <div class="wrap inner">
       <Intro
         kicker="Benchmarks"
         title="Measured on real programs."
-        intro={`Two workloads, ${languages.length} languages and ${results.trials} timed runs per program. We measured these programs on a shared machine on 18 December 2026. Results vary with workload and hardware.`}
+        intro={`Compare everyday programs and a log reader with two focused tests. The charts show the 0.4.0 release candidate on 18 December 2026. Results vary with workload and hardware.`}
       />
       <div class="cards">
         <Chart task="buffer" />
@@ -53,6 +178,7 @@ export default function Benchmarks() {
       <Comparison />
       <Motion client:load />
       <div class="guide bench">
+        <Everyday />
         <h2>Cross-language measurements</h2>
         <p>
           The <a href={benchmarkSource + '/benchmarks/buffer'}>buffer program</a> fills 64 MiB, keeps a
@@ -121,7 +247,11 @@ export default function Benchmarks() {
         <p>
           Duoryn requested transparent huge pages for the dense buffer fill. The other languages used their
           usual allocator settings. Page availability, scheduling, linking and arithmetic checks can affect
-          the results.
+          the results. In a{' '}
+          <a href="/data/matched-development.json">separate run with matched page settings</a>, C took{' '}
+          {matched.buffer.languages.C.median_ms} ms with the usual allocator and{' '}
+          {matched.buffer.languages['C (matched huge pages)'].median_ms} ms with huge pages requested. The
+          development build took {matched.buffer.languages['Duoryn 0.4'].median_ms} ms.
         </p>
         <Link href="/data/results.json" text="Inspect individual samples and compiler versions" diagonal />
         <h2>What stays in memory?</h2>

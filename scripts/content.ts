@@ -33,7 +33,15 @@ const write = (name: string, data: string | Uint8Array) => writeFileSync(name, d
 const json = (name: string, value: unknown) => write(name, JSON.stringify(value, null, 2) + '\n')
 const publicFile = (file: string) => write('public/' + file, files.get(file)!)
 for (const name of [archive, archive + '.sha256']) copyFileSync('release/' + name, 'public/downloads/' + name)
-for (const name of ['results', 'evolution', 'evolution-unpinned', 'examples'])
+for (const name of [
+  'results',
+  'evolution',
+  'evolution-unpinned',
+  'examples',
+  'development',
+  'development-many',
+  'matched-development',
+])
   copyFileSync(`release/${name}.json`, `public/data/${name}.json`)
 for (const [name, bytes] of files) {
   if (name.startsWith('examples/')) publicFile(name)

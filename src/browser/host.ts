@@ -98,6 +98,9 @@ function launch(
   }
   function syscall(op: number, a: number, b: number, c: number, d: number) {
     if (op === 60) throw new Exit(a)
+    // Wasm uses independent, bounded frames. A native stack size is unavailable.
+    if (op === 97 && a === 3) return -1
+    if (files && op === 5) return -1
     if (op === 9 && a === 0 && c === 3 && d === 34) return pages.map(b)
     if (op === 11) return pages.unmap(a, b)
     if (op === 25) return pages.resize(a, b, c)
