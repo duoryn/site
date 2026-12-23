@@ -16,7 +16,7 @@ bun run build
 bun run preview:static
 ```
 
-Open the URL printed by Fyrqo. The public [playground](https://www.duoryn.com/playground) runs Duoryn in your browser. Try the [nine lessons](https://www.duoryn.com/learn) without installing the compiler. The site uses locked dependencies and the [GitHub release](https://github.com/duoryn/duoryn/releases/tag/v0.4.0). The first static build downloads the pinned playground bundle. Its compiler, examples and guides come from the same compiler tag. Static builds never download native installers. The console and native tests fetch the Linux archive separately. No sibling checkout is needed for the public build.
+Open the URL printed by Fyrqo. The public [playground](https://www.duoryn.com/playground) runs Duoryn in your browser. Try the [fifteen lessons](https://www.duoryn.com/learn) without installing the compiler. The site uses locked dependencies and the [GitHub release](https://github.com/duoryn/duoryn/releases/tag/v0.4.1). The first static build downloads the pinned playground bundle. Its compiler, examples and guides come from the same compiler tag. Static builds never download native installers. The console and native tests fetch the Linux archive separately. No sibling checkout is needed for the public build.
 
 The build caches verified inputs in the ignored `.runtime/releases/` directory. For an offline build with dependencies installed, set `DUORYN_RELEASE_DIR` to a directory of downloaded release assets with their original filenames. Both paths check every package against [the pinned SHA-256 manifest](release/SHA256SUMS) before use. The explicit release download test always checks GitHub directly.
 
@@ -47,25 +47,27 @@ See the Cloudflare guides for [build settings](https://developers.cloudflare.com
 
 ## Search and link previews
 
-Each route has a unique title, description, canonical URL, JSON-LD, Open Graph and X card metadata. Fyrqo uses [the card template](src/og.tsx), [Duoryn illustrations](scripts/art.ts) and a local Space Grotesk font to generate nine 1200 × 630 PNGs under `dist/static/og/`. The homepage card is `/og/index.png`. The build checks the image bytes and dimensions, sitemap, robots directives and links. The 404 page is excluded from the sitemap and marked `noindex`.
+Each route has a unique title, description, canonical URL, JSON-LD, Open Graph and X card metadata. Fyrqo uses [the card template](src/og.tsx), [Duoryn illustrations](scripts/art.ts) and a local Space Grotesk font to generate nineteen 1200 × 630 PNGs under `dist/static/og/`. The homepage card is `/og/index.png`. The build checks the image bytes and dimensions, sitemap, robots directives and links. The 404 page is excluded from the sitemap and marked `noindex`.
 
 ## Explore locally
 
 | Route | Contents |
 | --- | --- |
-| `/` | Interactive memory walkthrough, five-language comparison, feature diagrams and example code |
-| `/get-started` | OS support, download, digest, setup commands and first project |
-| `/learn` | Nine hands-on lessons with editable programs, expected results, exercises and hints |
-| `/docs` | Illustrated overview, language, memory and compiler guides |
-| `/examples` | Seven verified programs with source, downloads and output |
+| `/` | Key figures, a service with two requests, what becomes of mistakes, memory, features, speed and architecture |
+| `/get-started` | OS support, downloads, digests, installation, first project, editor, portable edition and the move from 0.4.0 |
+| `/learn` | Fifteen hands-on lessons with editable programs, expected results, exercises and hints |
+| `/learn/service` | A small web service in seven steps, from an empty folder to systemd |
+| `/docs` | Index of the eight guides, each on a page of its own under `/docs/` |
+| `/examples` | Ten verified programs with source, downloads and output |
 | `/playground` | Editor, console input and output, diagnostics, memory explanations, drafts and source downloads |
-| `/benchmarks` | Interactive charts, the five programs’ buffer operations, raw measurements and methodology |
-| `/ai` | Assistant prompt, versioned context, metadata and compiler output |
+| `/compare` | When to choose Duoryn, C, C++, Rust or Zig. Mistakes, architecture, memory, toolchain and what is missing |
+| `/benchmarks` | Charts and tables for the web service, eight programs, typical work and builds, with the method |
+| `/ai` | Assistant prompt, versioned context, metadata and real answers of the compiler |
 | `/brand` | Logo and icon downloads with custom themes, dimensions and aspect ratios |
 
 Open the [console input lesson](https://www.duoryn.com/learn#input) and select **Open in playground**. Change the name in **Standard input**, then press **Run**, **Ctrl+Enter** or **⌘+Enter**. Select **Check** to validate a program or **Explain** to inspect memory decisions. **Stop** ends the current operation. Download `main.duo` from the editor toolbar. Each example has a separate draft in browser storage. **Reset** restores the selected example and its input.
 
-The playground has two collections. **Examples** contains complete programs and **New program**. **Lessons** contains the nine numbered exercises. Switching collections restores the last selection and its input in this tab. Use **View lesson** to return to the guide at that exercise.
+The playground has two collections. **Examples** contains complete programs and **New program**. **Lessons** contains the fifteen numbered exercises. Switching collections restores the last selection and its input in this tab. Use **View lesson** to return to the guide at that exercise.
 
 The [lesson source](src/lib/lessons.ts) supplies the guide, the playground, [Markdown](https://www.duoryn.com/docs/learn.md) and the AI reference. The guide stays readable with JavaScript disabled. Interactive editing and execution require JavaScript.
 
@@ -87,11 +89,13 @@ The build generates transparent SVG and PNG files for both surfaces from [the ic
 
 ## Reading the illustrations
 
-[How Duoryn works](https://www.duoryn.com/docs#overview) starts with four possible reads of the same packet. It shows process memory across three releases, page isolation, five ways to release a buffer and the path from source to executable. The diagrams work without client JavaScript. The build combines [the guide text](docs/overview.md) with the pinned compiler example and measurement records. It publishes a [Markdown edition](https://www.duoryn.com/docs/overview.md) with equivalent tables and includes it in the AI reference. The release archive stays unchanged.
+[How Duoryn works](https://www.duoryn.com/docs/overview) starts with four possible reads of the same packet. It shows process memory across three releases, page isolation, five ways to release a buffer and the path from source to executable. The diagrams work without client JavaScript. The build combines [the guide text](docs/overview.md) with the pinned compiler example and measurement records. It publishes a [Markdown edition](https://www.duoryn.com/docs/overview.md) with equivalent tables and includes it in the AI reference. The release archive stays unchanged.
 
 The homepage checksum example keeps just the two bytes that the program reads later. The [next read controls](https://www.duoryn.com/#reads) compare this with a length check, a single fixed read and a variable index. The four programs and their measured outputs live in [examples.json](release/examples.json).
 
-The separate [buffer comparison](https://www.duoryn.com/benchmarks#comparison) follows the same task in Duoryn, C, C++, Rust and Zig. All five programs explicitly save a 16-byte prefix before looping over a 64 MiB buffer. Choose Fill, Copy, Read or Release to inspect each operation. Animation timing and block sizes are illustrative. The charts use the measurements in [results.json](release/results.json). Switch between runtime, peak resident memory, build time and executable size.
+The [buffer comparison](https://www.duoryn.com/compare#memory) follows the same task in Duoryn, C, C++, Rust and Zig. All five programs explicitly save a 16-byte prefix before looping over a 64 MiB buffer. Choose Fill, Copy, Read or Release to inspect each operation. Animation timing and block sizes are illustrative.
+
+The figures of the mistakes, the architecture and all charts are drawn from the measurements in [languages.json](release/languages.json). The words of the comparison come from `docs/comparison.md` of the release, so the site and the documentation of the compiler cannot differ.
 
 The diagrams for snapshots, return contracts, lists and results, and AI inference link to the corresponding editable programs. Reduced motion keeps the step controls and disables autoplay.
 
@@ -110,9 +114,9 @@ bun run check:format
 bun run verify
 ```
 
-Verification covers type checking, both builds, prerendered content with JavaScript disabled, metadata, links, checksums, all nine lessons in both consoles, byte-for-byte comparisons of the seven example builds, isolation limits, three compiler rebuilds, 100,000 randomized cases, installation and rollback from the GitHub release, browser interactions, mobile layouts and axe accessibility checks. Navigation checks cover all routes, repeat visits, browser history and draft restoration. Table checks catch split words, clipped scroll hints and incorrect stacking on narrow screens. Browser checks use installed Google Chrome (`CHROME_PATH` overrides the default), Firefox and WebKit from Playwright. Browser screenshots go to the ignored `reports/` directory.
+Verification covers type checking, both builds, prerendered content with JavaScript disabled, metadata, links, checksums, all fifteen lessons in both consoles, byte-for-byte comparisons of the example builds, isolation limits, three compiler rebuilds, 100,000 randomized cases, installation and rollback from the GitHub release, browser interactions, mobile layouts and axe accessibility checks. Navigation checks cover all routes, repeat visits, browser history and draft restoration. Table checks catch split words, clipped scroll hints and incorrect stacking on narrow screens. Browser checks use installed Google Chrome (`CHROME_PATH` overrides the default), Firefox and WebKit from Playwright. Browser screenshots go to the ignored `reports/` directory.
 
-For local compiler work, run `bun run content` and then `bun scripts/candidate.ts` with a sibling compiler checkout, or set `DUORYN` to a candidate executable. It compares native and translated compilation byte for byte, then compares program output. The development benchmark data lives in `release/development.json`, `release/development-many.json` and `release/matched-development.json`. Refresh these together from the same verified benchmark run. These development comparisons leave the archive and browser seed pinned to 0.4.0.
+For local compiler work, run `bun run content` and then `bun scripts/candidate.ts` with a sibling compiler checkout, or set `DUORYN` to a candidate executable. It compares native and translated compilation byte for byte, then compares program output.
 
 For the optional local mobile Lighthouse audit, install the isolated audit tools first. These tools use their own Node executable.
 
@@ -129,6 +133,6 @@ The [benchmark repository](https://github.com/duoryn/benchmarks) contains the co
 
 Release packages are built and distributed only by [duoryn/duoryn on GitHub](https://github.com/duoryn/duoryn/releases). Never commit an installer or copy it into the public site. Existing /downloads links redirect to the corresponding versioned GitHub assets through [the Pages redirects](public/_redirects).
 
-For a version change, review the release, then update `version` and `compilerHash` in `scripts/release.ts` and pin the reviewed `SHA256SUMS` in `release/`. Check the platform names, example selection and benchmark methodology. Refresh the examples and measurements with `bun run sync:release` on Linux x86-64. The optional first argument specifies the directory with the three historical benchmark JSON files and `buffer/main.duo`. The command checks the package and runs trusted examples in a temporary directory. Run `bun run verify` before deploying.
+For a version change, review the release, then update `version` and `compilerHash` in `scripts/release.ts` and pin the reviewed `SHA256SUMS` in `release/`. Check the platform names, example selection and benchmark methodology. Refresh the examples and measurements with `bun run sync:release` on Linux x86-64. The optional first argument names the measurements, which otherwise come from `benchmarks/languages/results.json` of a sibling checkout of the benchmark repository. The command checks the package, copies the measurements and runs trusted examples in a temporary directory. Run `bun run verify` before deploying.
 
 Generated content includes the Markdown guides, machine-readable release metadata, benchmark data, previews and sitemap. See [PENDING.md](PENDING.md) for online work.

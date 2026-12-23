@@ -2,18 +2,31 @@ import { createHash } from 'node:crypto'
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-export const version = '0.4.0'
+export const version = '0.4.1'
 export const target = 'linux-x86_64'
 export const stem = `duoryn-${version}-${target}`
 export const archive = stem + '.tar.gz'
 const webStem = `duoryn-${version}-playground`
 export const webArchive = webStem + '.tar.gz'
-export const compilerHash = 'eb75e477e50451d7d45901392aada39d9d15740baf49abb4171c4a033cb6280b'
+export const compilerHash = 'fd622bca54ae8d35851f6599dad8b222dc2eb30d3eebf384556cb070210f97bf'
 export const hash = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex')
-export const samples = ['future', 'hello', 'shop', 'ai', 'blocks', 'retention', 'results'] as const
-export const guides = ['overview', 'language', 'memory', 'architecture'] as const
-const releases = 'https://github.com/duoryn/duoryn/releases'
+// Console programs of the release that the site shows and the playground runs.
+export const samples = [
+  'hello',
+  'orders',
+  'report',
+  'shop',
+  'results',
+  'future',
+  'blocks',
+  'retention',
+  'ai',
+] as const
+const repository = 'https://github.com/duoryn/duoryn'
+const releases = repository + '/releases'
 export const releasePage = releases + '/tag/v' + version
+export const sourceUrl = (path: string) =>
+  repository + (/\.\w+$/.test(path) ? '/blob/v' : '/tree/v') + version + '/' + path
 export const assetUrl = (file: string) => releases + '/download/v' + version + '/' + file
 
 // Pin all public downloads together. Verify before unpacking the compiler or
@@ -21,9 +34,9 @@ export const assetUrl = (file: string) => releases + '/download/v' + version + '
 const pins = new Map<string, string>()
 for (const line of readFileSync('release/SHA256SUMS', 'utf8').trim().split(/\r?\n/)) {
   const [, checksum, name] = /^([a-f0-9]{64})  ([a-zA-Z0-9._-]+)$/.exec(line) ?? []
-  if (!checksum || !name?.startsWith('duoryn-' + version + '-') || pins.has(name))
+  if (!checksum || !/^[-.]/.test(name?.replace('duoryn-' + version, '') ?? '') || pins.has(name!))
     throw Error('Invalid release manifest')
-  pins.set(name, checksum)
+  pins.set(name!, checksum)
 }
 function pin(file: string) {
   const checksum = pins.get(file)
@@ -49,6 +62,11 @@ export const moduleDownload = {
   sha256: pin('duoryn-' + version + '-portable.mjs'),
 }
 
+export const editorDownload = {
+  url: assetUrl('duoryn-' + version + '.vsix'),
+  sha256: pin('duoryn-' + version + '.vsix'),
+}
+
 export async function fetchAsset(name: string) {
   const response = await fetch(assetUrl(name), { signal: AbortSignal.timeout(60000) })
   if (!response.ok) throw Error('GitHub Releases returned ' + response.status + ' for ' + name)
@@ -70,6 +88,7 @@ export async function releaseBytes(file: string) {
   return bytes
 }
 
+export const hostFiles = ['host.ts', 'translate.ts', 'ciphers.ts']
 export async function unpack(kind: 'native' | 'web' = 'native') {
   const web = kind === 'web'
   const bytes = await releaseBytes(web ? webArchive : archive)
@@ -80,7 +99,7 @@ export async function unpack(kind: 'native' | 'web' = 'native') {
     if (!path.startsWith(prefix)) continue
     const name = path.slice(prefix.length)
     if (
-      !/^(duoryn|host\.ts|translate\.ts|compiler\.(wasm|size|sha256)|(docs|examples|src|std)\/[\w-]+\.(duo|md))$/.test(
+      !/^(duoryn|(host|translate|ciphers)\.ts|compiler\.(wasm|size|sha256)|(docs|examples|src|std)\/[\w-]+\.(duo|md))$/.test(
         name,
       )
     )
@@ -90,7 +109,7 @@ export async function unpack(kind: 'native' | 'web' = 'native') {
   if (web) {
     if (
       new TextDecoder().decode(files.get('compiler.sha256')).trim() !== compilerHash ||
-      !['host.ts', 'translate.ts', 'compiler.wasm', 'compiler.size'].every((name) => files.has(name))
+      ![...hostFiles, 'compiler.wasm', 'compiler.size'].every((name) => files.has(name))
     )
       throw Error('Unexpected playground package')
   } else if (!files.has('duoryn') || hash(files.get('duoryn')!) !== compilerHash)

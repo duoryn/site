@@ -1,35 +1,26 @@
 import { readFileSync } from 'node:fs'
 import { escapeText } from '../src/lib/code'
-import { benchmarkLanguages, benchmarkSource } from '../src/lib/site'
+import { benchmarkSource } from '../src/lib/site'
 import records from '../release/examples.json'
-import history from '../release/evolution.json'
-import results from '../release/results.json'
 
 const number = (n: number) => n.toLocaleString('en-US')
 const bytes = (n: number) => (n === 67108864 ? '64 MiB' : n + (n === 1 ? ' byte' : ' bytes'))
-const phases = [
-  ['packet', 'Before scan'],
-  ['after_scan', 'After scan'],
-  ['second_buffer', 'Second buffer live'],
+const payload = (n: number) => (n > 67108864 ? '64 MiB + ' + bytes(n - 67108864) : bytes(n))
+const mebibytes = (kib: number) => (kib / 1024).toFixed(1) + ' MiB'
+const maximum = Math.max(...records.phases.map((p) => p.rssKib))
+const bufferSource = benchmarkSource.replace('/tree/', '/blob/') + '/benchmarks/buffer/main.'
+const programs = [
+  ['Duoryn', 'duo', 'The compiler releases the buffer after its last use.'],
+  ['C', 'c', 'The programmer calls `free(data)` after the loop.'],
+  ['C++', 'cpp', 'The buffer belongs to a `std::vector`, which ends with its block.'],
+  ['Rust', 'rs', 'The buffer has one owner. It ends with its block, or earlier with `drop(data)`.'],
+  ['Zig', 'zig', 'The programmer calls `free(data)`, often with `defer` at the end of the block.'],
 ] as const
-const versions = ['0.2', '0.3', '0.4'] as const
-const rss = (v: (typeof versions)[number], phase: (typeof phases)[number][0]) =>
-  history.measurements[v][phase].rss_kib
-const maximum = Math.max(...versions.flatMap((v) => phases.map(([key]) => rss(v, key))))
-const bufferSource = benchmarkSource.replace('/tree/', '/blob/') + '/benchmarks/buffer'
-const programs = {
-  'Duoryn 0.4': ['duo', 'The compiler releases the buffer after its last use.'],
-  C: ['c', 'The programmer calls `free(data)` after the loop.'],
-  'C++': ['cpp', 'The vector’s destructor releases its storage at scope exit (RAII).'],
-  Rust: ['rs', 'Ownership governs the vector’s lifetime. This program calls `drop(data)` explicitly.'],
-  Zig: ['zig', '`defer allocator.free(data)` schedules cleanup at block exit.'],
-} as const
-
 const pipeline = [
-  ['Source', 'Read .duo files and resolve names'],
-  ['Analysis', 'Check types, effects, future reads and limits'],
-  ['Native build', 'Emit instructions and link reachable runtime functions'],
-  ['Execution', 'Run the executable and call the operating system'],
+  ['Source', 'Read the files of the program and the modules it uses'],
+  ['Checks', 'Prove types, permissions, future reads and limits'],
+  ['Machine code', 'Write instructions and add the runtime functions in use'],
+  ['Program', 'One file that calls the Linux kernel directly'],
 ] as const
 
 function figure(id: string, caption: string, body: string) {
@@ -51,7 +42,7 @@ export function overview(source: string, html: boolean) {
     reads: html
       ? figure(
           'overview-reads',
-          'Retained payload after the scan <small>Highlighted positions are enlarged for clarity.</small>',
+          'What stays after the scan <small>Highlighted positions are enlarged for clarity.</small>',
           records.readCases
             .map(
               ({ expression, liveBytes }) =>
@@ -60,7 +51,7 @@ export function overview(source: string, html: boolean) {
             .join(''),
         )
       : [
-          '| Later read | Retained payload |',
+          '| Later read | What stays |',
           '| --- | ---: |',
           ...records.readCases.map(
             ({ expression, liveBytes }) => `| \`${expression}\` | ${bytes(liveBytes)} |`,
@@ -69,25 +60,19 @@ export function overview(source: string, html: boolean) {
     resident: html
       ? figure(
           'overview-rss',
-          'Resident memory in KiB',
-          phases
+          'Memory of the process <small>As Linux counts it, with the program code and all tables.</small>',
+          records.phases
             .map(
-              ([key, label]) =>
-                `<div class="rss-group"><strong>${label}</strong>${versions
-                  .map(
-                    (version) =>
-                      `<div class="rss-row"><span>v${version}</span><svg aria-hidden="true" width="100%" height="10"><rect rx="3" width="${((100 * rss(version, key)) / maximum).toFixed(3)}%" height="10" /></svg><span>${number(rss(version, key))}</span></div>`,
-                  )
-                  .join('')}</div>`,
+              ({ label, liveBytes, rssKib }) =>
+                `<div class="rss-row"><strong>${label}</strong><span>${payload(liveBytes)} of data</span><svg aria-hidden="true" width="100%" height="10"><rect rx="3" width="${((100 * rssKib) / maximum).toFixed(3)}%" height="10" /></svg><span>${mebibytes(rssKib)}</span></div>`,
             )
             .join(''),
         )
       : [
-          '| Resident memory (KiB) | 0.2 | 0.3 | 0.4 |',
-          '| --- | ---: | ---: | ---: |',
-          ...phases.map(
-            ([key, label]) =>
-              '| ' + label + ' | ' + versions.map((v) => number(rss(v, key))).join(' | ') + ' |',
+          '| | Data | Memory of the process |',
+          '| --- | ---: | ---: |',
+          ...records.phases.map(
+            ({ label, liveBytes, rssKib }) => `| ${label} | ${payload(liveBytes)} | ${mebibytes(rssKib)} |`,
           ),
         ].join('\n'),
     snapshot: html
@@ -103,13 +88,9 @@ export function overview(source: string, html: boolean) {
         )
       : '```text\nOriginal    [ A ][ B′ ][ C ][ D ]\nSnapshot    [ A ][ B  ][ C ][ D ]\n```',
     comparison: [
-      `| Source | How the buffer is released | Median of ${results.trials} runs |`,
-      '| --- | --- | ---: |',
-      ...benchmarkLanguages.map((language) => {
-        const [ext, cleanup] = programs[language]
-        const time = results.buffer.languages[language].median_ms.toFixed(3)
-        return `| [${language}](${bufferSource}/main.${ext}) | ${cleanup} | ${time} ms |`
-      }),
+      '| Program | Who releases the buffer |',
+      '| --- | --- |',
+      ...programs.map(([name, extension, text]) => `| [${name}](${bufferSource}${extension}) | ${text} |`),
     ].join('\n'),
     pipeline: html
       ? figure(

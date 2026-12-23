@@ -16,18 +16,31 @@ import {
   indentUnit,
 } from '@codemirror/language'
 import { tags as t } from '@lezer/highlight'
-import { words } from './code'
+import { longQuote, words } from './code'
 
 const language = StreamLanguage.define({
   name: 'duoryn',
-  token(stream) {
+  // Whether the line starts inside a text over several lines.
+  startState: () => ({ open: false }),
+  token(stream, state) {
+    if (state.open) {
+      if (stream.skipTo(longQuote)) {
+        stream.match(longQuote)
+        state.open = false
+      } else stream.skipToEnd()
+      return 'string'
+    }
     if (stream.eatSpace()) return null
     if (stream.match('//')) {
       stream.skipToEnd()
       return 'comment'
     }
+    if (stream.match(longQuote)) {
+      state.open = true
+      return 'string'
+    }
     if (stream.match(/^"(?:\\.|[^"\\])*"?/)) return 'string'
-    if (stream.match(/^\d+(\.\d+)?(KiB|MiB|B)?/)) return 'number'
+    if (stream.match(/^\d+(\.\d+)?(e[+-]?\d+|KiB|MiB|B)?/)) return 'number'
     if (stream.match(/^[\w_]+/)) {
       if (words.includes(stream.current())) return 'keyword'
       if (/^[A-Z]/.test(stream.current())) return 'typeName'

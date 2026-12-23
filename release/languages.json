@@ -1,0 +1,600 @@
+{
+ "machine": {
+  "processor": "AMD EPYC 7763 64-Core Processor",
+  "processors": 16,
+  "system": "Linux-7.0.0-28-generic-x86_64-with-glibc2.43",
+  "duoryn_sha256": "fd622bca54ae8d35851f6599dad8b222dc2eb30d3eebf384556cb070210f97bf",
+  "versions": {
+   "Duoryn": "duoryn 0.4.1 (self-hosted, linux-x86_64)",
+   "C": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+   "C++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+   "Rust": "rustc 1.93.1 (01f6ddf75 2026-02-11) (built from a source tarball)",
+   "Zig": "0.17.1",
+   "nginx": "nginx version: nginx/1.28.3 (Ubuntu)"
+  }
+ },
+ "speed": {
+  "programs": {
+   "fib": {
+    "Duoryn": {
+     "ms": 121.7
+    },
+    "Earlier Duoryn": {
+     "ms": 314.5
+    },
+    "C": {
+     "ms": 74.0
+    },
+    "C++": {
+     "ms": 73.9
+    },
+    "Rust": {
+     "ms": 109.5
+    },
+    "Zig": {
+     "ms": 130.3
+    },
+    "Rust, checked": {
+     "ms": 218.5
+    },
+    "Zig, checked": {
+     "ms": 217.9
+    }
+   },
+   "sieve": {
+    "Duoryn": {
+     "ms": 85.4,
+     "peak_mib": 19.1
+    },
+    "Earlier Duoryn": {
+     "ms": 511.8,
+     "peak_mib": 19.1
+    },
+    "C": {
+     "ms": 66.7,
+     "peak_mib": 20.7
+    },
+    "C++": {
+     "ms": 67.8,
+     "peak_mib": 22.8
+    },
+    "Rust": {
+     "ms": 84.0,
+     "peak_mib": 21.3
+    },
+    "Zig": {
+     "ms": 69.5,
+     "peak_mib": 19.7
+    },
+    "Rust, checked": {
+     "ms": 78.7,
+     "peak_mib": 21.2
+    },
+    "Zig, checked": {
+     "ms": 75.8,
+     "peak_mib": 19.8
+    }
+   },
+   "collatz": {
+    "Duoryn": {
+     "ms": 248.0
+    },
+    "Earlier Duoryn": {
+     "ms": 454.1
+    },
+    "C": {
+     "ms": 166.5
+    },
+    "C++": {
+     "ms": 176.3
+    },
+    "Rust": {
+     "ms": 141.5
+    },
+    "Zig": {
+     "ms": 145.2
+    },
+    "Rust, checked": {
+     "ms": 219.1
+    },
+    "Zig, checked": {
+     "ms": 221.9
+    }
+   },
+   "mandel": {
+    "Duoryn": {
+     "ms": 50.4
+    },
+    "Earlier Duoryn": {
+     "ms": 188.6
+    },
+    "C": {
+     "ms": 47.3
+    },
+    "C++": {
+     "ms": 48.2
+    },
+    "Rust": {
+     "ms": 47.6
+    },
+    "Zig": {
+     "ms": 47.4
+    },
+    "Rust, checked": {
+     "ms": 48.2
+    },
+    "Zig, checked": {
+     "ms": 47.8
+    }
+   },
+   "trees": {
+    "Duoryn": {
+     "ms": 54.5,
+     "peak_mib": 12.3
+    },
+    "Earlier Duoryn": {
+     "ms": 1059.3,
+     "peak_mib": 56.9
+    },
+    "C": {
+     "ms": 82.3,
+     "peak_mib": 17.5
+    },
+    "C++": {
+     "ms": 95.2,
+     "peak_mib": 19.8
+    },
+    "Rust": {
+     "ms": 102.9,
+     "peak_mib": 18.2
+    },
+    "Zig": {
+     "ms": 51.9,
+     "peak_mib": 8.7
+    },
+    "Rust, checked": {
+     "ms": 103.0,
+     "peak_mib": 18.2
+    },
+    "Zig, checked": {
+     "ms": 259.8,
+     "peak_mib": 12.8
+    }
+   },
+   "nbody": {
+    "Duoryn": {
+     "ms": 452.9
+    },
+    "C": {
+     "ms": 155.1
+    },
+    "C++": {
+     "ms": 153.1
+    },
+    "Rust": {
+     "ms": 104.0
+    },
+    "Zig": {
+     "ms": 97.6
+    },
+    "Rust, checked": {
+     "ms": 104.1
+    },
+    "Zig, checked": {
+     "ms": 98.5
+    }
+   },
+   "spectral": {
+    "Duoryn": {
+     "ms": 321.1
+    },
+    "C": {
+     "ms": 246.1
+    },
+    "C++": {
+     "ms": 247.3
+    },
+    "Rust": {
+     "ms": 246.2
+    },
+    "Zig": {
+     "ms": 244.4
+    },
+    "Rust, checked": {
+     "ms": 251.4
+    },
+    "Zig, checked": {
+     "ms": 252.7
+    }
+   },
+   "fannkuch": {
+    "Duoryn": {
+     "ms": 474.7
+    },
+    "C": {
+     "ms": 222.9
+    },
+    "C++": {
+     "ms": 222.1
+    },
+    "Rust": {
+     "ms": 247.4
+    },
+    "Zig": {
+     "ms": 275.2
+    },
+    "Rust, checked": {
+     "ms": 241.6
+    },
+    "Zig, checked": {
+     "ms": 386.2
+    }
+   }
+  },
+  "duoryn_compared_with": {
+   "Duoryn": 1.0,
+   "Earlier Duoryn": 0.22,
+   "C": 1.43,
+   "C++": 1.39,
+   "Rust": 1.37,
+   "Zig": 1.48,
+   "Rust, checked": 1.19,
+   "Zig, checked": 1.01
+  }
+ },
+ "work": {
+  "milliseconds": {
+   "write-json": {
+    "Duoryn": 1.63,
+    "C++": 1.21,
+    "Rust": 1.05,
+    "Zig": 2.3,
+    "Zig, checked": 3.85
+   },
+   "read-json": {
+    "Duoryn": 5.27,
+    "C++": 2.13,
+    "Rust": 2.71,
+    "Zig": 5.43,
+    "Zig, checked": 8.27
+   },
+   "count-words": {
+    "Duoryn": 16.36,
+    "C++": 7.78,
+    "Rust": 6.37,
+    "Zig": 4.56,
+    "Zig, checked": 5.72
+   },
+   "sort-numbers": {
+    "Duoryn": 2.8,
+    "C++": 12.68,
+    "Rust": 3.15,
+    "Zig": 13.19,
+    "Zig, checked": 15.47
+   },
+   "sort-records": {
+    "Duoryn": 0.64,
+    "C++": 2.93,
+    "Rust": 1.57,
+    "Zig": 7.86,
+    "Zig, checked": 8.08
+   },
+   "sha256": {
+    "Duoryn": 0.71,
+    "C++": 0.7,
+    "Rust": 0.7,
+    "Zig": 4.42,
+    "Zig, checked": 4.41
+   },
+   "gzip": {
+    "Duoryn": 29.91,
+    "C++": 10.26,
+    "Rust": 15.23,
+    "Zig": 11.8,
+    "Zig, checked": 14.4
+   }
+  },
+  "peak_mib": {
+   "Duoryn": 20.2,
+   "C++": 24.3,
+   "Rust": 18.8,
+   "Zig": 10.1,
+   "Zig, checked": 10.1
+  },
+  "gzip_bytes": {
+   "Zig": 125427,
+   "Rust": 120068,
+   "C++": 121751,
+   "Duoryn": 117725,
+   "Zig, checked": 125427
+  }
+ },
+ "build": {
+  "after_a_change": {
+   "Duoryn: check": {
+    "ms": 18
+   },
+   "Duoryn: finished program": {
+    "ms": 19
+   },
+   "C++: check": {
+    "ms": 5279
+   },
+   "C++: program for tests": {
+    "ms": 6113
+   },
+   "C++: finished program": {
+    "ms": 6730
+   },
+   "Rust: check": {
+    "ms": 195
+   },
+   "Rust: program for tests": {
+    "ms": 1420
+   },
+   "Rust: finished program": {
+    "ms": 1762
+   },
+   "Rust: finished program, LTO": {
+    "ms": 21395
+   },
+   "Zig: check": {
+    "ms": 683
+   },
+   "Zig: program for tests": {
+    "ms": 839
+   },
+   "Zig: finished program": {
+    "ms": 19701
+   },
+   "Zig: finished program, checked": {
+    "ms": 22045
+   }
+  },
+  "size": {
+   "Duoryn": {
+    "bytes": 118768,
+    "with shared libraries": 118768
+   },
+   "C++": {
+    "bytes": 145768,
+    "with shared libraries": 24887016
+   },
+   "Rust": {
+    "bytes": 865160,
+    "with shared libraries": 4696128
+   },
+   "Zig": {
+    "bytes": 584576,
+    "with shared libraries": 3030048
+   },
+   "Zig, checked": {
+    "bytes": 703616,
+    "with shared libraries": 3149088
+   }
+  }
+ },
+ "server": {
+  "reuse": {
+   "Duoryn": {
+    "rps": 200007,
+    "p50": 319,
+    "p99": 355,
+    "p999": 419
+   },
+   "C++": {
+    "rps": 202801,
+    "p50": 288,
+    "p99": 744,
+    "p999": 785
+   },
+   "Rust": {
+    "rps": 182595,
+    "p50": 350,
+    "p99": 605,
+    "p999": 697
+   },
+   "Zig": {
+    "rps": 204014,
+    "p50": 289,
+    "p99": 726,
+    "p999": 1030
+   },
+   "Zig, checked": {
+    "rps": 202593,
+    "p50": 339,
+    "p99": 764,
+    "p999": 3444
+   },
+   "nginx": {
+    "rps": 227036,
+    "p50": 281,
+    "p99": 369,
+    "p999": 427
+   }
+  },
+  "close": {
+   "Duoryn": {
+    "rps": 86067,
+    "p50": 710,
+    "p99": 854,
+    "p999": 941
+   },
+   "C++": {
+    "rps": 44892,
+    "p50": 749,
+    "p99": 4661,
+    "p999": 5066
+   },
+   "Rust": {
+    "rps": 55702,
+    "p50": 1008,
+    "p99": 2487,
+    "p999": 4303
+   },
+   "Zig": {
+    "rps": 41644,
+    "p50": 1403,
+    "p99": 3479,
+    "p999": 4559
+   },
+   "Zig, checked": {
+    "rps": 40076,
+    "p50": 1409,
+    "p99": 3784,
+    "p999": 5082
+   },
+   "nginx": {
+    "rps": 80398,
+    "p50": 662,
+    "p99": 1990,
+    "p999": 2383
+   }
+  }
+ },
+ "memory": {
+  "Duoryn": {
+   "start ms": 1.5,
+   "MiB after 15,000 requests": 0.54,
+   "MiB with 1,000 waiting clients": 4.79,
+   "CPU ms in 6 idle seconds": 0.0
+  },
+  "C++": {
+   "start ms": 15.5,
+   "MiB after 15,000 requests": 1.83,
+   "MiB with 1,000 waiting clients": 13.5,
+   "CPU ms in 6 idle seconds": 3.4
+  },
+  "Rust": {
+   "start ms": 4.0,
+   "MiB after 15,000 requests": 0.53,
+   "MiB with 1,000 waiting clients": 17.72,
+   "CPU ms in 6 idle seconds": 0.0
+  },
+  "Zig": {
+   "start ms": 6.1,
+   "MiB after 15,000 requests": 8.25,
+   "MiB with 1,000 waiting clients": 21.36,
+   "CPU ms in 6 idle seconds": 0.0
+  },
+  "Zig, checked": {
+   "start ms": 9.7,
+   "MiB after 15,000 requests": 14.93,
+   "MiB with 1,000 waiting clients": 29.62,
+   "CPU ms in 6 idle seconds": 0.0
+  },
+  "nginx": {
+   "start ms": 14.4,
+   "MiB after 15,000 requests": 9.45,
+   "MiB with 1,000 waiting clients": 13.73,
+   "CPU ms in 6 idle seconds": 0.0
+  }
+ },
+ "mistakes": {
+  "a position outside of a list": {
+   "Duoryn": "stops",
+   "C": "wrong",
+   "C++": "wrong",
+   "Rust": "stops",
+   "Zig": "stops"
+  },
+  "a sum too large for 64 bits": {
+   "Duoryn": "stops",
+   "C": "wrong",
+   "C++": "wrong",
+   "Rust": "wrong",
+   "Zig": "stops"
+  },
+  "300 stored in a byte": {
+   "Duoryn": "stops",
+   "C": "wrong",
+   "C++": "wrong",
+   "Rust": "wrong",
+   "Zig": "stops"
+  },
+  "memory used after it was given back": {
+   "Duoryn": "not possible",
+   "C": "wrong",
+   "C++": "wrong",
+   "Rust": "not built",
+   "Zig": "wrong"
+  },
+  "the name of a user that does not exist": {
+   "Duoryn": "not built",
+   "C": "crash",
+   "C++": "wrong",
+   "Rust": "not built",
+   "Zig": "not built"
+  },
+  "a new state that one place forgets": {
+   "Duoryn": "not built",
+   "C": "wrong, warning",
+   "C++": "wrong, warning",
+   "Rust": "not built",
+   "Zig": "not built"
+  },
+  "a new field that one place forgets": {
+   "Duoryn": "not built",
+   "C": "wrong",
+   "C++": "wrong, warning",
+   "Rust": "not built",
+   "Zig": "not built"
+  },
+  "a failed operation that nobody looks at": {
+   "Duoryn": "stops",
+   "C": "wrong",
+   "C++": "stops",
+   "Rust": "wrong, warning",
+   "Zig": "not built"
+  },
+  "a change to a copy": {
+   "Duoryn": "right",
+   "C": "wrong",
+   "C++": "right",
+   "Rust": "not built",
+   "Zig": "wrong"
+  },
+  "two threads that change one number": {
+   "Duoryn": "not possible",
+   "C": "wrong",
+   "C++": "wrong",
+   "Rust": "not built",
+   "Zig": "wrong"
+  },
+  "a helper that quietly reads a file": {
+   "Duoryn": "not built",
+   "C": "wrong",
+   "C++": "wrong",
+   "Rust": "wrong",
+   "Zig": "wrong"
+  },
+  "a function that calls itself forever": {
+   "Duoryn": "stops",
+   "C": "crash, warning",
+   "C++": "crash, warning",
+   "Rust": "stops, warning",
+   "Zig": "stops"
+  },
+  "a second variable that hides the first": {
+   "Duoryn": "not built",
+   "C": "wrong",
+   "C++": "wrong",
+   "Rust": "wrong",
+   "Zig": "not built"
+  },
+  "a comparison in place of an assignment": {
+   "Duoryn": "not built",
+   "C": "wrong, warning",
+   "C++": "wrong, warning",
+   "Rust": "wrong, warning",
+   "Zig": "not built"
+  },
+  "a result that is calculated and never used": {
+   "Duoryn": "not built",
+   "C": "wrong, warning",
+   "C++": "wrong, warning",
+   "Rust": "wrong, warning",
+   "Zig": "not built"
+  }
+ }
+}

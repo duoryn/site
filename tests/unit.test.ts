@@ -18,8 +18,8 @@ import {
   releaseBytes,
 } from '../scripts/release'
 import records from '../release/examples.json'
-import { benchmarkLanguages } from '../src/lib/site'
-import bench from '../release/results.json'
+import { compared, languages, mistakes, serverKeys, unnoticed } from '../src/lib/results'
+import { complete } from '../src/lib/service'
 
 const files = await unpack()
 prepareRuntime(files)
@@ -40,24 +40,18 @@ describe('release', () => {
     expect(records.stats.released_by_projection_bytes).toBe(67108862)
     expect(records.stats.peak_bytes).toBe(67108866)
   })
-  test('publishes only the measured systems languages and reproducible medians', () => {
-    const names = [...benchmarkLanguages].sort()
-    expect(Object.keys(bench.versions).sort()).toEqual(names)
-    expect(Object.keys(bench.flags).sort()).toEqual(names)
-    expect(bench.arithmetic.output).toBe(371079184)
-    expect(bench.buffer.output).toBe(1065025)
-    for (const group of [bench.arithmetic, bench.buffer]) {
-      expect(Object.keys(group.languages).sort()).toEqual(names)
-      for (const sample of Object.values(group.languages)) {
-        const sorted = [...sample.all_ms].sort((a, b) => a - b)
-        const builds = [...sample.build_samples_ms].sort((a, b) => a - b)
-        expect(sorted.length).toBe(bench.trials)
-        expect(sorted[Math.floor(sorted.length / 2)]).toBe(sample.median_ms)
-        expect(builds.length).toBe(bench.builds)
-        expect(builds[Math.floor(builds.length / 2)]).toBe(sample.build_ms)
-        expect(sample.peak_rss_kib).toBeGreaterThan(0)
-      }
+  test('publishes measurements of this compiler with every language', () => {
+    expect(languages.machine.duoryn_sha256).toBe(hash(files.get('duoryn')!))
+    expect(languages.machine.versions.Duoryn).toContain(version)
+    for (const group of Object.values(languages.speed.programs))
+      for (const name of ['Duoryn', 'C', 'C++', 'Rust', 'Zig', 'Rust, checked', 'Zig, checked'] as const)
+        expect(group[name].ms).toBeGreaterThan(0)
+    for (const name of serverKeys) {
+      expect(languages.server.reuse[name].rps).toBeGreaterThan(1000)
+      expect(languages.memory[name]['start ms']).toBeGreaterThan(0)
     }
+    expect(mistakes.length).toBe(15)
+    expect(compared.map(unnoticed)).toEqual([0, 13, 12, 7, 4])
   })
   test('the four guide programs reproduce their outputs and reject an unprovable limit', async () => {
     for (const item of records.readCases) {
@@ -70,6 +64,23 @@ describe('release', () => {
     const rejected = await run(source, '', 'check')
     expect(rejected.exitCode).toBe(1)
     expect(rejected.stderr).toContain('E304')
+  })
+  test('the finished service of the guide passes its own tests', () => {
+    const folder = mkdtempSync(resolve(tmpdir(), 'duoryn-service-'))
+    try {
+      writeFileSync(resolve(folder, 'main.duo'), complete + '\n')
+      const duoryn = (...args: string[]) => {
+        const result = Bun.spawnSync([resolve('.runtime/duoryn'), ...args, 'main.duo'], { cwd: folder })
+        return [result.exitCode, result.stdout.toString() + result.stderr.toString()] as const
+      }
+      expect(duoryn('fmt', '--check')[0]).toBe(0)
+      expect(duoryn('lint')[0]).toBe(0)
+      const [code, output] = duoryn('test')
+      expect(output).toContain('0 failed')
+      expect(code).toBe(0)
+    } finally {
+      rmSync(folder, { recursive: true, force: true })
+    }
   })
   test('escapes code for static previews', () => {
     const html = highlight('fn main() { print("<b>&") } // <svg>')
@@ -149,19 +160,14 @@ describe('sandboxed Duoryn compiler', () => {
 
 describe('Duoryn in WebAssembly', () => {
   const compiler = new WebAssembly.Module(translate(files.get('duoryn')!))
-  const library = Object.fromEntries(
-    [...files]
-      .filter(([name]) => name.startsWith('std/'))
-      .map(([name, bytes]) => ['/' + name, new TextDecoder().decode(bytes)]),
-  )
   const browser = (source: string, input = '', mode: Mode = 'run') =>
-    executeBrowser(compiler, library, { source, input, mode })
+    executeBrowser(compiler, {}, { source, input, mode })
   test('matches the native compiler byte for byte before program translation', () => {
     const cwd = mkdtempSync(resolve(tmpdir(), 'duoryn-compiler-'))
     try {
       for (const name of samples) {
         const source = decode(name)
-        const result = compile(compiler, library, source, 'run')
+        const result = compile(compiler, {}, source, 'run')
         expect(result.exitCode).toBe(0)
         writeFileSync(resolve(cwd, 'main.duo'), source)
         const native = Bun.spawnSync([resolve('.runtime/duoryn'), 'build', 'main.duo', '-o', name], { cwd })
@@ -243,7 +249,10 @@ describe('Duoryn in WebAssembly', () => {
       expect(result.stdout).toBe('')
       expect(result.stderr).toContain('native Duoryn')
     }
-    expect(() => browser(decode('parallel'))).toThrow('native Duoryn')
+    const parallel = browser(decode('parallel'))
+    expect(parallel.exitCode).toBe(1)
+    expect(parallel.stdout).toBe('')
+    expect(parallel.stderr).toContain('native Duoryn')
     expect(() => translate(new Uint8Array(4096))).toThrow('Unexpected Duoryn')
   })
 })

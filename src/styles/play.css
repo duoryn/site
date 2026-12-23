@@ -1,6 +1,9 @@
 .play-area {
   padding: 44px 0 65px;
 }
+.play-area > p {
+  margin-bottom: 14px;
+}
 .play-title,
 .toolbar,
 .tool-group,

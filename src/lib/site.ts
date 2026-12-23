@@ -1,52 +1,158 @@
 export const site = 'https://www.duoryn.com'
-// Keep the program links aligned with this release's measurement snapshot.
+// The commit that holds the programs behind release/languages.json.
 export const benchmarkSource =
-  'https://github.com/duoryn/benchmarks/tree/422491e0d3f09f8493d9fd81c632c8fc3ad1b126'
-export const benchmarkLanguages = ['Duoryn 0.4', 'C', 'C++', 'Rust', 'Zig'] as const
+  'https://github.com/duoryn/benchmarks/tree/671f9c4e0ef4cd37cd15e3b023816eb03d882bae'
 export const navigation = [
   ['/learn', 'Learn'],
   ['/docs', 'Docs'],
   ['/examples', 'Examples'],
   ['/playground', 'Playground'],
+  ['/compare', 'Compare'],
   ['/benchmarks', 'Benchmarks'],
   ['/ai', 'For AI'],
 ] as const
-export const routes = ['/', '/get-started', ...navigation.map(([url]) => url), '/brand'] as const
+
+// Each guide is a page at /docs/KEY and a Markdown file at /docs/KEY.md.
+export const guides = {
+  overview: {
+    title: 'How Duoryn works',
+    summary: 'One packet of 64 MiB, what stays of it in memory, and how a source file becomes a program.',
+    head: 'How Duoryn works — Memory, snapshots and the compiler',
+    description:
+      'Follow a 64 MiB packet through a Duoryn program. See which bytes stay in memory, what a snapshot costs and how the compiler builds a native file.',
+  },
+  'one-page': {
+    title: 'Duoryn on one page',
+    summary: 'The short guide. What duoryn guide prints for people in a hurry and for assistants.',
+    head: 'Duoryn on one page — The short guide for people and assistants',
+    description:
+      'Read the short guide to Duoryn. A complete program, what other languages do differently, a web service, tests and the limits on one page.',
+  },
+  language: {
+    title: 'Language guide',
+    summary:
+      'Every form of the language with short examples, from variables to WebSocket and background jobs.',
+    head: 'Duoryn language guide — Types, errors, services and jobs',
+    description:
+      'Learn every form of Duoryn with examples. Records, enums, patterns, maps, errors, permissions, HTTP services, WebSocket, databases, jobs and tests.',
+  },
+  reference: {
+    title: 'Operations',
+    summary: 'Every built-in operation with its types, its permission and what it does.',
+    head: 'Duoryn reference — All built-in operations',
+    description:
+      'Look up every built-in operation of Duoryn with its types and permission. Text, lists, maps, JSON, files, the store, HTTP servers and connections.',
+  },
+  memory: {
+    title: 'Memory',
+    summary: 'When a value is released, what a memory limit promises and how to look at a program.',
+    head: 'Memory in Duoryn — Release, limits and measurements',
+    description:
+      'See when Duoryn releases a value, how snapshots share storage, what a memory limit promises and how to explain and measure a program.',
+  },
+  architecture: {
+    title: 'Compiler and server',
+    summary: 'The passes of the compiler, how it builds itself, the server, the store and their limits.',
+    head: 'Inside Duoryn — Compiler, server and store',
+    description:
+      'Read how the Duoryn compiler works and builds itself, how the server isolates requests, how the store survives a crash and which limits apply.',
+  },
+  services: {
+    title: 'Services on Linux',
+    summary: 'Run a service with systemd, a container and a proxy. Logs, metrics and outgoing requests.',
+    head: 'Run a Duoryn service on Linux — systemd, containers and nginx',
+    description:
+      'Run a Duoryn program as a service with systemd or in a container behind nginx. Set deadlines, collect logs and metrics and call other services.',
+  },
+  production: {
+    title: 'Production readiness',
+    summary: 'What has been tested, what is still open and what you should not use Duoryn for yet.',
+    head: 'Is Duoryn ready for production? — Tests, limits and open points',
+    description:
+      'Read what has been tested in Duoryn, how it behaved under load, power loss and damaged files, what is still open and where you should wait.',
+  },
+} as const
+export type Guide = keyof typeof guides
+export const guideKeys = Object.keys(guides) as Guide[]
+export const guidePath = <K extends Guide>(key: K) => `/docs/${key}` as const
+
+export const routes = [
+  '/',
+  '/get-started',
+  '/learn',
+  '/learn/service',
+  '/docs',
+  '/docs/overview',
+  '/docs/one-page',
+  '/docs/language',
+  '/docs/reference',
+  '/docs/memory',
+  '/docs/architecture',
+  '/docs/services',
+  '/docs/production',
+  '/examples',
+  '/playground',
+  '/compare',
+  '/benchmarks',
+  '/ai',
+  '/brand',
+] as const
 export type Route = (typeof routes)[number]
+const stack = (title: string) =>
+  title + '. Stacked pages, one of them glowing, stand for the guides of Duoryn.'
 const imageDescriptions = {
   '/': 'Blue memory blocks dissolve above two retained blocks. Duoryn keeps only what you need.',
   '/get-started': 'Get started with Duoryn. A staircase of blocks leads up to a glowing cube.',
-  '/learn': 'Learn Duoryn. Nine blocks represent the nine hands-on lessons.',
-  '/docs': 'Duoryn language documentation. Stacked pages illustrate the syntax and memory guides.',
-  '/examples': 'Seven Duoryn examples represented by seven floating blocks.',
+  '/learn': 'Learn Duoryn. Nine blocks form a staircase around a glowing one.',
+  '/learn/service': 'Build a small service. Four separate blocks stand in a row, one of them glowing.',
+  '/docs': 'Duoryn documentation. Stacked pages stand for the guides.',
+  '/docs/overview': stack(guides.overview.title),
+  '/docs/one-page': stack(guides['one-page'].title),
+  '/docs/language': stack(guides.language.title),
+  '/docs/reference': stack(guides.reference.title),
+  '/docs/memory': stack(guides.memory.title),
+  '/docs/architecture': stack(guides.architecture.title),
+  '/docs/services': stack(guides.services.title),
+  '/docs/production': stack(guides.production.title),
+  '/examples': 'Duoryn examples. Six blocks float in a circle around a glowing one.',
   '/playground': 'The Duoryn playground. A terminal prompt floats above a circuit board.',
-  '/benchmarks': 'Duoryn benchmarks. An illustrated bar chart represents the performance measurements.',
+  '/compare': 'Duoryn, C, C++, Rust and Zig. Four towers of different heights, the smallest one glowing.',
+  '/benchmarks': 'Duoryn benchmarks. An illustrated bar chart stands for the measurements.',
   '/ai': 'Duoryn for AI assistants. A network of connected nodes floats above the processor.',
   '/brand': 'Duoryn brand assets. The blue and mint Duoryn icon floats above a circuit board.',
 } satisfies Record<Route, string>
-export const topicNames = {
-  overview: 'How Duoryn works',
-  language: 'Language',
-  memory: 'Memory',
-  architecture: 'Compiler',
+const pageNames: Partial<Record<Route, string>> = {
+  '/': 'Duoryn',
+  '/get-started': 'Get started',
+  '/learn/service': 'Build a small service',
+  '/brand': 'Brand assets',
 }
 export const titles = {
-  future: 'Memory',
   hello: 'Hello world',
+  service: 'JSON service',
+  orders: 'States',
+  report: 'JSON report',
   shop: 'Records',
-  ai: 'AI inference',
+  results: 'Lists and results',
+  future: 'Memory',
   blocks: 'Snapshots',
   retention: 'Return contracts',
-  results: 'Lists and results',
+  ai: 'AI inference',
 }
 export const explanations = {
-  future: 'Scan 64 MiB and keep just the first and last bytes for later reads.',
   hello: 'Start with a function that prints one line to the console.',
-  shop: 'Use a record, a list and a loop to total the price of two items.',
-  ai: 'Combine three inputs with learned weights, a bias and a ReLU activation.',
+  service:
+    'Read an order from JSON, check it and answer with its total. Four processes share the port, and a request that fails cannot harm another one.',
+  orders:
+    'Give every state of an order a name and its own data. The compiler refuses a match that forgets one of them.',
+  report:
+    'Turn JSON into records and add up what every customer has spent. A wrong field gives an error with its exact place.',
+  shop: 'Use a record and a list to total the price of two items.',
+  results: 'Update a score while the first round stays as it was. Handle an empty list with Result.',
+  future: 'Scan 64 MiB and keep just the first and last bytes for later reads.',
   blocks: 'Change one byte while two overlapping views keep their original contents.',
-  results: 'Update a score while keeping the first round intact. Handle an empty list with Result.',
   retention: 'Ask the compiler to check a 16-byte limit on the returned value.',
+  ai: 'Combine three inputs with learned weights, a bias and a ReLU activation.',
 }
 export type Sample = keyof typeof titles
 export function pageSchema(path: string) {
@@ -54,7 +160,8 @@ export function pageSchema(path: string) {
   if (!route) return
   const name =
     navigation.find(([url]) => url === route)?.[1] ??
-    (route === '/' ? 'Duoryn' : route === '/brand' ? 'Brand assets' : 'Get started')
+    pageNames[route] ??
+    guides[route.slice('/docs/'.length) as Guide].title
   return JSON.stringify({
     '@context': 'https://schema.org',
     '@type': route === '/examples' ? 'CollectionPage' : 'WebPage',

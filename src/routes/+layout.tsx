@@ -8,12 +8,16 @@ import release from '../generated/release.json'
 // The active playground link returns to the editor without dropping its example query.
 const navHref = (route: string, path: string) => (route === '/playground' && path === route ? '#main' : route)
 
+// A guide such as /docs/memory belongs to the entry Docs.
+const current = (route: string, path: string) =>
+  path === route ? 'page' : path.startsWith(route + '/') ? 'true' : undefined
+
 function Nav(p: { path: string }) {
   return (
     <nav aria-label="Main">
       <For each={navigation}>
         {([route, label]) => (
-          <a href={navHref(route, p.path)} aria-current={p.path === route ? 'page' : undefined}>
+          <a href={navHref(route, p.path)} aria-current={current(route, p.path)}>
             {label}
           </a>
         )}

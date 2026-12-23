@@ -172,9 +172,9 @@ function Diagram(p: { sample: (typeof scenes)[number][0] }) {
 
 export function Features() {
   return (
-    <section class="feature" id="features" aria-labelledby="features-title">
+    <section class="feature" id="language" aria-labelledby="language-title">
       <p class="eyebrow">Language features</p>
-      <h2 id="features-title">Follow the data.</h2>
+      <h2 id="language-title">Follow the data.</h2>
       <div class="feature-demos">
         <For each={scenes}>
           {([key, title, note]) => (

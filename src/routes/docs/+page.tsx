@@ -1,77 +1,92 @@
-import '../../styles/tables.css'
-import '../../styles/overview.css'
 import { For } from 'fyrqo'
-import { bookOpen, rocket } from '@prismora/icons'
-import { GuideNav } from '../../components/GuideNav'
-import { Intro, Link, Icon } from '../../components/Common'
-import { metadata, topicNames } from '../../lib/site'
-import docs from '../../generated/docs.json'
+import {
+  arrowRight,
+  bookOpen,
+  bookText,
+  braces,
+  cpu,
+  fileText,
+  gauge,
+  graduationCap,
+  layers,
+  listChecks,
+  server,
+} from '@prismora/icons'
+import { Icon, Intro } from '../../components/Common'
+import { OldAnchors } from '../../components/OldAnchors'
+import { guideKeys, guidePath, guides, metadata, type Guide } from '../../lib/site'
+import { lessons } from '../../lib/lessons'
 import release from '../../generated/release.json'
 
-const keys = Object.keys(docs) as (keyof typeof docs)[]
-const headings = (key: keyof typeof docs) =>
-  Array.from(docs[key].matchAll(/<h3 id="([^"]+)"><a [^>]*>([^<]+)<\/a>/g), (m) => ({
-    id: m[1]!,
-    label: m[2]!,
-  }))
+const icons = {
+  overview: layers,
+  'one-page': fileText,
+  language: bookText,
+  reference: braces,
+  memory: gauge,
+  architecture: cpu,
+  services: server,
+  production: listChecks,
+} satisfies Record<Guide, unknown>
+const first = [
+  [
+    graduationCap,
+    '/learn',
+    `Learn Duoryn`,
+    `${lessons.length} short lessons in your browser, without an installation.`,
+  ],
+  [
+    bookOpen,
+    '/learn/service',
+    'Build a small service',
+    'From an empty folder to a service under systemd in seven steps.',
+  ],
+] as const
+
 export const head = metadata(
   '/docs',
-  'Duoryn documentation — Syntax, memory and compiler',
-  'See how Duoryn keeps two bytes of a 64 MiB packet. Compare memory management in C, C++, Rust and Zig, then explore syntax, contracts and the native compiler.',
+  'Duoryn documentation — Guides and reference',
+  'Find the right guide to Duoryn. Learn the language, look up an operation, understand memory, run a service on Linux and read what is tested.',
 )
 export default function Docs() {
   return (
-    <div class="wrap inner docs-layout pm-docs">
-      <GuideNav page="docs">
-        <div class="pm-nav-group">
-          <a class="pm-nav-link" href="/learn">
-            <Icon i={bookOpen} />
-            Learn Duoryn
-          </a>
-          <a class="pm-nav-link" href="/get-started">
-            <Icon i={rocket} />
-            Get started
-          </a>
-        </div>
-        <For each={keys}>
-          {(k) => (
-            <div class="pm-nav-item">
-              <a class="pm-nav-link toc-title" href={'#' + k}>
-                <span class="pm-nav-label">{topicNames[k]}</span>
-              </a>
-              <div class="pm-nav-children" data-guide="">
-                <For each={headings(k)}>
-                  {(h) => (
-                    <a class="pm-nav-link" href={'#' + h.id}>
-                      <span class="pm-nav-label">{h.label}</span>
-                    </a>
-                  )}
-                </For>
-              </div>
-            </div>
+    <div class="wrap inner">
+      <OldAnchors client:load />
+      <Intro
+        kicker={`Docs · Duoryn ${release.version}`}
+        title="Documentation"
+        intro="Start with the lessons, or go straight to a guide. The same texts are in the compiler. duoryn guide prints them for the version that you use."
+      />
+      <h2 class="docs-group">Start here</h2>
+      <div class="resources">
+        <For each={first}>
+          {([icon, href, title, text]) => (
+            <a class="box resource" href={href}>
+              <span>
+                {title}
+                <Icon i={arrowRight} />
+              </span>
+              <p>{text}</p>
+              <Icon i={icon} />
+            </a>
           )}
         </For>
-      </GuideNav>
-      <article class="docs pm-docs-main">
-        <Intro
-          kicker={`Duoryn ${release.version}`}
-          title="Documentation"
-          intro="Follow one packet through a program, compare five languages, then explore the language and compiler references."
-        />
-        <Link href="/learn" text="Start with nine hands-on lessons" />
-        <For each={keys}>
-          {(k) => (
-            <section id={k}>
-              <div class="doc-title">
-                <h2>{topicNames[k]}</h2>
-                <Link href={`/docs/${k}.md`} text="Markdown" diagonal />
-              </div>
-              <div class="prose" innerHTML={docs[k]} />
-            </section>
+      </div>
+      <h2 class="docs-group">Guides</h2>
+      <div class="resources">
+        <For each={guideKeys}>
+          {(key) => (
+            <a class="box resource" href={guidePath(key)}>
+              <span>
+                {guides[key].title}
+                <Icon i={arrowRight} />
+              </span>
+              <p>{guides[key].summary}</p>
+              <Icon i={icons[key]} />
+            </a>
           )}
         </For>
-        <Link href="/examples" text="Browse examples" />
-      </article>
+      </div>
     </div>
   )
 }

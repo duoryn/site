@@ -1,6 +1,6 @@
 // Orthographic illustration in three planes. Geometry is deterministic across builds.
 import { readFileSync, writeFileSync } from 'node:fs'
-import type { Route } from '../src/lib/site'
+import { guideKeys, guidePath, type Route } from '../src/lib/site'
 const point = (x: number, y: number) => `${x.toFixed(1)},${y.toFixed(1)}`
 const path = (d: string, opts: string) => `<path d="${d}" ${opts}/>`
 const line = (d: string, stroke: string, w = 1, a = 1) =>
@@ -235,10 +235,37 @@ export function previewArt(route: Route) {
       scene += cube(X, 215, 64, 70, true)
       break
     }
-    case '/docs': {
-      for (let i = 0; i < 3; i++) {
+    case '/learn/service': {
+      // One process for each request. They share nothing.
+      for (let i = 0; i < 4; i++) {
+        const along = i - 1.5
+        scene += cube(X + along * 96, 222 + along * 48, 47, 66, i === 2)
+      }
+      break
+    }
+    case '/compare': {
+      const heights = [54, 138, 176, 222]
+      heights.forEach((h, i) => {
+        scene += cube(X + (i - 1.5) * 92, 372 - h, 42, h, i === 0)
+      })
+      break
+    }
+    case '/docs':
+    case '/docs/overview':
+    case '/docs/one-page':
+    case '/docs/language':
+    case '/docs/reference':
+    case '/docs/memory':
+    case '/docs/architecture':
+    case '/docs/services':
+    case '/docs/production': {
+      // The glowing page moves down the stack from guide to guide.
+      const pages = 3
+      const place = guideKeys.findIndex((key) => route === guidePath(key))
+      const lit = place < 0 ? pages - 1 : (pages * 9 - 1 - place) % pages
+      for (let i = 0; i < pages; i++) {
         const y = 295 - i * 81
-        scene += cube(X, y, 166, 19, i === 2)
+        scene += cube(X, y, 166, 19, i === lit)
       }
       for (let i = 0; i < 5; i++) {
         const x = X - 11 - i * 20

@@ -1,310 +1,290 @@
 import '../../styles/tables.css'
 import '../../styles/illustrations.css'
-import { For } from 'fyrqo'
+import '../../styles/figures.css'
+import { For, type JSX } from 'fyrqo'
 import { moveHorizontal } from '@prismora/icons'
-import { Icon, Intro, Link } from '../../components/Common'
-import { Chart, languages } from '../../components/Bench'
-import { Comparison } from '../../components/Comparison'
+import { Command, Icon, Intro, Link } from '../../components/Common'
+import { programs, ServiceChart, SpeedChart } from '../../components/Bench'
 import { Motion } from '../../components/Motion'
+import { decimal, languages, measured, serverKeys, servers, whole } from '../../lib/results'
 import { benchmarkSource, metadata } from '../../lib/site'
-import everyday from '../../../release/development.json'
-import dense from '../../../release/development-many.json'
-import matched from '../../../release/matched-development.json'
-import results from '../../../release/results.json'
-import history from '../../../release/evolution.json'
-import shortRun from '../../../release/evolution-unpinned.json'
-const difference = (ratio: number) =>
-  Math.abs((ratio - 1) * 100).toFixed(1) + '% ' + (ratio < 1 ? 'less' : 'more') + ' time'
-const phases = [
-  ['packet', 'Before scan'],
-  ['after_scan', 'After scan'],
-  ['second_buffer', 'Second buffer live'],
-  ['objects', '2,048 small buffers'],
-] as const
-const tasks = ['buffer', 'arithmetic'] as const
-const format = (n: number) => n.toLocaleString('en-US')
+import records from '../../../release/examples.json'
+
 export const head = metadata(
   '/benchmarks',
   'Duoryn benchmarks — C, C++, Rust and Zig',
-  'Compare Duoryn, C, C++, Rust and Zig on two workloads. Inspect timing ranges, peak memory, binary sizes and raw measurement data.',
+  'See how fast a small web service answers in Duoryn, C++, Rust, Zig and nginx, how much memory it needs and how long a build takes.',
 )
-function TableCaption({ id, title }: { id: string; title: string }) {
+
+const folder = benchmarkSource + '/benchmarks/languages'
+const { speed, work, build, server, memory, machine } = languages
+const versions = machine.versions
+
+function Table(p: { id: string; title: string; columns: string[]; children: JSX.Element }) {
   return (
-    <caption id={'caption-' + id}>
-      <span>
-        {title}
-        <span class="scroll-hint" aria-hidden="true">
-          <Icon i={moveHorizontal} />
-          Scroll
-        </span>
-      </span>
-    </caption>
+    <div class="table-wrap pm-table-wrap" tabindex="0" role="region" aria-labelledby={'caption-' + p.id}>
+      <table class="pm-table" data-hover="">
+        <caption id={'caption-' + p.id}>
+          <span>
+            {p.title}
+            <span class="scroll-hint" aria-hidden="true">
+              <Icon i={moveHorizontal} />
+              Scroll
+            </span>
+          </span>
+        </caption>
+        <thead>
+          <tr>
+            <For each={p.columns}>{(name) => <th scope="col">{name}</th>}</For>
+          </tr>
+        </thead>
+        <tbody>{p.children}</tbody>
+      </table>
+    </div>
   )
 }
-const programs = [
-  ['fib', 'Function calls'],
-  ['sieve', 'Byte reads and writes'],
-  ['collatz', 'Integer arithmetic'],
-  ['mandel', 'Floating point'],
-  ['trees', 'Small objects'],
-] as const
-const readers = [
-  ['Duoryn 0.4.0, whole file', everyday.log['Duoryn, whole file']],
-  ['Duoryn dev, whole file', everyday.log['Candidate, whole file']],
-  ['Duoryn dev, 1 MiB chunks', everyday.log['Candidate, pieces of the file']],
-  ['Duoryn dev, 256 KiB windows', everyday.log['Candidate, bounded windows']],
-  ['Go, line by line', everyday.log['Go, line by line']],
-  ['Rust, line by line', everyday.log['Rust, line by line']],
-  ['Python, line by line', everyday.log['Python, line by line']],
-] as const
-function Everyday() {
+function Row(p: { name: string; cells: (string | undefined)[] }) {
   return (
-    <>
-      <h2 id="everyday">Everyday programs</h2>
-      <p>
-        Go, Rust and C finished all five CPU tasks faster than the Duoryn development build. The largest
-        memory difference came from the tree program. Duoryn used {everyday.speed.trees.Candidate.peak} MiB at
-        peak, compared with {everyday.speed.trees.Rust.peak} MiB for Rust and {everyday.speed.trees.Go.peak}{' '}
-        MiB for Go.
-      </p>
-      <p>
-        The December 22 run used a shared {everyday.cpu} machine. These times include startup and output. The
-        table shows the median of five runs on one CPU. Dev means 0.4.1-dev, an unreleased compiler. The
-        download and playground still use 0.4.0.
-      </p>
-      <div class="table-wrap pm-table-wrap" tabindex="0" role="region" aria-labelledby="caption-everyday">
-        <table class="pm-table" data-hover="">
-          <TableCaption id="everyday" title="Elapsed time per program (ms)" />
-          <thead>
-            <tr>
-              <th scope="col">Program</th>
-              <th scope="col">0.4.0</th>
-              <th scope="col">Dev</th>
-              <th scope="col">C</th>
-              <th scope="col">Rust</th>
-              <th scope="col">Rust checked</th>
-              <th scope="col">Go</th>
-            </tr>
-          </thead>
-          <tbody>
-            <For each={programs}>
-              {([key, label]) => {
-                const row = everyday.speed[key]
-                return (
-                  <tr>
-                    <th scope="row">{label}</th>
-                    <td>{row.Duoryn.ms}</td>
-                    <td>{row.Candidate.ms}</td>
-                    <td>{row.C.ms}</td>
-                    <td>{row.Rust.ms}</td>
-                    <td>{row['Rust checked'].ms}</td>
-                    <td>{row.Go.ms}</td>
-                  </tr>
-                )
-              }}
-            </For>
-          </tbody>
-        </table>
-      </div>
-      <h3>Reading a 256 MiB log</h3>
-      <p>
-        Each reader counts lines, sums response times and keeps the request IDs from error lines. About 1% of
-        lines contain errors. The readers wait after printing totals so we can measure resident memory with
-        the IDs still in use. The timed portion ends before the wait.
-      </p>
-      <div class="table-wrap pm-table-wrap" tabindex="0" role="region" aria-labelledby="caption-log">
-        <table class="pm-table" data-hover="">
-          <TableCaption id="log" title="Log reader time and resident memory" />
-          <thead>
-            <tr>
-              <th scope="col">Reader</th>
-              <th scope="col">Time (ms)</th>
-              <th scope="col">Peak (MiB)</th>
-              <th scope="col">Holding IDs (MiB)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <For each={readers}>
-              {([name, row]) => (
-                <tr>
-                  <th scope="row">{name}</th>
-                  <td>{row.ms}</td>
-                  <td>{row.peak}</td>
-                  <td>{row.held}</td>
-                </tr>
-              )}
-            </For>
-          </tbody>
-        </table>
-      </div>
-      <p>
-        Log readers ran three times without CPU pinning. The slowest whole-file baseline ran once. Go and Rust
-        finished sooner. The bounded Duoryn reader used less memory by rereading incomplete lines across
-        windows and copying short IDs. This workload does not rely on exact-byte projection.
-      </p>
-      <p>
-        When every line in a 64 MiB log was an error, the Duoryn chunk reader held{' '}
-        {dense.log['Duoryn, pieces of the file'].held} MiB for 568,064 IDs. Rust held{' '}
-        {dense.log['Rust, line by line'].held} MiB and completed the scan faster.
-      </p>
-      <p>
-        Inspect the <a href="/data/development.json">paired run with Zig and Python</a> and the{' '}
-        <a href="/data/development-many.json">high error rate run</a>. Each file includes compiler digests and
-        timings. See the{' '}
-        <a href="https://github.com/duoryn/benchmarks/tree/cc5d8e6c8f21a11b2faf4e91450a44217cf2eb63/benchmarks/everyday">
-          programs and test runner
-        </a>{' '}
-        and the{' '}
-        <a href="https://github.com/duoryn/duoryn/blob/6bf129d14195542a5c00bb4cb3a4354043b4a45f/examples/log-reader.duo">
-          bounded reader source
-        </a>{' '}
-        used in this run.
-      </p>
-    </>
+    <tr>
+      <th scope="row">{p.name}</th>
+      <For each={p.cells}>{(cell) => <td>{cell ?? '–'}</td>}</For>
+    </tr>
   )
 }
+
+const tasks = {
+  'write-json': 'Write 10,000 records as JSON',
+  'read-json': 'Read and check them again',
+  'count-words': 'Count 200,000 words',
+  'sort-numbers': 'Sort 200,000 numbers',
+  'sort-records': 'Sort 10,000 records by name',
+  sha256: 'SHA-256 of 1 MiB',
+  gzip: 'Compress the JSON with gzip',
+} satisfies Record<keyof typeof work.milliseconds, string>
+const builds = [
+  ['Check only', 'check'],
+  ['Program for tests', 'program for tests'],
+  ['Finished program', 'finished program'],
+] as const
+const built = ['Duoryn', 'C++', 'Rust', 'Zig'] as const
+// Duoryn has one kind of build, so its finished program is also the one for tests.
+const milliseconds = (language: (typeof built)[number], step: (typeof builds)[number][1]) => {
+  const name = language === 'Duoryn' && step === 'program for tests' ? 'finished program' : step
+  return whole(build.after_a_change[`${language}: ${name}` as keyof typeof build.after_a_change].ms)
+}
+const payload = (n: number) =>
+  n > 67108864 ? '64 MiB + ' + (n - 67108864) + ' B' : n === 67108864 ? '64 MiB' : n + ' B'
+const mean = speed.duoryn_compared_with
+// Such as "1.4 times as long as C and Rust, and as long as Zig".
+const compareTimes = (names: readonly (keyof typeof mean)[]) => {
+  const groups = new Map<string, string[]>()
+  for (const name of names) {
+    const ratio = decimal(mean[name])
+    groups.set(ratio, [...(groups.get(ratio) ?? []), name.replace(', checked', '')])
+  }
+  return Array.from(groups, ([ratio, same]) => {
+    const languages = same.length > 1 ? same.slice(0, -1).join(', ') + ' and ' + same.at(-1) : same[0]
+    return (ratio === '1.0' ? '' : ratio + ' times ') + 'as long as ' + languages
+  }).join(', and ')
+}
+const measuredPrograms = ['Duoryn', 'C', 'C++', 'Rust', 'Zig', 'Rust, checked', 'Zig, checked'] as const
+
 export default function Benchmarks() {
   return (
     <div class="wrap inner">
       <Intro
         kicker="Benchmarks"
-        title="Measured on real programs."
-        intro={`Compare everyday programs and a log reader with two focused tests. The charts show the 0.4.0 release candidate on 18 December 2026. Results vary with workload and hardware.`}
+        title="Measured side by side."
+        intro="One small web service, eight programs and the work of a typical service. All ran on the same machine in the same hour, and every program checks its answers."
       />
       <div class="cards">
-        <Chart task="buffer" />
-        <Chart task="arithmetic" />
+        <ServiceChart />
+        <SpeedChart />
       </div>
-      <Comparison />
       <Motion client:load />
       <div class="guide bench">
-        <Everyday />
-        <h2>Cross-language measurements</h2>
+        <h2 id="the-same-small-web-service">The same small web service</h2>
         <p>
-          The <a href={benchmarkSource + '/benchmarks/buffer'}>buffer program</a> fills 64 MiB, keeps a
-          16-byte prefix and sums a byte per 4 KiB page plus the last prefix byte. The{' '}
-          <a href={benchmarkSource + '/benchmarks/arithmetic'}>arithmetic program</a> performs 8,000,000
-          modular steps. Every run checks its output.
+          <code>GET /search?q=hello</code> answers with a JSON object of four fields. The server has four
+          processors and the load generator eight others. 64 clients ask again as soon as they have an answer.
+          nginx sends the answer from its configuration, so it shows what HTTP alone costs in C.
         </p>
-        <For each={tasks}>
-          {(task) => (
-            <div
-              class="table-wrap pm-table-wrap"
-              tabindex="0"
-              role="region"
-              aria-labelledby={'caption-' + task}
-            >
-              <table class="pm-table" data-hover="">
-                <TableCaption id={task} title={task === 'buffer' ? 'Buffer' : 'Arithmetic'} />
-                <thead>
-                  <tr>
-                    <th scope="col">Language</th>
-                    <th scope="col">Build (ms)</th>
-                    <th scope="col">Run (ms)</th>
-                    <th scope="col">Range (ms)</th>
-                    <th scope="col">Peak RSS (KiB)</th>
-                    <th scope="col">Binary (B)</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <For each={languages}>
-                    {(lang) => {
-                      const item = results[task].languages[lang]
-                      return (
-                        <tr>
-                          <th scope="row">{lang}</th>
-                          <td>{item.build_ms.toFixed(3)}</td>
-                          <td>{item.median_ms.toFixed(3)}</td>
-                          <td>
-                            {Math.min(...item.all_ms).toFixed(3)}–{Math.max(...item.all_ms).toFixed(3)}
-                          </td>
-                          <td>{format(item.peak_rss_kib)}</td>
-                          <td>{format(item.binary_bytes)}</td>
-                        </tr>
-                      )
-                    }}
-                  </For>
-                </tbody>
-              </table>
-            </div>
-          )}
-        </For>
-        <h3>How the comparison was run</h3>
+        <Table
+          id="service"
+          title="One connection for many requests"
+          columns={['Server', 'Requests/s', 'Half within (µs)', '99 % within (µs)', '99.9 % within (µs)']}
+        >
+          <For each={serverKeys}>
+            {(name) => {
+              const row = server.reuse[name]
+              return (
+                <Row
+                  name={servers[name]}
+                  cells={[whole(row.rps), whole(row.p50), whole(row.p99), whole(row.p999)]}
+                />
+              )
+            }}
+          </For>
+        </Table>
+        <Table
+          id="connections"
+          title="A new connection for each request"
+          columns={['Server', 'Requests/s', 'Half within (µs)', '99 % within (µs)', '99.9 % within (µs)']}
+        >
+          <For each={serverKeys}>
+            {(name) => {
+              const row = server.close[name]
+              return (
+                <Row
+                  name={servers[name]}
+                  cells={[whole(row.rps), whole(row.p50), whole(row.p99), whole(row.p999)]}
+                />
+              )
+            }}
+          </For>
+        </Table>
+        <h3 id="memory">Memory and start</h3>
         <p>
-          <a href={benchmarkSource + '#set-up-a-checkout'}>Reproduce the measurements</a> with the same
-          compiler revision, programs and benchmark scripts.
+          The memory counts the data of all processes and what the kernel holds for them, without cached
+          files.
         </p>
+        <Table
+          id="memory"
+          title="Four workers"
+          columns={[
+            'Server',
+            'Start (ms)',
+            'After 15,000 requests (MiB)',
+            'With 1,000 waiting clients (MiB)',
+            'Processor in 6 idle seconds (ms)',
+          ]}
+        >
+          <For each={serverKeys}>
+            {(name) => {
+              const row = memory[name]
+              return (
+                <Row
+                  name={servers[name]}
+                  cells={[
+                    decimal(row['start ms']),
+                    decimal(row['MiB after 15,000 requests']),
+                    decimal(row['MiB with 1,000 waiting clients']),
+                    whole(row['CPU ms in 6 idle seconds']),
+                  ]}
+                />
+              )
+            }}
+          </For>
+        </Table>
+        <h2 id="speed-of-small-programs">Eight small programs</h2>
         <p>
-          {results.cpu} · {results.platform}. We timed {results.builds} warm builds per program. After{' '}
-          {results.warmups} warmup runs, we interleaved {results.trials} timed runs per program on CPU{' '}
-          {results.single_cpu}, shuffling the order for each round. Times include process startup and output
-          capture. A separate run measured peak resident memory.
-        </p>
-        <p>
-          C and C++20 used GCC and G++ with -O2. Rust used opt-level 3. Zig used ReleaseFast with the baseline
-          CPU target. Duoryn used its native build command.
-        </p>
-        <p>
-          Duoryn requested transparent huge pages for the dense buffer fill. The other languages used their
-          usual allocator settings. Page availability, scheduling, linking and arithmetic checks can affect
-          the results. In a{' '}
-          <a href="/data/matched-development.json">separate run with matched page settings</a>, C took{' '}
-          {matched.buffer.languages.C.median_ms} ms with the usual allocator and{' '}
-          {matched.buffer.languages['C (matched huge pages)'].median_ms} ms with huge pages requested. The
-          development build took {matched.buffer.languages['Duoryn 0.4'].median_ms} ms.
-        </p>
-        <Link href="/data/results.json" text="Inspect individual samples and compiler versions" diagonal />
-        <h2>What stays in memory?</h2>
-        <p>
-          A separate benchmark checksums a 64 MiB packet and later reads its two endpoints. Live payload
-          measures retained data. Resident set size (RSS) also counts code, allocator storage and other
-          resident pages. <a href="/docs#overview">Follow the packet through the program</a> to see how later
-          reads affect storage.
-        </p>
-        <div class="table-wrap pm-table-wrap" tabindex="0" role="region" aria-labelledby="caption-phases">
-          <table class="pm-table" data-hover="">
-            <TableCaption id="phases" title="Duoryn 0.2 and 0.4" />
-            <thead>
-              <tr>
-                <th scope="col">Phase</th>
-                <th scope="col">0.2 payload (B)</th>
-                <th scope="col">0.4 payload (B)</th>
-                <th scope="col">0.2 RSS (KiB)</th>
-                <th scope="col">0.4 RSS (KiB)</th>
-              </tr>
-            </thead>
-            <tbody>
-              <For each={phases}>
-                {([key, label]) => {
-                  const old = history.measurements['0.2'][key],
-                    now = history.measurements['0.4'][key]
-                  return (
-                    <tr>
-                      <th scope="row">{label}</th>
-                      <td>{format(old.live_bytes)}</td>
-                      <td>{format(now.live_bytes)}</td>
-                      <td>{format(old.rss_kib)}</td>
-                      <td>{format(now.rss_kib)}</td>
-                    </tr>
-                  )
-                }}
-              </For>
-            </tbody>
-          </table>
-        </div>
-        <p>
-          The last row measures a separate small-object workload. The native comparison used {history.trials}{' '}
-          runs per program after {history.warmups} warmups. Single-threaded workloads shared one CPU core.
-          Recursive Fibonacci took {difference(history.gates.recursion.ratio)} in 0.4 than in 0.2.
+          On average Duoryn takes {compareTimes(['C', 'C++', 'Rust', 'Zig'])}. It is quick where a program
+          builds many small objects, and slowest for arithmetic in lists and records.
         </p>
         <p>
-          Across six memory workloads, 0.4 took {difference(history.gates.memory_time_vs_03.ratio)} than 0.3
-          by geometric mean. The earlier nine-run comparison without a fixed CPU core took{' '}
-          {difference(shortRun.gates.memory_time_vs_03.ratio)}. Short runs can vary with scheduling.
+          <em>Checked</em> programs also stop when a sum gets too large, and in Zig at a wrong position, as
+          Duoryn always does. Compared with them Duoryn takes{' '}
+          {compareTimes(['Rust, checked', 'Zig, checked'])}. Zig's checked programs also use an allocator that
+          looks for mistakes, which costs time in the program with many small objects.
         </p>
-        <Link href="/data/evolution.json" text="Inspect the release comparison" diagonal />
+        <Table
+          id="programs"
+          title="Eight programs, in milliseconds on one processor"
+          columns={['Program', ...measuredPrograms, 'Duoryn 0.4.0']}
+        >
+          <For each={programs}>
+            {([key, name]) => {
+              const row = speed.programs[key]
+              const earlier = 'Earlier Duoryn' in row ? decimal(row['Earlier Duoryn'].ms) : undefined
+              return (
+                <Row
+                  name={name}
+                  cells={[...measuredPrograms.map((language) => decimal(row[language].ms)), earlier]}
+                />
+              )
+            }}
+          </For>
+        </Table>
+        <p>The last three programs use operations that Duoryn 0.4.0 did not have.</p>
+        <h2 id="work-of-a-typical-service">Work of a typical service</h2>
         <p>
-          <Link href="/data/evolution-unpinned.json" text="Inspect the earlier nine-run sample" diagonal />
+          C++ uses glaze, OpenSSL and zlib, Rust serde_json, sha2 and flate2. Zig and Duoryn use what comes
+          with them. The compressed results have {whole(work.gzip_bytes.Duoryn)} bytes in Duoryn,{' '}
+          {whole(work.gzip_bytes['C++'])} in C++, {whole(work.gzip_bytes.Rust)} in Rust and{' '}
+          {whole(work.gzip_bytes.Zig)} in Zig.
+        </p>
+        <Table id="work" title="Typical work, in milliseconds on one processor" columns={['Work', ...built]}>
+          <For each={Object.entries(tasks)}>
+            {([key, name]) => {
+              const row = work.milliseconds[key as keyof typeof tasks]
+              return <Row name={name} cells={built.map((language) => decimal(row[language], 2))} />
+            }}
+          </For>
+        </Table>
+        <h2 id="from-a-change-to-a-finished-program">From a change to a finished program</h2>
+        <p>
+          One text in the service changes, then it is checked or built again. With link-time optimization
+          across all crates, which the measured Rust service uses, a build takes{' '}
+          {decimal(build.after_a_change['Rust: finished program, LTO'].ms / 1000)} seconds. The sizes leave
+          out debug information. The C++ program also loads{' '}
+          {whole((build.size['C++']['with shared libraries'] - build.size['C++'].bytes) / 1e6)} MB of shared
+          libraries.
+        </p>
+        <Table id="build" title="Milliseconds after a small change" columns={['Step', ...built]}>
+          <For each={builds}>
+            {([name, step]) => (
+              <Row name={name} cells={built.map((language) => milliseconds(language, step))} />
+            )}
+          </For>
+          <Row
+            name="Size of the program (KB)"
+            cells={built.map((language) => whole(build.size[language].bytes / 1000))}
+          />
+        </Table>
+        <h2 id="packet">A packet of 64 MiB</h2>
+        <p>
+          A program computes the checksum of a packet and later needs its first and last byte. We stopped it
+          at four points. <a href="/docs/overview">How Duoryn works</a> explains what happens in between.
+        </p>
+        <Table
+          id="packet"
+          title="Data and memory of the process"
+          columns={['Point', 'Data', 'Process (KiB)']}
+        >
+          <For each={records.phases}>
+            {({ label, liveBytes, rssKib }) => (
+              <Row name={label} cells={[payload(liveBytes), whole(rssKib)]} />
+            )}
+          </For>
+        </Table>
+        <h2 id="method">How we measured</h2>
+        <p>
+          A virtual machine with {measured} on 23 December 2026. Duoryn {versions.Duoryn.split(' ')[1]}, GCC{' '}
+          {versions.C.split(' ').at(-1)} with -O2 for C and C++, Rust {versions.Rust.split(' ')[1]} as a
+          release, Zig {versions.Zig} with ReleaseFast and{' '}
+          {versions.nginx.replace('nginx version: ', '').split(' ')[0]!.replace('/', ' ')}. The libraries are
+          Drogon 1.9.11, glaze 7.0.2, OpenSSL and zlib for C++, axum 0.8 for Rust and httpz for Zig.
+        </p>
+        <p>
+          The programs ran nine times in random order on one processor, and the tables show the median with
+          start and output. Each server ran three times for four seconds after two seconds of warm-up, in a
+          network of its own. The programs are short and written the usual way for each language. Somebody who
+          knows a language well can make most of them quicker, and other machines give other numbers.
+        </p>
+        <p>
+          The <a href={folder}>programs, the script and its options</a> are public. You need Linux, GCC with
+          the C++ libraries, Rust with Cargo and Zig 0.17. nginx is optional.
+        </p>
+        <h2 id="repeat-the-measurements">Repeat the measurements</h2>
+        <Command
+          label="Repeat the measurements"
+          command={
+            'git clone https://github.com/duoryn/benchmarks\ncd benchmarks/benchmarks/languages\nDUORYN=/path/to/duoryn python3 -B run.py mistakes speed work build server memory'
+          }
+        />
+        <Link href="/data/languages.json" text="All numbers of this page as JSON" diagonal />
+        <p>
+          <Link href="/compare" text="Compare how the languages work inside" />
         </p>
       </div>
     </div>

@@ -1,13 +1,15 @@
 {
-  "version": "0.4.0",
+  "version": "0.4.1",
   "output": {
-    "future": "67108864\n65\n65\nBoth buffers released.\n",
     "hello": "Hello, humanity!\n",
+    "orders": "1 waits for the payment\n2 paid 12.50\n3 on its way as DU-7\n3\n",
+    "report": "Ada.....640\nLinus...545\nexpected Int at /0/items/0/cents\n",
     "shop": "tea\n6.75\n",
-    "ai": "4\n",
+    "results": "89\nNo scores yet\n",
+    "future": "67108864\n65\n65\nBoth buffers released.\n",
     "blocks": "Snapshots intact. All payloads released.\n",
     "retention": "16\nAAAAAAAAAAAAAAAA\n",
-    "results": "89\nNo scores yet\n"
+    "ai": "4\n"
   },
   "proof": {
     "ok": true,
@@ -128,46 +130,15 @@
     "live_bytes": 0,
     "copied_bytes": 2,
     "shared_bytes": 0,
-    "mapped_bytes": 8192,
+    "mapped_bytes": 0,
     "peak_mapped_bytes": 67117056,
-    "metadata_bytes": 96,
+    "metadata_bytes": 0,
     "peak_metadata_bytes": 176,
-    "reused_slot_bytes": 32,
+    "reused_slot_bytes": 40,
     "released_by_projection_bytes": 67108862,
     "packed_list_bytes": 0,
     "peak_packed_list_bytes": 0,
     "reused_prefix_bytes": 0
-  },
-  "bufferBenchmark": {
-    "input": 67108864,
-    "output": 1065025,
-    "stats": {
-      "peak_bytes": 67108880,
-      "live_bytes": 0,
-      "copied_bytes": 16,
-      "shared_bytes": 0,
-      "mapped_bytes": 8192,
-      "peak_mapped_bytes": 67117056,
-      "metadata_bytes": 96,
-      "peak_metadata_bytes": 160,
-      "reused_slot_bytes": 64,
-      "released_by_projection_bytes": 0,
-      "packed_list_bytes": 0,
-      "peak_packed_list_bytes": 0,
-      "reused_prefix_bytes": 0
-    },
-    "completion": [
-      {
-        "binding": "prefix",
-        "type": "Bytes",
-        "line": 11
-      },
-      {
-        "binding": "data",
-        "type": "Bytes",
-        "line": 10
-      }
-    ]
   },
   "readCases": [
     {
@@ -197,6 +168,41 @@
       "liveBytes": 67108864,
       "source": "fn checksum(data: Bytes) -> Int noalloc uses none {\n    var sum = 0\n    for b in data { sum += b }\n    return sum\n}\n\nfn later(packet: Bytes, i: Int) {\n    assert(checksum(packet) == 4362076160)\n    print(memoryLive())\n    print(packet[i])\n}\n\nfn main() {\n    later(bytes(64 * 1024 * 1024, 65), 42)\n}\n",
       "output": "67108864\n65\n"
+    }
+  ],
+  "phases": [
+    {
+      "label": "The packet is filled",
+      "liveBytes": 67108864,
+      "rssKib": 65592
+    },
+    {
+      "label": "After the scan",
+      "liveBytes": 2,
+      "rssKib": 60
+    },
+    {
+      "label": "A second packet arrives",
+      "liveBytes": 67108866,
+      "rssKib": 65612
+    },
+    {
+      "label": "After its scan",
+      "liveBytes": 0,
+      "rssKib": 56
+    }
+  ],
+  "phaseSource": "fn checksum(data: Bytes) -> Int noalloc uses none {\n    var sum = 0\n    for b in data { sum += b }\n    return sum\n}\n\nfn main() uses input, console {\n    let packet = bytes(64 * 1024 * 1024, 65)\n    print(memoryLive())\n    let _ = input()\n    assert(checksum(packet) == 4362076160)\n    print(memoryLive())\n    let _ = input()\n    let next = bytes(64 * 1024 * 1024, 66)\n    print(memoryLive())\n    let _ = input()\n    assert(packet[0] == 65 && packet[packet.len - 1] == 65)\n    assert(checksum(next) == 4429185024)\n    print(memoryLive())\n    let _ = input()\n}\n",
+  "service": [
+    {
+      "body": "{\"items\": [{\"name\": \"tea\", \"cents\": 250, \"count\": 2}]}",
+      "status": 200,
+      "answer": "500"
+    },
+    {
+      "body": "{\"items\": [{\"name\": \"tea\", \"cents\": \"2.50\"}]}",
+      "status": 400,
+      "answer": "\"expected Int at /items/0/cents\""
     }
   ]
 }

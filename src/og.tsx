@@ -3,14 +3,24 @@ import { previewArt } from '../scripts/art'
 import type { Route } from './lib/site'
 
 const headlines = {
-  '/': ['Keep only', 'what you need.', 'The Duoryn programming language'],
+  '/': ['Keep only', 'what you need.', 'A safe, small language for services on Linux'],
   '/get-started': ['Get started', 'with Duoryn.', 'Download, build and run a program'],
-  '/learn': ['Learn', 'Duoryn.', 'Nine lessons to run in your browser'],
-  '/docs': ['Language', 'reference.', 'Syntax, memory and the compiler'],
-  '/examples': ['Code', 'examples.', 'Seven programs to read and edit'],
+  '/learn': ['Learn', 'Duoryn.', 'Short lessons to run in your browser'],
+  '/learn/service': ['Build a', 'small service.', 'From an empty folder to systemd in seven steps'],
+  '/docs': ['Duoryn', 'documentation.', 'Guides, reference and what is tested'],
+  '/docs/overview': ['How Duoryn', 'works.', 'Memory, snapshots and the compiler'],
+  '/docs/one-page': ['Duoryn', 'on one page.', 'The short guide for people and assistants'],
+  '/docs/language': ['Language', 'guide.', 'Types, errors, services and jobs'],
+  '/docs/reference': ['Built-in', 'operations.', 'Every operation with its types'],
+  '/docs/memory': ['Memory', 'in Duoryn.', 'Release, limits and measurements'],
+  '/docs/architecture': ['Compiler', 'and server.', 'How Duoryn works inside'],
+  '/docs/services': ['Services', 'on Linux.', 'systemd, containers, logs and metrics'],
+  '/docs/production': ['Production', 'readiness.', 'What is tested and what is open'],
+  '/examples': ['Code', 'examples.', 'Tested programs to read and edit'],
   '/playground': ['Duoryn', 'playground.', 'Write and run code in your browser'],
-  '/benchmarks': ['Native', 'benchmarks.', 'Duoryn, C, C++, Rust and Zig'],
-  '/ai': ['Duoryn for', 'AI assistants.', 'Prompts, reference files and examples'],
+  '/compare': ['Duoryn, C, C++,', 'Rust and Zig.', 'Mistakes, architecture and tools compared'],
+  '/benchmarks': ['Measured', 'side by side.', 'Duoryn, C, C++, Rust and Zig'],
+  '/ai': ['Duoryn for', 'AI assistants.', 'A short guide, exact errors and a prompt'],
   '/brand': ['Duoryn', 'brand assets.', 'Download the logo and icon in SVG or PNG'],
 } satisfies Record<Route, [string, string, string]>
 

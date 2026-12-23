@@ -1,73 +1,69 @@
 # How Duoryn works
 
-Imagine checking a 64 MiB packet for errors. You read every byte once. Later, you only need its length and its first and last bytes. **Can the program release the rest while you still use the original indexes?**
+Imagine checking a packet of 64 MiB for errors. You read every byte once. Later you only need its length, its first and its last byte. **Can the program release the rest while you still use the original positions?**
 
-In Duoryn, the compiler can prove which positions a program will read next. The runtime keeps those positions and their values in a small table. Once the last reader of the full buffer finishes, it can release the original storage.
+In Duoryn the compiler works out which positions a program will read next. The program keeps those positions with their values in a small table. After the last full read it gives the big buffer back.
 
 ## One packet, four possible endings
 
-Each program below runs the same checksum. Only the read after the checksum changes.
+Each program below computes the same checksum. Only the read after the checksum differs.
 
 {{reads}}
 
-In the two-byte case, `packet.len` is still 67,108,864. The table maps index 0 to 65 and index 67,108,863 to 65. Your code still uses `packet`. After the last read, the remaining payload drops to zero.
+In the case with two bytes `packet.len` is still 67,108,864. The table knows that position 0 holds 65 and that position 67,108,863 holds 65. Your code goes on using `packet`. After the last read nothing of it is left.
 
-[Change the next read](/#reads) or [open the complete program](/playground?example=future). The [four runs](/data/examples.json) report live payload. The process also needs memory for the table, allocator and executable code.
+[Change the next read](/#reads) or [open the complete program](/playground?example=future). The [recorded runs](/data/examples.json) count the data itself. The process also needs memory for the table, the allocator and its code.
 
 ## Make a memory limit part of the program
 
-Here is the key sequence from [future.duo](/examples/future.duo). The assertion checks what happened **before** the optional contract.
+Here is the important part of [future.duo](/examples/future.duo). The assertion checks what happened **before** the limit.
 
 {{example}}
 
-The compiler already reduced the buffer automatically. Adding `retains packet <= 2B` asks it to reject later edits if it can no longer prove that limit at this point. A function can also promise a limit on its result with [a return contract](/playground?example=retention).
+The compiler had already reduced the buffer by itself. `retains packet <= 2B` asks it to refuse a later change of the program if it can no longer prove that limit at this point. A function can also promise a limit for its result with [a return contract](/playground?example=retention).
 
-In the fourth program, `i` is a function parameter. The compiler cannot determine which byte `packet[i]` will read, so all 64 MiB stay available. Add `retains packet <= 2B` after the checksum in that program and the compiler reports `E304` because it cannot prove the requested limit.
+In the fourth program `i` is a parameter. The compiler cannot know which byte `packet[i]` will read, so all 64 MiB stay. Add `retains packet <= 2B` after the checksum in that program, and the compiler answers with `E304`, because it cannot prove the limit.
 
-Other readers, future writes and calls that keep a reference can require the original storage. The current compiler tracks up to 64 distinct positions and skips automatic reduction for buffers up to 2,016 bytes. See [the memory guide](/docs#memory) for the full rules.
+Other readers, later writes and calls that keep the value can need the whole buffer too. The compiler follows up to 64 different positions and leaves buffers of up to 2,016 bytes as they are. The [memory guide](/docs/memory) has all rules.
 
 ## What the operating system sees
 
-The next packet arrives while the first packet's endpoints are still needed. We paused the same program at three points and measured resident set size (RSS), the memory the operating system counted as resident for each process.
+The next packet arrives while the two bytes of the first one are still needed. We stopped the program at four points and asked Linux how much memory the process holds.
 
 {{resident}}
 
-With the second buffer live, Duoryn 0.4 held 64 MiB plus two bytes of payload. The chart compares [versions of Duoryn](/data/evolution.json). The separate 2,048-object test uses a different program.
-
 ## What happens when data changes?
 
-A snapshot preserves the bytes you saw when you made it. In [blocks.duo](/examples/blocks.duo), an aligned 32 MiB slice shares storage without copying any bytes. Moving the slice by one byte copies 4 KiB across its edges. Writing to a shared page then copies one more 4 KiB page.
+A second variable keeps the value it got. In [blocks.duo](/examples/blocks.duo) a slice of 32 MiB shares its storage and copies nothing. The same slice moved by one byte copies the 4 KiB at its edges. Writing one byte of the original then copies one more page of 4 KiB.
 
 {{snapshot}}
 
-The diagram shows four pages from the shared range. At position 4,097 the original now reads 66 from its private page B′. Both snapshots still read 65 at the corresponding position on page B. The runtime counts readers of shared storage and releases ranges as their last readers finish. Repeated writes across many pages can increase copying. [Explore snapshots](/playground?example=blocks).
+The figure shows four pages of the shared part. At position 4,097 the original now reads 66 from its own page B′. Both slices still read 65 from page B. The program counts the readers of shared storage and releases every part after its last reader. Writes to many pages copy more. [Try the snapshots](/playground?example=blocks).
 
-## How C, C++, Rust and Zig compare
+## Who releases the buffer?
 
-In this **separate benchmark**, all five programs explicitly copy a 16-byte prefix, read one byte per 4 KiB page of a 64 MiB buffer and print the same sum. The buffer stays live throughout the loop. Each source link shows how that program releases it.
+These five programs copy the first 16 bytes of a 64 MiB buffer, read one byte of every page and print the same sum.
 
 {{comparison}}
 
-Programmers can save two endpoints explicitly in any of these languages. In the earlier checksum example, Duoryn derives the smaller representation while preserving the original indexing. The timings here measure the prefix program. They cannot tell you the speed of the two-byte optimization.
-
-These are medians on one shared machine. Duoryn requested transparent huge pages for the fill. Allocator choices and compiler settings differ. [Compare the individual runs, arithmetic workload, peak memory and executable sizes](/benchmarks).
+You can keep two bytes and give the rest back in any of these languages, when you write it yourself. In Duoryn the compiler does it, and your code keeps the original positions. [Duoryn, C, Rust and Go](/compare) shows the other differences.
 
 ## From source to a native program
 
 {{pipeline}}
 
-Duoryn's compiler and runtime are written in Duoryn. Rebuilding the compiler requires a compatible starting executable. Ordinary builds use Duoryn's own code generator and linker. The application runs directly on the [supported operating system](/get-started#os-support) without a separate Duoryn installation, language VM or tracing garbage collector.
+The compiler, its code generator and the runtime are written in Duoryn. The compiler builds itself in about a quarter of a second, and the result is the same file, byte for byte. A program runs directly on [Linux x86-64](/get-started#os-support), without an installation, a virtual machine or a garbage collector.
 
-## Check the result yourself
+## Check it yourself
 
-Run these commands from the unpacked distribution. A developer or [AI assistant](/ai) can inspect the compiler's decisions before running the program.
+You or an [AI assistant](/ai) can look at the decisions of the compiler before the program runs.
 
 ```sh
-./duoryn check examples/future.duo --json
-./duoryn explain examples/future.duo --memory --json
-./duoryn simulate examples/future.duo --json
+duoryn check examples/future.duo
+duoryn explain examples/future.duo --memory
+duoryn simulate examples/future.duo
 ```
 
-Look for the automatic decision with positions `[0,-1]`. The compiler uses `-1` to describe the last position. In source code, write `packet[packet.len - 1]`. The simulation runs native code and reports {{released}} released payload bytes on standard error. Only run trusted programs.
+`explain` shows the automatic decision with the positions `[0,-1]`, where `-1` stands for the last one. In the source you write `packet[packet.len - 1]`. `simulate` runs the program and reports {{released}} released bytes. Only run programs that you trust.
 
-The checksum's `noalloc` and `uses none` declarations let the compiler check allocation and effect restrictions. These checks cannot isolate an untrusted program. Duoryn is experimental. Review the [deployment limits](/docs#architecture-limits-and-deployment) before choosing a workload.
+`noalloc` and `uses none` at the checksum let the compiler check that the function neither allocates memory nor touches files, network or console. These checks help you to understand a program. They do not lock up a hostile one. Duoryn is experimental. Read [what is tested and what is open](/docs/production) before you choose a task for it.

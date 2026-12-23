@@ -71,30 +71,29 @@
     grid-area: auto;
   }
 }
-.rss-group + .rss-group {
-  margin-top: 16px;
-}
-.rss-group strong {
-  color: var(--fg);
-}
 .rss-row {
   display: grid;
-  grid-template-columns: 2.6em minmax(0, 1fr) 4.8em;
-  gap: 12px;
-  margin-top: 6px;
+  grid-template-columns: 12.6em 8.6em minmax(0, 1fr) 4.8em;
+  gap: 6px 14px;
+  margin-top: 12px;
   align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.rss-row > :last-child {
   text-align: right;
+}
+@media (max-width: 700px) {
+  .rss-row {
+    grid-template-columns: minmax(0, 1fr) 4.8em;
+  }
+  .rss-row > :nth-child(-n + 2) {
+    grid-column: 1 / -1;
+  }
 }
 .rss-row svg {
   border-radius: 3px;
   fill: var(--blue);
   background: var(--soft);
-}
-.rss-row:nth-of-type(2) svg {
-  fill: var(--violet);
-}
-.rss-row:last-child svg {
-  fill: var(--accent);
 }
 .overview-pages > div {
   display: grid;

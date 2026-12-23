@@ -5,8 +5,10 @@ import { runBrowser } from '../lib/run-browser'
 import sources from '../generated/source.json'
 import type { Result, Mode } from '../../server/runner'
 
+// The service needs a network and runs with the Linux compiler only.
+const { service: _, ...programs } = sources
 const examples: Record<string, string> = {
-  ...sources,
+  ...programs,
   input: 'fn main() uses input, console {\n    let name = input()\n    print("Hello, " + name + "!")\n}\n',
   new: 'fn main() {\n    \n}\n',
 }

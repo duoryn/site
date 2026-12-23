@@ -3,6 +3,7 @@
   border-radius: 15px;
   padding: 28px;
   background: var(--box);
+  color: var(--fg);
   min-width: 0;
 }
 .chart figcaption {
@@ -316,14 +317,15 @@
 .memory-key span + span::before {
   background: var(--accent);
 }
+.memory-key a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .memory-key small {
   margin-left: auto;
   color: var(--muted);
   font-size: 0.86rem;
-}
-.board-note {
-  font-size: 0.93rem;
-  max-width: 85ch;
 }
 .feature-demos {
   display: grid;
@@ -518,15 +520,6 @@
   .animate .packet-cell {
     animation: thin-packet 1.2s ease-in-out 0.4s both;
   }
-  .pipeline.animate > span {
-    animation: compile-node 1.25s ease-in-out;
-  }
-  .pipeline.animate > span:nth-of-type(2) {
-    animation-delay: 0.82s;
-  }
-  .pipeline.animate > span:nth-of-type(3) {
-    animation-delay: 1.64s;
-  }
 }
 @keyframes fill-buffer {
   from {
@@ -579,12 +572,5 @@
   }
   100% {
     opacity: 0.32;
-  }
-}
-@keyframes compile-node {
-  42% {
-    transform: translateY(-5px);
-    border-color: var(--accent);
-    background: var(--wash);
   }
 }

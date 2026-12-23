@@ -4,8 +4,8 @@ import { Icon } from './Common'
 import { GuideControls } from './GuideControls'
 import '../styles/guide.css'
 
-export function GuideNav({ page, children }: { page: 'learn' | 'docs'; children: JSX.Element }) {
-  const title = page === 'learn' ? 'Lessons' : 'Docs index'
+type Index = { page: 'learn' | 'docs'; title: string; children: JSX.Element }
+export function GuideNav({ page, title, children }: Index) {
   const drawerId = page + '-drawer'
   return (
     <>

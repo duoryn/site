@@ -12,23 +12,12 @@ function asset(name: string, extension: string, bytes: Uint8Array) {
 export async function buildBrowser(files: Map<string, Uint8Array>) {
   const wasm = files.get('compiler.wasm')!
   await WebAssembly.compile(wasm)
-  const library = Object.fromEntries(
-    ['math', 'http'].map((name) => {
-      const path = 'std/' + name + '.duo'
-      const bytes = files.get(path)
-      if (!bytes) throw Error('Missing ' + path)
-      return ['/' + path, new TextDecoder().decode(bytes)]
-    }),
-  )
   const result = await Bun.build({
     entrypoints: ['src/browser/worker.ts'],
     target: 'browser',
     format: 'iife',
     minify: true,
-    define: {
-      COMPILER_WASM: JSON.stringify(asset('duoryn', '.wasm', wasm)),
-      STANDARD_LIBRARY: JSON.stringify(library),
-    },
+    define: { COMPILER_WASM: JSON.stringify(asset('duoryn', '.wasm', wasm)) },
   })
   if (!result.success || result.outputs.length !== 1)
     throw Error(result.logs.join('\n') || 'Worker build failed')

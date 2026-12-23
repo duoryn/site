@@ -18,7 +18,7 @@ export const lessons = [
     topic: 'Variables',
     title: 'Keep a running total',
     intro:
-      'Use let for a name that keeps the same value. Use var when you need to update it. Duoryn infers the integer type from these numbers. The += operator adds to the current value.',
+      'Use let for a name that keeps the same value. Use var when you need to update it. Duoryn infers the integer type from these numbers. The += operator adds to the current value. A name that nothing uses does not compile, so a forgotten line shows up at once.',
     code: `fn main() {
     let price = 12
     var total = price * 3
@@ -41,7 +41,7 @@ export const lessons = [
 }`,
     input: 'Ada',
     output: 'Welcome, Ada!',
-    task: 'Read a second line and print it as the visitor’s city.',
+    task: 'Read a second line and print it as the city of the visitor.',
     hint: 'Put the city below the name in Standard input. Add let city = input() and print("From " + city) inside main.',
   },
   {
@@ -102,20 +102,96 @@ fn main() {
     topic: 'Records',
     title: 'Group related values',
     intro:
-      'A record gives a group of fields a name. Here the product name is Text and the price is an Int. Supply the fields in declaration order and use a dot to read one.',
+      'A record gives a group of fields a name. Here the product name is Text and the price is an Int. The field count has a default value, so you can leave it out. Name the fields in any order and use a dot to read one.',
     code: `record Item {
     name: Text
     price: Int
+    count: Int = 1
 }
 
 fn main() {
     let tea = Item { name: "Tea", price: 12 }
+    let cake = Item { count: 2, name: "Cake", price: 15 }
     print(tea.name)
-    print(tea.price * 2)
+    print(tea.price * tea.count + cake.price * cake.count)
 }`,
-    output: 'Tea\n24',
-    task: 'Create a second item called Coffee at 15. Print the price of one tea and one coffee together.',
-    hint: 'Use a second let binding named coffee. Add tea.price and coffee.price to get 27.',
+    output: 'Tea\n42',
+    task: 'Add a third item called Bread at 9. Include it in the total.',
+    hint: 'Use another let binding named bread. Add bread.price * bread.count to get 51.',
+  },
+  {
+    id: 'changes',
+    topic: 'Changing values',
+    title: 'Change one part of a value',
+    intro:
+      'A change starts with a var and names the part to change. Every variable holds its own value, so saved keeps the cart as it was. No other line of your program can change it behind your back. The copy shares memory with the original until one of them changes.',
+    code: `record Cart {
+    items: List<Text> = []
+    cents: Int = 0
+}
+
+fn main() {
+    var cart = Cart {}
+    cart.items.push("tea")
+    cart.cents += 250
+    let saved = cart
+    cart.items.push("cake")
+    cart.items[0] = "green tea"
+    print(cart.items.join(", "))
+    print(saved.items.join(", "))
+}`,
+    output: 'green tea, cake\ntea',
+    task: 'Remove the first item from cart at the end. Print how many items cart and saved have.',
+    hint: 'The line cart.items.remove(0) removes the item at position 0. Print cart.items.len and saved.items.len to see 1 and 1.',
+  },
+  {
+    id: 'enums',
+    topic: 'Enums and match',
+    title: 'Give every state a name',
+    intro:
+      'An enum lists all states that a value can have. A state can carry values of its own, such as the amount of a payment. A match picks the branch for the current state, and the compiler refuses a match that forgets one.',
+    code: `enum Order {
+    Open
+    Paid(cents: Int)
+    Sent(parcel: Text)
+}
+
+fn describe(order: Order) -> Text {
+    return match order {
+        Open { "waits for the payment" }
+        Paid(cents) { "paid " + intText(cents) + " cents" }
+        Sent(parcel) { "on its way as " + parcel }
+    }
+}
+
+fn main() {
+    for order in [Order.Open, Order.Paid(1250), Order.Sent("DU-7")] {
+        print(describe(order))
+    }
+}`,
+    output: 'waits for the payment\npaid 1250 cents\non its way as DU-7',
+    task: 'Add the state Returned to the enum. Press Check and read which place of the program still has to handle it. Then make it compile.',
+    hint: 'Put Returned { "back in the shop" } into the match. Add Order.Returned to the list in main to see it.',
+  },
+  {
+    id: 'maps',
+    topic: 'Maps',
+    title: 'Count the words',
+    intro:
+      'A map finds a value by its key. Here the key is a word and the value is a number. getOr(word, 0) stands for the count of a word, or for zero when the word is new. keys() returns the words in the order they came in.',
+    code: `fn main() {
+    let text = "to be or not to be"
+    var counts = emptyMap<Text, Int>()
+    for word in text.split(" ") {
+        counts.getOr(word, 0) += 1
+    }
+    for word in counts.keys().sorted() {
+        print(word + " " + intText(counts[word]))
+    }
+}`,
+    output: 'be 2\nnot 1\nor 1\nto 2',
+    task: 'Print only the words that occur more than once.',
+    hint: 'Put the print line into if counts[word] > 1 { }. You should see be 2 and to 2.',
   },
   {
     id: 'results',
@@ -133,6 +209,86 @@ fn main() {
     output: '42',
     task: 'Run with tea as input. Then change the error branch to show why Duoryn could not convert the input.',
     hint: 'Replace the quoted message with reason. Try a number again to confirm the Ok branch still works.',
+  },
+  {
+    id: 'failures',
+    topic: 'Passing on failures',
+    title: 'Stop at the first failure',
+    intro:
+      'A function with several steps can fail at each of them. A question mark at the end of a line returns the error of that step to the caller. Otherwise the line gives you the value. A Result that nothing looks at does not compile.',
+    code: `record Item { name: Text, price: Int }
+
+fn parse(line: Text) -> Result<Item> {
+    let parts = line.split(",")
+    if parts.len != 2 { return Err("expected name,price in " + line) }
+    let price = tryInt(parts[1].trim())?
+    return Ok(Item { name: parts[0].trim(), price: price })
+}
+
+fn main() {
+    for line in ["tea, 3", "cake, five", "bread"] {
+        match parse(line) {
+            Ok(item) { print(item.name + " costs " + intText(item.price)) }
+            Err(reason) { print(reason) }
+        }
+    }
+}`,
+    output: 'tea costs 3\nexpected an Int\nexpected name,price in bread',
+    task: 'Refuse a negative price with a reason of your own. Test it with a fourth line.',
+    hint: 'Below the line with tryInt add if price < 0 { return Err("negative price") }. Add "soap, -4" to the list.',
+  },
+  {
+    id: 'json',
+    topic: 'JSON',
+    title: 'Turn JSON into records',
+    intro:
+      'fromJson reads JSON into your own record and returns a Result. A field with a default value may be missing in the JSON, every other field is required. toJson writes any record back. Three double quotes enclose a text over several lines, which can contain quotes.',
+    code: `record Item { name: Text, cents: Int, count: Int = 1 }
+record Order { id: Int, items: List<Item> }
+
+fn main() {
+    let text = """
+        {"id": 7, "items": [
+            {"name": "tea", "cents": 250},
+            {"name": "cake", "cents": 320, "count": 2}
+        ]}
+        """
+    match fromJson<Order>(text) {
+        Ok(order) {
+            print(order.items.sum(item => item.cents * item.count))
+            print(toJson(order.items[0]))
+        }
+        Err(reason) { print(reason) }
+    }
+}`,
+    output: '890\n{"name":"tea","cents":250,"count":1}',
+    task: 'Put quotes around the number 320 and run the program again. The reason names the exact place.',
+    hint: 'You should see expected Int at /items/1/cents. Positions in a list start at zero, so 1 is the second item.',
+  },
+  {
+    id: 'permissions',
+    topic: 'Permissions',
+    title: 'See what a function may do',
+    intro:
+      'A function declares what it may do besides calculating and printing. askPrice reads the input, so it says uses input, and so does main because it calls askPrice. reduced declares nothing. You know without reading its body that it cannot open a file or use the network.',
+    code: `fn reduced(cents: Int) -> Int {
+    return cents * 90 / 100
+}
+
+fn askPrice() -> Result<Int> uses input {
+    return tryInt(input())
+}
+
+fn main() uses input, console {
+    match askPrice() {
+        Ok(cents) { print(reduced(cents)) }
+        Err(reason) { print(reason) }
+    }
+}`,
+    input: '1000',
+    output: '900',
+    task: 'Let reduced ask for the percentage with input(). Press Check. The compiler refuses it and names the missing permission.',
+    hint: 'Try let percent = parseInt(input()) as the first line of reduced. Then remove it and give reduced a second parameter named percent instead.',
   },
   {
     id: 'memory',

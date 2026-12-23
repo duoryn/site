@@ -24,6 +24,8 @@ import release from '../../generated/release.json'
 const programs = {
   hello: titles.hello,
   input: 'Greet by name',
+  orders: titles.orders,
+  report: titles.report,
   shop: 'Shopping total',
   results: 'Highest score',
   ai: titles.ai,
@@ -31,7 +33,7 @@ const programs = {
   blocks: titles.blocks,
   retention: titles.retention,
   new: 'New program',
-} satisfies Record<keyof typeof titles | 'input' | 'new', string>
+} satisfies Record<Exclude<keyof typeof titles, 'service'> | 'input' | 'new', string>
 
 export const head = metadata(
   '/playground',

@@ -1,18 +1,21 @@
 import { readFileSync, existsSync, readdirSync } from 'node:fs'
 import { homedir } from 'node:os'
 import assert from 'node:assert/strict'
-import { benchmarkSource, site, routes } from '../src/lib/site'
+import { benchmarkSource, guideKeys, guidePath, site, routes } from '../src/lib/site'
+import { lessons } from '../src/lib/lessons'
+import { steps } from '../src/lib/service'
+import { compared, mistakes, serverKeys } from '../src/lib/results'
 import { assets, brandPath, sizes, surfaces } from '../src/lib/brand'
 import {
   digest,
   archive,
   hash,
   samples,
-  guides,
   assetUrl,
   downloads,
   releasePage,
   moduleDownload,
+  editorDownload,
 } from './release'
 import { localRunner, outputDir } from './target'
 
@@ -29,10 +32,9 @@ function internal(href: string, from: string) {
     assert.ok(read(path).includes(`id="${u.hash.slice(1)}"`), `Missing anchor ${href} linked from ${from}`)
 }
 assert.equal(site, 'https://www.duoryn.com')
-for (const name of ['development', 'development-many', 'matched-development']) {
+for (const name of ['languages', 'examples']) {
   assert.equal(read('/data/' + name + '.json'), readFileSync('release/' + name + '.json', 'utf8'))
 }
-assert(read('/benchmarks.html').includes('Reading a 256 MiB log'))
 for (const entry of readdirSync(root, { recursive: true, withFileTypes: true })) {
   const file = entry.parentPath + '/' + entry.name
   assert(!entry.isSymbolicLink(), 'Unexpected symlink in static output at ' + file)
@@ -105,6 +107,9 @@ for (const path of [...routes, '/404']) {
   assert(html.includes('<main id="main"'))
   assert(html.split('<footer>')[1]?.includes('href="/brand"'), 'Missing brand link on ' + path)
   assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1, `Missing or repeated heading at ${path}`)
+  const ids = Array.from(html.matchAll(/ id="([^"]+)"/g), (m) => m[1]!)
+  const repeated = ids.filter((id, i) => ids.indexOf(id) !== i)
+  assert.deepEqual(repeated, [], 'Repeated ids at ' + path)
   assert(!html.includes(homedir() + '/') && !html.includes(process.cwd() + '/'))
   assert(!html.includes('undefined</'))
   assert(!/https?:\/\/duoryn\.com\b/.test(html), 'Unexpected apex URL at ' + path)
@@ -120,25 +125,33 @@ for (const f of [
   '/llms.txt',
   '/llms-full.txt',
   '/docs/learn.md',
-  ...guides.map((k) => '/docs/' + k + '.md'),
+  '/docs/service.md',
+  '/docs/comparison.md',
+  ...guideKeys.map((k) => '/docs/' + k + '.md'),
 ]) {
   assert(!/https?:\/\/duoryn\.com\b/.test(read(f)), 'Unexpected apex URL in ' + f)
   for (const [, url] of read(f).matchAll(/\]\((https:\/\/[^)]+)\)/g)) internal(url!, f)
 }
 const meta = JSON.parse(read('/duoryn.json'))
 const guide = read('/docs/overview.md')
-const docs = read('/docs.html')
+const docs = read('/docs/overview.html')
 assert.equal(meta.docs[0], site + '/docs/overview.md')
 assert(read('/llms-full.txt').includes(guide) && read('/llms.txt').includes(meta.docs[0]))
 assert(!guide.includes('{{') && !guide.includes('<figure'))
 for (const part of ['reads', 'rss', 'pages', 'build'])
   assert(docs.includes('class="overview-figure overview-' + part + '"'))
-for (const text of ['E304', '67,108,862', '132,404', '65,580', '0 bytes', '1 byte', '2 bytes', '64 MiB'])
+for (const text of ['E304', '67,108,862', '0 bytes', '1 byte', '2 bytes', '64 MiB'])
   assert(docs.includes(text) && guide.includes(text), 'Missing from the overview — ' + text)
 assert.equal(meta.brandAssets, site + '/brand')
 assert.equal(meta.benchmarkSource, benchmarkSource)
-for (const task of ['buffer', 'arithmetic'])
-  assert(read('/benchmarks.html').includes(benchmarkSource + '/benchmarks/' + task))
+assert(read('/benchmarks.html').includes(benchmarkSource + '/benchmarks/languages'))
+assert(read('/compare.html').includes(benchmarkSource + '/benchmarks/buffer'))
+for (const key of guideKeys) {
+  const html = read(page(guidePath(key)))
+  const chapters = html.split('<h2 id="').length - 1
+  assert(chapters >= 3, 'Missing chapters in the guide ' + key)
+  assert(read('/docs.html').includes('href="' + guidePath(key) + '"'), 'Guide missing in the index ' + key)
+}
 const brand = read('/brand.html')
 const files = new Set<string>()
 for (const asset of assets) {
@@ -158,40 +171,42 @@ for (const asset of assets) {
   }
 }
 assert.equal(files.size, 4, 'Duplicated brand variants')
-const { bufferBenchmark: comparison, readCases } = JSON.parse(read('/data/examples.json'))
+const { readCases } = JSON.parse(read('/data/examples.json'))
 assert.deepEqual(
   readCases.map((item: { liveBytes: number }) => item.liveBytes),
   [0, 1, 2, 67108864],
 )
 for (const item of readCases) assert(read('/index.html').includes(item.expression))
-const buffer = JSON.parse(read('/data/results.json')).buffer
-for (const sample of Object.values<{ median_ms: number }>(buffer.languages)) {
-  const time = sample.median_ms.toFixed(3) + ' ms'
-  assert(guide.includes(time) && docs.includes(time), 'Stale comparison in overview — ' + time)
-}
-assert.equal(comparison.input, 64 * 1024 * 1024)
-assert.equal(comparison.input, buffer.input)
-assert.equal(comparison.output, buffer.output)
-assert.equal(comparison.stats.copied_bytes, 16)
-assert.equal(comparison.stats.live_bytes, 0)
-for (const path of ['/', '/benchmarks']) {
+for (const path of ['/', '/compare']) {
   const html = read(page(path))
-  assert.equal(html.split('class="buffer-row"').length - 1, 5)
-  assert(html.includes(buffer.output.toLocaleString('en-US')))
+  assert.equal(html.split('class="mistake-row"').length - 1, compared.length)
+  assert.equal(html.split('<i data-outcome=').length - 1, compared.length * mistakes.length + 3)
+  assert.equal(html.split('class="layer-card"').length - 1, compared.length)
+  assert.equal(html.split('class="barrow"').length - 1, serverKeys.length)
 }
+assert.equal(read('/compare.html').split('class="buffer-row"').length - 1, compared.length)
 assert.equal(meta.download.sha256, digest)
 assert.equal(meta.download.url, assetUrl(archive))
 assert.equal(meta.releasePage, releasePage)
 assert.deepEqual(meta.downloads, downloads)
 assert.equal(meta.osSupport.portable.length, 5)
 const setup = read('/get-started.html')
-for (const url of [releasePage, assetUrl('SHA256SUMS'), moduleDownload.url, ...downloads.map((d) => d.url)]) {
+for (const url of [
+  releasePage,
+  assetUrl('SHA256SUMS'),
+  moduleDownload.url,
+  editorDownload.url,
+  ...downloads.map((d) => d.url),
+]) {
   assert(setup.includes('href="' + url + '"'), 'Missing GitHub release link ' + url)
 }
 assert(!setup.includes('href="/downloads/'))
 assert(!existsSync(root + '/downloads'))
-for (const name of [archive, archive + '.sha256']) {
-  assert(read('/_redirects').includes('/downloads/' + name + ' ' + assetUrl(name) + ' 302'))
+// Links to the download that this site once hosted itself still lead to that version.
+const former = 'duoryn-0.4.0-linux-x86_64.tar.gz'
+for (const name of [former, former + '.sha256']) {
+  const target = 'https://github.com/duoryn/duoryn/releases/download/v0.4.0/' + name
+  assert(read('/_redirects').includes('/downloads/' + name + ' ' + target + ' 302'))
 }
 assert.equal(meta.languageModelContext, site + '/llms-full.txt')
 assert(read('/robots.txt').includes('Sitemap: ' + site + '/sitemap.xml'))
@@ -212,8 +227,8 @@ assert(
     playground.includes('id="stop"') &&
     playground.includes('id="download-source"'),
 )
-const lessons = read('/learn.html')
-assert.equal(lessons.split('class="lesson"').length - 1, 9)
+assert.equal(read('/learn.html').split('class="lesson"').length - 1, lessons.length)
+assert.equal(read('/learn/service.html').split('class="lesson step"').length - 1, steps.length)
 assert(read('/llms-full.txt').includes(read('/docs/learn.md')))
 if (!localRunner) {
   const worker = playground.match(/data-worker="([^"]+\.js)"/)?.[1]

@@ -47,6 +47,16 @@
   color: var(--fg);
   font-weight: 650;
 }
+.toc .pm-nav-children {
+  display: grid;
+  margin: 2px 0 10px 12px;
+  border-left: 1px solid var(--line);
+  font-size: 0.89rem;
+}
+.toc .pm-nav-children .pm-nav-link {
+  min-height: 32px;
+  padding-block: 5px;
+}
 .toc .icon {
   width: 17px;
   height: 17px;
@@ -117,7 +127,7 @@
     order: 2;
     scroll-margin-top: 44px;
   }
-  .docs :is(section, h3, h4) {
+  .docs :is(section, h2, h3, h4) {
     scroll-margin-top: calc(44px + env(safe-area-inset-top));
   }
 }

@@ -1,20 +1,110 @@
 import '../styles/home.css'
 import '../styles/illustrations.css'
-import { arrowRight, chevronRight, cpu, fileCode, layers, terminal, bot, arrowUpRight } from '@prismora/icons'
+import '../styles/figures.css'
+import {
+  arrowRight,
+  arrowUpRight,
+  bot,
+  braces,
+  calendarClock,
+  chartLine,
+  chevronRight,
+  database,
+  fileCode,
+  flaskConical,
+  hardDrive,
+  layers,
+  lock,
+  messageCircle,
+  penLine,
+  regex,
+  server,
+  terminal,
+} from '@prismora/icons'
+import { For } from 'fyrqo'
 import { Start, Try, Link, Icon } from '../components/Common'
-import { Illustration, Showcase, Walkthrough } from '../components/Memory'
-import { Chart, trials } from '../components/Bench'
-import { Comparison } from '../components/Comparison'
+import { Illustration, Showcase } from '../components/Memory'
+import { Walkthrough } from '../components/Walkthrough'
+import { ServiceChart } from '../components/Bench'
+import { Layers, Mistakes } from '../components/Differences'
 import { Motion } from '../components/Motion'
 import { Features, Reads } from '../components/Features'
+import { headline, unnoticed } from '../lib/results'
 import { metadata } from '../lib/site'
 import release from '../generated/release.json'
 
 export const head = metadata(
   '/',
-  'Duoryn — A general-purpose programming language',
-  'Duoryn compiles to native code and frees memory based on what your program reads next. Explore the language, edit examples and compare benchmarks.',
+  'Duoryn — A small, safe language for services and tools on Linux',
+  'Duoryn is a typed, memory-safe programming language without a garbage collector. Write small Linux services that use little memory and build in 0.02 seconds.',
 )
+
+// What a service finds in the one file of the toolchain.
+const included = [
+  [
+    server,
+    'HTTP server',
+    'Routes, streams, uploads and compression, with a deadline for every request.',
+    '/docs/reference#http-server',
+  ],
+  [
+    braces,
+    'JSON to records',
+    'Checked against your types. An error names the exact place.',
+    '/docs/reference#json',
+  ],
+  [
+    hardDrive,
+    'A store in one file',
+    'Atomic writes that survive a crash, also with several workers.',
+    '/docs/reference#the-store',
+  ],
+  [
+    database,
+    'PostgreSQL',
+    'Queries with parameters, records as rows and transactions.',
+    '/docs/language#postgresql',
+  ],
+  [
+    messageCircle,
+    'WebSocket',
+    'Messages to one client or to all, across every worker.',
+    '/docs/architecture#the-server',
+  ],
+  [
+    lock,
+    'HTTP client',
+    'TLS 1.3 with checked certificates, and many requests at once.',
+    '/docs/language#requests-to-other-services',
+  ],
+  [
+    calendarClock,
+    'Jobs and schedules',
+    'Background work with retries and cron times in any zone.',
+    '/docs/language#background-jobs',
+  ],
+  [
+    chartLine,
+    'Metrics and logs',
+    'Counters and durations for Prometheus, one log line per request.',
+    '/docs/services#logs-and-measurements',
+  ],
+  [
+    regex,
+    'Patterns',
+    'Regular expressions whose time grows with the text, never beyond.',
+    '/docs/language#local-packages-and-the-library',
+  ],
+  [flaskConical, 'Tests', 'Each one runs alone and gets a folder of its own.', '/docs/language#tests'],
+  [
+    penLine,
+    'Editor support',
+    'Errors while you type, completion and renaming in VS Code, Neovim and Helix.',
+    '/docs/language#using-tools-from-an-editor-or-ai-agent',
+  ],
+  [bot, 'Its own manual', 'duoryn guide prints what a person or an assistant has to know.', '/ai'],
+] as const
+
 export default function Home() {
   return (
     <div class="home" data-stage="1">
@@ -33,8 +123,8 @@ export default function Home() {
               <span>what you need.</span>
             </h1>
             <p class="lead">
-              Duoryn is a self-hosted programming language that compiles to native code and frees memory based
-              on what your program reads next.
+              Duoryn is a typed, memory-safe language for small services and tools on Linux. It has no garbage
+              collector, builds in 0.02 seconds and gives you one small file.
             </p>
             <div class="cta">
               <Start />
@@ -45,101 +135,146 @@ export default function Home() {
         </div>
       </div>
       <div class="wrap">
+        <section class="key-figures" aria-label="Duoryn in numbers">
+          <For each={headline}>
+            {({ value, unit, text, others }) => (
+              <div>
+                <p>
+                  <strong>{value}</strong> {unit} <span>{text}</span>
+                </p>
+                <dl>
+                  <For each={others}>
+                    {([name, number]) => (
+                      <div>
+                        <dt>{name}</dt>
+                        <dd>{number}</dd>
+                      </div>
+                    )}
+                  </For>
+                </dl>
+              </div>
+            )}
+          </For>
+        </section>
         <Showcase />
         <Walkthrough client:load />
+        <section class="feature" id="mistakes" aria-labelledby="mistakes-title">
+          <p class="eyebrow">Safety</p>
+          <h2 id="mistakes-title">Mistakes come to light.</h2>
+          <p>
+            People and assistants forget a case, mix up two names or ignore an error. Duoryn refuses such a
+            program or stops it at the line. In a server only that one request fails. Of the same programs{' '}
+            {unnoticed('Zig')} go on with a wrong result in Zig, {unnoticed('Rust')} in Rust,{' '}
+            {unnoticed('C++')} in C++ and {unnoticed('C')} in C.
+          </p>
+          <Mistakes />
+          <Link href="/compare" text="Compare Duoryn, C, C++, Rust and Zig" />
+        </section>
         <section class="feature two">
           <div>
-            <p class="eyebrow">Memory management</p>
+            <p class="eyebrow">Memory</p>
             <h2>What stays after a scan?</h2>
             <p>
-              Each program scans the same 64 MiB packet. Only the next read changes. See how much payload
-              Duoryn kept in each <a href="/data/examples.json">measured run</a>.
+              Each program scans the same 64 MiB packet. Only the next read changes. See how much of the
+              packet Duoryn kept in each <a href="/data/examples.json">recorded run</a>.
             </p>
             <Reads />
-            <Link href="/docs#overview" text="See how Duoryn works" />
+            <Link href="/docs/overview" text="See how Duoryn works" />
           </div>
           <div class="principles">
             <article>
               <Icon i={layers} />
               <div>
-                <h3>Automatic reclamation</h3>
-                <p>Future reads determine what stays live. An unknown index keeps the full view.</p>
+                <h3>Released after the last use</h3>
+                <p>
+                  The compiler sees what is read next and gives the rest back. Nothing pauses your program.
+                </p>
               </div>
             </article>
             <article>
               <Icon i={fileCode} />
               <div>
-                <h3>Checked limits</h3>
+                <h3>Limits that are checked</h3>
                 <p>
-                  Add <code>retains packet &lt;= 2B</code> to catch changes that would exceed the limit at
-                  compile time.
+                  <code>retains packet &lt;= 2B</code> turns a change that would keep more into an error of
+                  the compiler.
                 </p>
               </div>
             </article>
             <article>
               <Icon i={terminal} />
               <div>
-                <h3>Explain each decision</h3>
+                <h3>Every decision explained</h3>
                 <p>
-                  Inspect the compiler’s reasoning with <code>explain --memory</code>. Use{' '}
-                  <code>simulate</code> to measure actual allocations.
+                  <code>duoryn explain --memory</code> says what stays and why. <code>duoryn simulate</code>{' '}
+                  counts it while the program runs.
                 </p>
               </div>
             </article>
           </div>
-        </section>
-        <Comparison />
-        <section class="feature two performance">
-          <div>
-            <p class="eyebrow">Performance</p>
-            <h2>See the numbers.</h2>
-            <p>
-              Compare the median of {trials} runs on the same CPU core, peak resident memory, build time and
-              executable size. The chart uses the 16-byte prefix benchmark.
-            </p>
-            <Link href="/benchmarks" text="Compare all measurements" />
-          </div>
-          <Chart task="buffer" />
         </section>
         <Features />
-        <section class="feature native">
-          <p class="eyebrow">Self-hosted toolchain</p>
-          <h2>Built in Duoryn.</h2>
-          <p>
-            The compiler, code generator, standard library and runtime are written in Duoryn. Native
-            applications include the runtime functions they use and call the operating system directly.
-          </p>
-          <div class="pipeline" data-scene="compiler">
-            <span>
-              <Icon i={fileCode} />
-              Source <small>.duo</small>
-            </span>
-            <Icon i={arrowRight} />
-            <span>
-              <Icon i={terminal} />
-              Compiler <small>duoryn build</small>
-            </span>
-            <Icon i={arrowRight} />
-            <span>
-              <Icon i={cpu} />
-              Native program <small>Machine code</small>
-            </span>
+        <section class="feature two performance" id="performance">
+          <div>
+            <p class="eyebrow">Performance</p>
+            <h2>Fast answers, little memory.</h2>
+            <p>
+              The same small JSON service on five servers, each with the same four processors. Duoryn answers
+              evenly, because each worker has its own memory and waits for nobody. nginx answers more requests
+              on open connections, and for heavy arithmetic C, C++, Rust and Zig stay ahead.
+            </p>
+            <Link href="/benchmarks" text="See all measurements" />
           </div>
-          <Link href="/docs#architecture" text="Explore the compiler" />
+          <ServiceChart />
+        </section>
+        <section class="feature" id="features" aria-labelledby="features-title">
+          <p class="eyebrow">Toolchain</p>
+          <h2 id="features-title">All of it in one file.</h2>
+          <p>
+            The compiler is one file of 2.3 MB. It has what a small service needs, without packages to choose,
+            load and keep up to date.
+          </p>
+          <ul class="included">
+            <For each={included}>
+              {([icon, title, text, href]) => (
+                <li>
+                  <Icon i={icon} />
+                  <h3>
+                    <a href={href}>{title}</a>
+                  </h3>
+                  <p>{text}</p>
+                </li>
+              )}
+            </For>
+          </ul>
+        </section>
+        <section class="feature" id="architecture" aria-labelledby="architecture-title">
+          <p class="eyebrow">Architecture</p>
+          <h2 id="architecture-title">A short way to the kernel.</h2>
+          <p>
+            A finished program is one file that calls Linux directly. Each request runs in a process with
+            memory of its own, so a mistake in one of them cannot harm the others.
+          </p>
+          <Layers />
+          <Link href="/docs/architecture" text="Look inside the compiler" />
         </section>
         <Motion client:load />
         <section class="finish two">
           <div>
-            <h2>Write your first program.</h2>
+            <h2>Write your first service.</h2>
             <div class="cta">
-              <Start />
-              <Try />
+              <a class="pm-button btn primary" href="/learn/service">
+                Build it in seven steps <Icon i={arrowRight} />
+              </a>
+              <a class="pm-button btn secondary" href="/learn">
+                Learn the language
+              </a>
             </div>
           </div>
           <a class="ai-link" href="/ai">
             <Icon i={bot} />
             <span>
-              Working with an AI assistant?<small>Get the language reference and verified examples.</small>
+              Working with an AI assistant?<small>Give it the short guide and checked examples.</small>
             </span>
             <Icon i={arrowUpRight} />
           </a>

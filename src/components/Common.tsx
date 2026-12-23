@@ -79,3 +79,17 @@ export function Intro(p: { kicker: string; title: string; intro: string }) {
     </div>
   )
 }
+export function CodeBox(p: { name: string; code: string; label: string; copy?: string }) {
+  return (
+    <div class="box code-box">
+      <div class="file">
+        <span>
+          <span class="file-dot" />
+          {p.name}
+        </span>
+        <Copy value={p.copy ?? p.code} />
+      </div>
+      <Code code={p.code} label={p.label} />
+    </div>
+  )
+}

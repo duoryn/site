@@ -1,5 +1,75 @@
 import { onMount } from 'fyrqo'
 
+type Board = { element: HTMLElement; play(): void; pause(): void; finish(): void }
+
+// Four steps of a buffer's life. The board plays them once when it comes into view.
+function memoryBoard(signal: AbortSignal, touched: (board: HTMLElement) => void): Board | undefined {
+  const element = document.querySelector<HTMLElement>('.memory-board')
+  if (!element) return
+  const toggle = element.querySelector<HTMLButtonElement>('.play-phases')!
+  const steps = Array.from(element.querySelectorAll<HTMLButtonElement>('[data-phase-index]'))
+  const details = element.querySelectorAll<HTMLElement>('[data-at]')
+  const last = steps.length - 1
+  let index = last
+  let timer: number | undefined
+  function show(next: number) {
+    index = next
+    element!.dataset.phase = String(index)
+    steps.forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)))
+    for (const item of details) item.hidden = item.dataset.at !== element!.dataset.phase
+  }
+  function stop(paused = false) {
+    clearInterval(timer)
+    timer = undefined
+    element!.classList.remove('running')
+    element!.classList.toggle('paused', paused)
+    toggle.querySelector('span')!.textContent = index === last ? 'Replay' : 'Play'
+  }
+  function play() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || timer !== undefined) return
+    if (index === last) show(0)
+    element!.classList.remove('paused')
+    element!.classList.add('running')
+    toggle.querySelector('span')!.textContent = 'Pause'
+    timer = window.setInterval(() => {
+      show(index + 1)
+      if (index === last) stop()
+    }, 1850)
+  }
+  element.querySelector<HTMLElement>('.phase-controls')!.hidden = false
+  steps.forEach((button, i) =>
+    button.addEventListener(
+      'click',
+      () => {
+        touched(element)
+        show(i)
+        stop()
+      },
+      { signal },
+    ),
+  )
+  toggle.addEventListener(
+    'click',
+    () => {
+      touched(element)
+      if (timer !== undefined) stop(true)
+      else play()
+    },
+    { signal },
+  )
+  return {
+    element,
+    play,
+    pause: () => {
+      if (timer !== undefined) stop(true)
+    },
+    finish: () => {
+      show(last)
+      stop()
+    },
+  }
+}
+
 export function Motion() {
   onMount(() => {
     const controller = new AbortController()
@@ -24,7 +94,8 @@ export function Motion() {
       }
     }
     for (const chart of document.querySelectorAll<HTMLElement>('.chart')) {
-      const controls = chart.querySelector<HTMLElement>('.metrics')!
+      const controls = chart.querySelector<HTMLElement>('.metrics')
+      if (!controls) continue
       const buttons = controls.querySelectorAll<HTMLButtonElement>('[data-bars]')
       const rows = chart.querySelectorAll<HTMLElement>('.barrow')
       controls.hidden = false
@@ -44,69 +115,19 @@ export function Motion() {
         )
       }
     }
-    const board = document.querySelector<HTMLElement>('.memory-board')!
-    const toggle = board.querySelector<HTMLButtonElement>('.play-phases')!
-    const steps = Array.from(board.querySelectorAll<HTMLButtonElement>('[data-phase-index]'))
-    const details = board.querySelectorAll<HTMLElement>('[data-at]')
-    let index = steps.length - 1
-    let timer: number | undefined
-    function show(next: number) {
-      index = next
-      board.dataset.phase = String(index)
-      steps.forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)))
-      for (const item of details) item.hidden = item.dataset.at !== board.dataset.phase
-    }
-    function stop(paused = false) {
-      clearInterval(timer)
-      timer = undefined
-      board.classList.remove('running')
-      board.classList.toggle('paused', paused)
-      toggle.querySelector('span')!.textContent = index === steps.length - 1 ? 'Replay' : 'Play'
-    }
-    function play() {
-      if (reduce.matches || timer !== undefined) return
-      if (index === steps.length - 1) show(0)
-      board.classList.remove('paused')
-      board.classList.add('running')
-      toggle.querySelector('span')!.textContent = 'Pause'
-      timer = window.setInterval(() => {
-        show(index + 1)
-        if (index === steps.length - 1) stop()
-      }, 1850)
-    }
     const once = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.intersectionRatio < 0.3) continue
           once.unobserve(entry.target)
-          if (entry.target === board) play()
+          if (entry.target === board?.element) board.play()
           else entry.target.classList.add('animate')
         }
       },
       { threshold: 0.3 },
     )
-    board.querySelector<HTMLElement>('.phase-controls')!.hidden = false
-    once.observe(board)
-    steps.forEach((button, i) =>
-      button.addEventListener(
-        'click',
-        () => {
-          once.unobserve(board)
-          show(i)
-          stop()
-        },
-        { signal },
-      ),
-    )
-    toggle.addEventListener(
-      'click',
-      () => {
-        once.unobserve(board)
-        if (timer !== undefined) stop(true)
-        else play()
-      },
-      { signal },
-    )
+    const board = memoryBoard(signal, (element) => once.unobserve(element))
+    if (board) once.observe(board.element)
     for (const figure of document.querySelectorAll<HTMLElement>('[data-scene]')) {
       once.observe(figure)
       const replay = figure.querySelector<HTMLButtonElement>('.scene-replay')
@@ -124,25 +145,18 @@ export function Motion() {
         { signal },
       )
     }
-    reduce.addEventListener(
-      'change',
-      () => {
-        show(steps.length - 1)
-        stop()
-      },
-      { signal },
-    )
+    reduce.addEventListener('change', () => board?.finish(), { signal })
     document.addEventListener(
       'visibilitychange',
       () => {
-        if (document.hidden && timer !== undefined) stop(true)
+        if (document.hidden) board?.pause()
       },
       { signal },
     )
     return () => {
       once.disconnect()
       controller.abort()
-      stop()
+      board?.pause()
     }
   })
   return null

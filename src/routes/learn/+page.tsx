@@ -1,5 +1,5 @@
 import { For } from 'fyrqo'
-import { bookText, fileText, chevronDown, play } from '@prismora/icons'
+import { bookText, chevronDown, fileText, play, server } from '@prismora/icons'
 import { GuideNav } from '../../components/GuideNav'
 import { Intro, Icon, Link, Code, Copy } from '../../components/Common'
 import { metadata } from '../../lib/site'
@@ -7,14 +7,14 @@ import { lessons } from '../../lib/lessons'
 
 export const head = metadata(
   '/learn',
-  'Learn Duoryn — Nine hands-on programming lessons',
-  'Start with your first line of Duoryn. Run short examples, solve exercises and learn variables, input, loops, functions, errors and memory in your browser.',
+  'Learn Duoryn — Fifteen short lessons in your browser',
+  'Start with your first line of Duoryn. Run short programs, solve exercises and learn records, states, maps, errors, JSON, permissions and memory.',
 )
 
 export default function Learn() {
   return (
     <div class="wrap inner docs-layout pm-docs learn">
-      <GuideNav page="learn">
+      <GuideNav page="learn" title="Lessons">
         <div class="pm-nav-group">
           <For each={lessons}>
             {(item, i) => (
@@ -27,8 +27,11 @@ export default function Learn() {
         </div>
         <div class="pm-nav-group">
           <p class="pm-nav-heading">Resources</p>
-          <a class="pm-nav-link" href="/docs#language">
-            <Icon i={bookText} /> Language reference
+          <a class="pm-nav-link" href="/learn/service">
+            <Icon i={server} /> Build a small service
+          </a>
+          <a class="pm-nav-link" href="/docs/language">
+            <Icon i={bookText} /> Language guide
           </a>
           <a class="pm-nav-link" href="/docs/learn.md">
             <Icon i={fileText} /> Markdown guide
@@ -37,14 +40,16 @@ export default function Learn() {
       </GuideNav>
       <article class="docs pm-docs-main">
         <Intro
-          kicker="9 lessons · No installation"
+          kicker={`${lessons.length} lessons · No installation`}
           title="Learn Duoryn"
-          intro="Start with one line of output. Open each example in the playground, press Run, then change the code and try the exercise."
+          intro="Start with one line of output and end with errors, JSON and memory limits. Open each program in the playground, press Run, then change it and try the exercise."
         />
         <For each={lessons}>
           {(item, i) => (
             <section class="lesson" id={item.id}>
-              <p class="eyebrow">Lesson {String(i + 1).padStart(2, '0')} / 09</p>
+              <p class="eyebrow">
+                Lesson {String(i + 1).padStart(2, '0')} / {lessons.length}
+              </p>
               <h2>{item.title}</h2>
               <p>{item.intro}</p>
               <div class="box">
@@ -92,14 +97,12 @@ export default function Learn() {
         <div class="guide">
           <h2>What to build next</h2>
           <p>
-            Combine the receipt calculation with console input. Read a quantity, handle a failed conversion,
-            then use the count to print a total. Try it in a <a href="/playground?example=new">new program</a>
-            .
+            You know enough for a first service. <a href="/learn/service">Build a small service</a> goes from
+            an empty folder to a program that answers requests, keeps its data and starts with the machine.
           </p>
           <p>
-            Explore <a href="/examples">complete programs</a>, go deeper with{' '}
-            <a href="/docs#overview">How Duoryn works</a> or{' '}
-            <a href="/get-started">build a native application</a>.
+            Read <a href="/examples">complete programs</a>, look up a form in the{' '}
+            <a href="/docs/language">language guide</a> or see <a href="/docs/overview">how Duoryn works</a>.
           </p>
         </div>
       </article>

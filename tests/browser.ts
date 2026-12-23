@@ -4,10 +4,10 @@ import { mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { preview } from '../server/preview'
 import { downloads, releasePage } from '../scripts/release'
-import { routes, site } from '../src/lib/site'
+import { guideKeys, routes, site } from '../src/lib/site'
 import { lessons } from '../src/lib/lessons'
 import records from '../release/examples.json'
-import results from '../release/results.json'
+import { compared, decimal, languages, serverKeys, whole } from '../src/lib/results'
 import type { AxeResults } from 'axe-core'
 
 const staticOnly = process.argv.includes('--static')
@@ -45,12 +45,19 @@ async function fits(p: Page, width: number, height = 900) {
   assert(measure.content <= measure.width + 1, `Overflow on ${p.url()} at ${width} (${measure.content})`)
 }
 async function checkTables(page: Page) {
-  const docs = new URL(page.url()).pathname === '/docs'
+  const docs = new URL(page.url()).pathname !== '/benchmarks'
   const tables = page.locator('.pm-table-wrap > table.pm-table')
-  assert.equal(await tables.count(), docs ? 9 : 5)
+  // Every other guide has at least one.
+  if (page.url().endsWith('/docs/services')) return
+  assert(await tables.count(), 'No tables on ' + page.url())
   if (!docs) {
-    assert.equal(await page.locator('[aria-labelledby="caption-everyday"] tbody tr').count(), 5)
-    assert.equal(await page.locator('[aria-labelledby="caption-log"] tbody tr').count(), 7)
+    assert.equal(await tables.count(), 7)
+    for (const id of ['service', 'connections', 'memory'])
+      assert.equal(
+        await page.locator(`[aria-labelledby="caption-${id}"] tbody tr`).count(),
+        serverKeys.length,
+      )
+    assert.equal(await page.locator('[aria-labelledby="caption-programs"] tbody tr').count(), 8)
   }
   const issues = await tables.evaluateAll((tables, docs) => {
     const problems = new Set<string>()
@@ -180,10 +187,14 @@ async function exercise(browser: Browser, name: string) {
   await page.goto(base)
   await page.waitForFunction(() => !!customElements.get('pm-copy-button'))
   assert.equal(await page.locator('.playing').count(), 0)
-  await page.waitForSelector('#tab-future:enabled')
-  await page.locator('#tab-future').press('ArrowRight')
-  assert.equal(await page.locator('#sample-hello').isVisible(), true)
-  await page.locator('#tab-hello').press('Home')
+  await page.waitForSelector('#tab-service:enabled')
+  assert.equal(await page.locator('#sample-service').isVisible(), true)
+  assert.equal(await page.locator('#edit-link').getAttribute('href'), '/learn/service')
+  await page.locator('#tab-service').press('ArrowRight')
+  assert.equal(await page.locator('#sample-orders').isVisible(), true)
+  assert.equal(await page.locator('#edit-link').getAttribute('href'), '/playground?example=orders')
+  await page.locator('#tab-orders').press('End')
+  assert.equal(await page.locator('#sample-future').isVisible(), true)
   await page.click('[data-step="0"]')
   assert.equal(await page.locator('.metric strong').innerText(), '64 MiB')
   await page.click('[data-step="2"]')
@@ -197,33 +208,34 @@ async function exercise(browser: Browser, name: string) {
     await page.locator('#reads').getByRole('button', { name: label }).press('Space')
     assert.equal(await page.locator('#reads strong:visible').innerText(), expected)
   }
-  const board = page.locator('.memory-board')
-  await board.locator('.phase-controls').waitFor()
-  assert.equal(await board.locator('.play-phases').isVisible(), false)
   assert.equal(await page.locator('.scene-replay:visible').count(), 0)
-  for (let i = 0; i < 4; i++) {
-    const step = board.locator('[data-phase-index]').nth(i)
-    await step.press('Enter')
-    assert.equal(await board.getAttribute('data-phase'), String(i))
-    assert.equal(await step.getAttribute('aria-pressed'), 'true')
-    assert.equal(await board.locator(`.operation [data-at="${i}"]:visible`).count(), 5)
-  }
-  assert.match(await board.locator('.operation').first().innerText(), /last use/)
   const chart = page.locator('.chart')
-  const data = results.buffer.languages['Duoryn 0.4']
-  const memory = data.peak_rss_kib.toLocaleString('en-US')
-  const size = data.binary_bytes.toLocaleString('en-US')
+  const { reuse } = languages.server
+  const memory = languages.memory.Duoryn
   for (const [label, value] of [
-    ['Memory', memory + ' KiB'],
-    ['Build', data.build_ms.toFixed(3) + ' ms'],
-    ['Size', size + ' B'],
-    ['Run', data.median_ms.toFixed(3) + ' ms'],
+    ['Latency', whole(reuse.Duoryn.p99) + ' µs'],
+    ['Memory', decimal(memory['MiB with 1,000 waiting clients']) + ' MiB'],
+    ['Start', decimal(memory['start ms']) + ' ms'],
+    ['Requests', whole(reuse.Duoryn.rps)],
   ] as const) {
     const button = chart.getByRole('button', { name: label, exact: true })
     await button.click()
     assert.equal(await button.getAttribute('aria-pressed'), 'true')
     assert.equal(await chart.locator('.barrow span').first().innerText(), value)
   }
+  await page.goto(base + '/compare')
+  const board = page.locator('.memory-board')
+  await board.locator('.phase-controls').waitFor()
+  assert.equal(await board.locator('.play-phases').isVisible(), false)
+  for (let i = 0; i < 4; i++) {
+    const step = board.locator('[data-phase-index]').nth(i)
+    await step.press('Enter')
+    assert.equal(await board.getAttribute('data-phase'), String(i))
+    assert.equal(await step.getAttribute('aria-pressed'), 'true')
+    assert.equal(await board.locator(`.operation [data-at="${i}"]:visible`).count(), compared.length)
+  }
+  assert.match(await board.locator('.operation').first().innerText(), /last use/)
+  await page.goto(base)
   await page.click('#theme')
   await page.reload()
   assert.equal(await page.locator('html').getAttribute('data-mode'), 'light')
@@ -272,7 +284,7 @@ async function exercise(browser: Browser, name: string) {
   assert.equal(await run(), records.output.hello)
   assert.equal(await picker.getAttribute('id'), 'program')
   const exampleOptions = await picker.locator(':scope > option').allTextContents()
-  assert.equal(exampleOptions.length, 9)
+  assert.equal(exampleOptions.length, 11)
   await lessonsButton.press('Enter')
   assert.equal(await lessonsButton.getAttribute('aria-pressed'), 'true')
   assert.equal(await picker.getAttribute('id'), 'lesson')
@@ -315,8 +327,10 @@ async function exercise(browser: Browser, name: string) {
   await page.waitForSelector('#discard-edits', { state: 'hidden' })
   assert.equal(await page.inputValue('#stdin'), 'Ada')
   assert.equal(await page.textContent('#stdout'), '')
-  await choose('results')
-  assert.equal(await run(), records.output.results)
+  for (const key of ['orders', 'report', 'results'] as const) {
+    await choose(key)
+    assert.equal(await run(), records.output[key])
+  }
   await choose('future')
   assert.equal(await run(), records.output.future)
   assert.match((await run('explain'))!, /packet/)
@@ -361,10 +375,13 @@ async function exercise(browser: Browser, name: string) {
   await page.waitForFunction(() => localStorage.getItem('duoryn:draft:new') === 'fn main() {\n    \n}\n')
   await choose('shop')
   assert.equal(await run(), records.output.shop)
-  for (const route of ['/docs#language-contracts', '/benchmarks']) {
+  // Links to the former single page of all guides still arrive.
+  await page.goto(base + '/docs#language-contracts')
+  await page.waitForURL('**/docs/language#contracts')
+  const guides = guideKeys.filter((key) => key !== 'one-page').map((key) => '/docs/' + key)
+  for (const route of ['/docs/language#contracts', ...guides, '/compare', '/benchmarks']) {
     await page.goto(base + route)
-    if (route.startsWith('/docs'))
-      await page.waitForSelector('.toc a[href="#language-contracts"][aria-current="location"]')
+    if (route.includes('#')) await page.waitForSelector('.toc a[href="#contracts"][aria-current="location"]')
     for (const width of [1440, 1024, 768, 390, 320]) {
       await fits(page, width)
       await checkTables(page)
@@ -396,9 +413,14 @@ async function clientNavigation(browser: Browser, name: string) {
     assert.equal(await p.locator('main h1:visible').count(), 1)
     assert.equal(await p.locator('link[rel="canonical"]').count(), 1)
   }
-  for (const path of ['/learn', '/docs']) {
-    await p.click('header .wide a[href="' + path + '"]')
-    await arrived(path)
+  for (const path of ['/learn', '/docs/language']) {
+    const [, section] = path.split('/')
+    await p.click('header .wide a[href="/' + section + '"]')
+    await arrived('/' + section)
+    if (path !== '/' + section) {
+      await p.click('main a[href="' + path + '"]')
+      await arrived(path)
+    }
     assert.equal(await p.locator('.pm-docs-open:visible, .pm-docs-nav summary').count(), 0)
     for (const width of [1578, 1024, 820]) {
       await fits(p, width)
@@ -416,8 +438,8 @@ async function clientNavigation(browser: Browser, name: string) {
     }
     await fits(p, 1578)
   }
-  await p.click('.toc a[href="#language-contracts"]')
-  await p.waitForSelector('.toc a[href="#language-contracts"][aria-current="location"]')
+  await p.click('.toc a[href="#contracts"]')
+  await p.waitForSelector('.toc a[href="#contracts"][aria-current="location"]')
   await p.click('.toc a[href="/learn"]')
   await arrived('/learn')
   await p.click('#input .lesson-actions a.btn')
@@ -439,7 +461,7 @@ async function clientNavigation(browser: Browser, name: string) {
   assert.match(await p.locator('.cm-content').innerText(), /print\(17\)/)
   await p.goForward()
   await arrived('/learn#input')
-  for (const path of ['/examples', '/benchmarks', '/get-started', '/brand', '/']) {
+  for (const path of ['/examples', '/compare', '/benchmarks', '/get-started', '/brand', '/']) {
     const selector =
       path === '/brand'
         ? 'footer a[href="/brand"]'
@@ -462,8 +484,8 @@ async function clientNavigation(browser: Browser, name: string) {
   }
   await p.click('#theme')
   assert.equal(await p.locator('html').getAttribute('data-mode'), 'light')
-  await p.click('#tab-hello')
-  await p.waitForSelector('#sample-hello:visible')
+  await p.click('#tab-report')
+  await p.waitForSelector('#sample-report:visible')
   await p.close()
   console.log(name, 'passed all routes, history, drafts and side navigation without a document reload')
 }
@@ -517,37 +539,43 @@ async function touch(browser: Browser, name: string) {
   await p.tap('.sheet a[href="/learn"]')
   await p.tap('.menu summary')
   await p.tap('.sheet a[href="/docs"]')
+  await p.tap('main a[href="/docs/memory"]')
+  await p.waitForURL('**/docs/memory')
   await p.tap('.pm-docs-open')
   await p.getByRole('dialog', { name: 'Docs index' }).waitFor()
   await p.waitForSelector('pm-drawer[open] .toc')
   await p.keyboard.press('Escape')
   await p.waitForSelector('pm-drawer[open]', { state: 'detached' })
   await p.tap('.pm-docs-open')
-  await p.tap('pm-drawer .toc a[href="#memory"]')
-  await p.waitForFunction(() => location.hash === '#memory' && !document.querySelector('pm-drawer[open]'))
-  await p.waitForFunction(() => {
-    const top = document.querySelector('#memory')!.getBoundingClientRect().top
+  const chapter = await p.locator('pm-drawer .toc a[href^="#"]').nth(2).getAttribute('href')
+  await p.tap('pm-drawer .toc a[href="' + chapter + '"]')
+  await p.waitForFunction(
+    (hash) => location.hash === hash && !document.querySelector('pm-drawer[open]'),
+    chapter,
+  )
+  await p.waitForFunction((hash) => {
+    const top = document.querySelector(hash!)!.getBoundingClientRect().top
     return (
       top >= document.querySelector('.pm-docs-open')!.getBoundingClientRect().bottom - 1 && top < innerHeight
     )
-  })
+  }, chapter)
   // The drawer is lazy. Returning to a previously visited guide must update its title too.
   await p.tap('.pm-docs-open')
   await p.tap('pm-drawer a[href="/learn"]')
   await p.waitForURL('**/learn')
   await p.tap('.pm-docs-open')
   await p.getByRole('dialog', { name: 'Lessons' }).waitFor()
-  await p.tap('pm-drawer a[href="/docs#language"]')
-  await p.waitForURL('**/docs#language')
+  await p.tap('pm-drawer a[href="/docs/language"]')
+  await p.waitForURL('**/docs/language')
   await p.tap('.pm-docs-open')
   await p.getByRole('dialog', { name: 'Docs index' }).waitFor()
   await p.keyboard.press('Escape')
-  await p.goto(base + '/benchmarks')
+  await p.goto(base + '/compare')
   await p.tap('[data-phase-index="1"]')
-  assert.equal(await p.locator('.operation [data-at="1"]:visible').count(), 5)
-  await p.locator('.metrics').last().getByRole('button', { name: 'Memory' }).tap()
-  assert.equal(await p.locator('.chart figcaption span').last().innerText(), 'Peak resident memory')
-  assert.equal(await p.locator('.chart figcaption span').first().innerText(), 'Median runtime')
+  assert.equal(await p.locator('.operation [data-at="1"]:visible').count(), compared.length)
+  await p.goto(base + '/benchmarks')
+  await p.locator('.metrics').first().getByRole('button', { name: 'Memory' }).tap()
+  assert.match(await p.locator('.chart figcaption span').first().innerText(), /1,000 waiting clients/)
   for (const table of await p.locator('.bench .table-wrap').all()) {
     const sticky = await table.evaluate((el) => {
       el.scrollLeft = el.scrollWidth
@@ -607,9 +635,15 @@ async function touch(browser: Browser, name: string) {
   const sheet = p.getByRole('listbox')
   await sheet.waitFor()
   assert.equal(await sheet.getByRole('option').count(), lessons.length)
+  // The list is longer than the sheet, so its end has to be reachable.
+  const last = sheet.getByRole('option').last()
+  await last.scrollIntoViewIfNeeded()
   assert(
-    await sheet.evaluate((el) => el.scrollHeight <= el.clientHeight + 1),
-    'Lessons clipped in the phone sheet',
+    await last.evaluate((el) => {
+      const rect = el.getBoundingClientRect()
+      return rect.top >= 0 && rect.bottom <= innerHeight
+    }),
+    'The last lesson is out of reach in the phone sheet',
   )
   assert.equal(await p.getByRole('option', { name: 'New program', exact: true }).count(), 0)
   await p.getByRole('option', { name: '1 · First program', exact: true }).tap()
@@ -641,6 +675,7 @@ async function audit(browser: Browser) {
     if (path === '/playground') await p.waitForSelector('.cm-content')
     for (const width of [320, 360, 390, 720, 768, 840, 970, 1024, 1280, 1440]) await fits(p, width)
     if (path === '/') {
+      await p.click('#tab-future')
       await p.locator('.replay').waitFor()
       if (await p.locator('.playing').count()) await p.locator('.replay').click()
       await p.locator('.replay').click()
@@ -648,6 +683,15 @@ async function audit(browser: Browser) {
       await p.click('[data-step="1"]')
       await p.locator('#sample-future pm-copy-button button').click()
       assert.match(await p.evaluate(() => navigator.clipboard.readText()), /fn main\(\)/)
+      assert.equal(await p.locator('.feature-demos article a[href^="/playground?example="]').count(), 4)
+      const ai = p.locator('[data-scene="ai"]')
+      await ai.locator('button').click()
+      assert(
+        await ai.evaluate((el) => el.getAnimations({ subtree: true }).some((a) => a.playState === 'running')),
+      )
+      await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
+    }
+    if (path === '/compare') {
       await p.click('[data-phase-index="0"]')
       await p.click('.play-phases')
       await p.waitForSelector('.memory-board.running[data-phase="1"]')
@@ -655,12 +699,6 @@ async function audit(browser: Browser) {
       await p.waitForSelector('.memory-board.paused')
       await p.click('[data-phase-index="3"]')
       assert.equal(await p.locator('.play-phases').innerText(), 'Replay')
-      assert.equal(await p.locator('.feature-demos article a[href^="/playground?example="]').count(), 4)
-      const ai = p.locator('[data-scene="ai"]')
-      await ai.locator('button').click()
-      assert(
-        await ai.evaluate((el) => el.getAnimations({ subtree: true }).some((a) => a.playState === 'running')),
-      )
       await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
     }
     for (const [width, mode] of [
@@ -679,7 +717,13 @@ async function audit(browser: Browser) {
       })
       for (const issue of violations) axErrors.add(path + ' ' + mode + ' ' + JSON.stringify(issue))
       await p.screenshot({
-        path: 'reports/' + (staticOnly ? 'static-' : '') + (path.slice(1) || 'home') + '-' + width + '.png',
+        path:
+          'reports/' +
+          (staticOnly ? 'static-' : '') +
+          (path.slice(1).replaceAll('/', '-') || 'home') +
+          '-' +
+          width +
+          '.png',
       })
     }
     console.log('Checked', path)
@@ -699,10 +743,12 @@ async function audit(browser: Browser) {
   }
   await noJS.goto(base)
   assert(await noJS.locator('h1').isVisible())
-  assert.match(await noJS.locator('#sample-future').innerText(), /checksum/)
+  assert.match(await noJS.locator('#sample-service').innerText(), /serveHttp/)
   assert.equal(await noJS.locator('.showcase button:enabled').count(), 0)
-  assert.equal(await noJS.locator('.operation [data-at="3"]:visible').count(), 5)
-  assert.equal(await noJS.locator('.barrow:visible').count(), 5)
+  assert.equal(await noJS.locator('.barrow:visible').count(), serverKeys.length)
+  assert.equal(await noJS.locator('.mistake-row:visible').count(), compared.length)
+  await noJS.goto(base + '/compare')
+  assert.equal(await noJS.locator('.operation [data-at="3"]:visible').count(), compared.length)
   await noJS.goto(base + '/learn')
   assert.equal(await noJS.locator('section.lesson').count(), lessons.length)
   await fits(noJS, 1440)
@@ -720,22 +766,23 @@ async function audit(browser: Browser) {
     )
   }
   await noJS.goto(base + '/docs')
-  assert(await noJS.locator('#memory').isVisible())
-  assert.equal(await noJS.locator('#overview figure:visible').count(), 4)
+  assert.equal(await noJS.locator('main a[href^="/docs/"]:visible').count(), guideKeys.length)
+  await noJS.goto(base + '/docs/overview')
+  assert.equal(await noJS.locator('.prose figure:visible').count(), 4)
   assert.equal(
     await noJS
-      .locator('#overview .read-result strong')
+      .locator('.prose .read-result strong')
       .allTextContents()
       .then((a) => a.join('/')),
     '0 bytes/1 byte/2 bytes/64 MiB',
   )
-  assert.equal(await noJS.locator('#overview tbody tr').count(), 5)
+  assert.equal(await noJS.locator('.prose tbody tr').count(), compared.length)
   for (const width of [320, 768, 1440]) {
     await fits(noJS, width)
     await checkTables(noJS)
     assert(
       await noJS
-        .locator('#overview figure')
+        .locator('.prose figure')
         .evaluateAll((figures) => figures.every((el) => el.scrollWidth <= el.clientWidth + 1)),
       'Diagram overflow at ' + width,
     )

@@ -1,33 +1,36 @@
-import { mkdirSync, writeFileSync, copyFileSync, rmSync } from 'node:fs'
+import { mkdirSync, writeFileSync, copyFileSync, rmSync, existsSync, readFileSync } from 'node:fs'
 import { buildThemeCss, defineTheme } from '@prismora/elements/theme'
-import { Marked } from 'marked'
 import {
   unpack,
   version,
   target,
   samples,
-  guides,
   archive,
   digest,
+  hostFiles,
   prepareRuntime,
   assetUrl,
   releasePage,
   downloads,
   moduleDownload,
+  editorDownload,
+  compilerHash,
+  sourceUrl,
 } from './release'
 import { buildBrowser } from './browser'
 import { draw } from './art'
 import { overview } from './overview'
 import { generateBrand } from './brand'
 import { localRunner } from './target'
+import { published, relink, render, sections, type Page } from './pages'
 import { lessons } from '../src/lib/lessons'
-import { benchmarkSource, routes, site, topicNames, titles } from '../src/lib/site'
-import { escapeText, codeHtml } from '../src/lib/code'
+import { complete, steps } from '../src/lib/service'
+import { benchmarkSource, guideKeys, guides, routes, site, titles, type Guide } from '../src/lib/site'
 import records from '../release/examples.json'
-import measurements from '../release/evolution.json'
+import languages from '../release/languages.json'
 
 const files = await unpack('web')
-if (records.version !== version || measurements.measurements['0.4'].after_scan.live_bytes !== 2)
+if (records.version !== version || languages.machine.duoryn_sha256 !== compilerHash)
   throw Error('Refresh release data first.')
 if (localRunner) prepareRuntime(await unpack())
 // Discard native downloads left in older local build trees.
@@ -43,27 +46,21 @@ for (const dir of [
   rmSync(dir, { recursive: true, force: true })
   mkdirSync(dir, { recursive: true })
 }
+// release/docs holds documents that are newer than the release. The next release contains them.
+const decode = (name: string) =>
+  existsSync('release/' + name)
+    ? readFileSync('release/' + name, 'utf8')
+    : new TextDecoder().decode(files.get(name)!)
 const write = (name: string, data: string | Uint8Array) => writeFileSync(name, data)
 const json = (name: string, value: unknown) => write(name, JSON.stringify(value, null, 2) + '\n')
-const publicFile = (file: string) => write('public/' + file, files.get(file)!)
-for (const name of ['host.ts', 'translate.ts']) write('src/generated/' + name, files.get(name)!)
-for (const name of [
-  'results',
-  'evolution',
-  'evolution-unpinned',
-  'examples',
-  'development',
-  'development-many',
-  'matched-development',
-])
-  copyFileSync(`release/${name}.json`, `public/data/${name}.json`)
+for (const name of hostFiles) write('src/generated/' + name, files.get(name)!)
+for (const name of ['languages', 'examples']) copyFileSync(`release/${name}.json`, `public/data/${name}.json`)
 for (const [name, bytes] of files) {
-  if (name.startsWith('examples/')) publicFile(name)
+  if (name.startsWith('examples/')) write('public/' + name, bytes)
   if (name.startsWith('src/')) write('public/source/' + name.slice(4), bytes)
 }
-const sources = Object.fromEntries(
-  samples.map((k) => [k, new TextDecoder().decode(files.get(`examples/${k}.duo`)!)]),
-)
+const shown = [...samples, 'service'] as const
+const sources = Object.fromEntries(shown.map((k) => [k, decode(`examples/${k}.duo`)]))
 json('src/generated/source.json', sources)
 json('src/generated/release.json', {
   version,
@@ -73,12 +70,15 @@ json('src/generated/release.json', {
   releasePage,
   downloads,
   moduleDownload,
+  editorDownload,
+  changes: sourceUrl('CHANGELOG.md') + '#moving-from-040',
   sums: assetUrl('SHA256SUMS'),
   checksum: assetUrl(archive + '.sha256'),
-  size: Number(new TextDecoder().decode(files.get('compiler.size'))),
+  size: Number(decode('compiler.size')),
   staticOnly: !localRunner,
   worker: localRunner ? '' : await buildBrowser(files),
 })
+const block = (language: string, text: string) => '```' + language + '\n' + text.trimEnd() + '\n```'
 const learning =
   '# Learn Duoryn\n\n' +
   lessons
@@ -86,9 +86,9 @@ const learning =
       [
         '## ' + (i + 1) + '. ' + l.title,
         l.intro,
-        '```duoryn\n' + l.code + '\n```',
-        ...(l.input ? ['Standard input\n\n```text\n' + l.input + '\n```'] : []),
-        'Expected output\n\n```text\n' + l.output + '\n```',
+        block('duoryn', l.code),
+        ...(l.input ? ['Standard input\n\n' + block('text', l.input)] : []),
+        'Expected output\n\n' + block('text', l.output),
         '[Open in the playground](' + site + '/playground?example=learn-' + l.id + ')',
         '**Try it** — ' + l.task,
         '**Hint** — ' + l.hint,
@@ -97,112 +97,111 @@ const learning =
     .join('\n\n') +
   '\n'
 write('public/docs/learn.md', learning)
+const service =
+  '# Build a small service\n\n' +
+  steps
+    .map((step, i) =>
+      [
+        '## ' + (i + 1) + '. ' + step.title,
+        ...step.text,
+        ...(step.parts ?? []).map((part) => part.label + '\n\n' + block('duoryn', part.code)),
+        ...(step.shell ? [block('sh', step.shell.replaceAll('VERSION', version))] : []),
+        ...(step.output ? ['Output\n\n' + block('text', step.output)] : []),
+        ...(step.after ?? []),
+      ].join('\n\n'),
+    )
+    .join('\n\n') +
+  '\n\n## The complete program\n\n' +
+  block('duoryn', complete) +
+  '\n'
+write('public/docs/service.md', service)
+
+// The guides of this release, as pages and as Markdown.
+const markdown = Object.fromEntries(
+  Object.entries(published).map(([file, key]) => [key, decode(`docs/${file}.md`)]),
+) as Record<string, string>
+const docs = {} as Record<Guide, Page>
+const absolute = (text: string) => text.replaceAll('](/', '](' + site + '/')
+const references = {} as Record<Guide, string>
+for (const key of guideKeys) {
+  const page = key === 'overview' ? overview(sources.future!, true) : relink(markdown[key]!, true)
+  docs[key] = render(page, guides[key].title)
+  const copy = absolute(key === 'overview' ? overview(sources.future!, false) : relink(markdown[key]!, false))
+  write(`public/docs/${key}.md`, copy)
+  references[key] = copy
+}
+json('src/generated/docs.json', docs)
+const comparison = sections(relink(markdown.comparison!, true))
+// Its first paragraph introduces the page.
+const [lead, ...choose] = comparison.start.split('\n\n')
+json('src/generated/comparison.json', {
+  lead,
+  start: render(choose.join('\n\n'), 'Comparison').html,
+  parts: Object.fromEntries(
+    comparison.parts.map(({ title, text }) => [title, render(text, title, true).html]),
+  ),
+})
+const comparisonCopy = absolute(relink(markdown.comparison!, false))
+write('public/docs/comparison.md', comparisonCopy)
+
 const index = `# Duoryn ${version}
 
-> Experimental, self-hosted, general-purpose programming language. Use trusted sources locally.
+> Typed, memory-safe programming language for small services and tools on Linux. Experimental. Use trusted sources only.
+
+## Start here
+- [Duoryn on one page](${site}/docs/one-page.md) — written for assistants and people in a hurry
+- [Learn Duoryn with ${lessons.length} lessons](${site}/docs/learn.md)
+- [Build a small service](${site}/docs/service.md)
+
+## Guides
+${guideKeys
+  .filter((k) => k !== 'one-page')
+  .map((k) => `- [${guides[k].title}](${site}/docs/${k}.md) — ${guides[k].summary}`)
+  .join('\n')}
+- [Duoryn, C, C++, Rust and Zig](${site}/docs/comparison.md) — when to choose which, with measurements
+
+## Data
+- [Machine-readable release](${site}/duoryn.json)
+- [Outputs of the examples and memory decisions](${site}/data/examples.json)
+- [Measurements with C, C++, Rust and Zig](${site}/data/languages.json) and [their programs](${benchmarkSource}/benchmarks/languages)
 
 ## OS support
 
-[GitHub Releases](${releasePage}) hosts the Linux x86-64 native compiler (4 KiB pages) and portable WebAssembly console editions for macOS, Windows and Linux ARM64. See [OS support](${site}/get-started#os-support) for downloads and limits.
-
-## Guides
-- [Learn Duoryn with nine lessons](${site}/docs/learn.md)
-${guides.map((k) => `- [${topicNames[k]}](${site}/docs/${k}.md)`).join('\n')}
-- [Machine-readable release](${site}/duoryn.json)
-- [Verified outputs and memory decisions](${site}/data/examples.json)
-
-## Memory after a scan
-
-The [interactive example](${site}/#reads) measures live payload after a full scan of a 64 MiB buffer. The logical length stays unchanged. These numbers exclude metadata and process overhead.
-${records.readCases.map((item) => `- ${item.expression} retains ${item.liveBytes} payload bytes`).join('\n')}
-
-The [cross-language benchmark](${site}/benchmarks#comparison) uses a separate program that saves a 16-byte prefix. See the [individual measurements](${site}/data/results.json) and [benchmark source](${benchmarkSource}) for both workloads.
+[GitHub Releases](${releasePage}) has the native compiler for Linux x86-64 with 4 KiB pages, and portable editions for console programs on macOS, Windows and Linux ARM64. See [OS support](${site}/get-started#os-support).
 
 ## Examples
-${samples.map((k) => `- [${titles[k]}](${site}/examples/${k}.duo)`).join('\n')}
+${shown.map((k) => `- [${titles[k]}](${site}/examples/${k}.duo)`).join('\n')}
 
 ## Compiler workflow
 
-Save a single file as main.duo. Use ./duoryn check main.duo --json to validate it.
-Use ./duoryn lint main.duo --json for unused locals and ./duoryn lsp for live diagnostics.
-Use ./duoryn explain main.duo --memory --json to inspect future reads.
-Use ./duoryn run main.duo only for trusted programs. The simulate command executes code and reports metrics on stderr.
-The public playground runs single-file console programs with the Duoryn compiler in a WebAssembly worker. Check and Explain use the same compiler. Native file, network and parallel programs require a local installation.
+- duoryn guide — prints this version's short guide, duoryn guide language the whole one, and duoryn guide dbPut everything about one operation
+- duoryn check main.duo --all --json — every error with a code, the file, the line, the column and a message
+- duoryn fmt main.duo — the standard format
+- duoryn test main.duo — runs the tests of a program
+- duoryn run main.duo — runs a program. Only run trusted programs.
+- duoryn build main.duo -o app — one file without dependencies
+- duoryn explain main.duo --memory --json — what stays in memory, and why
+- duoryn lsp — the language server for editors
+
+The [playground](${site}/playground) runs console programs in the browser. Programs with files, network or parallel work need the Linux compiler.
+
+## Memory after a scan
+
+Each program scans the same 64 MiB. Only the next read differs. The numbers are payload without metadata and process overhead.
+${records.readCases.map((item) => `- ${item.expression} keeps ${item.liveBytes} bytes`).join('\n')}
 `
-const docs: Record<string, string> = {}
-let full = index + '\n' + learning
-for (const key of guides) {
-  let example = 0
-  const md =
-    key === 'overview'
-      ? overview(sources.future!, true)
-      : new TextDecoder()
-          .decode(files.get(`docs/${key}.md`)!)
-          .replaceAll('](../examples/', '](/examples/')
-          .replaceAll('](../src/', '](/source/')
-          .replace(/\]\((memory|architecture|language)\.md\)/g, '](/docs/$1.md)')
-  const absolute = (key === 'overview' ? overview(sources.future!, false) : md).replaceAll(
-    '](/',
-    '](' + site + '/',
-  )
-  write(`public/docs/${key}.md`, absolute)
-  full += '\n\n' + absolute
-  const parser = new Marked({
-    renderer: {
-      heading({ tokens, depth, text }) {
-        if (depth === 1) return ''
-        const id =
-          key +
-          '-' +
-          text
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, '-')
-            .replace(/-$/, '')
-        return `<h${depth + 1} id="${id}"><a href="#${id}">${this.parser.parseInline(tokens)}</a></h${depth + 1}>`
-      },
-      table({ header, rows }) {
-        // Keep real row and column headers in the static HTML. Prismora stacks
-        // each definition at narrow widths and labels additional numeric cells.
-        const labels = header.map(({ text }) => escapeText(text))
-        const compact = rows.every(
-          ([key]) => key && (key.text.length <= 14 || key.tokens[0]?.type === 'link'),
-        )
-        const align = (i: number) => (header[i]?.align === 'right' ? ' data-align="end"' : '')
-        const headings = header
-          .map(({ tokens }, i) => `<th scope="col"${align(i)}>${this.parser.parseInline(tokens)}</th>`)
-          .join('')
-        const body = rows
-          .map((row) => {
-            const cells = row.map(({ tokens }, i) => {
-              const html = this.parser.parseInline(tokens)
-              if (i === 0) return `<th scope="row">${html}</th>`
-              const label = i > 1 ? ` data-label="${labels[i]}"` : ''
-              return `<td${align(i)}${label}>${html}</td>`
-            })
-            return `<tr>${cells.join('')}</tr>`
-          })
-          .join('')
-        return `<div class="table-wrap pm-table-wrap" data-stack="auto"><table class="pm-table" data-hover${compact ? ' data-compact' : ''} aria-label="${labels.join(' · ')}"><thead><tr>${headings}</tr></thead><tbody>${body}</tbody></table></div>`
-      },
-      code({ lang, text }) {
-        return `<pre tabindex="0" role="region" aria-label="${topicNames[key]} example ${++example}"><code>${lang === 'duoryn' ? codeHtml(text) : escapeText(text)}</code></pre>`
-      },
-    },
-  })
-  const page = md.replace(/\]\(\/docs\/(\w+)\.md\)/g, '](#$1)').replaceAll('](/docs#', '](#')
-  docs[key] = parser.parse(page, { async: false }) as string
-}
-json('src/generated/docs.json', docs)
 write('public/llms.txt', index)
+const { 'one-page': _, ...rest } = references
 write(
   'public/llms-full.txt',
-  full +
+  [index, references['one-page'], learning, service, ...Object.values(rest), comparisonCopy].join('\n\n') +
     samples
       .map(
         (k) =>
-          `\n\n## ${titles[k]} · ${k}.duo\n\n\`\`\`duoryn\n${sources[k]}\`\`\`\n\nOutput\n\n\`\`\`text\n${records.output[k]}\`\`\`\n`,
+          `\n\n## ${titles[k]} · ${k}.duo\n\n${block('duoryn', sources[k]!)}\n\nOutput\n\n${block('text', records.output[k])}\n`,
       )
-      .join(''),
+      .join('') +
+    `\n\n## ${titles.service} · service.duo\n\n${block('duoryn', sources.service!)}\n`,
 )
 json('public/duoryn.json', {
   name: 'Duoryn',
@@ -220,29 +219,30 @@ json('public/duoryn.json', {
   releasePage,
   downloads,
   moduleDownload,
+  editorDownload,
   checksums: assetUrl('SHA256SUMS'),
   download: { url: assetUrl(archive), sha256: digest },
-  docs: [...guides, 'learn'].map((k) => site + '/docs/' + k + '.md'),
+  docs: [...guideKeys, 'comparison', 'learn', 'service'].map((k) => site + '/docs/' + k + '.md'),
   learn: site + '/learn',
   commands: [
-    'check main.duo --json',
+    'guide',
+    'check main.duo --all --json',
+    'fmt main.duo --check',
     'lint main.duo --json',
-    'profile main.duo --json',
-    'lsp',
-    'explain main.duo --memory --json',
+    'test main.duo',
     'run main.duo',
+    'build main.duo -o app',
+    'explain main.duo --memory --json',
+    'profile main.duo --json',
     'simulate main.duo --json',
-  ].map((c) => './duoryn ' + c),
+    'lsp',
+  ].map((c) => 'duoryn ' + c),
   examples: samples.map((key) => ({
     title: titles[key],
     source: site + '/examples/' + key + '.duo',
     stdout: records.output[key],
   })),
-  measurements: [
-    site + '/data/results.json',
-    site + '/data/evolution.json',
-    site + '/data/evolution-unpinned.json',
-  ],
+  measurements: [site + '/data/languages.json', site + '/data/examples.json'],
   languageModelContext: site + '/llms-full.txt',
 })
 write('public/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${site}/sitemap.xml\n`)

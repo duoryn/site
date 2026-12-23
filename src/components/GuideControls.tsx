@@ -26,8 +26,7 @@ export function GuideControls({ drawerId }: { drawerId: string }) {
       if (next === current) return
       current?.removeAttribute('aria-current')
       current = next
-      const topic = current?.closest('.pm-nav-item')?.querySelector('.toc-title') ?? current
-      reading.textContent = topic?.querySelector('.pm-nav-label')?.textContent ?? ''
+      reading.textContent = current?.querySelector('.pm-nav-label')?.textContent ?? ''
       if (!current) return
       current.setAttribute('aria-current', 'location')
       if (!wide.matches || sidebar.matches(':focus-within, :hover')) return

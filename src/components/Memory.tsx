@@ -1,19 +1,19 @@
-import { For, onMount } from 'fyrqo'
+import { For } from 'fyrqo'
 import {
   activity,
-  chevronRight,
-  rotateCcw,
-  terminal,
   arrowUpRight,
-  codeXml,
-  brain,
-  box,
+  braces,
+  listChecks,
   memoryStick,
+  rotateCcw,
+  server,
+  terminal,
 } from '@prismora/icons'
 import { titles, explanations } from '../lib/site'
 import sources from '../generated/source.json'
 import records from '../../release/examples.json'
-import { Code, Icon, Copy } from './Common'
+import { Code, Icon, Copy, Link } from './Common'
+import { events } from './Walkthrough'
 
 export function Illustration() {
   return (
@@ -46,50 +46,141 @@ export function Illustration() {
     </figure>
   )
 }
-const keys = ['future', 'hello', 'shop', 'ai'] as const
-const icons = { future: memoryStick, hello: codeXml, shop: box, ai: brain }
-const events = [
-  ['Scan', '64 MiB', 'Read every byte to calculate the checksum.'],
-  ['Release', '2 bytes', 'Only the first and last bytes will be read again.'],
-  ['Finish', '0 bytes', 'After both buffers are used, their payloads are released.'],
-]
+const tabs = [
+  { key: 'service', icon: server, href: '/learn/service', action: 'Build it step by step' },
+  { key: 'orders', icon: listChecks, href: '/playground?example=orders', action: 'Open in playground' },
+  { key: 'report', icon: braces, href: '/playground?example=report', action: 'Open in playground' },
+  { key: 'future', icon: memoryStick, href: '/playground?example=future', action: 'Open in playground' },
+] as const
+// The part of a program that the page shows. The copy button always has all of it.
+const parts = {
+  service: [5, 26],
+  orders: [1, 26],
+  report: [1, 19],
+  future: [8, 19],
+} as const
+
+function MemoryTrace() {
+  return (
+    <div class="trace">
+      <div class="trace-top">
+        <span>
+          <Icon i={activity} />
+          Data in memory
+        </span>
+        <button class="replay mini" data-replay="true" disabled>
+          <Icon i={rotateCcw} />
+          <span>Replay</span>
+        </button>
+      </div>
+      <div class="metric">
+        <span>64 MiB</span>
+        <span class="metric-arrow">→</span>
+        <strong>2 bytes</strong>
+      </div>
+      <div class="bytes" aria-hidden="true">
+        <For each={Array.from({ length: 32 }, (_, i) => i)}>{() => <i />}</For>
+      </div>
+      <div class="steps" role="group" aria-label="Memory walkthrough">
+        <For each={events}>
+          {(row, index) => (
+            <button disabled data-step={String(index)} aria-pressed={index === 1 ? 'true' : 'false'}>
+              {row[0]}
+            </button>
+          )}
+        </For>
+      </div>
+      <p id="detail">{events[1]?.[2]}</p>
+      <Link href="/docs/overview" text="How memory works" />
+    </div>
+  )
+}
+// What a reader should notice in the lines of the service.
+const notes = [
+  ['5', 'The types describe the JSON. An item without a count counts once.'],
+  ['12', 'The question mark hands an error to the caller.'],
+  ['17', 'Both outcomes need an answer. A forgotten one does not compile.'],
+  ['25', 'Four processes share the port. A request that fails cannot harm another one.'],
+] as const
+function ServiceTrace() {
+  return (
+    <div class="trace">
+      <div class="trace-top">
+        <span>
+          <Icon i={terminal} />
+          Two requests
+        </span>
+      </div>
+      <For each={records.service}>
+        {({ body, status, answer }) => (
+          <div class="exchange">
+            <pre tabindex="0" role="region" aria-label={'Request with the answer ' + status}>
+              {`curl -d '${body}' localhost:8080`}
+            </pre>
+            <p data-status={status < 400 ? 'good' : 'bad'}>
+              <strong>{status}</strong> <code>{answer}</code>
+            </p>
+          </div>
+        )}
+      </For>
+      <dl class="notes">
+        <For each={notes}>
+          {([line, text]) => (
+            <div>
+              <dt>
+                <span class="unseen">Line </span>
+                {line}
+              </dt>
+              <dd>{text}</dd>
+            </div>
+          )}
+        </For>
+      </dl>
+      <Link href="/examples#service" text="See the full example" />
+    </div>
+  )
+}
 export function Showcase() {
   return (
     <section class="showcase" aria-label="Duoryn examples" id="walkthrough">
       <div class="tab-head">
         <div class="tabs" role="tablist" aria-label="Example">
-          <For each={keys}>
-            {(key) => (
+          <For each={tabs}>
+            {({ key, icon, href, action }, i) => (
               <button
                 role="tab"
                 disabled
                 id={'tab-' + key}
-                aria-selected={key === 'future' ? 'true' : 'false'}
+                aria-selected={i === 0 ? 'true' : 'false'}
                 aria-controls={'sample-' + key}
-                tabindex={key === 'future' ? 0 : -1}
-                data-sample={key}
+                tabindex={i === 0 ? 0 : -1}
+                data-href={href}
+                data-action={action}
               >
-                <Icon i={icons[key]} />
+                <Icon i={icon} />
                 {titles[key]}
               </button>
             )}
           </For>
         </div>
-        <a class="open-link" id="edit-link" href="/playground?example=future" aria-label="Open in playground">
-          Open in playground <Icon i={arrowUpRight} />
+        <a class="open-link" id="edit-link" href={tabs[0].href}>
+          <span>{tabs[0].action}</span> <Icon i={arrowUpRight} />
         </a>
       </div>
-      <For each={keys}>
-        {(key) => {
+      <For each={tabs}>
+        {({ key }, i) => {
+          const [from, to] = parts[key]
           const code = sources[key]
-          const snippet = key === 'future' ? code.split('\n').slice(7, 19).join('\n') : code
+            .split('\n')
+            .slice(from - 1, to)
+            .join('\n')
           return (
             <div
               class="sample"
               role="tabpanel"
               id={'sample-' + key}
               aria-labelledby={'tab-' + key}
-              hidden={key !== 'future'}
+              hidden={i !== 0}
             >
               <div class="editor">
                 <div class="file">
@@ -97,48 +188,14 @@ export function Showcase() {
                     <span class="file-dot" />
                     {key}.duo
                   </span>
-                  <Copy value={code} label="Copy full example" />
+                  <Copy value={sources[key]} label="Copy full example" />
                 </div>
-                <Code code={snippet} label={titles[key]} from={key === 'future' ? 8 : 1} />
+                <Code code={code} label={titles[key]} from={from} />
               </div>
               {key === 'future' ? (
-                <div class="trace">
-                  <div class="trace-top">
-                    <span>
-                      <Icon i={activity} />
-                      Live payload
-                    </span>
-                    <button class="replay mini" data-replay="true" disabled>
-                      <Icon i={rotateCcw} />
-                      <span>Replay</span>
-                    </button>
-                  </div>
-                  <div class="metric">
-                    <span>64 MiB</span>
-                    <span class="metric-arrow">→</span>
-                    <strong>2 bytes</strong>
-                  </div>
-                  <div class="bytes" aria-hidden="true">
-                    <For each={Array.from({ length: 32 }, (_, i) => i)}>{() => <i />}</For>
-                  </div>
-                  <div class="steps" role="group" aria-label="Memory walkthrough">
-                    <For each={events}>
-                      {(row, index) => (
-                        <button
-                          disabled
-                          data-step={String(index)}
-                          aria-pressed={index === 1 ? 'true' : 'false'}
-                        >
-                          {row[0]}
-                        </button>
-                      )}
-                    </For>
-                  </div>
-                  <p id="detail">{events[1]?.[2]}</p>
-                  <a class="inline-link" href="/docs#memory">
-                    How memory works <Icon i={chevronRight} />
-                  </a>
-                </div>
+                <MemoryTrace />
+              ) : key === 'service' ? (
+                <ServiceTrace />
               ) : (
                 <div class="trace">
                   <div class="trace-top">
@@ -149,9 +206,7 @@ export function Showcase() {
                   </div>
                   <pre class="result">{records.output[key]}</pre>
                   <p>{explanations[key]}</p>
-                  <a class="inline-link" href={'/examples#' + key}>
-                    See full example <Icon i={chevronRight} />
-                  </a>
+                  <Link href={'/examples#' + key} text="See the full example" />
                 </div>
               )}
             </div>
@@ -160,100 +215,4 @@ export function Showcase() {
       </For>
     </section>
   )
-}
-
-export function Walkthrough() {
-  onMount(() => {
-    const root = document.querySelector<HTMLElement>('.home')!
-    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-sample]'))
-    const steps = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-step]'))
-    const replay = root.querySelector<HTMLButtonElement>('[data-replay]')!
-    const motion = matchMedia('(prefers-reduced-motion: reduce)')
-    const timeouts: number[] = []
-    const eventsController = new AbortController()
-    const { signal } = eventsController
-    function stop() {
-      timeouts.splice(0).forEach((id) => window.clearTimeout(id))
-      root.classList.remove('playing')
-      replay.querySelector('span')!.textContent = 'Replay'
-    }
-    function choose(i: number) {
-      root.dataset.stage = String(i)
-      for (const [k, b] of steps.entries()) b.setAttribute('aria-pressed', String(k === i))
-      root.querySelector('#detail')!.textContent = events[i]![2]!
-      root.querySelector('.metric strong')!.textContent = events[i]![1]!
-    }
-    function run() {
-      stop()
-      if (motion.matches) {
-        choose(1)
-        return
-      }
-      choose(0)
-      root.classList.add('playing')
-      replay.querySelector('span')!.textContent = 'Stop'
-      timeouts.push(
-        window.setTimeout(() => choose(1), 1250),
-        window.setTimeout(() => choose(2), 3050),
-        window.setTimeout(() => {
-          stop()
-          choose(1)
-        }, 4500),
-      )
-    }
-    function select(i: number) {
-      stop()
-      for (const [k, b] of tabs.entries()) {
-        b.setAttribute('aria-selected', String(i === k))
-        b.tabIndex = k === i ? 0 : -1
-        document.getElementById(b.getAttribute('aria-controls')!)!.hidden = k !== i
-      }
-      root.querySelector<HTMLAnchorElement>('#edit-link')!.href =
-        '/playground?example=' + tabs[i]!.dataset.sample
-    }
-    for (const [i, b] of tabs.entries()) {
-      b.addEventListener('click', () => select(i), { signal })
-      b.addEventListener(
-        'keydown',
-        (e) => {
-          const n = (
-            { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: tabs.length - 1 } as Record<string, number>
-          )[e.key]
-          if (n === undefined) return
-          e.preventDefault()
-          const next = (n + tabs.length) % tabs.length
-          select(next)
-          tabs[next]!.focus()
-        },
-        { signal },
-      )
-    }
-    for (const [i, b] of steps.entries())
-      b.addEventListener(
-        'click',
-        () => {
-          stop()
-          choose(i)
-        },
-        { signal },
-      )
-    replay.addEventListener('click', () => (timeouts.length ? stop() : run()), { signal })
-    motion.addEventListener(
-      'change',
-      () => {
-        stop()
-        choose(1)
-      },
-      { signal },
-    )
-    // A client navigation can display the static page before this module arrives.
-    for (const button of [...tabs, ...steps, replay]) button.disabled = false
-    choose(1)
-    if (!motion.matches) run()
-    return () => {
-      eventsController.abort()
-      stop()
-    }
-  })
-  return null
 }

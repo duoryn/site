@@ -74,15 +74,6 @@
   gap: 7px;
   font-size: 0.92rem;
 }
-.digest code {
-  padding: 0;
-  border: 0;
-  color: var(--muted);
-  display: block;
-  background: none;
-  font-size: 0.79rem;
-  margin-top: 5px;
-}
 .platform-command {
   margin-top: 20px;
   font-size: 0.94rem;
@@ -113,7 +104,6 @@
   max-width: 850px;
 }
 .guide h2,
-.doc-title h2,
 .example h2 {
   font-size: clamp(1.7rem, 3vw, 2.38rem);
   margin-bottom: 17px;
@@ -125,6 +115,13 @@
 .prose h3 {
   margin: 40px 0 17px;
   font-size: 1.5rem;
+}
+.prose h2 {
+  margin: 58px 0 18px;
+  font-size: clamp(1.55rem, 2.6vw, 1.95rem);
+}
+.prose > :first-child {
+  margin-top: 0;
 }
 .prose h4 {
   margin: 24px 0 15px;
@@ -143,10 +140,15 @@
   font-size: 1rem;
   max-width: 100%;
 }
-.prose ul {
+.prose ul,
+.guide ul:not([class]) {
   padding-left: 22px;
 }
-.prose li + li {
+.guide ul:not([class]) {
+  margin-bottom: 22px;
+}
+.prose li + li,
+.guide ul:not([class]) li + li {
   margin-top: 9px;
 }
 .prose pre,
@@ -161,31 +163,70 @@
 .prose pre:has(.line) {
   padding: 18px 0;
 }
-.prose h3 a:hover,
-.prose h4 a:hover {
+.prose :is(h2, h3, h4) a:hover {
   color: var(--accent);
 }
 .prose :target {
   color: var(--accent);
+}
+.docs .inline-link + .prose {
+  margin-top: 34px;
+}
+.guide-steps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 60px;
+}
+.guide-steps a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+  background: var(--box);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-weight: 600;
+}
+.guide-steps a:hover {
+  border-color: var(--accent);
+}
+.guide-steps small {
+  display: block;
+  color: var(--muted);
+  font-weight: 450;
+}
+.guide-steps .next {
+  grid-column: 2;
+  justify-content: end;
+  text-align: end;
+}
+.guide-steps .icon {
+  color: var(--accent);
+}
+.docs-group {
+  font-size: 1.5rem;
+  margin: 46px 0 20px;
 }
 .docs section {
   margin: 45px 0 60px;
   border-top: 1px solid var(--line);
   padding-top: 32px;
 }
-.doc-title {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 18px;
+.findings {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 26px;
+  font-size: 0.96rem;
 }
-.doc-title h2 {
-  margin: 0;
+.findings li {
+  padding: 11px 4px;
+  border-bottom: 1px solid var(--line);
 }
-.doc-title a.inline-link {
-  font-size: 0.9rem;
+.findings b {
+  color: var(--gold);
+  font: 600 0.88rem var(--mono);
+  margin-inline: 6px;
 }
 .jump-links,
 .cards,
@@ -249,6 +290,7 @@
 .cards {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  align-items: stretch;
   gap: 22px;
 }
 .resource {
@@ -260,8 +302,20 @@
   letter-spacing: -0.025em;
   justify-content: space-between;
 }
+.resource {
+  position: relative;
+}
 .resource p {
-  margin: 10px 0 20px;
+  margin: 10px 0 0;
+}
+.resource p + code {
+  margin-top: 18px;
+}
+.resource > .icon {
+  width: 22px;
+  height: 22px;
+  margin-top: 18px;
+  color: var(--accent);
 }
 .resource code {
   display: inline-block;
@@ -292,8 +346,12 @@
   }
 }
 @media (max-width: 740px) {
-  .resources {
+  .resources,
+  .guide-steps {
     grid-template-columns: 1fr;
+  }
+  .guide-steps .next {
+    grid-column: 1;
   }
   .jump-links {
     margin-bottom: 35px;
@@ -373,6 +431,30 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   margin-top: 3px;
+}
+.part-label {
+  margin-top: 24px;
+  color: var(--fg);
+  font-weight: 560;
+}
+.part-label + .box {
+  margin-top: 10px;
+}
+.step > p + p {
+  margin-top: 14px;
+}
+.step-output {
+  margin: 19px 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.step-output pre {
+  margin-top: 6px;
+  padding: 14px 18px;
+  color: var(--accent);
+  border-left: 2px solid var(--line);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .lesson-exercise {
   border-left: 3px solid var(--accent);

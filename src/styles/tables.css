@@ -63,6 +63,37 @@ table.pm-table caption > span {
   width: 19%;
   min-width: 9rem;
 }
+/* Tables with four or more columns, as in the comparison. */
+.prose table.pm-table[data-columns] thead th:first-child {
+  width: 22%;
+}
+.prose table.pm-table[data-operations] thead th:first-child {
+  width: 46%;
+}
+.prose table.pm-table [data-align="end"] {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.prose table.pm-table [data-mark] > span::after {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-inline-start: 8px;
+  border-radius: 50%;
+  vertical-align: 2px;
+  background: var(--accent);
+}
+.prose table.pm-table [data-mark="bad"] > span::after {
+  background: var(--bad, #ff8d8d);
+}
+.prose table.pm-table [data-mark="warn"] > span::after {
+  background: var(--gold);
+}
+.prose table.pm-table [data-mark="part"] > span::after {
+  background: none;
+  border: 1.5px solid var(--muted);
+}
 .prose table.pm-table td {
   text-wrap: pretty;
 }
@@ -121,6 +152,11 @@ table.pm-table caption > span {
   .prose table.pm-table td[data-label]::before {
     text-align: left;
   }
+  .prose table.pm-table[data-columns] td[data-label]:not([data-align]) {
+    grid-template-columns: 4.3rem minmax(0, 1fr);
+    place-items: baseline start;
+    text-align: start;
+  }
 }
 .bench .table-wrap {
   container-type: inline-size;
@@ -152,6 +188,11 @@ table.pm-table caption > span {
 }
 .bench table.pm-table :is(th, td):not(:first-child) {
   text-align: end;
+}
+/* Long titles wrap before the table has to scroll. */
+.bench table.pm-table thead th:not(:first-child) {
+  white-space: normal;
+  text-wrap: balance;
 }
 @container (max-width: 50rem) {
   table.pm-table :is(th, td) {
