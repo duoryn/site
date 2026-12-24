@@ -20,6 +20,7 @@ const headlines = {
   '/examples': ['Code', 'examples.', 'Tested programs to read and edit'],
   '/playground': ['Duoryn', 'playground.', 'Write and run code in your browser'],
   '/compare': ['Duoryn, C, C++,', 'Rust and Zig.', 'Mistakes, architecture and tools compared'],
+  '/compare/mistakes': ['Fifteen mistakes,', 'five languages.', 'Every program and what its compiler says'],
   '/benchmarks': ['Measured', 'side by side.', 'Duoryn, C, C++, Rust and Zig'],
   '/ai': ['Duoryn for', 'AI assistants.', 'A short guide, exact errors and a prompt'],
   '/brand': ['Duoryn', 'brand assets.', 'Download the logo and icon in SVG or PNG'],

@@ -1,0 +1,519 @@
+[
+ {
+  "id": "position",
+  "title": "a position outside of a list",
+  "arguments": [
+   "3"
+  ],
+  "programs": {
+   "Duoryn": {
+    "result": "stops",
+    "code": "fn main() uses args, console {\n    let list = [10, 20, 30]\n    print(list[parseInt(arg(0))?])\n}\n",
+    "message": "position.duo:3: list index 3 outside range, the list has 3 items",
+    "status": 1
+   },
+   "C": {
+    "result": "wrong",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(int count, char **args) {\n    int list[] = {10, 20, 30};\n    printf(\"%d\\n\", list[atoi(args[1])]);\n}\n",
+    "output": "0"
+   },
+   "C++": {
+    "result": "wrong",
+    "code": "#include <print>\n#include <string>\n#include <vector>\n\nint main(int, char **args) {\n    std::vector list{10, 20, 30};\n    std::println(\"{}\", list[std::stoi(args[1])]);\n}\n",
+    "output": "0"
+   },
+   "Rust": {
+    "result": "stops",
+    "code": "fn main() {\n    let list = [10, 20, 30];\n    let position: usize = std::env::args().nth(1).unwrap().parse().unwrap();\n    println!(\"{}\", list[position]);\n}\n",
+    "message": "thread 'main' panicked at position.rs:4:20: index out of bounds: the len is 3 but the index is 3",
+    "status": 101
+   },
+   "Zig": {
+    "result": "stops",
+    "code": "const std = @import(\"std\");\n\npub fn main(init: std.process.Init) !void {\n    const args = try init.minimal.args.toSlice(init.arena.allocator());\n    const list = [_]i64{ 10, 20, 30 };\n    const position = try std.fmt.parseInt(usize, args[1], 10);\n    std.debug.print(\"{d}\\n\", .{list[position]});\n}\n",
+    "message": "thread panic: index out of bounds: index 3, len 3",
+    "status": -6
+   }
+  }
+ },
+ {
+  "id": "overflow",
+  "title": "a sum too large for 64 bits",
+  "arguments": [
+   "9223372036854775807"
+  ],
+  "programs": {
+   "Duoryn": {
+    "result": "stops",
+    "code": "fn main() uses args, console {\n    let balance = parseInt(arg(0))?\n    print(balance + 1)\n}\n",
+    "message": "overflow.duo:3: integer overflow, the result needs more than 64 bits",
+    "status": 1
+   },
+   "C": {
+    "result": "wrong",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(int count, char **args) {\n    long balance = atol(args[1]);\n    printf(\"%ld\\n\", balance + 1);\n}\n",
+    "output": "-9223372036854775808"
+   },
+   "C++": {
+    "result": "wrong",
+    "code": "#include <print>\n#include <string>\n\nint main(int, char **args) {\n    long balance = std::stol(args[1]);\n    std::println(\"{}\", balance + 1);\n}\n",
+    "output": "-9223372036854775808"
+   },
+   "Rust": {
+    "result": "wrong",
+    "code": "fn main() {\n    let balance: i64 = std::env::args().nth(1).unwrap().parse().unwrap();\n    println!(\"{}\", balance + 1);\n}\n",
+    "output": "-9223372036854775808"
+   },
+   "Zig": {
+    "result": "stops",
+    "code": "const std = @import(\"std\");\n\npub fn main(init: std.process.Init) !void {\n    const args = try init.minimal.args.toSlice(init.arena.allocator());\n    const balance = try std.fmt.parseInt(i64, args[1], 10);\n    std.debug.print(\"{d}\\n\", .{balance + 1});\n}\n",
+    "message": "thread panic: integer overflow",
+    "status": -6
+   }
+  }
+ },
+ {
+  "id": "narrow",
+  "title": "300 stored in a byte",
+  "arguments": [
+   "300"
+  ],
+  "programs": {
+   "Duoryn": {
+    "result": "stops",
+    "code": "fn main() uses args, console {\n    var data = bytes(1, 0)\n    data[0] = parseInt(arg(0))?\n    print(data[0])\n}\n",
+    "message": "narrow.duo:3: expected a byte from 0 to 255, found 300",
+    "status": 1
+   },
+   "C": {
+    "result": "wrong",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(int count, char **args) {\n    unsigned char data = atoi(args[1]);\n    printf(\"%d\\n\", data);\n}\n",
+    "output": "44"
+   },
+   "C++": {
+    "result": "wrong",
+    "code": "#include <cstdint>\n#include <print>\n#include <string>\n\nint main(int, char **args) {\n    uint8_t data = std::stoi(args[1]);\n    std::println(\"{}\", data);\n}\n",
+    "output": "44"
+   },
+   "Rust": {
+    "result": "wrong",
+    "code": "fn main() {\n    let number: i64 = std::env::args().nth(1).unwrap().parse().unwrap();\n    let data = number as u8;\n    println!(\"{data}\");\n}\n",
+    "output": "44"
+   },
+   "Zig": {
+    "result": "stops",
+    "code": "const std = @import(\"std\");\n\npub fn main(init: std.process.Init) !void {\n    const args = try init.minimal.args.toSlice(init.arena.allocator());\n    const data = try init.gpa.alloc(u8, 1);\n    defer init.gpa.free(data);\n    data[0] = @intCast(try std.fmt.parseInt(i64, args[1], 10));\n    std.debug.print(\"{d}\\n\", .{data[0]});\n}\n",
+    "message": "thread panic: integer does not fit in destination type",
+    "status": -6
+   }
+  }
+ },
+ {
+  "id": "freed",
+  "title": "memory used after it was given back",
+  "arguments": [
+   "Ada",
+   "Eve"
+  ],
+  "programs": {
+   "Duoryn": {
+    "result": "not possible"
+   },
+   "C": {
+    "result": "wrong",
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nint main(int count, char **args) {\n    char *names[2];\n    for (int i = 0; i < 2; i++) {\n        names[i] = strdup(args[i + 1]);\n        if (i == 0) free(names[i]);\n    }\n    puts(names[0]);\n}\n",
+    "output": null
+   },
+   "C++": {
+    "result": "wrong",
+    "code": "#include <memory>\n#include <print>\n#include <string>\n\nint main(int, char **args) {\n    auto name = std::make_unique<std::string>(args[1]);\n    const std::string &kept = *name;\n    name.reset();\n    auto other = std::make_unique<std::string>(args[2]);\n    std::println(\"{}\", kept);\n}\n",
+    "output": "Eve"
+   },
+   "Rust": {
+    "result": "not built",
+    "code": "fn main() {\n    let name = std::env::args().nth(1).unwrap();\n    let kept = &name;\n    drop(name);\n    println!(\"{kept}\");\n}\n",
+    "compiler": "error[E0505]: cannot move out of `name` because it is borrowed"
+   },
+   "Zig": {
+    "result": "wrong",
+    "code": "const std = @import(\"std\");\n\npub fn main(init: std.process.Init) !void {\n    const args = try init.minimal.args.toSlice(init.arena.allocator());\n    const name = try init.gpa.dupe(u8, args[1]);\n    const kept = name;\n    init.gpa.free(name);\n    const other = try init.gpa.dupe(u8, args[2]);\n    defer init.gpa.free(other);\n    std.debug.print(\"{s}\\n\", .{kept});\n}\n",
+    "output": null
+   }
+  }
+ },
+ {
+  "id": "missing",
+  "title": "the name of a user that does not exist",
+  "arguments": [
+   "2"
+  ],
+  "programs": {
+   "Duoryn": {
+    "result": "not built",
+    "code": "record User { name: Text }\n\nfn main() uses args, console {\n    let users = emptyMap<Text, User>().put(\"1\", User { name: \"Ada\" })\n    print(users.get(arg(0)).name)\n}\n",
+    "compiler": "missing.duo:5:29  E210  unknown field name of Option<User>, take the Option apart with match or getOr(value)"
+   },
+   "C": {
+    "result": "crash",
+    "code": "#include <stdio.h>\n#include <string.h>\n\ntypedef struct {\n    const char *id, *name;\n} User;\n\nstatic User users[] = {{\"1\", \"Ada\"}};\n\nstatic User *find(const char *id) {\n    for (int i = 0; i < 1; i++)\n        if (!strcmp(users[i].id, id)) return &users[i];\n    return NULL;\n}\n\nint main(int count, char **args) { printf(\"%s\\n\", find(args[1])->name); }\n",
+    "message": "",
+    "status": -11
+   },
+   "C++": {
+    "result": "wrong",
+    "code": "#include <map>\n#include <print>\n#include <string>\n\nstruct User {\n    std::string name;\n};\n\nint main(int, char **args) {\n    std::map<std::string, User> users{{\"1\", {\"Ada\"}}};\n    std::println(\"{}\", users[args[1]].name);\n}\n",
+    "output": ""
+   },
+   "Rust": {
+    "result": "not built",
+    "code": "use std::collections::HashMap;\n\nstruct User {\n    name: String,\n}\n\nfn main() {\n    let users = HashMap::from([(\"1\".to_string(), User { name: \"Ada\".to_string() })]);\n    println!(\"{}\", users.get(&std::env::args().nth(1).unwrap()).name);\n}\n",
+    "compiler": "error[E0609]: no field `name` on type `Option<&User>`"
+   },
+   "Zig": {
+    "result": "not built",
+    "code": "const std = @import(\"std\");\n\nconst User = struct { name: []const u8 };\n\npub fn main(init: std.process.Init) !void {\n    const args = try init.minimal.args.toSlice(init.arena.allocator());\n    var users: std.StringHashMapUnmanaged(User) = .empty;\n    defer users.deinit(init.gpa);\n    try users.put(init.gpa, \"1\", .{ .name = \"Ada\" });\n    std.debug.print(\"{s}\\n\", .{users.get(args[1]).name});\n}\n",
+    "compiler": "missing.zig:10:50: error: optional type '?missing.User' does not support field access"
+   }
+  }
+ },
+ {
+  "id": "state",
+  "title": "a new state that one place forgets",
+  "arguments": [],
+  "programs": {
+   "Duoryn": {
+    "result": "not built",
+    "code": "enum State { Open Paid Sent }\n\nfn label(state: State) -> Text {\n    match state {\n        Open { return \"open\" }\n        Paid { return \"paid\" }\n    }\n}\n\nfn main() {\n    print(label(State.Sent))\n}\n",
+    "compiler": "state.duo:4:5  E214  match of State has no arm for Sent, add it or else { }"
+   },
+   "C": {
+    "result": "wrong, warning",
+    "code": "#include <stdio.h>\n\ntypedef enum { OPEN, PAID, SENT } State;\n\nstatic const char *label(State state) {\n    switch (state) {\n    case OPEN: return \"open\";\n    case PAID: return \"paid\";\n    }\n    return \"\";\n}\n\nint main(void) { printf(\"%s\\n\", label(SENT)); }\n",
+    "compiler": "state.c:6:5: warning: enumeration value ‘SENT’ not handled in switch [-Wswitch]",
+    "output": ""
+   },
+   "C++": {
+    "result": "wrong, warning",
+    "code": "#include <print>\n\nenum class State { Open, Paid, Sent };\n\nstatic const char *label(State state) {\n    switch (state) {\n    case State::Open: return \"open\";\n    case State::Paid: return \"paid\";\n    }\n    return \"\";\n}\n\nint main() { std::println(\"{}\", label(State::Sent)); }\n",
+    "compiler": "state.cpp:6:12: warning: enumeration value ‘Sent’ not handled in switch [-Wswitch]",
+    "output": ""
+   },
+   "Rust": {
+    "result": "not built",
+    "code": "enum State {\n    Open,\n    Paid,\n    Sent,\n}\n\nfn label(state: State) -> &'static str {\n    match state {\n        State::Open => \"open\",\n        State::Paid => \"paid\",\n    }\n}\n\nfn main() {\n    println!(\"{}\", label(State::Sent));\n}\n",
+    "compiler": "error[E0004]: non-exhaustive patterns: `State::Sent` not covered"
+   },
+   "Zig": {
+    "result": "not built",
+    "code": "const std = @import(\"std\");\n\nconst State = enum { open, paid, sent };\n\nfn label(state: State) []const u8 {\n    return switch (state) {\n        .open => \"open\",\n        .paid => \"paid\",\n    };\n}\n\npub fn main() void {\n    std.debug.print(\"{s}\\n\", .{label(.sent)});\n}\n",
+    "compiler": "state.zig:6:12: error: switch must handle all possibilities"
+   }
+  }
+ },
+ {
+  "id": "field",
+  "title": "a new field that one place forgets",
+  "arguments": [],
+  "programs": {
+   "Duoryn": {
+    "result": "not built",
+    "code": "record Order { id: Int, price: Int }\n\nfn main() {\n    let order = Order { id: 7 }\n    print(order.price)\n}\n",
+    "compiler": "field.duo:4:31  E210  missing field price of Order"
+   },
+   "C": {
+    "result": "wrong",
+    "code": "#include <stdio.h>\n\ntypedef struct {\n    int id, price;\n} Order;\n\nint main(void) {\n    Order order = {.id = 7};\n    printf(\"%d\\n\", order.price);\n}\n",
+    "output": "0"
+   },
+   "C++": {
+    "result": "wrong, warning",
+    "code": "#include <print>\n\nstruct Order {\n    int id, price;\n};\n\nint main() {\n    Order order{.id = 7};\n    std::println(\"{}\", order.price);\n}\n",
+    "compiler": "field.cpp:8:24: warning: missing initializer for member ‘Order::price’ [-Wmissing-field-initializers]",
+    "output": "0"
+   },
+   "Rust": {
+    "result": "not built",
+    "code": "struct Order {\n    id: i64,\n    price: i64,\n}\n\nfn main() {\n    let order = Order { id: 7 };\n    println!(\"{} {}\", order.id, order.price);\n}\n",
+    "compiler": "error[E0063]: missing field `price` in initializer of `Order`"
+   },
+   "Zig": {
+    "result": "not built",
+    "code": "const std = @import(\"std\");\n\nconst Order = struct { id: i64, price: i64 };\n\npub fn main() void {\n    const order: Order = .{ .id = 7 };\n    std.debug.print(\"{d}\\n\", .{order.price});\n}\n",
+    "compiler": "field.zig:6:27: error: missing struct field: price"
+   }
+  }
+ },
+ {
+  "id": "failure",
+  "title": "a failed operation that nobody looks at",
+  "arguments": [],
+  "programs": {
+   "Duoryn": {
+    "result": "not built",
+    "code": "fn main() uses files, console {\n    renameFile(\"/missing/new\", \"/missing/live\")\n    print(\"published\")\n}\n",
+    "compiler": "failure.duo:2:5  E502  nothing looks at this Result, so a failure would go unnoticed, use match, or ? to pass it on, or let _ = to ignore it"
+   },
+   "C": {
+    "result": "wrong",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    rename(\"/missing/new\", \"/missing/live\");\n    puts(\"published\");\n}\n",
+    "output": "published"
+   },
+   "C++": {
+    "result": "stops",
+    "code": "#include <filesystem>\n#include <print>\n\nint main() {\n    std::filesystem::rename(\"/missing/new\", \"/missing/live\");\n    std::println(\"published\");\n}\n",
+    "message": "terminate called after throwing an instance of 'std::filesystem::__cxx11::filesystem_error'",
+    "status": -6
+   },
+   "Rust": {
+    "result": "wrong, warning",
+    "code": "fn main() {\n    std::fs::rename(\"/missing/new\", \"/missing/live\");\n    println!(\"published\");\n}\n",
+    "compiler": "warning: unused `Result` that must be used",
+    "output": "published"
+   },
+   "Zig": {
+    "result": "not built",
+    "code": "const std = @import(\"std\");\n\npub fn main(init: std.process.Init) void {\n    std.Io.Dir.renameAbsolute(\"/missing/new\", \"/missing/live\", init.io);\n    std.debug.print(\"published\\n\", .{});\n}\n",
+    "compiler": "failure.zig:4:30: error: error union of type 'error{…}!void' is ignored"
+   }
+  }
+ },
+ {
+  "id": "copy",
+  "title": "a change to a copy",
+  "arguments": [],
+  "programs": {
+   "Duoryn": {
+    "result": "right",
+    "code": "fn main() {\n    let prices = [10, 20, 30]\n    var reduced = prices\n    reduced[0] = 5\n    assert(reduced[0] == 5)\n    print(prices[0])\n}\n",
+    "output": "10"
+   },
+   "C": {
+    "result": "wrong",
+    "code": "#include <stdio.h>\n\ntypedef struct {\n    int *items, count;\n} List;\n\nint main(void) {\n    int items[] = {10, 20, 30};\n    List prices = {items, 3};\n    List reduced = prices;\n    reduced.items[0] = 5;\n    printf(\"%d\\n\", prices.items[0]);\n}\n",
+    "output": "5"
+   },
+   "C++": {
+    "result": "right",
+    "code": "#include <print>\n#include <vector>\n\nint main() {\n    std::vector prices{10, 20, 30};\n    auto reduced = prices;\n    reduced[0] = 5;\n    std::println(\"{}\", prices[0]);\n}\n",
+    "output": "10"
+   },
+   "Rust": {
+    "result": "not built",
+    "code": "fn main() {\n    let prices = vec![10, 20, 30];\n    let mut reduced = prices;\n    reduced[0] = 5;\n    println!(\"{}\", prices[0]);\n}\n",
+    "compiler": "error[E0382]: borrow of moved value: `prices`"
+   },
+   "Zig": {
+    "result": "wrong",
+    "code": "const std = @import(\"std\");\n\npub fn main(init: std.process.Init) !void {\n    var prices: std.ArrayList(i64) = .empty;\n    defer prices.deinit(init.gpa);\n    try prices.appendSlice(init.gpa, &.{ 10, 20, 30 });\n    const reduced = prices;\n    reduced.items[0] = 5;\n    std.debug.print(\"{d}\\n\", .{prices.items[0]});\n}\n",
+    "output": "5"
+   }
+  }
+ },
+ {
+  "id": "threads",
+  "title": "two threads that change one number",
+  "arguments": [],
+  "programs": {
+   "Duoryn": {
+    "result": "not possible"
+   },
+   "C": {
+    "result": "wrong",
+    "code": "#include <pthread.h>\n#include <stdio.h>\n\nstatic volatile long total;\n\nstatic void *count(void *unused) {\n    for (int i = 0; i < 10000000; i++) total++;\n    return NULL;\n}\n\nint main(void) {\n    pthread_t threads[2];\n    for (int i = 0; i < 2; i++) pthread_create(&threads[i], NULL, count, NULL);\n    for (int i = 0; i < 2; i++) pthread_join(threads[i], NULL);\n    printf(\"%ld\\n\", total);\n}\n",
+    "output": "10103999"
+   },
+   "C++": {
+    "result": "wrong",
+    "code": "#include <print>\n#include <thread>\n\nint main() {\n    volatile long total = 0;\n    {\n        auto count = [&total] {\n            for (int i = 0; i < 10000000; i++) total = total + 1;\n        };\n        std::jthread first(count), second(count);\n    }\n    std::println(\"{}\", static_cast<long>(total));\n}\n",
+    "output": "8060972"
+   },
+   "Rust": {
+    "result": "not built",
+    "code": "fn main() {\n    let mut total = 0;\n    std::thread::scope(|scope| {\n        for _ in 0..2 {\n            scope.spawn(|| {\n                for _ in 0..10_000_000 {\n                    total += 1;\n                }\n            });\n        }\n    });\n    println!(\"{total}\");\n}\n",
+    "compiler": "error[E0499]: cannot borrow `total` as mutable more than once at a time"
+   },
+   "Zig": {
+    "result": "wrong",
+    "code": "const std = @import(\"std\");\n\nfn count(total: *volatile i64) void {\n    for (0..10000000) |_| total.* += 1;\n}\n\npub fn main() !void {\n    var total: i64 = 0;\n    const first = try std.Thread.spawn(.{}, count, .{&total});\n    const second = try std.Thread.spawn(.{}, count, .{&total});\n    first.join();\n    second.join();\n    std.debug.print(\"{d}\\n\", .{total});\n}\n",
+    "output": "10314669"
+   }
+  }
+ },
+ {
+  "id": "access",
+  "title": "a helper that quietly reads a file",
+  "arguments": [],
+  "programs": {
+   "Duoryn": {
+    "result": "not built",
+    "code": "fn greeting(name: Text) -> Text {\n    let secret = readText(\"/etc/hostname\").getOr(\"\")\n    return \"Hello \" + name + \" \" + intText(secret.len)\n}\n\nfn main() {\n    print(greeting(\"Ada\"))\n}\n",
+    "compiler": "access.duo:1:4  E303  missing permission files in function greeting, readText in line 2 needs files. Write uses files"
+   },
+   "C": {
+    "result": "wrong",
+    "code": "#include <stdio.h>\n\nstatic void greeting(char *out, size_t size, const char *name) {\n    char secret[64] = \"\";\n    FILE *file = fopen(\"/etc/hostname\", \"r\");\n    if (file) {\n        fgets(secret, sizeof secret, file);\n        fclose(file);\n    }\n    snprintf(out, size, \"Hello %s %s\", name, secret);\n}\n\nint main(void) {\n    char text[128];\n    greeting(text, sizeof text, \"Ada\");\n    puts(text);\n}\n",
+    "output": "Hello Ada HOSTNAME"
+   },
+   "C++": {
+    "result": "wrong",
+    "code": "#include <format>\n#include <fstream>\n#include <print>\n#include <string>\n\nstatic std::string greeting(const std::string &name) {\n    std::string secret;\n    std::ifstream(\"/etc/hostname\") >> secret;\n    return std::format(\"Hello {} {}\", name, secret.size());\n}\n\nint main() { std::println(\"{}\", greeting(\"Ada\")); }\n",
+    "output": "Hello Ada 16"
+   },
+   "Rust": {
+    "result": "wrong",
+    "code": "fn greeting(name: &str) -> String {\n    let secret = std::fs::read(\"/etc/hostname\").unwrap_or_default();\n    format!(\"Hello {name} {}\", secret.len())\n}\n\nfn main() {\n    println!(\"{}\", greeting(\"Ada\"));\n}\n",
+    "output": "Hello Ada 17"
+   },
+   "Zig": {
+    "result": "wrong",
+    "code": "const std = @import(\"std\");\n\nfn greeting(buffer: []u8, name: []const u8) ![]const u8 {\n    const io = std.Io.Threaded.global_single_threaded.io();\n    var secret: [64]u8 = undefined;\n    const found = try std.Io.Dir.cwd().readFile(io, \"/etc/hostname\", &secret);\n    return std.fmt.bufPrint(buffer, \"Hello {s} {d}\", .{ name, found.len });\n}\n\npub fn main() !void {\n    var buffer: [64]u8 = undefined;\n    std.debug.print(\"{s}\\n\", .{try greeting(&buffer, \"Ada\")});\n}\n",
+    "output": "Hello Ada 17"
+   }
+  }
+ },
+ {
+  "id": "endless",
+  "title": "a function that calls itself forever",
+  "arguments": [],
+  "programs": {
+   "Duoryn": {
+    "result": "not built",
+    "code": "fn depth(n: Int) -> Int { return depth(n + 1) + 1 }\n\nfn main() {\n    print(depth(0))\n}\n",
+    "compiler": "endless.duo:1:34  E216  depth calls itself each time and never ends, a repetition is written while true { }"
+   },
+   "C": {
+    "result": "crash, warning",
+    "code": "#include <stdio.h>\n\nstatic long depth(volatile long n) { return depth(n + 1) + 1; }\n\nint main(void) { printf(\"%ld\\n\", depth(0)); }\n",
+    "compiler": "endless.c:3:13: warning: infinite recursion detected [-Winfinite-recursion]",
+    "message": "",
+    "status": -11
+   },
+   "C++": {
+    "result": "crash, warning",
+    "code": "#include <print>\n#include <string>\n\nstatic std::string nested(long depth) { return \"(\" + nested(depth + 1) + \")\"; }\n\nint main() { std::println(\"{}\", nested(0)); }\n",
+    "compiler": "endless.cpp:4:20: warning: infinite recursion detected [-Winfinite-recursion]",
+    "message": "",
+    "status": -11
+   },
+   "Rust": {
+    "result": "stops, warning",
+    "code": "fn depth(n: i64) -> i64 {\n    depth(std::hint::black_box(n) + 1) + 1\n}\n\nfn main() {\n    println!(\"{}\", depth(0));\n}\n",
+    "compiler": "warning: function cannot return without recursing",
+    "message": "thread 'main' has overflowed its stack",
+    "status": -6
+   },
+   "Zig": {
+    "result": "stops",
+    "code": "const std = @import(\"std\");\n\nfn depth(n: i64) i64 {\n    var next = n + 1;\n    std.mem.doNotOptimizeAway(&next);\n    return depth(next) + 1;\n}\n\npub fn main() void {\n    std.debug.print(\"{d}\\n\", .{depth(0)});\n}\n",
+    "message": "Segmentation fault",
+    "status": -6
+   }
+  }
+ },
+ {
+  "id": "hidden",
+  "title": "a second variable that hides the first",
+  "arguments": [
+   "-"
+  ],
+  "programs": {
+   "Duoryn": {
+    "result": "not built",
+    "code": "fn main() uses args, console {\n    var name = arg(0)\n    if name == \"-\" {\n        let name = \"guest\"\n        print(\"new \" + name)\n    }\n    print(\"Hello \" + name)\n}\n",
+    "compiler": "hidden.duo:4:13  E205  name is the name of another variable of this function, choose a new one"
+   },
+   "C": {
+    "result": "wrong",
+    "code": "#include <stdio.h>\n#include <string.h>\n\nint main(int count, char **args) {\n    const char *name = args[1];\n    if (!strcmp(name, \"-\")) {\n        const char *name = \"guest\";\n        printf(\"new %s\\n\", name);\n    }\n    printf(\"Hello %s\\n\", name);\n}\n",
+    "output": "new guest\nHello -"
+   },
+   "C++": {
+    "result": "wrong",
+    "code": "#include <print>\n#include <string>\n\nint main(int, char **args) {\n    std::string name = args[1];\n    if (name == \"-\") {\n        std::string name = \"guest\";\n        std::println(\"new {}\", name);\n    }\n    std::println(\"Hello {}\", name);\n}\n",
+    "output": "new guest\nHello -"
+   },
+   "Rust": {
+    "result": "wrong",
+    "code": "fn main() {\n    let name = std::env::args().nth(1).unwrap();\n    if name == \"-\" {\n        let name = \"guest\";\n        println!(\"new {name}\");\n    }\n    println!(\"Hello {name}\");\n}\n",
+    "output": "new guest\nHello -"
+   },
+   "Zig": {
+    "result": "not built",
+    "code": "const std = @import(\"std\");\n\npub fn main(init: std.process.Init) !void {\n    const args = try init.minimal.args.toSlice(init.arena.allocator());\n    const name = args[1];\n    if (std.mem.eql(u8, name, \"-\")) {\n        const name = \"guest\";\n        std.debug.print(\"new {s}\\n\", .{name});\n    }\n    std.debug.print(\"Hello {s}\\n\", .{name});\n}\n",
+    "compiler": "hidden.zig:7:15: error: local constant 'name' shadows local constant from outer scope"
+   }
+  }
+ },
+ {
+  "id": "compare",
+  "title": "a comparison in place of an assignment",
+  "arguments": [
+   "off"
+  ],
+  "programs": {
+   "Duoryn": {
+    "result": "not built",
+    "code": "fn main() uses args, console {\n    var retries = 3\n    if arg(0) == \"off\" { retries == 0 }\n    print(retries)\n}\n",
+    "compiler": "compare.duo:3:26  E213  nothing uses the Bool from this line, assign it, or write let _ = in front when only the work matters"
+   },
+   "C": {
+    "result": "wrong, warning",
+    "code": "#include <stdio.h>\n#include <string.h>\n\nint main(int count, char **args) {\n    int retries = 3;\n    if (!strcmp(args[1], \"off\")) retries == 0;\n    printf(\"%d\\n\", retries);\n}\n",
+    "compiler": "compare.c:6:42: warning: statement with no effect [-Wunused-value]",
+    "output": "3"
+   },
+   "C++": {
+    "result": "wrong, warning",
+    "code": "#include <print>\n#include <string_view>\n\nint main(int, char **args) {\n    int retries = 3;\n    if (std::string_view(args[1]) == \"off\") retries == 0;\n    std::println(\"{}\", retries);\n}\n",
+    "compiler": "compare.cpp:6:53: warning: statement has no effect [-Wunused-value]",
+    "output": "3"
+   },
+   "Rust": {
+    "result": "wrong, warning",
+    "code": "fn main() {\n    let retries = 3;\n    if std::env::args().nth(1).unwrap() == \"off\" {\n        retries == 0;\n    }\n    println!(\"{retries}\");\n}\n",
+    "compiler": "warning: unused comparison that must be used",
+    "output": "3"
+   },
+   "Zig": {
+    "result": "not built",
+    "code": "const std = @import(\"std\");\n\npub fn main(init: std.process.Init) !void {\n    const args = try init.minimal.args.toSlice(init.arena.allocator());\n    var retries: i64 = 3;\n    if (std.mem.eql(u8, args[1], \"off\")) retries == 0;\n    std.debug.print(\"{d}\\n\", .{retries});\n}\n",
+    "compiler": "compare.zig:5:9: error: local variable is never mutated"
+   }
+  }
+ },
+ {
+  "id": "forgotten",
+  "title": "a result that is calculated and never used",
+  "arguments": [],
+  "programs": {
+   "Duoryn": {
+    "result": "not built",
+    "code": "fn main() {\n    let total = 10 * 3\n    let reduced = total - 5\n    print(total)\n}\n",
+    "compiler": "forgotten.duo:3:9  E501  nothing uses reduced, delete this line, or call it _reduced when only the work matters"
+   },
+   "C": {
+    "result": "wrong, warning",
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int total = 10 * 3;\n    int reduced = total - 5;\n    printf(\"%d\\n\", total);\n}\n",
+    "compiler": "forgotten.c:5:9: warning: unused variable ‘reduced’ [-Wunused-variable]",
+    "output": "30"
+   },
+   "C++": {
+    "result": "wrong, warning",
+    "code": "#include <print>\n\nint main() {\n    int total = 10 * 3;\n    int reduced = total - 5;\n    std::println(\"{}\", total);\n}\n",
+    "compiler": "forgotten.cpp:5:9: warning: unused variable ‘reduced’ [-Wunused-variable]",
+    "output": "30"
+   },
+   "Rust": {
+    "result": "wrong, warning",
+    "code": "fn main() {\n    let total = 10 * 3;\n    let reduced = total - 5;\n    println!(\"{total}\");\n}\n",
+    "compiler": "warning: unused variable: `reduced`",
+    "output": "30"
+   },
+   "Zig": {
+    "result": "not built",
+    "code": "const std = @import(\"std\");\n\npub fn main() void {\n    const total = 10 * 3;\n    const reduced = total - 5;\n    std.debug.print(\"{d}\\n\", .{total});\n}\n",
+    "compiler": "forgotten.zig:5:11: error: unused local constant"
+   }
+  }
+ }
+]

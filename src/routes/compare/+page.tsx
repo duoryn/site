@@ -7,7 +7,7 @@ import { Layers, Mistakes } from '../../components/Differences'
 import { ServiceChart } from '../../components/Bench'
 import { Motion } from '../../components/Motion'
 import { metadata } from '../../lib/site'
-import { mistakes, unnoticed } from '../../lib/results'
+import { goesOn, mistakes } from '../../lib/mistakes'
 import document from '../../generated/comparison.json'
 
 export const head = metadata(
@@ -40,12 +40,14 @@ export default function Compare() {
       <section class="guide" id="what-happens-to-a-mistake">
         <h2>What happens to a mistake</h2>
         <p>
-          Of {mistakes.length} programs with one mistake each, {unnoticed('Duoryn')} go on with a wrong result
-          in Duoryn, {unnoticed('Zig')} in Zig, {unnoticed('Rust')} in Rust, {unnoticed('C++')} in C++ and{' '}
-          {unnoticed('C')} in C.
+          Of {mistakes.length} programs with one mistake each, {goesOn('Duoryn')} go on without an error in
+          Duoryn, {goesOn('Zig')} in Zig, {goesOn('Rust')} in Rust, {goesOn('C++')} in C++ and {goesOn('C')}{' '}
+          in C.
         </p>
         <Mistakes />
-        <Text part="What happens to a mistake" />
+        <p>
+          <Link href="/compare/mistakes" text="See all programs and what each compiler says" />
+        </p>
       </section>
       <section class="guide" id="how-the-five-work-inside">
         <h2>How the five work inside</h2>

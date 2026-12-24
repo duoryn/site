@@ -18,7 +18,9 @@ import {
   releaseBytes,
 } from '../scripts/release'
 import records from '../release/examples.json'
-import { compared, languages, mistakes, serverKeys, unnoticed } from '../src/lib/results'
+import { goesOn, mistakes, warned } from '../src/lib/mistakes'
+import { compared, languages, serverKeys } from '../src/lib/results'
+import programs from '../release/mistakes.json'
 import { complete } from '../src/lib/service'
 
 const files = await unpack()
@@ -52,7 +54,14 @@ describe('release', () => {
       expect(languages.memory[name]['start ms']).toBeGreaterThan(0)
     }
     expect(mistakes.length).toBe(15)
-    expect(compared.map(unnoticed)).toEqual([0, 13, 12, 7, 4])
+    expect(compared.map(goesOn)).toEqual([0, 13, 12, 7, 4])
+    expect(compared.map(warned)).toEqual([0, 3, 4, 3, 0])
+    // The recorded programs behave as in the measurements.
+    for (const { title, programs: row } of programs)
+      for (const language of compared)
+        expect(row[language].result).toBe(
+          languages.mistakes[title as keyof typeof languages.mistakes][language],
+        )
   })
   test('the four guide programs reproduce their outputs and reject an unprovable limit', async () => {
     for (const item of records.readCases) {

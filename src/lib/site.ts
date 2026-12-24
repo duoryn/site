@@ -101,6 +101,7 @@ export const routes = [
   '/examples',
   '/playground',
   '/compare',
+  '/compare/mistakes',
   '/benchmarks',
   '/ai',
   '/brand',
@@ -126,6 +127,8 @@ const imageDescriptions = {
   '/examples': 'Duoryn examples. Six blocks float in a circle around a glowing one.',
   '/playground': 'The Duoryn playground. A terminal prompt floats above a circuit board.',
   '/compare': 'Duoryn, C, C++, Rust and Zig. Four towers of different heights, the smallest one glowing.',
+  '/compare/mistakes':
+    'Fifteen mistakes in five languages. Four towers of different heights, the smallest one glowing.',
   '/benchmarks': 'Duoryn benchmarks. An illustrated bar chart stands for the measurements.',
   '/ai': 'Duoryn for AI assistants. A network of connected nodes floats above the processor.',
   '/brand': 'Duoryn brand assets. The blue and mint Duoryn icon floats above a circuit board.',
@@ -135,6 +138,7 @@ const pageNames: Partial<Record<Route, string>> = {
   '/get-started': 'Get started',
   '/docs/learn': 'Learn Duoryn',
   '/docs/service': 'Build a small service',
+  '/compare/mistakes': 'Fifteen mistakes in five languages',
   '/brand': 'Brand assets',
 }
 export const titles = {

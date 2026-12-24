@@ -2,7 +2,7 @@ import { For } from 'fyrqo'
 import { arrowUpRight } from '@prismora/icons'
 import { Command, Intro, Icon, Copy, Link, CodeBox } from '../../components/Common'
 import { metadata } from '../../lib/site'
-import { unnoticed, mistakes } from '../../lib/results'
+import { goesOn, mistakes } from '../../lib/mistakes'
 import release from '../../generated/release.json'
 
 const context = `Write a program in Duoryn ${release.version}.
@@ -119,9 +119,8 @@ export default function AI() {
         <h2>Why it fits</h2>
         <ul>
           <li>
-            <strong>Mistakes come to light.</strong> Of {mistakes.length} typical ones {unnoticed('Duoryn')}{' '}
-            go on with a wrong result.{' '}
-            <a href="/compare#what-happens-to-a-mistake">Compare with C, C++, Rust and Zig.</a>
+            <strong>Mistakes come to light.</strong> Of {mistakes.length} typical ones {goesOn('Duoryn')} go
+            on without an error. <a href="/compare/mistakes">See them in C, C++, Rust and Zig too.</a>
           </li>
           <li>
             <strong>Permissions are visible.</strong> A function without <code>uses files</code> cannot read a

@@ -1,61 +1,87 @@
 import { For } from 'fyrqo'
-import { check, x, zap } from '@prismora/icons'
+import { alertTriangle, check, x, zap } from '@prismora/icons'
 import { Icon } from './Common'
-import { compared, decimal, languages, mistakes, unnoticed, type Compared } from '../lib/results'
+import { goesOn, mistakes, type Mistake } from '../lib/mistakes'
+import { compared, decimal, languages, type Compared } from '../lib/results'
 
-const signs = { caught: check, crash: zap, wrong: x }
-const meaning = { caught: 'noticed', crash: 'crash', wrong: 'goes on with a wrong result' }
+const signs = { caught: check, warned: alertTriangle, crash: zap, missed: x }
+const key = [
+  ['caught', 'Refused, stopped or not possible'],
+  ['warned', 'Only a warning'],
+  ['crash', 'Crash without a message'],
+  ['missed', 'Goes on, and nobody notices'],
+] as const
 
-// Fifteen programs with one mistake each. A column is the same mistake everywhere.
+// What became of a program. On a phone only the sign is visible.
+export function Verdict(p: { of: Mistake['programs'][Compared] }) {
+  return (
+    <span class="verdict" data-outcome={p.of.outcome}>
+      <Icon i={signs[p.of.outcome]} />
+      <span>{p.of.verdict}</span>
+    </span>
+  )
+}
+
+// Fifteen mistakes by name. Each one leads to its programs.
 export function Mistakes() {
   return (
     <figure class="mistakes">
       <figcaption>
         What becomes of {mistakes.length} typical mistakes
-        <span>One small program for each. The same column is the same mistake.</span>
+        <span>One small program for each, in every language. Choose a mistake to see the code.</span>
       </figcaption>
-      <For each={compared}>
-        {(language) => (
-          <div class="mistake-row" data-primary={language === 'Duoryn' ? 'true' : 'false'}>
-            <b>{language}</b>
-            <div class="mistake-cells" role="img" aria-label={summary(language)}>
-              <For each={mistakes}>
-                {({ name, outcomes }) => (
-                  <i data-outcome={outcomes[language]} title={`${name}: ${meaning[outcomes[language]]}`}>
-                    <Icon i={signs[outcomes[language]]} />
-                  </i>
-                )}
-              </For>
-            </div>
-            <span>{unnoticed(language)} go on</span>
-          </div>
-        )}
-      </For>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Mistake</th>
+            <For each={compared}>{(language) => <th scope="col">{language}</th>}</For>
+          </tr>
+        </thead>
+        <tbody>
+          <For each={mistakes}>
+            {({ id, name, programs }) => (
+              <tr class="mistake-row">
+                <th scope="row">
+                  <a href={'/compare/mistakes#' + id}>{name}</a>
+                </th>
+                <For each={compared}>
+                  {(language) => (
+                    <td>
+                      <Verdict of={programs[language]} />
+                    </td>
+                  )}
+                </For>
+              </tr>
+            )}
+          </For>
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row">Go on without an error</th>
+            <For each={compared}>{(language) => <td>{goesOn(language)}</td>}</For>
+          </tr>
+        </tfoot>
+      </table>
       <div class="mistake-key">
-        <span>
-          <i data-outcome="caught">
-            <Icon i={signs.caught} />
-          </i>
-          Refused or stopped
-        </span>
-        <span>
-          <i data-outcome="crash">
-            <Icon i={signs.crash} />
-          </i>
-          Crash
-        </span>
-        <span>
-          <i data-outcome="wrong">
-            <Icon i={signs.wrong} />
-          </i>
-          Goes on with a wrong result
-        </span>
+        <For each={key}>
+          {([outcome, text]) => (
+            <span>
+              <span class="verdict" data-outcome={outcome}>
+                <Icon i={signs[outcome]} />
+              </span>
+              {text}
+            </span>
+          )}
+        </For>
       </div>
+      <p>
+        We chose the list, so it favors what Duoryn was made for. C and C++ are built with{' '}
+        <code>-Wall -Wextra</code>, Rust as a release and Zig with its checks. A wrong formula, an endless
+        loop or a list that grows forever go unnoticed in all five.
+      </p>
     </figure>
   )
 }
-const summary = (language: Compared) =>
-  `${language}: ${unnoticed(language)} of ${mistakes.length} mistakes go on with a wrong result`
 
 const size = (bytes: number) => decimal(bytes / 1e6, bytes < 1e6 ? 2 : 1) + ' MB'
 const { size: sizes } = languages.build

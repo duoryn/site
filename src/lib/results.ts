@@ -15,23 +15,6 @@ export const whole = (n: number) => Math.round(n).toLocaleString('en-US')
 export const decimal = (n: number, digits = 1) =>
   n.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })
 
-// What became of each mistake, in the words of the comparison.
-export type Outcome = 'caught' | 'crash' | 'wrong'
-export const mistakes = Object.entries(languages.mistakes).map(([name, results]) => ({
-  name: name[0]!.toUpperCase() + name.slice(1),
-  outcomes: Object.fromEntries(
-    compared.map((language): [Compared, Outcome] => {
-      const result = results[language]
-      return [
-        language,
-        result.startsWith('wrong') ? 'wrong' : result.startsWith('crash') ? 'crash' : 'caught',
-      ]
-    }),
-  ) as Record<Compared, Outcome>,
-}))
-export const unnoticed = (language: Compared) =>
-  mistakes.filter(({ outcomes }) => outcomes[language] === 'wrong').length
-
 const rivals = ['C++', 'Rust', 'Zig'] as const
 const reuse = languages.server.reuse
 const memory = languages.memory
@@ -40,12 +23,6 @@ const change = languages.build.after_a_change
 const seconds = (row: { ms: number }) =>
   row.ms < 100 ? decimal(row.ms / 1000, 2) : decimal(row.ms / 1000, 1)
 export const headline = [
-  {
-    value: String(unnoticed('Duoryn')),
-    unit: `of ${mistakes.length} mistakes`,
-    text: 'go on with a wrong result.',
-    others: (['Zig', 'Rust', 'C++', 'C'] as const).map((l) => [l, String(unnoticed(l))] as const),
-  },
   {
     value: decimal(reuse.Duoryn.p99 / 1000, 2),
     unit: 'milliseconds',

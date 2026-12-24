@@ -243,7 +243,8 @@ export function previewArt(route: Route) {
       }
       break
     }
-    case '/compare': {
+    case '/compare':
+    case '/compare/mistakes': {
       const heights = [54, 138, 176, 222]
       heights.forEach((h, i) => {
         scene += cube(X + (i - 1.5) * 92, 372 - h, 42, h, i === 0)

@@ -7,6 +7,7 @@ import { downloads, releasePage } from '../scripts/release'
 import { guideKeys, repository, routes, site } from '../src/lib/site'
 import { lessons } from '../src/lib/lessons'
 import records from '../release/examples.json'
+import { mistakes } from '../src/lib/mistakes'
 import { compared, decimal, languages, serverKeys, whole } from '../src/lib/results'
 import type { AxeResults } from 'axe-core'
 
@@ -739,7 +740,7 @@ async function audit(browser: Browser) {
   assert.match(await noJS.locator('#sample-service').innerText(), /serveHttp/)
   assert.equal(await noJS.locator('.showcase button:enabled').count(), 0)
   assert.equal(await noJS.locator('.barrow:visible').count(), serverKeys.length)
-  assert.equal(await noJS.locator('.mistake-row:visible').count(), compared.length)
+  assert.equal(await noJS.locator('.mistake-row:visible').count(), mistakes.length)
   await noJS.goto(base + '/compare')
   assert.equal(await noJS.locator('.operation [data-at="3"]:visible').count(), compared.length)
   await noJS.goto(base + '/docs/learn')

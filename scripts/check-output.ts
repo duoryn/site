@@ -4,7 +4,8 @@ import assert from 'node:assert/strict'
 import { benchmarkSource, guideKeys, guidePath, site, routes } from '../src/lib/site'
 import { lessons } from '../src/lib/lessons'
 import { steps } from '../src/lib/service'
-import { compared, mistakes, serverKeys } from '../src/lib/results'
+import { mistakes } from '../src/lib/mistakes'
+import { compared, serverKeys } from '../src/lib/results'
 import { assets, brandPath, sizes, surfaces } from '../src/lib/brand'
 import {
   digest,
@@ -111,7 +112,8 @@ for (const path of [...routes, '/404']) {
   const repeated = ids.filter((id, i) => ids.indexOf(id) !== i)
   assert.deepEqual(repeated, [], 'Repeated ids at ' + path)
   assert(!html.includes(homedir() + '/') && !html.includes(process.cwd() + '/'))
-  assert(!html.includes('undefined</'))
+  // An option of a compiler is called -fsanitize=undefined.
+  assert(!/(?<!=)undefined<\//.test(html))
   assert(!/https?:\/\/duoryn\.com\b/.test(html), 'Unexpected apex URL at ' + path)
   if (path !== '/404') {
     assert(html.includes(`rel="canonical" href="${site}${path}"`), `No canonical URL at ${path}`)
@@ -179,10 +181,17 @@ assert.deepEqual(
 for (const item of readCases) assert(read('/index.html').includes(item.expression))
 for (const path of ['/', '/compare']) {
   const html = read(page(path))
-  assert.equal(html.split('class="mistake-row"').length - 1, compared.length)
-  assert.equal(html.split('<i data-outcome=').length - 1, compared.length * mistakes.length + 3)
+  assert.equal(html.split('class="mistake-row"').length - 1, mistakes.length)
+  for (const { id } of mistakes) assert(html.includes(`href="/compare/mistakes#${id}"`))
   assert.equal(html.split('class="layer-card"').length - 1, compared.length)
   assert.equal(html.split('class="barrow"').length - 1, serverKeys.length)
+}
+const cases = read('/compare/mistakes.html')
+for (const { id, programs } of mistakes) {
+  assert(cases.includes(`id="${id}"`))
+  for (const language of compared)
+    if (programs[language].code)
+      assert(cases.includes(`${benchmarkSource.replace('/tree/', '/blob/')}/mistakes/${id}.`))
 }
 assert.equal(read('/compare.html').split('class="buffer-row"').length - 1, compared.length)
 assert.equal(meta.download.sha256, digest)

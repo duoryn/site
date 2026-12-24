@@ -29,7 +29,8 @@ import { ServiceChart } from '../components/Bench'
 import { Layers, Mistakes } from '../components/Differences'
 import { Motion } from '../components/Motion'
 import { Features, Reads } from '../components/Features'
-import { headline, unnoticed } from '../lib/results'
+import { goesOn, mistakes, warned } from '../lib/mistakes'
+import { headline } from '../lib/results'
 import { metadata } from '../lib/site'
 import release from '../generated/release.json'
 
@@ -136,6 +137,22 @@ export default function Home() {
       </div>
       <div class="wrap">
         <section class="key-figures" aria-label="Duoryn in numbers">
+          <div>
+            <p>
+              <strong>{goesOn('Duoryn')}</strong> of{' '}
+              <a href="#mistakes">{mistakes.length} typical mistakes</a> <span>go on without an error.</span>
+            </p>
+            <dl>
+              <For each={['Zig', 'Rust', 'C++', 'C'] as const}>
+                {(language) => (
+                  <div>
+                    <dt>{language}</dt>
+                    <dd>{goesOn(language)}</dd>
+                  </div>
+                )}
+              </For>
+            </dl>
+          </div>
           <For each={headline}>
             {({ value, unit, text, others }) => (
               <div>
@@ -164,11 +181,11 @@ export default function Home() {
           <p>
             People and assistants forget a case, mix up two names or ignore an error. Duoryn refuses such a
             program or stops it at the line. In a server only that one request fails. Of the same programs{' '}
-            {unnoticed('Zig')} go on with a wrong result in Zig, {unnoticed('Rust')} in Rust,{' '}
-            {unnoticed('C++')} in C++ and {unnoticed('C')} in C.
+            {goesOn('Zig')} go on in Zig, {goesOn('Rust')} in Rust, where the compiler warns about{' '}
+            {warned('Rust')} of them, {goesOn('C++')} in C++ and {goesOn('C')} in C.
           </p>
           <Mistakes />
-          <Link href="/compare" text="Compare Duoryn, C, C++, Rust and Zig" />
+          <Link href="/compare/mistakes" text="See all programs and what each compiler says" />
         </section>
         <section class="feature two">
           <div>

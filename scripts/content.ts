@@ -48,7 +48,8 @@ const decode = (name: string) => new TextDecoder().decode(files.get(name)!)
 const write = (name: string, data: string | Uint8Array) => writeFileSync(name, data)
 const json = (name: string, value: unknown) => write(name, JSON.stringify(value, null, 2) + '\n')
 for (const name of hostFiles) write('src/generated/' + name, files.get(name)!)
-for (const name of ['languages', 'examples']) copyFileSync(`release/${name}.json`, `public/data/${name}.json`)
+for (const name of ['languages', 'mistakes', 'examples'])
+  copyFileSync(`release/${name}.json`, `public/data/${name}.json`)
 for (const [name, bytes] of files) {
   if (name.startsWith('examples/')) write('public/' + name, bytes)
   if (name.startsWith('src/')) write('public/source/' + name.slice(4), bytes)
@@ -129,6 +130,10 @@ for (const key of guideKeys) {
   references[key] = copy
 }
 json('src/generated/docs.json', docs)
+// The table counts a program that reads a file in secret, and its result is right.
+const wrong = 'it continues with a wrong result.'
+if (!markdown.comparison!.includes(wrong)) throw Error('The comparison explains its words in another way')
+markdown.comparison = markdown.comparison!.replace(wrong, 'it continues as if nothing was wrong.')
 const comparison = sections(relink(markdown.comparison!, true))
 // Its first paragraph introduces the page.
 const [lead, ...choose] = comparison.start.split('\n\n')
@@ -162,6 +167,7 @@ ${guideKeys
 - [Machine-readable release](${site}/duoryn.json)
 - [Outputs of the examples and memory decisions](${site}/data/examples.json)
 - [Measurements with C, C++, Rust and Zig](${site}/data/languages.json) and [their programs](${benchmarkSource})
+- [Fifteen mistakes in five languages](${site}/data/mistakes.json) — each program and what its compiler says
 
 ## OS support
 
@@ -240,7 +246,7 @@ json('public/duoryn.json', {
     source: site + '/examples/' + key + '.duo',
     stdout: records.output[key],
   })),
-  measurements: [site + '/data/languages.json', site + '/data/examples.json'],
+  measurements: [site + '/data/languages.json', site + '/data/mistakes.json', site + '/data/examples.json'],
   languageModelContext: site + '/llms-full.txt',
 })
 write('public/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${site}/sitemap.xml\n`)
