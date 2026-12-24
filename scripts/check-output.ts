@@ -226,6 +226,8 @@ assert(
 assert.equal(read('/docs/learn.html').split('class="lesson"').length - 1, lessons.length)
 assert.equal(read('/docs/service.html').split('class="lesson step"').length - 1, steps.length)
 assert(read('/llms-full.txt').includes(read('/docs/learn.md')))
+assert(read('/docs/production.html').includes('id="a-day-under-load"'))
+assert(read('/docs/production.md').includes('## A day under load'))
 for (const key of ['language', 'one-page'] as const)
   assert(/<!--email_off-->[\s\S]*@[\s\S]*<!--\/email_off-->/.test(read(page(guidePath(key)))))
 if (!localRunner) {

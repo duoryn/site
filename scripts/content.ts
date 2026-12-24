@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync, copyFileSync, rmSync } from 'node:fs'
+import { mkdirSync, writeFileSync, copyFileSync, readFileSync, rmSync } from 'node:fs'
 import { buildThemeCss, defineTheme } from '@prismora/elements/theme'
 import {
   unpack,
@@ -114,6 +114,10 @@ write('public/docs/service.md', service)
 const markdown = Object.fromEntries(
   Object.entries(published).map(([file, key]) => [key, decode(`docs/${file}.md`)]),
 ) as Record<string, string>
+// The result of the long test belongs to the site, because it comes after the release.
+const place = '## Before you run a service\n'
+if (!markdown.production!.includes(place)) throw Error('No place for the day under load')
+markdown.production = markdown.production!.replace(place, readFileSync('docs/load-test.md', 'utf8') + place)
 const docs = {} as Record<Guide, Page>
 const absolute = (text: string) => text.replaceAll('](/', '](' + site + '/')
 const references = {} as Record<Guide, string>

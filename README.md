@@ -129,7 +129,7 @@ Scores below 95 fail the audit. View `reports/lighthouse.html` for details. Loca
 
 ## Refresh content
 
-The [benchmark repository](https://github.com/duoryn/benchmarks) contains the comparison programs, runner and individual samples. Keep `benchmarkSource` in [the site configuration](src/lib/site.ts) pinned to the same revision as the published results.
+The [benchmark repository](https://github.com/duoryn/benchmarks) contains the comparison programs, runner and individual samples. The result of the day under load stands in [docs/load-test.md](docs/load-test.md) and appears on the page about production readiness. Keep `benchmarkSource` in [the site configuration](src/lib/site.ts) pinned to the same revision as the published results.
 
 Release packages are built and distributed only by [duoryn/duoryn on GitHub](https://github.com/duoryn/duoryn/releases). Never commit an installer or copy it into the public site. The lessons once stood at `/learn`. [The Pages redirects](public/_redirects) lead old links to `/docs/learn`.
 

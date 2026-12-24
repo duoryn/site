@@ -168,12 +168,12 @@
     {
       "label": "The packet is filled",
       "liveBytes": 67108864,
-      "rssKib": 65592
+      "rssKib": 65596
     },
     {
       "label": "After the scan",
       "liveBytes": 2,
-      "rssKib": 72
+      "rssKib": 76
     },
     {
       "label": "A second packet arrives",
@@ -183,7 +183,7 @@
     {
       "label": "After its scan",
       "liveBytes": 0,
-      "rssKib": 68
+      "rssKib": 72
     }
   ],
   "phaseSource": "fn checksum(data: Bytes) -> Int noalloc uses none {\n    var sum = 0\n    for b in data { sum += b }\n    return sum\n}\n\nfn main() uses input, console {\n    let packet = bytes(64 * 1024 * 1024, 65)\n    print(memoryLive())\n    let _ = readLine()\n    assert(checksum(packet) == 4362076160)\n    print(memoryLive())\n    let _ = readLine()\n    let next = bytes(64 * 1024 * 1024, 66)\n    print(memoryLive())\n    let _ = readLine()\n    assert(packet[0] == 65 && packet[packet.len - 1] == 65)\n    assert(checksum(next) == 4429185024)\n    print(memoryLive())\n    let _ = readLine()\n}\n",

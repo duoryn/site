@@ -285,6 +285,10 @@ export default function Benchmarks() {
           knows a language well can make most of them quicker, and other machines give other numbers.
         </p>
         <p>
+          How servers in Duoryn hold out for 24 hours is a test of its own,{' '}
+          <a href="/docs/production#a-day-under-load">a day under load</a>.
+        </p>
+        <p>
           The <a href={benchmarkSource}>programs, the script and its options</a> are public. You need Linux,
           GCC with the C++ libraries, Rust with Cargo and Zig 0.17. nginx is optional.
         </p>
