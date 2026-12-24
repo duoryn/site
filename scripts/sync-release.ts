@@ -2,7 +2,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSy
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
-import { compilerHash, samples, unpack, version } from './release'
+import { measured, samples, unpack, version } from './release'
 
 // Runs the examples with the released compiler and records what the site prints.
 const bench = resolve(process.argv[2] ?? '../duoryn-benchmarks/results.json')
@@ -133,8 +133,8 @@ fn main() uses input, console {
 
   const languages = JSON.parse(readFileSync(bench, 'utf8'))
   if (
-    languages.machine.duoryn_sha256 !== compilerHash ||
-    !languages.machine.versions.Duoryn.startsWith('duoryn ' + version) ||
+    languages.machine.duoryn_sha256 !== measured.compiler ||
+    !languages.machine.versions.Duoryn.startsWith('duoryn ' + measured.version) ||
     !proof.functions.some((f: { memory: { action: string; retained_bytes: number }[] }) =>
       f.memory.some((m) => m.action === 'automatic' && m.retained_bytes === 2),
     ) ||

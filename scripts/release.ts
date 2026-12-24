@@ -3,13 +3,19 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'n
 import { join } from 'node:path'
 import { repository } from '../src/lib/site'
 
-export const version = '0.5.0'
+export const version = '0.5.1'
 export const target = 'linux-x86_64'
 export const stem = `duoryn-${version}-${target}`
 export const archive = stem + '.tar.gz'
 const webStem = `duoryn-${version}-playground`
 export const webArchive = webStem + '.tar.gz'
-export const compilerHash = 'be1d3ca4708d0c9ecd7c714cee5cc568d32f68af896adc939302f1ed1c3f7622'
+export const compilerHash = 'd0ea32655564973e48c073eb4bf5f4ca10f5ed4abc41bbb2f2b1ad052d4ef94b'
+// The compiler behind release/languages.json. 0.5.1 repairs the server and leaves the optimizer as it was,
+// so the measurements are those of 0.5.0, and every page that shows them says so.
+export const measured = {
+  version: '0.5.0',
+  compiler: 'be1d3ca4708d0c9ecd7c714cee5cc568d32f68af896adc939302f1ed1c3f7622',
+} as const
 export const hash = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex')
 // Console programs of the release that the site shows and the playground runs.
 export const samples = [

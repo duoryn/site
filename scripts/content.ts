@@ -14,7 +14,7 @@ import {
   downloads,
   moduleDownload,
   editorDownload,
-  compilerHash,
+  measured,
   sourceUrl,
 } from './release'
 import { buildBrowser } from './browser'
@@ -30,7 +30,7 @@ import records from '../release/examples.json'
 import languages from '../release/languages.json'
 
 const files = await unpack('web')
-if (records.version !== version || languages.machine.duoryn_sha256 !== compilerHash)
+if (records.version !== version || languages.machine.duoryn_sha256 !== measured.compiler)
   throw Error('Refresh release data first.')
 if (localRunner) prepareRuntime(await unpack())
 for (const dir of [
@@ -130,10 +130,6 @@ for (const key of guideKeys) {
   references[key] = copy
 }
 json('src/generated/docs.json', docs)
-// The table counts a program that reads a file in secret, and its result is right.
-const wrong = 'it continues with a wrong result.'
-if (!markdown.comparison!.includes(wrong)) throw Error('The comparison explains its words in another way')
-markdown.comparison = markdown.comparison!.replace(wrong, 'it continues as if nothing was wrong.')
 const comparison = sections(relink(markdown.comparison!, true))
 // Its first paragraph introduces the page.
 const [lead, ...choose] = comparison.start.split('\n\n')

@@ -10,6 +10,7 @@ import { highlight } from '../src/lib/code'
 import {
   unpack,
   version,
+  measured,
   prepareRuntime,
   samples,
   hash,
@@ -42,9 +43,9 @@ describe('release', () => {
     expect(records.stats.released_by_projection_bytes).toBe(67108862)
     expect(records.stats.peak_bytes).toBe(67108874)
   })
-  test('publishes measurements of this compiler with every language', () => {
-    expect(languages.machine.duoryn_sha256).toBe(hash(files.get('duoryn')!))
-    expect(languages.machine.versions.Duoryn).toContain(version)
+  test('publishes measurements of a named compiler with every language', () => {
+    expect(languages.machine.duoryn_sha256).toBe(measured.compiler)
+    expect(languages.machine.versions.Duoryn).toContain(measured.version)
     for (const group of Object.values(languages.speed.programs))
       for (const name of ['Duoryn', 'C', 'C++', 'Rust', 'Zig', 'Rust, checked', 'Zig, checked'] as const)
         expect(group[name].ms).toBeGreaterThan(0)

@@ -1,20 +1,19 @@
 ## A day under load
 
-**This test found two faults in 0.5.0.** It started on 24 December 2026 at 07:16 UTC with the compiler of this release and should take 24 hours. The server with killed workers was stopped after 2 hours and 34 minutes, because its processes held 5.0 MiB of memory at rest where 4.4 MiB are allowed. The other server ran without a problem until we ended it to work on the repair.
+Two servers with eight workers each get valid, damaged, slow and aborted requests, uploads, streams and WebSocket messages for 24 hours. Every answer is compared with the expected one. In the second server workers are killed at random moments. A client may then lose its request, but no confirmed write may be lost and nobody may wait for nothing. A third program kills servers that work on background jobs and checks that every job is done exactly once.
 
-| State on 24 December | Without interference, after 2:53 hours | With killed workers, after 2:34 hours |
+**The test of 0.5.1 is still running.** It started on 24 December 2026 at 10:59 UTC and ends on 25 December. This page then shows the result of the whole day. The table has the state at 13:37 UTC.
+
+| State on 24 December | Nobody killed, 2:00 hours | Workers killed, 2:36 hours |
 | --- | ---: | ---: |
-| Requests answered | 12,327,446 | 11,102,192 |
-| Workers killed on purpose | 0 | 52,957 |
-| Confirmed writes to the store | 345,626 | 307,207 |
+| Requests answered | 8,744,100 | 11,095,434 |
+| Workers killed on purpose | 0 | 53,609 |
+| Confirmed writes to the store | 244,744 | 307,468 |
 | Wrong answers and lost writes | 0 | 0 |
-| Too much memory at rest | No | **Yes** |
+| Too much memory at rest | No | No |
 
-**The supervisor loses memory when a worker dies.** It writes a line that says why the worker ended and does not release the text of this line, which costs about 170 bytes each time. This is what stopped the test. A server whose workers never crash and are never killed is not affected. Otherwise the memory grows until the server is started again.
+**The same test found two faults in 0.5.0, and 0.5.1 repairs both.** The server with killed workers was stopped after 2 hours and 34 minutes, because its processes held 5.0 MiB of memory at rest where 4.4 MiB are allowed. Answers and stored data stayed right. We recommend 0.5.1 for every server.
 
-**An idle worker can keep free memory.** If a request releases large blocks as its very last step, the worker can overlook them. It then keeps up to 64 MiB until a later request makes it look again. Until the repair is released, plan 64 MiB more for each worker of a service that works with large blocks.
-
-Answers and stored data stay right in both cases. On this page we first named only the second fault and said that the memory does not grow without end. That was wrong for the first one.
-
-Two servers with eight workers each get valid, damaged, slow and aborted requests, uploads, streams and WebSocket messages. Every answer is compared with the expected one. In the second server workers are killed at random moments. A client may then lose its request, but no confirmed write may be lost and nobody may wait for nothing. A third program kills servers that work on background jobs and checks that every job is done exactly once.
+- **The supervisor lost memory when a worker died.** It wrote a line that says why the worker ended and did not release the text of this line. The memory of a server whose workers crash or are killed again and again grew until its next start.
+- **An idle worker could keep free memory.** If a request released large blocks as its very last step, the worker could overlook them and keep up to 64 MiB until a later request made it look again.
 
