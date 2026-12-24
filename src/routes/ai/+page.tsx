@@ -32,7 +32,7 @@ fn price(user: User) -> Int {
 }
 
 fn load(path: Text) -> Result<User> uses files {
-    let data = tryRead(path)?
+    let data = readFile(path)?
     return fromJson<User>(data.asText())
 }
 
@@ -43,7 +43,11 @@ fn main() uses console, files {
 }`
 const answers = [
   ['main.duo:5:12', 'E214', 'match of Plan has no arm for Free, add it or else { }'],
-  ['main.duo:15:16', 'E210', 'unknown field name of Result<User>'],
+  [
+    'main.duo:15:16',
+    'E210',
+    'unknown field name of Result<User>, a ? behind the call passes its failure on, getOr(value) replaces it and match handles it',
+  ],
   [
     'main.duo:16:5',
     'E502',
@@ -92,13 +96,15 @@ export default function AI() {
         <Command
           label="Ask the compiler"
           command={
-            'duoryn guide\nduoryn guide dbPut\nduoryn check main.duo --all --json\nduoryn explain main.duo --json'
+            'duoryn guide\nduoryn guide dbPut\nduoryn guide E214\nduoryn check main.duo --all --json\nduoryn explain main.duo --json'
           }
         />
         <p>
           <code>guide</code> prints the short guide, or everything about one operation.{' '}
           <code>check --all</code> finds every error at once. Each one has a code, the file, the line, the
-          column and a message that names the Duoryn way for many habits from other languages.
+          column and a message with the cause and the repair, also for many habits from other languages.{' '}
+          <code>guide E214</code> prints the chapter about one code, as in the list of{' '}
+          <a href="/docs/errors">all error messages</a>.
         </p>
         <CodeBox name="main.duo" code={wrong} label="A program with three mistakes" />
         <ul class="findings" aria-label="Answers of the compiler">
@@ -132,7 +138,7 @@ export default function AI() {
         <p>
           The checks help you to understand a program. They do not lock up a hostile one. Read what you run.
         </p>
-        <Link href="/learn/service" text="Build a small service together" />
+        <Link href="/docs/service" text="Build a small service together" />
       </div>
     </div>
   )

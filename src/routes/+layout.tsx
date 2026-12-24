@@ -1,8 +1,9 @@
 import { download, menu, moon, sun, x } from '@prismora/icons'
+import { github } from '@prismora/icons/brands'
 import { For, type LayoutProps } from 'fyrqo'
 import { Logo, Icon } from '../components/Common'
 import { Controls } from '../components/Controls'
-import { navigation, pageSchema } from '../lib/site'
+import { navigation, pageSchema, repository } from '../lib/site'
 import release from '../generated/release.json'
 
 // The active playground link returns to the editor without dropping its example query.
@@ -45,6 +46,9 @@ export default function Layout(props: LayoutProps) {
               <Icon i={sun} />
               <Icon i={moon} />
             </button>
+            <a class="icon-button" href={repository} aria-label="Duoryn on GitHub" title="Duoryn on GitHub">
+              <Icon i={github} />
+            </a>
             <a class="pm-button btn secondary compact" href="/get-started#download">
               <Icon i={download} />
               Download
@@ -58,6 +62,7 @@ export default function Layout(props: LayoutProps) {
                 <Nav path={props.url.pathname} />
                 <a href="/get-started">Get started</a>
                 <a href="/get-started#os-support">OS support</a>
+                <a href={repository}>GitHub</a>
               </div>
             </details>
           </div>
@@ -81,6 +86,7 @@ export default function Layout(props: LayoutProps) {
               Brand assets
             </a>
             <a href="/llms.txt">llms.txt</a>
+            <a href={repository}>GitHub</a>
           </nav>
         </div>
       </footer>

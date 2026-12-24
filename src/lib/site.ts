@@ -1,9 +1,9 @@
 export const site = 'https://www.duoryn.com'
+export const repository = 'https://github.com/duoryn/duoryn'
 // The commit that holds the programs behind release/languages.json.
 export const benchmarkSource =
   'https://github.com/duoryn/benchmarks/tree/671f9c4e0ef4cd37cd15e3b023816eb03d882bae'
 export const navigation = [
-  ['/learn', 'Learn'],
   ['/docs', 'Docs'],
   ['/examples', 'Examples'],
   ['/playground', 'Playground'],
@@ -43,6 +43,13 @@ export const guides = {
     description:
       'Look up every built-in operation of Duoryn with its types and permission. Text, lists, maps, JSON, files, the store, HTTP servers and connections.',
   },
+  errors: {
+    title: 'Error messages',
+    summary: 'Every code of the compiler with its cause and the way to repair it.',
+    head: 'Duoryn error messages — Every code with its cause and repair',
+    description:
+      'Look up an error of the Duoryn compiler by its code. Each one has the cause, an example and the way to repair it. Failures of running programs too.',
+  },
   memory: {
     title: 'Memory',
     summary: 'When a value is released, what a memory limit promises and how to look at a program.',
@@ -79,13 +86,14 @@ export const guidePath = <K extends Guide>(key: K) => `/docs/${key}` as const
 export const routes = [
   '/',
   '/get-started',
-  '/learn',
-  '/learn/service',
+  '/docs/learn',
+  '/docs/service',
   '/docs',
   '/docs/overview',
   '/docs/one-page',
   '/docs/language',
   '/docs/reference',
+  '/docs/errors',
   '/docs/memory',
   '/docs/architecture',
   '/docs/services',
@@ -103,13 +111,14 @@ const stack = (title: string) =>
 const imageDescriptions = {
   '/': 'Blue memory blocks dissolve above two retained blocks. Duoryn keeps only what you need.',
   '/get-started': 'Get started with Duoryn. A staircase of blocks leads up to a glowing cube.',
-  '/learn': 'Learn Duoryn. Nine blocks form a staircase around a glowing one.',
-  '/learn/service': 'Build a small service. Four separate blocks stand in a row, one of them glowing.',
+  '/docs/learn': 'Learn Duoryn. Nine blocks form a staircase around a glowing one.',
+  '/docs/service': 'Build a small service. Four separate blocks stand in a row, one of them glowing.',
   '/docs': 'Duoryn documentation. Stacked pages stand for the guides.',
   '/docs/overview': stack(guides.overview.title),
   '/docs/one-page': stack(guides['one-page'].title),
   '/docs/language': stack(guides.language.title),
   '/docs/reference': stack(guides.reference.title),
+  '/docs/errors': stack(guides.errors.title),
   '/docs/memory': stack(guides.memory.title),
   '/docs/architecture': stack(guides.architecture.title),
   '/docs/services': stack(guides.services.title),
@@ -124,7 +133,8 @@ const imageDescriptions = {
 const pageNames: Partial<Record<Route, string>> = {
   '/': 'Duoryn',
   '/get-started': 'Get started',
-  '/learn/service': 'Build a small service',
+  '/docs/learn': 'Learn Duoryn',
+  '/docs/service': 'Build a small service',
   '/brand': 'Brand assets',
 }
 export const titles = {

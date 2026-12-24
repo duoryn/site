@@ -47,7 +47,7 @@ export function Illustration() {
   )
 }
 const tabs = [
-  { key: 'service', icon: server, href: '/learn/service', action: 'Build it step by step' },
+  { key: 'service', icon: server, href: '/docs/service', action: 'Build it step by step' },
   { key: 'orders', icon: listChecks, href: '/playground?example=orders', action: 'Open in playground' },
   { key: 'report', icon: braces, href: '/playground?example=report', action: 'Open in playground' },
   { key: 'future', icon: memoryStick, href: '/playground?example=future', action: 'Open in playground' },

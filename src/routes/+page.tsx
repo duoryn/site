@@ -221,7 +221,7 @@ export default function Home() {
             <p>
               The same small JSON service on five servers, each with the same four processors. Duoryn answers
               evenly, because each worker has its own memory and waits for nobody. nginx answers more requests
-              on open connections, and for heavy arithmetic C, C++, Rust and Zig stay ahead.
+              on open connections. Small programs run as fast as in C, and everyday work as fast as in Rust.
             </p>
             <Link href="/benchmarks" text="See all measurements" />
           </div>
@@ -231,7 +231,7 @@ export default function Home() {
           <p class="eyebrow">Toolchain</p>
           <h2 id="features-title">All of it in one file.</h2>
           <p>
-            The compiler is one file of 2.3 MB. It has what a small service needs, without packages to choose,
+            The compiler is one file of 2.8 MB. It has what a small service needs, without packages to choose,
             load and keep up to date.
           </p>
           <ul class="included">
@@ -263,10 +263,10 @@ export default function Home() {
           <div>
             <h2>Write your first service.</h2>
             <div class="cta">
-              <a class="pm-button btn primary" href="/learn/service">
+              <a class="pm-button btn primary" href="/docs/service">
                 Build it in seven steps <Icon i={arrowRight} />
               </a>
-              <a class="pm-button btn secondary" href="/learn">
+              <a class="pm-button btn secondary" href="/docs/learn">
                 Learn the language
               </a>
             </div>

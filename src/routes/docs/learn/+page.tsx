@@ -1,12 +1,12 @@
 import { For } from 'fyrqo'
 import { bookText, chevronDown, fileText, play, server } from '@prismora/icons'
-import { GuideNav } from '../../components/GuideNav'
-import { Intro, Icon, Link, Code, Copy } from '../../components/Common'
-import { metadata } from '../../lib/site'
-import { lessons } from '../../lib/lessons'
+import { GuideNav } from '../../../components/GuideNav'
+import { Intro, Icon, Link, Code, Copy } from '../../../components/Common'
+import { metadata } from '../../../lib/site'
+import { lessons } from '../../../lib/lessons'
 
 export const head = metadata(
-  '/learn',
+  '/docs/learn',
   'Learn Duoryn — Fifteen short lessons in your browser',
   'Start with your first line of Duoryn. Run short programs, solve exercises and learn records, states, maps, errors, JSON, permissions and memory.',
 )
@@ -27,7 +27,7 @@ export default function Learn() {
         </div>
         <div class="pm-nav-group">
           <p class="pm-nav-heading">Resources</p>
-          <a class="pm-nav-link" href="/learn/service">
+          <a class="pm-nav-link" href="/docs/service">
             <Icon i={server} /> Build a small service
           </a>
           <a class="pm-nav-link" href="/docs/language">
@@ -97,7 +97,7 @@ export default function Learn() {
         <div class="guide">
           <h2>What to build next</h2>
           <p>
-            You know enough for a first service. <a href="/learn/service">Build a small service</a> goes from
+            You know enough for a first service. <a href="/docs/service">Build a small service</a> goes from
             an empty folder to a program that answers requests, keeps its data and starts with the machine.
           </p>
           <p>

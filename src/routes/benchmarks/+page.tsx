@@ -16,8 +16,7 @@ export const head = metadata(
   'See how fast a small web service answers in Duoryn, C++, Rust, Zig and nginx, how much memory it needs and how long a build takes.',
 )
 
-const folder = benchmarkSource + '/benchmarks/languages'
-const { speed, work, build, server, memory, machine } = languages
+const { speed, areas, work, build, server, memory, machine } = languages
 const versions = machine.versions
 
 function Table(p: { id: string; title: string; columns: string[]; children: JSX.Element }) {
@@ -75,16 +74,16 @@ const milliseconds = (language: (typeof built)[number], step: (typeof builds)[nu
 const payload = (n: number) =>
   n > 67108864 ? '64 MiB + ' + (n - 67108864) + ' B' : n === 67108864 ? '64 MiB' : n + ' B'
 const mean = speed.duoryn_compared_with
-// Such as "1.4 times as long as C and Rust, and as long as Zig".
+// Such as "0.95 times as long as C, and as long as Zig".
 const compareTimes = (names: readonly (keyof typeof mean)[]) => {
   const groups = new Map<string, string[]>()
   for (const name of names) {
-    const ratio = decimal(mean[name])
+    const ratio = decimal(mean[name], 2)
     groups.set(ratio, [...(groups.get(ratio) ?? []), name.replace(', checked', '')])
   }
   return Array.from(groups, ([ratio, same]) => {
     const languages = same.length > 1 ? same.slice(0, -1).join(', ') + ' and ' + same.at(-1) : same[0]
-    return (ratio === '1.0' ? '' : ratio + ' times ') + 'as long as ' + languages
+    return (ratio === '1.00' ? '' : ratio + ' times ') + 'as long as ' + languages
   }).join(', and ')
 }
 const measuredPrograms = ['Duoryn', 'C', 'C++', 'Rust', 'Zig', 'Rust, checked', 'Zig, checked'] as const
@@ -179,7 +178,7 @@ export default function Benchmarks() {
         <h2 id="speed-of-small-programs">Eight small programs</h2>
         <p>
           On average Duoryn takes {compareTimes(['C', 'C++', 'Rust', 'Zig'])}. It is quick where a program
-          builds many small objects, and slowest for arithmetic in lists and records.
+          builds many small objects, and slower where it changes decimals in records.
         </p>
         <p>
           <em>Checked</em> programs also stop when a sum gets too large, and in Zig at a wrong position, as
@@ -190,22 +189,36 @@ export default function Benchmarks() {
         <Table
           id="programs"
           title="Eight programs, in milliseconds on one processor"
-          columns={['Program', ...measuredPrograms, 'Duoryn 0.4.0']}
+          columns={['Program', ...measuredPrograms]}
         >
           <For each={programs}>
             {([key, name]) => {
               const row = speed.programs[key]
-              const earlier = 'Earlier Duoryn' in row ? decimal(row['Earlier Duoryn'].ms) : undefined
-              return (
-                <Row
-                  name={name}
-                  cells={[...measuredPrograms.map((language) => decimal(row[language].ms)), earlier]}
-                />
-              )
+              return <Row name={name} cells={measuredPrograms.map((language) => decimal(row[language].ms))} />
             }}
           </For>
         </Table>
-        <p>The last three programs use operations that Duoryn 0.4.0 did not have.</p>
+        <h2 id="everyday-work">Everyday work, compared with Rust</h2>
+        <p>
+          {Object.keys(areas.areas).length} kinds of work that programs do all the time, written the same way
+          in both languages. On average (geometric mean) Duoryn takes{' '}
+          {decimal(areas.duoryn_compared_with_rust, 2)} times as long as Rust. It is quicker at sorting, trees
+          and calls, and slower where records and enum values stand in lists.
+        </p>
+        <Table
+          id="areas"
+          title="Everyday work, in milliseconds on one processor"
+          columns={['Work', 'Duoryn', 'Rust', 'Duoryn / Rust']}
+        >
+          <For each={Object.entries(areas.areas).sort(([, a], [, b]) => a.times - b.times)}>
+            {([name, row]) => (
+              <Row
+                name={name[0]!.toUpperCase() + name.slice(1)}
+                cells={[decimal(row.Duoryn), decimal(row.Rust), decimal(row.times, 2)]}
+              />
+            )}
+          </For>
+        </Table>
         <h2 id="work-of-a-typical-service">Work of a typical service</h2>
         <p>
           C++ uses glaze, OpenSSL and zlib, Rust serde_json, sha2 and flate2. Zig and Duoryn use what comes
@@ -259,7 +272,7 @@ export default function Benchmarks() {
         </Table>
         <h2 id="method">How we measured</h2>
         <p>
-          A virtual machine with {measured} on 23 December 2026. Duoryn {versions.Duoryn.split(' ')[1]}, GCC{' '}
+          A virtual machine with {measured} on 24 December 2026. Duoryn {versions.Duoryn.split(' ')[1]}, GCC{' '}
           {versions.C.split(' ').at(-1)} with -O2 for C and C++, Rust {versions.Rust.split(' ')[1]} as a
           release, Zig {versions.Zig} with ReleaseFast and{' '}
           {versions.nginx.replace('nginx version: ', '').split(' ')[0]!.replace('/', ' ')}. The libraries are
@@ -272,14 +285,14 @@ export default function Benchmarks() {
           knows a language well can make most of them quicker, and other machines give other numbers.
         </p>
         <p>
-          The <a href={folder}>programs, the script and its options</a> are public. You need Linux, GCC with
-          the C++ libraries, Rust with Cargo and Zig 0.17. nginx is optional.
+          The <a href={benchmarkSource}>programs, the script and its options</a> are public. You need Linux,
+          GCC with the C++ libraries, Rust with Cargo and Zig 0.17. nginx is optional.
         </p>
         <h2 id="repeat-the-measurements">Repeat the measurements</h2>
         <Command
           label="Repeat the measurements"
           command={
-            'git clone https://github.com/duoryn/benchmarks\ncd benchmarks/benchmarks/languages\nDUORYN=/path/to/duoryn python3 -B run.py mistakes speed work build server memory'
+            'git clone https://github.com/duoryn/benchmarks\ncd benchmarks\nDUORYN=/path/to/duoryn python3 -B run.py mistakes speed areas work build server memory'
           }
         />
         <Link href="/data/languages.json" text="All numbers of this page as JSON" diagonal />

@@ -34,7 +34,7 @@ function policy(compiler: boolean) {
   return Uint8Array.from(rules)
 }
 
-export const limits = { source: 32768, input: 8192, output: 65536, time: 4000 }
+export const limits = { source: 262144, input: 8192, output: 65536, time: 4000 }
 export type Mode = 'run' | 'explain' | 'check'
 export type Result = { stdout: string; stderr: string; exitCode: number; reason: string; elapsed: number }
 export async function execute(
@@ -186,7 +186,7 @@ export async function runRequest(req: Request) {
   )
     return error('Supply a program and a valid command.', 400)
   if (Buffer.byteLength(body.source) > limits.source || Buffer.byteLength(body.input) > limits.input)
-    return error('Limit the source to 32 KiB and input to 8 KiB.', 413)
+    return error('Limit the source to 256 KiB and input to 8 KiB.', 413)
   if (active >= 2) return error('Both runners are busy. Try again in a moment.', 429)
   active++
   try {

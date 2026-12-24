@@ -38,7 +38,7 @@ describe('release', () => {
     expect(proof?.positions).toEqual([0, -1])
     expect(records.stats.live_bytes).toBe(0)
     expect(records.stats.released_by_projection_bytes).toBe(67108862)
-    expect(records.stats.peak_bytes).toBe(67108866)
+    expect(records.stats.peak_bytes).toBe(67108874)
   })
   test('publishes measurements of this compiler with every language', () => {
     expect(languages.machine.duoryn_sha256).toBe(hash(files.get('duoryn')!))
@@ -46,6 +46,7 @@ describe('release', () => {
     for (const group of Object.values(languages.speed.programs))
       for (const name of ['Duoryn', 'C', 'C++', 'Rust', 'Zig', 'Rust, checked', 'Zig, checked'] as const)
         expect(group[name].ms).toBeGreaterThan(0)
+    expect(Object.keys(languages.areas.areas).length).toBe(28)
     for (const name of serverKeys) {
       expect(languages.server.reuse[name].rps).toBeGreaterThan(1000)
       expect(languages.memory[name]['start ms']).toBeGreaterThan(0)
@@ -98,7 +99,7 @@ describe('sandboxed Duoryn compiler', () => {
     })
   test('runs user code with stdin including Unicode', async () => {
     const result = await run(
-      'fn main() uses input, console { print(input() + "!") print(input()) }',
+      'fn main() uses input, console { print(readLine()?.getOr("") + "!") print(readLine()?.getOr("")) }',
       'Welcome ☀\nworld',
     )
     expect(result.stdout).toBe('Welcome ☀!\nworld\n')
@@ -111,7 +112,7 @@ describe('sandboxed Duoryn compiler', () => {
     expect(error.exitCode).toBe(1)
   })
   test('no host file access or process creation in programs', async () => {
-    const result = await run('fn main() uses files, console { print(readFile("/etc/hostname").asText()) }')
+    const result = await run('fn main() uses files, console { print(readFile("/etc/hostname")?.asText()) }')
     expect(result.exitCode).not.toEqual(0)
     expect(result.stdout).toBe('')
     expect((await run(decode('parallel'))).stdout).not.toContain('16384')
@@ -153,7 +154,7 @@ describe('sandboxed Duoryn compiler', () => {
     expect((await req({}, 'https://example.org')).status).toBe(403)
     expect((await req({ mode: 'build' })).status).toBe(400)
     expect((await req({ source: ' ' })).status).toBe(400)
-    expect((await req({ source: 'ä'.repeat(17000) })).status).toBe(413)
+    expect((await req({ source: 'ä'.repeat(140000) })).status).toBe(413)
     expect((await req({ input: 'x'.repeat(8193) })).status).toBe(413)
   })
 })
@@ -216,7 +217,10 @@ describe('Duoryn in WebAssembly', () => {
   })
   test('processes user input, recursion, arithmetic and runtime errors', async () => {
     const programs = [
-      ['fn main() uses input, console { print(input() + "!") print(input()) }', 'Welcome ☀\n世界'],
+      [
+        'fn main() uses input, console { print(readLine()?.getOr("") + "!") print(readLine()?.getOr("")) }',
+        'Welcome ☀\n世界',
+      ],
       [decode('math'), ''],
       [decode('generic'), ''],
       ['fn f(n:Int,k:Int){print(n/k) print(n%k) print(n/17) print(n%17)} fn main(){f(-44,5) f(412,3)}', ''],
@@ -234,7 +238,7 @@ describe('Duoryn in WebAssembly', () => {
     }
   })
   test('limits memory, output and UTF-8 input and source bytes', () => {
-    expect(() => browser('🌐'.repeat(8193))).toThrow('32 KiB')
+    expect(() => browser('🌐'.repeat(65537))).toThrow('256 KiB')
     expect(() => browser(decode('hello'), 'ö'.repeat(4097))).toThrow('8 KiB')
     expect(browser('fn main(){ let x=bytes(536870912,1) print(x[0]) }').stderr).toContain('out of memory')
     const noisy = browser('fn main(){ for i in 0..18000 { print("hello") } }')
@@ -244,15 +248,15 @@ describe('Duoryn in WebAssembly', () => {
   })
   test('keeps program instances separate from the compiler and host', () => {
     for (const path of ['/etc/hostname', 'main.duo', '/std/math.duo']) {
-      const result = browser('fn main() uses files, console { print(readFile("' + path + '").asText()) }')
+      const result = browser('fn main() uses files, console { print(readFile("' + path + '")?.asText()) }')
       expect(result.exitCode).toBe(1)
       expect(result.stdout).toBe('')
-      expect(result.stderr).toContain('native Duoryn')
+      expect(result.stderr).toContain('needs Duoryn for Linux x86-64')
     }
     const parallel = browser(decode('parallel'))
     expect(parallel.exitCode).toBe(1)
     expect(parallel.stdout).toBe('')
-    expect(parallel.stderr).toContain('native Duoryn')
+    expect(parallel.stderr).toContain('needs Duoryn for Linux x86-64')
     expect(() => translate(new Uint8Array(4096))).toThrow('Unexpected Duoryn')
   })
 })

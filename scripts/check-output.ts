@@ -144,8 +144,8 @@ for (const text of ['E304', '67,108,862', '0 bytes', '1 byte', '2 bytes', '64 Mi
   assert(docs.includes(text) && guide.includes(text), 'Missing from the overview — ' + text)
 assert.equal(meta.brandAssets, site + '/brand')
 assert.equal(meta.benchmarkSource, benchmarkSource)
-assert(read('/benchmarks.html').includes(benchmarkSource + '/benchmarks/languages'))
-assert(read('/compare.html').includes(benchmarkSource + '/benchmarks/buffer'))
+assert(read('/benchmarks.html').includes('href="' + benchmarkSource + '"'))
+assert(read('/compare.html').includes(benchmarkSource + '/buffer'))
 for (const key of guideKeys) {
   const html = read(page(guidePath(key)))
   const chapters = html.split('<h2 id="').length - 1
@@ -202,12 +202,8 @@ for (const url of [
 }
 assert(!setup.includes('href="/downloads/'))
 assert(!existsSync(root + '/downloads'))
-// Links to the download that this site once hosted itself still lead to that version.
-const former = 'duoryn-0.4.0-linux-x86_64.tar.gz'
-for (const name of [former, former + '.sha256']) {
-  const target = 'https://github.com/duoryn/duoryn/releases/download/v0.4.0/' + name
-  assert(read('/_redirects').includes('/downloads/' + name + ' ' + target + ' 302'))
-}
+// The lessons stood outside of the documentation before.
+assert.equal(read('/_redirects'), '/learn /docs/learn 301\n/learn/service /docs/service 301\n')
 assert.equal(meta.languageModelContext, site + '/llms-full.txt')
 assert(read('/robots.txt').includes('Sitemap: ' + site + '/sitemap.xml'))
 for (const link of [
@@ -227,9 +223,11 @@ assert(
     playground.includes('id="stop"') &&
     playground.includes('id="download-source"'),
 )
-assert.equal(read('/learn.html').split('class="lesson"').length - 1, lessons.length)
-assert.equal(read('/learn/service.html').split('class="lesson step"').length - 1, steps.length)
+assert.equal(read('/docs/learn.html').split('class="lesson"').length - 1, lessons.length)
+assert.equal(read('/docs/service.html').split('class="lesson step"').length - 1, steps.length)
 assert(read('/llms-full.txt').includes(read('/docs/learn.md')))
+for (const key of ['language', 'one-page'] as const)
+  assert(/<!--email_off-->[\s\S]*@[\s\S]*<!--\/email_off-->/.test(read(page(guidePath(key)))))
 if (!localRunner) {
   const worker = playground.match(/data-worker="([^"]+\.js)"/)?.[1]
   assert(worker)

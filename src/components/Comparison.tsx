@@ -11,7 +11,7 @@ const phases = [
   ['Release', 'The loop is over, and only the 16 bytes are still needed. Who gives the buffer back?'],
 ] as const
 
-// The programs are in benchmarks/buffer. These are the operations in their source.
+// The programs are in the folder buffer of the benchmarks. These are the operations in their source.
 const operations = {
   Duoryn: [
     'let data = bytes(n, 65)',
@@ -104,8 +104,7 @@ export function Comparison() {
         <span>64 MiB buffer</span>
         <span>16 B copy</span>
         <small>
-          Scale and time are not true to life.{' '}
-          <a href={benchmarkSource + '/benchmarks/buffer'}>See the programs</a>
+          Scale and time are not true to life. <a href={benchmarkSource + '/buffer'}>See the programs</a>
         </small>
       </div>
     </div>

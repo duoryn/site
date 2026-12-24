@@ -9,6 +9,7 @@ export type Page = { html: string; headings: Heading[] }
 export const published: Record<string, string> = {
   language: 'language',
   reference: 'reference',
+  errors: 'errors',
   memory: 'memory',
   architecture: 'architecture',
   'server-trials': 'services',
@@ -18,7 +19,7 @@ export const published: Record<string, string> = {
 }
 
 // The chapters of the comparison whose tables are on the page of the benchmarks.
-const measured = /^#(speed|work|the-same|from-a-change|repeat)-/
+const measured = /^#(speed|everyday|work|the-same|from-a-change|repeat)-/
 
 // The documents link to each other and to files of the repository. A link goes to
 // the page here, to the Markdown copy, or to the file of the same version on GitHub.
@@ -121,7 +122,9 @@ export function render(markdown: string, label: string, marks = false): Page {
       },
     },
   })
-  return { html: parser.parse(markdown, { async: false }) as string, headings }
+  const html = parser.parse(markdown, { async: false }) as string
+  // Cloudflare would replace addresses such as ada@example.org in the examples.
+  return { html: `<!--email_off-->${html}<!--/email_off-->`, headings }
 }
 
 // Cuts a document at its second level headings.

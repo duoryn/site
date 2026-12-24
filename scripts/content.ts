@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync, copyFileSync, rmSync, existsSync, readFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync, copyFileSync, rmSync } from 'node:fs'
 import { buildThemeCss, defineTheme } from '@prismora/elements/theme'
 import {
   unpack,
@@ -33,8 +33,6 @@ const files = await unpack('web')
 if (records.version !== version || languages.machine.duoryn_sha256 !== compilerHash)
   throw Error('Refresh release data first.')
 if (localRunner) prepareRuntime(await unpack())
-// Discard native downloads left in older local build trees.
-rmSync('public/downloads', { recursive: true, force: true })
 for (const dir of [
   'src/generated',
   'public/generated',
@@ -46,11 +44,7 @@ for (const dir of [
   rmSync(dir, { recursive: true, force: true })
   mkdirSync(dir, { recursive: true })
 }
-// release/docs holds documents that are newer than the release. The next release contains them.
-const decode = (name: string) =>
-  existsSync('release/' + name)
-    ? readFileSync('release/' + name, 'utf8')
-    : new TextDecoder().decode(files.get(name)!)
+const decode = (name: string) => new TextDecoder().decode(files.get(name)!)
 const write = (name: string, data: string | Uint8Array) => writeFileSync(name, data)
 const json = (name: string, value: unknown) => write(name, JSON.stringify(value, null, 2) + '\n')
 for (const name of hostFiles) write('src/generated/' + name, files.get(name)!)
@@ -71,7 +65,7 @@ json('src/generated/release.json', {
   downloads,
   moduleDownload,
   editorDownload,
-  changes: sourceUrl('CHANGELOG.md') + '#moving-from-040',
+  changes: sourceUrl('CHANGELOG.md'),
   sums: assetUrl('SHA256SUMS'),
   checksum: assetUrl(archive + '.sha256'),
   size: Number(decode('compiler.size')),
@@ -163,7 +157,7 @@ ${guideKeys
 ## Data
 - [Machine-readable release](${site}/duoryn.json)
 - [Outputs of the examples and memory decisions](${site}/data/examples.json)
-- [Measurements with C, C++, Rust and Zig](${site}/data/languages.json) and [their programs](${benchmarkSource}/benchmarks/languages)
+- [Measurements with C, C++, Rust and Zig](${site}/data/languages.json) and [their programs](${benchmarkSource})
 
 ## OS support
 
@@ -223,7 +217,7 @@ json('public/duoryn.json', {
   checksums: assetUrl('SHA256SUMS'),
   download: { url: assetUrl(archive), sha256: digest },
   docs: [...guideKeys, 'comparison', 'learn', 'service'].map((k) => site + '/docs/' + k + '.md'),
-  learn: site + '/learn',
+  learn: site + '/docs/learn',
   commands: [
     'guide',
     'check main.duo --all --json',

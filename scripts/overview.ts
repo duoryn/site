@@ -8,7 +8,7 @@ const bytes = (n: number) => (n === 67108864 ? '64 MiB' : n + (n === 1 ? ' byte'
 const payload = (n: number) => (n > 67108864 ? '64 MiB + ' + bytes(n - 67108864) : bytes(n))
 const mebibytes = (kib: number) => (kib / 1024).toFixed(1) + ' MiB'
 const maximum = Math.max(...records.phases.map((p) => p.rssKib))
-const bufferSource = benchmarkSource.replace('/tree/', '/blob/') + '/benchmarks/buffer/main.'
+const bufferSource = benchmarkSource.replace('/tree/', '/blob/') + '/buffer/main.'
 const programs = [
   ['Duoryn', 'duo', 'The compiler releases the buffer after its last use.'],
   ['C', 'c', 'The programmer calls `free(data)` after the loop.'],

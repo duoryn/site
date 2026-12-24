@@ -16,7 +16,7 @@ bun run build
 bun run preview:static
 ```
 
-Open the URL printed by Fyrqo. The public [playground](https://www.duoryn.com/playground) runs Duoryn in your browser. Try the [fifteen lessons](https://www.duoryn.com/learn) without installing the compiler. The site uses locked dependencies and the [GitHub release](https://github.com/duoryn/duoryn/releases/tag/v0.4.1). The first static build downloads the pinned playground bundle. Its compiler, examples and guides come from the same compiler tag. Static builds never download native installers. The console and native tests fetch the Linux archive separately. No sibling checkout is needed for the public build.
+Open the URL printed by Fyrqo. The public [playground](https://www.duoryn.com/playground) runs Duoryn in your browser. Try the [fifteen lessons](https://www.duoryn.com/docs/learn) without installing the compiler. The site uses locked dependencies and the [GitHub release](https://github.com/duoryn/duoryn/releases/tag/v0.4.1). The first static build downloads the pinned playground bundle. Its compiler, examples and guides come from the same compiler tag. Static builds never download native installers. The console and native tests fetch the Linux archive separately. No sibling checkout is needed for the public build.
 
 The build caches verified inputs in the ignored `.runtime/releases/` directory. For an offline build with dependencies installed, set `DUORYN_RELEASE_DIR` to a directory of downloaded release assets with their original filenames. Both paths check every package against [the pinned SHA-256 manifest](release/SHA256SUMS) before use. The explicit release download test always checks GitHub directly.
 
@@ -54,18 +54,18 @@ Each route has a unique title, description, canonical URL, JSON-LD, Open Graph a
 | Route | Contents |
 | --- | --- |
 | `/` | Key figures, a service with two requests, what becomes of mistakes, memory, features, speed and architecture |
-| `/get-started` | OS support, downloads, digests, installation, first project, editor, portable edition and the move from 0.4.0 |
-| `/learn` | Fifteen hands-on lessons with editable programs, expected results, exercises and hints |
-| `/learn/service` | A small web service in seven steps, from an empty folder to systemd |
-| `/docs` | Index of the eight guides, each on a page of its own under `/docs/` |
+| `/get-started` | OS support, downloads, digests, installation, first project, editor and portable edition |
+| `/docs/learn` | Fifteen hands-on lessons with editable programs, expected results, exercises and hints |
+| `/docs/service` | A small web service in seven steps, from an empty folder to systemd |
+| `/docs` | Index of the lessons, the service and the nine guides, each on a page of its own under `/docs/` |
 | `/examples` | Ten verified programs with source, downloads and output |
 | `/playground` | Editor, console input and output, diagnostics, memory explanations, drafts and source downloads |
 | `/compare` | When to choose Duoryn, C, C++, Rust or Zig. Mistakes, architecture, memory, toolchain and what is missing |
-| `/benchmarks` | Charts and tables for the web service, eight programs, typical work and builds, with the method |
+| `/benchmarks` | Charts and tables for the web service, eight programs, 28 kinds of everyday work, typical work and builds, with the method |
 | `/ai` | Assistant prompt, versioned context, metadata and real answers of the compiler |
 | `/brand` | Logo and icon downloads with custom themes, dimensions and aspect ratios |
 
-Open the [console input lesson](https://www.duoryn.com/learn#input) and select **Open in playground**. Change the name in **Standard input**, then press **Run**, **Ctrl+Enter** or **⌘+Enter**. Select **Check** to validate a program or **Explain** to inspect memory decisions. **Stop** ends the current operation. Download `main.duo` from the editor toolbar. Each example has a separate draft in browser storage. **Reset** restores the selected example and its input.
+Open the [console input lesson](https://www.duoryn.com/docs/learn#input) and select **Open in playground**. Change the name in **Standard input**, then press **Run**, **Ctrl+Enter** or **⌘+Enter**. Select **Check** to validate a program or **Explain** to inspect memory decisions. **Stop** ends the current operation. Download `main.duo` from the editor toolbar. Each example has a separate draft in browser storage. **Reset** restores the selected example and its input.
 
 The playground has two collections. **Examples** contains complete programs and **New program**. **Lessons** contains the fifteen numbered exercises. Switching collections restores the last selection and its input in this tab. Use **View lesson** to return to the guide at that exercise.
 
@@ -77,7 +77,7 @@ The [lesson source](src/lib/lessons.ts) supplies the guide, the playground, [Mar
 2. On Run, Check or Explain the browser loads a same-origin worker and the compiler. The compiler reads `main.duo` and the bundled standard library from memory. The public site sends neither source nor input to an execution service.
 3. For Run, the worker translates the resulting program and executes it in a separate WebAssembly instance with console I/O. Check and Explain return compiler diagnostics directly. Closing the worker ends the operation, including an infinite loop.
 
-The browser accepts 32 KiB of source, 8 KiB of input and 64 KiB of combined output. Linear memory is capped at 192 MiB per instance. Startup has a 20-second timeout, then compilation and execution share 10 seconds. The displayed time excludes worker startup and compiler download. Use the native installation for filesystem access, networking, parallel work or performance measurements. Browser memory counters describe Duoryn payloads. Releasing pages allows reuse within an instance and does not shrink its WebAssembly memory.
+The browser accepts 256 KiB of source, 8 KiB of input and 64 KiB of combined output. Linear memory is capped at 256 MiB per instance. Startup has a 20-second timeout, then compilation and execution share 10 seconds. The displayed time excludes worker startup and compiler download. Use the native installation for filesystem access, networking, parallel work or performance measurements. Browser memory counters describe Duoryn payloads. Releasing pages allows reuse within an instance and does not shrink its WebAssembly memory.
 
 ## Brand assets
 
@@ -103,7 +103,7 @@ The diagrams for snapshots, return contracts, lists and results, and AI inferenc
 
 Only the native preview starts a local, same-origin `POST /api/run` endpoint. The body contains `source` and `input` strings and a `mode` of `run`, `check` or `explain`. Its response contains `stdout`, `stderr`, `exitCode`, `reason` and elapsed milliseconds (`elapsed`). HTTP errors return an `error` string. The compiler reads a temporary main.duo. Run compiles to an ELF in a private output directory. A second sandbox receives just that program. Check and Explain run only the isolated compiler. The server removes the per-request directory when finished.
 
-Each phase has its own namespaces, seccomp allowlist, file descriptor limit, 256 MiB address space, three CPU seconds and four seconds of wall time. Requests accept up to 32 KiB of source and 8 KiB of standard input. The runner captures up to 64 KiB of output and allows two simultaneous requests. File and network applications and process-based parallelism require a separate installation. The runner fails closed if the local sandbox cannot start.
+Each phase has its own namespaces, seccomp allowlist, file descriptor limit, 256 MiB address space, three CPU seconds and four seconds of wall time. Requests accept up to 256 KiB of source and 8 KiB of standard input. The runner captures up to 64 KiB of output and allows two simultaneous requests. File and network applications and process-based parallelism require a separate installation. The runner fails closed if the local sandbox cannot start.
 
 The preview server binds to loopback. Keep this service local. Only the browser-based playground is published to Pages.
 
@@ -131,8 +131,8 @@ Scores below 95 fail the audit. View `reports/lighthouse.html` for details. Loca
 
 The [benchmark repository](https://github.com/duoryn/benchmarks) contains the comparison programs, runner and individual samples. Keep `benchmarkSource` in [the site configuration](src/lib/site.ts) pinned to the same revision as the published results.
 
-Release packages are built and distributed only by [duoryn/duoryn on GitHub](https://github.com/duoryn/duoryn/releases). Never commit an installer or copy it into the public site. Existing /downloads links redirect to the corresponding versioned GitHub assets through [the Pages redirects](public/_redirects).
+Release packages are built and distributed only by [duoryn/duoryn on GitHub](https://github.com/duoryn/duoryn/releases). Never commit an installer or copy it into the public site. The lessons once stood at `/learn`. [The Pages redirects](public/_redirects) lead old links to `/docs/learn`.
 
-For a version change, review the release, then update `version` and `compilerHash` in `scripts/release.ts` and pin the reviewed `SHA256SUMS` in `release/`. Check the platform names, example selection and benchmark methodology. Refresh the examples and measurements with `bun run sync:release` on Linux x86-64. The optional first argument names the measurements, which otherwise come from `benchmarks/languages/results.json` of a sibling checkout of the benchmark repository. The command checks the package, copies the measurements and runs trusted examples in a temporary directory. Run `bun run verify` before deploying.
+For a version change, review the release, then update `version` and `compilerHash` in `scripts/release.ts` and pin the reviewed `SHA256SUMS` in `release/`. Check the platform names, example selection and benchmark methodology. Refresh the examples and measurements with `bun run sync:release` on Linux x86-64. The optional first argument names the measurements, which otherwise come from `results.json` of a sibling checkout of the benchmark repository. The command checks the package, copies the measurements and runs trusted examples in a temporary directory. Run `bun run verify` before deploying.
 
 Generated content includes the Markdown guides, machine-readable release metadata, benchmark data, previews and sitemap. See [PENDING.md](PENDING.md) for online work.

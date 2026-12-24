@@ -1,5 +1,6 @@
 import { For } from 'fyrqo'
 import {
+  alertCircle,
   arrowRight,
   bookOpen,
   bookText,
@@ -13,7 +14,6 @@ import {
   server,
 } from '@prismora/icons'
 import { Icon, Intro } from '../../components/Common'
-import { OldAnchors } from '../../components/OldAnchors'
 import { guideKeys, guidePath, guides, metadata, type Guide } from '../../lib/site'
 import { lessons } from '../../lib/lessons'
 import release from '../../generated/release.json'
@@ -23,6 +23,7 @@ const icons = {
   'one-page': fileText,
   language: bookText,
   reference: braces,
+  errors: alertCircle,
   memory: gauge,
   architecture: cpu,
   services: server,
@@ -31,13 +32,13 @@ const icons = {
 const first = [
   [
     graduationCap,
-    '/learn',
-    `Learn Duoryn`,
+    '/docs/learn',
+    'Learn Duoryn',
     `${lessons.length} short lessons in your browser, without an installation.`,
   ],
   [
     bookOpen,
-    '/learn/service',
+    '/docs/service',
     'Build a small service',
     'From an empty folder to a service under systemd in seven steps.',
   ],
@@ -51,7 +52,6 @@ export const head = metadata(
 export default function Docs() {
   return (
     <div class="wrap inner">
-      <OldAnchors client:load />
       <Intro
         kicker={`Docs · Duoryn ${release.version}`}
         title="Documentation"

@@ -7,7 +7,6 @@ public/generated/
 .env*
 
 .runtime/
-public/downloads/
 public/source/
 public/data/
 public/examples/

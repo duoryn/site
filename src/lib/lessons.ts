@@ -34,15 +34,15 @@ export const lessons = [
     topic: 'Console input',
     title: 'Read a name',
     intro:
-      'The uses clause lists the effects a function needs. Here input() reads one line of text and + joins text together. The playground fills in Ada for you. Enter input before pressing Run.',
+      'The uses clause lists what a function may do. Here readLine() reads one line of text. The question mark stops the program when reading fails, and getOr names the text to use when no line is left. The + joins texts together. The playground fills in Ada for you. Enter input before pressing Run.',
     code: `fn main() uses input, console {
-    let name = input()
+    let name = readLine()?.getOr("nobody")
     print("Welcome, " + name + "!")
 }`,
     input: 'Ada',
     output: 'Welcome, Ada!',
     task: 'Read a second line and print it as the city of the visitor.',
-    hint: 'Put the city below the name in Standard input. Add let city = input() and print("From " + city) inside main.',
+    hint: 'Put the city below the name in Standard input. Add let city = readLine()?.getOr("nowhere") and print("From " + city) inside main.',
   },
   {
     id: 'conditions',
@@ -198,17 +198,17 @@ fn main() {
     topic: 'Handling errors',
     title: 'Handle unexpected input',
     intro:
-      'Text from the console might contain a number or a word. tryInt returns a Result. Use match to handle the converted value in Ok and the reason for failure in Err.',
+      'Text from the console might contain a number or a word. parseInt returns a Result. Use match to handle the converted value in Ok and the reason for failure in Err.',
     code: `fn main() uses input, console {
-    match tryInt(input()) {
+    match parseInt(readLine()?.getOr("")) {
         Ok(value) { print(value * 2) }
-        Err(reason) { print("Enter a whole number") }
+        Err(_reason) { print("Enter a whole number") }
     }
 }`,
     input: '21',
     output: '42',
     task: 'Run with tea as input. Then change the error branch to show why Duoryn could not convert the input.',
-    hint: 'Replace the quoted message with reason. Try a number again to confirm the Ok branch still works.',
+    hint: 'Rename _reason to reason and print it instead of the quoted message. The underscore marks a name that nothing uses. Try a number again to confirm the Ok branch still works.',
   },
   {
     id: 'failures',
@@ -221,7 +221,7 @@ fn main() {
 fn parse(line: Text) -> Result<Item> {
     let parts = line.split(",")
     if parts.len != 2 { return Err("expected name,price in " + line) }
-    let price = tryInt(parts[1].trim())?
+    let price = parseInt(parts[1].trim())?
     return Ok(Item { name: parts[0].trim(), price: price })
 }
 
@@ -233,9 +233,9 @@ fn main() {
         }
     }
 }`,
-    output: 'tea costs 3\nexpected an Int\nexpected name,price in bread',
+    output: 'tea costs 3\nexpected an Int, found "five"\nexpected name,price in bread',
     task: 'Refuse a negative price with a reason of your own. Test it with a fourth line.',
-    hint: 'Below the line with tryInt add if price < 0 { return Err("negative price") }. Add "soap, -4" to the list.',
+    hint: 'Below the line with parseInt add if price < 0 { return Err("negative price") }. Add "soap, -4" to the list.',
   },
   {
     id: 'json',
@@ -276,7 +276,7 @@ fn main() {
 }
 
 fn askPrice() -> Result<Int> uses input {
-    return tryInt(input())
+    return parseInt(readLine()?.getOr(""))
 }
 
 fn main() uses input, console {
@@ -287,8 +287,8 @@ fn main() uses input, console {
 }`,
     input: '1000',
     output: '900',
-    task: 'Let reduced ask for the percentage with input(). Press Check. The compiler refuses it and names the missing permission.',
-    hint: 'Try let percent = parseInt(input()) as the first line of reduced. Then remove it and give reduced a second parameter named percent instead.',
+    task: 'Let reduced read the percentage with readLine(). Press Check. The compiler refuses it and names the missing permission.',
+    hint: 'Try let percent = parseInt(readLine().getOr(None).getOr("90")).getOr(90) as the first line of reduced. Then remove it and give reduced a second parameter named percent instead.',
   },
   {
     id: 'memory',

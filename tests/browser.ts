@@ -4,7 +4,7 @@ import { mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { preview } from '../server/preview'
 import { downloads, releasePage } from '../scripts/release'
-import { guideKeys, routes, site } from '../src/lib/site'
+import { guideKeys, repository, routes, site } from '../src/lib/site'
 import { lessons } from '../src/lib/lessons'
 import records from '../release/examples.json'
 import { compared, decimal, languages, serverKeys, whole } from '../src/lib/results'
@@ -51,7 +51,7 @@ async function checkTables(page: Page) {
   if (page.url().endsWith('/docs/services')) return
   assert(await tables.count(), 'No tables on ' + page.url())
   if (!docs) {
-    assert.equal(await tables.count(), 7)
+    assert.equal(await tables.count(), 8)
     for (const id of ['service', 'connections', 'memory'])
       assert.equal(
         await page.locator(`[aria-labelledby="caption-${id}"] tbody tr`).count(),
@@ -189,7 +189,7 @@ async function exercise(browser: Browser, name: string) {
   assert.equal(await page.locator('.playing').count(), 0)
   await page.waitForSelector('#tab-service:enabled')
   assert.equal(await page.locator('#sample-service').isVisible(), true)
-  assert.equal(await page.locator('#edit-link').getAttribute('href'), '/learn/service')
+  assert.equal(await page.locator('#edit-link').getAttribute('href'), '/docs/service')
   await page.locator('#tab-service').press('ArrowRight')
   assert.equal(await page.locator('#sample-orders').isVisible(), true)
   assert.equal(await page.locator('#edit-link').getAttribute('href'), '/playground?example=orders')
@@ -295,7 +295,7 @@ async function exercise(browser: Browser, name: string) {
   )
   const labels = [...exampleOptions, ...lessonOptions].map((label) => label.replace(/^\d+ · /, ''))
   assert.equal(new Set(labels).size, labels.length)
-  assert.equal(await page.locator('#guide').getAttribute('href'), '/learn#hello')
+  assert.equal(await page.locator('#guide').getAttribute('href'), '/docs/learn#hello')
   for (const lesson of lessons) {
     const panel = page.locator('[data-lesson="learn-' + lesson.id + '"]')
     assert.equal(await panel.getAttribute('data-source'), lesson.code)
@@ -375,9 +375,6 @@ async function exercise(browser: Browser, name: string) {
   await page.waitForFunction(() => localStorage.getItem('duoryn:draft:new') === 'fn main() {\n    \n}\n')
   await choose('shop')
   assert.equal(await run(), records.output.shop)
-  // Links to the former single page of all guides still arrive.
-  await page.goto(base + '/docs#language-contracts')
-  await page.waitForURL('**/docs/language#contracts')
   const guides = guideKeys.filter((key) => key !== 'one-page').map((key) => '/docs/' + key)
   for (const route of ['/docs/language#contracts', ...guides, '/compare', '/benchmarks']) {
     await page.goto(base + route)
@@ -413,14 +410,11 @@ async function clientNavigation(browser: Browser, name: string) {
     assert.equal(await p.locator('main h1:visible').count(), 1)
     assert.equal(await p.locator('link[rel="canonical"]').count(), 1)
   }
-  for (const path of ['/learn', '/docs/language']) {
-    const [, section] = path.split('/')
-    await p.click('header .wide a[href="/' + section + '"]')
-    await arrived('/' + section)
-    if (path !== '/' + section) {
-      await p.click('main a[href="' + path + '"]')
-      await arrived(path)
-    }
+  for (const path of ['/docs/learn', '/docs/language']) {
+    await p.click('header .wide a[href="/docs"]')
+    await arrived('/docs')
+    await p.click('main a[href="' + path + '"]')
+    await arrived(path)
     assert.equal(await p.locator('.pm-docs-open:visible, .pm-docs-nav summary').count(), 0)
     for (const width of [1578, 1024, 820]) {
       await fits(p, width)
@@ -440,8 +434,8 @@ async function clientNavigation(browser: Browser, name: string) {
   }
   await p.click('.toc a[href="#contracts"]')
   await p.waitForSelector('.toc a[href="#contracts"][aria-current="location"]')
-  await p.click('.toc a[href="/learn"]')
-  await arrived('/learn')
+  await p.click('.toc a[href="/docs/learn"]')
+  await arrived('/docs/learn')
   await p.click('#input .lesson-actions a.btn')
   await arrived('/playground?example=learn-input')
   await p.waitForSelector('.cm-content')
@@ -453,14 +447,14 @@ async function clientNavigation(browser: Browser, name: string) {
   await arrived('/playground?example=learn-input#main')
   assert.match(await p.locator('.cm-content').innerText(), /print\(17\)/)
   await p.click('#guide')
-  await arrived('/learn#input')
+  await arrived('/docs/learn#input')
   await p.waitForSelector('.toc a[href="#input"][aria-current="location"]')
   await p.goBack()
   await arrived('/playground?example=learn-input#main')
   await p.waitForSelector('.cm-content')
   assert.match(await p.locator('.cm-content').innerText(), /print\(17\)/)
   await p.goForward()
-  await arrived('/learn#input')
+  await arrived('/docs/learn#input')
   for (const path of ['/examples', '/compare', '/benchmarks', '/get-started', '/brand', '/']) {
     const selector =
       path === '/brand'
@@ -536,8 +530,7 @@ async function touch(browser: Browser, name: string) {
   await p.tap('button[value="png"]')
   assert.equal((await download).suggestedFilename(), 'duoryn-icon-on-dark-256x320.png')
   await p.tap('.menu summary')
-  await p.tap('.sheet a[href="/learn"]')
-  await p.tap('.menu summary')
+  assert.equal(await p.locator('.sheet a[href="' + repository + '"]').isVisible(), true)
   await p.tap('.sheet a[href="/docs"]')
   await p.tap('main a[href="/docs/memory"]')
   await p.waitForURL('**/docs/memory')
@@ -561,7 +554,7 @@ async function touch(browser: Browser, name: string) {
   }, chapter)
   // The drawer is lazy. Returning to a previously visited guide must update its title too.
   await p.tap('.pm-docs-open')
-  await p.tap('pm-drawer a[href="/learn"]')
+  await p.tap('pm-drawer a[href="/docs/learn"]')
   await p.waitForURL('**/learn')
   await p.tap('.pm-docs-open')
   await p.getByRole('dialog', { name: 'Lessons' }).waitFor()
@@ -749,7 +742,7 @@ async function audit(browser: Browser) {
   assert.equal(await noJS.locator('.mistake-row:visible').count(), compared.length)
   await noJS.goto(base + '/compare')
   assert.equal(await noJS.locator('.operation [data-at="3"]:visible').count(), compared.length)
-  await noJS.goto(base + '/learn')
+  await noJS.goto(base + '/docs/learn')
   assert.equal(await noJS.locator('section.lesson').count(), lessons.length)
   await fits(noJS, 1440)
   assert.equal(await noJS.locator('.pm-docs-nav .lesson-link:visible').count(), lessons.length)
@@ -766,7 +759,10 @@ async function audit(browser: Browser) {
     )
   }
   await noJS.goto(base + '/docs')
-  assert.equal(await noJS.locator('main a[href^="/docs/"]:visible').count(), guideKeys.length)
+  // The lessons and the service stand in front of the guides.
+  assert.equal(await noJS.locator('main a[href^="/docs/"]:visible').count(), guideKeys.length + 2)
+  await fits(noJS, 1440)
+  assert(await noJS.getByRole('banner').getByRole('link', { name: 'Duoryn on GitHub' }).isVisible())
   await noJS.goto(base + '/docs/overview')
   assert.equal(await noJS.locator('.prose figure:visible').count(), 4)
   assert.equal(

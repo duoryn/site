@@ -217,7 +217,7 @@ export function previewArt(route: Route) {
       })
       break
     }
-    case '/learn': {
+    case '/docs/learn': {
       for (let i = 0; i < 3; i++)
         for (let j = 0; j < 3; j++) {
           const h = 36 + 22 * (2 - i)
@@ -235,7 +235,7 @@ export function previewArt(route: Route) {
       scene += cube(X, 215, 64, 70, true)
       break
     }
-    case '/learn/service': {
+    case '/docs/service': {
       // One process for each request. They share nothing.
       for (let i = 0; i < 4; i++) {
         const along = i - 1.5
@@ -255,6 +255,7 @@ export function previewArt(route: Route) {
     case '/docs/one-page':
     case '/docs/language':
     case '/docs/reference':
+    case '/docs/errors':
     case '/docs/memory':
     case '/docs/architecture':
     case '/docs/services':

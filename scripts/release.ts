@@ -1,14 +1,15 @@
 import { createHash } from 'node:crypto'
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { repository } from '../src/lib/site'
 
-export const version = '0.4.1'
+export const version = '0.5.0'
 export const target = 'linux-x86_64'
 export const stem = `duoryn-${version}-${target}`
 export const archive = stem + '.tar.gz'
 const webStem = `duoryn-${version}-playground`
 export const webArchive = webStem + '.tar.gz'
-export const compilerHash = 'fd622bca54ae8d35851f6599dad8b222dc2eb30d3eebf384556cb070210f97bf'
+export const compilerHash = 'be1d3ca4708d0c9ecd7c714cee5cc568d32f68af896adc939302f1ed1c3f7622'
 export const hash = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex')
 // Console programs of the release that the site shows and the playground runs.
 export const samples = [
@@ -22,7 +23,6 @@ export const samples = [
   'retention',
   'ai',
 ] as const
-const repository = 'https://github.com/duoryn/duoryn'
 const releases = repository + '/releases'
 export const releasePage = releases + '/tag/v' + version
 export const sourceUrl = (path: string) =>

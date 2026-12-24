@@ -1,5 +1,5 @@
 import { For } from 'fyrqo'
-import { arrowLeft, arrowRight, bookOpen, library } from '@prismora/icons'
+import { arrowLeft, arrowRight, bookOpen, library, server } from '@prismora/icons'
 import { GuideNav } from './GuideNav'
 import { Icon, Intro, Link } from './Common'
 import { guideKeys, guidePath, guides, metadata, type Guide } from '../lib/site'
@@ -25,9 +25,13 @@ export function Document(p: { name: Guide }) {
             <Icon i={library} />
             All guides
           </a>
-          <a class="pm-nav-link" href="/learn">
+          <a class="pm-nav-link" href="/docs/learn">
             <Icon i={bookOpen} />
             Learn Duoryn
+          </a>
+          <a class="pm-nav-link" href="/docs/service">
+            <Icon i={server} />
+            Build a small service
           </a>
         </div>
         <For each={guideKeys}>

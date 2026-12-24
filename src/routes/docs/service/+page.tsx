@@ -7,7 +7,7 @@ import { complete, steps } from '../../../lib/service'
 import release from '../../../generated/release.json'
 
 export const head = metadata(
-  '/learn/service',
+  '/docs/service',
   'Build a small service with Duoryn — From zero to systemd',
   'Write a web service in seven steps. Answer a request, read and check JSON, test it without a server, keep the orders and run it with systemd.',
 )
@@ -33,7 +33,7 @@ export default function Service() {
         </div>
         <div class="pm-nav-group">
           <p class="pm-nav-heading">Resources</p>
-          <a class="pm-nav-link" href="/learn">
+          <a class="pm-nav-link" href="/docs/learn">
             <Icon i={bookOpen} /> Lessons
           </a>
           <a class="pm-nav-link" href="/docs/one-page">
@@ -55,7 +55,7 @@ export default function Service() {
         />
         <p class="learn-first">
           You need the <a href="/get-started#download">Linux compiler</a> in your PATH. New to the language?
-          The <a href="/learn">lessons</a> explain records, results and permissions.
+          The <a href="/docs/learn">lessons</a> explain records, results and permissions.
         </p>
         <For each={steps}>
           {(step, i) => (

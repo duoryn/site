@@ -5,7 +5,7 @@ import { resolve } from 'node:path'
 import { compilerHash, samples, unpack, version } from './release'
 
 // Runs the examples with the released compiler and records what the site prints.
-const bench = resolve(process.argv[2] ?? '../duoryn-benchmarks/benchmarks/languages/results.json')
+const bench = resolve(process.argv[2] ?? '../duoryn-benchmarks/results.json')
 const files = await unpack()
 const temp = mkdtempSync(tmpdir() + '/duoryn-samples-')
 const compiler = temp + '/duoryn'
@@ -67,17 +67,17 @@ fn main() {
 fn main() uses input, console {
     let packet = bytes(64 * 1024 * 1024, 65)
     print(memoryLive())
-    let _ = input()
+    let _ = readLine()
     assert(checksum(packet) == 4362076160)
     print(memoryLive())
-    let _ = input()
+    let _ = readLine()
     let next = bytes(64 * 1024 * 1024, 66)
     print(memoryLive())
-    let _ = input()
+    let _ = readLine()
     assert(packet[0] == 65 && packet[packet.len - 1] == 65)
     assert(checksum(next) == 4429185024)
     print(memoryLive())
-    let _ = input()
+    let _ = readLine()
 }
 `
   writeFileSync(temp + '/phases.duo', phaseSource)

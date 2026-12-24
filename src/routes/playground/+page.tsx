@@ -37,7 +37,7 @@ const programs = {
 
 export const head = metadata(
   '/playground',
-  'Duoryn Playground — Write and run code',
+  'Playground — Write and run Duoryn in your browser',
   'Write and run Duoryn in your browser. Try examples, read console input, check code and inspect compiler memory decisions.',
 )
 
@@ -54,7 +54,7 @@ export default function Playground() {
             Lessons
           </button>
         </div>
-        <a id="guide" class="learn-back" href="/learn">
+        <a id="guide" class="learn-back" href="/docs/learn">
           Learn Duoryn
         </a>
         <span>
@@ -209,7 +209,7 @@ export default function Playground() {
               <textarea
                 id="stdin"
                 spellcheck="false"
-                placeholder="One line per input() call"
+                placeholder="One line per readLine() call"
                 rows={3}
               ></textarea>
             </label>
@@ -243,7 +243,7 @@ export default function Playground() {
             Duoryn compiles and runs in this tab. Type input before running. Your code stays on this device.
           </p>
           <p>
-            32 KiB source · 8 KiB input · 64 KiB output · 192 MiB per WebAssembly instance · 10 seconds per
+            256 KiB source · 8 KiB input · 64 KiB output · 256 MiB per WebAssembly instance · 10 seconds per
             operation
           </p>
           <p>
@@ -256,7 +256,9 @@ export default function Playground() {
             The local runner compiles and runs each program in separate sandboxes. Enter input before running.
             Programs have no access to host files, the network or child processes.
           </p>
-          <p>32 KiB source · 8 KiB input · 64 KiB output · 256 MiB address space · 3 CPU seconds per phase</p>
+          <p>
+            256 KiB source · 8 KiB input · 64 KiB output · 256 MiB address space · 3 CPU seconds per phase
+          </p>
         </div>
       )}
       <PlayControls client:load />

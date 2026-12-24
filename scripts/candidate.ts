@@ -16,7 +16,7 @@ const cases: [string, string][] = [
   ],
   [
     'input',
-    'fn main() uses input,console {print(input()) match readUpTo(20){Ok(v){print(v.asText())} Err(e){print(e)}}}',
+    'fn main() uses input,console {print(readLine()?.getOr("")) match readUpTo(20){Ok(v){print(v.asText())} Err(e){print(e)}}}',
   ],
   [
     'lists',
@@ -41,7 +41,7 @@ const cases: [string, string][] = [
   ],
   [
     'propagation',
-    'fn twice(s:Text)->Result<Int>{let n=tryInt(s)? return tryMul(n,2)} fn main(){for s in ["15","x"] {match twice(s){Ok(v){print(v)}Err(e){print(e)}}}}',
+    'fn twice(s:Text)->Result<Int>{let n=parseInt(s)? return tryMul(n,2)} fn main(){for s in ["15","x"] {match twice(s){Ok(v){print(v)}Err(e){print(e)}}}}',
   ],
   ['library', 'use math\nfn main(){print(clamp(42.0,0.0,20.0))}'],
 ]

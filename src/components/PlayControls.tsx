@@ -9,7 +9,8 @@ import type { Result, Mode } from '../../server/runner'
 const { service: _, ...programs } = sources
 const examples: Record<string, string> = {
   ...programs,
-  input: 'fn main() uses input, console {\n    let name = input()\n    print("Hello, " + name + "!")\n}\n',
+  input:
+    'fn main() uses input, console {\n    let name = readLine()?.getOr("nobody")\n    print("Hello, " + name + "!")\n}\n',
   new: 'fn main() {\n    \n}\n',
 }
 
@@ -73,7 +74,7 @@ export function PlayControls() {
         picker.hidden = !active
         if (active) picker.value = key
       }
-      guide.href = learning ? '/learn#' + key.slice('learn-'.length) : '/learn'
+      guide.href = learning ? '/docs/learn#' + key.slice('learn-'.length) : '/docs/learn'
       guide.textContent = learning ? 'View lesson' : 'Learn Duoryn'
       if (cm) cm.set(source)
       else plain.value = source

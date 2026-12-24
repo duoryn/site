@@ -46,13 +46,13 @@ These five programs copy the first 16 bytes of a 64 MiB buffer, read one byte of
 
 {{comparison}}
 
-You can keep two bytes and give the rest back in any of these languages, when you write it yourself. In Duoryn the compiler does it, and your code keeps the original positions. [Duoryn, C, Rust and Go](/compare) shows the other differences.
+You can keep two bytes and give the rest back in any of these languages, when you write it yourself. In Duoryn the compiler does it, and your code keeps the original positions. [Duoryn, C, C++, Rust and Zig](/compare) shows the other differences.
 
 ## From source to a native program
 
 {{pipeline}}
 
-The compiler, its code generator and the runtime are written in Duoryn. The compiler builds itself in about a quarter of a second, and the result is the same file, byte for byte. A program runs directly on [Linux x86-64](/get-started#os-support), without an installation, a virtual machine or a garbage collector.
+The compiler, its code generator and the runtime are written in Duoryn. The compiler builds itself in less than a second, and the result is the same file, byte for byte. A program runs directly on [Linux x86-64](/get-started#os-support), without an installation, a virtual machine or a garbage collector.
 
 ## Check it yourself
 

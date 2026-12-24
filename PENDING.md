@@ -6,7 +6,7 @@ Cloudflare Pages serves the static site at www.duoryn.com. The public playground
 
 - [x] Connect the site repository to Cloudflare Pages, add www.duoryn.com as a custom domain and confirm DNS, HTTPS and the apex redirect.
 - [x] Deploy the static build and confirm the documentation response includes the generated security headers.
-- [x] Link the six platform downloads and checksums on GitHub Releases. Redirect historical site downloads to the original Linux assets.
+- [x] Link the six platform downloads and checksums on GitHub Releases.
 - [ ] Review distribution terms and signing before a stable release.
 - [x] Run editable console programs in a WebAssembly worker with input, output, diagnostics, memory limits and cancellation.
 - [x] Publish a learning path of fifteen lessons and a service in seven steps, with runnable examples and Markdown editions.
@@ -16,7 +16,7 @@ Cloudflare Pages serves the static site at www.duoryn.com. The public playground
 
 ## Language release
 
-The website uses the experimental 0.4.1 playground bundle from [GitHub Releases](https://github.com/duoryn/duoryn/releases/tag/v0.4.1). The portable distribution supports console programs on macOS, Windows and Linux ARM64. Native services and executable generation require Linux x86-64. Keep the release pin, checksums, example outputs and benchmarks synchronized. Recheck the browser and platform packages with every version.
+The website uses the experimental 0.5.0 playground bundle from [GitHub Releases](https://github.com/duoryn/duoryn/releases/tag/v0.5.0). The portable distribution supports console programs on macOS, Windows and Linux ARM64. Native services and executable generation require Linux x86-64. Keep the release pin, checksums, example outputs and benchmarks synchronized. Recheck the browser and platform packages with every version.
 
 ## Frameworks
 

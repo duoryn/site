@@ -30,7 +30,7 @@ export default function Examples() {
               <p>{explanations[k]}</p>
               <div class="cta">
                 {k === 'service' ? (
-                  <a class="pm-button btn secondary" href="/learn/service">
+                  <a class="pm-button btn secondary" href="/docs/service">
                     Build it step by step <Icon i={arrowRight} />
                   </a>
                 ) : (

@@ -13,7 +13,7 @@ fn readOrder(body: Bytes) -> Result<Order> {
 }`
 
 const start = `fn main() uses net, args {
-    listen(parseInt(arg(0)))
+    listen(parseInt(arg(0))?)?
     serveHttp(handle, 4)
 }`
 
@@ -59,7 +59,7 @@ fn create(store: Text, body: Bytes) -> Result<Saved> uses database, random, cloc
 }
 
 fn show(store: Text, id: Text) -> Response uses database {
-    match dbFind(store, "order/" + id) {
+    match dbGet(store, "order/" + id) {
         Ok(found) { return jsonResponse(if found.isSome() { 200 } else { 404 }, found.getOr("null")) }
         Err(reason) { return jsonResponse(500, toJson(reason)) }
     }

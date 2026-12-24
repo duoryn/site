@@ -71,10 +71,10 @@ export default function Compare() {
       <section class="guide" id="performance">
         <h2>Speed, memory and builds</h2>
         <p>
-          Under load a small service in Duoryn answers about as many requests as one in C++ with Drogon or in
-          Zig with httpz, and more than one in Rust with axum. Its slowest answers come sooner, and it needs
-          less memory with many clients. nginx answers more on open connections. For arithmetic in lists and
-          records the others are up to 4.6 times as fast.
+          Under load a small service in Duoryn answers more requests than one in C++ with Drogon, in Zig with
+          httpz or in Rust with axum. Its slowest answers come sooner, and it needs less memory with many
+          clients. nginx answers more on open connections. Over eight small programs it is as fast as C. With
+          decimals in records the others are up to 1.7 times as fast.
         </p>
         <ServiceChart />
         <p>
