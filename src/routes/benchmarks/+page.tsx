@@ -277,7 +277,7 @@ export default function Benchmarks() {
           release, Zig {versions.Zig} with ReleaseFast and{' '}
           {versions.nginx.replace('nginx version: ', '').split(' ')[0]!.replace('/', ' ')}. The libraries are
           Drogon 1.9.11, glaze 7.0.2, OpenSSL and zlib for C++, axum 0.8 for Rust and httpz for Zig. Duoryn
-          0.5.1 repairs two faults of the server and builds programs in the same way.
+          0.5.1 and 0.5.2 repair faults and leave the optimizer as it was.
         </p>
         <p>
           The programs ran nine times in random order on one processor, and the tables show the median with
