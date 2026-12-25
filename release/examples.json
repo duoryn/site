@@ -1,5 +1,5 @@
 {
-  "version": "0.6.0",
+  "version": "0.7.0",
   "output": {
     "hello": "Hello, humanity!\n",
     "orders": "1 waits for the payment\n2 paid 12.50\n3 on its way as DU-7\n3\n",
@@ -125,7 +125,7 @@
     "copied_bytes": 2,
     "shared_bytes": 0,
     "mapped_bytes": 0,
-    "peak_mapped_bytes": 67121152,
+    "peak_mapped_bytes": 67117056,
     "metadata_bytes": 0,
     "peak_metadata_bytes": 240,
     "allocations": 6,

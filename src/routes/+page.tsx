@@ -20,6 +20,8 @@ import {
   mail,
   messageCircle,
   penLine,
+  percent,
+  plug,
   regex,
   server,
   terminal,
@@ -49,7 +51,7 @@ const included = [
   [
     server,
     'HTTP server',
-    'Routes, streams, uploads and compression, with a deadline for every request.',
+    'Routes, streams and uploads, with TLS 1.3 and a deadline for every request.',
     '/docs/reference#http-server',
   ],
   [
@@ -69,6 +71,18 @@ const included = [
     'PostgreSQL',
     'Queries with parameters, records as rows and transactions.',
     '/docs/language#postgresql',
+  ],
+  [
+    percent,
+    'Exact amounts',
+    'Decimals of any size, seven ways to round, and shares that lose no cent.',
+    '/docs/language#money-and-other-exact-numbers',
+  ],
+  [
+    plug,
+    'Calls from JavaScript',
+    'A library for browsers, Workers, Node.js, Bun and Deno, with types.',
+    '/docs/language#calls-from-javascript',
   ],
   [zap, 'Redis', 'Every command, many at once, and messages between programs.', '/docs/language#redis'],
   [

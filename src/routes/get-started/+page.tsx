@@ -65,8 +65,8 @@ export default function GetStarted() {
           and has files, workers, servers and stores. It also runs in WSL and in containers.
         </p>
         <p>
-          <strong>Portable</strong> runs console programs of one file through WebAssembly and brings its own
-          Node.js. Source files can be up to 256 KiB.
+          <strong>Portable</strong> runs console programs through WebAssembly and brings its own Node.js. It
+          also builds libraries for JavaScript, and programs for Linux x86-64 on every system.
         </p>
         <div class="cta">
           <a class="pm-button btn primary" href={release.releasePage}>
