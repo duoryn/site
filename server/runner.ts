@@ -16,7 +16,7 @@ function policy(compiler: boolean) {
     0,
     1,
     3, // input and output only
-    ...(compiler ? [2, 8, 79, 89, 91] : []), // compiler can read sources and write its ELF
+    ...(compiler ? [2, 8, 79, 89, 91, 95] : []), // compiler can read sources and write its ELF with the rights of a new file
     9,
     11,
     25,

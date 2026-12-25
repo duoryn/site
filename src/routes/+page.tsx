@@ -2,6 +2,7 @@ import '../styles/home.css'
 import '../styles/illustrations.css'
 import '../styles/figures.css'
 import {
+  archive,
   arrowRight,
   arrowUpRight,
   bot,
@@ -13,13 +14,16 @@ import {
   fileCode,
   flaskConical,
   hardDrive,
+  keyRound,
   layers,
   lock,
+  mail,
   messageCircle,
   penLine,
   regex,
   server,
   terminal,
+  zap,
 } from '@prismora/icons'
 import { For } from 'fyrqo'
 import { Start, Try, Link, Icon } from '../components/Common'
@@ -66,6 +70,7 @@ const included = [
     'Queries with parameters, records as rows and transactions.',
     '/docs/language#postgresql',
   ],
+  [zap, 'Redis', 'Every command, many at once, and messages between programs.', '/docs/language#redis'],
   [
     messageCircle,
     'WebSocket',
@@ -77,6 +82,19 @@ const included = [
     'HTTP client',
     'TLS 1.3 with checked certificates, and many requests at once.',
     '/docs/language#requests-to-other-services',
+  ],
+  [
+    keyRound,
+    'Keys and signatures',
+    'Ed25519, P-256 and RSA, and ML-KEM and ML-DSA against quantum computers.',
+    '/docs/language#keys-and-signatures',
+  ],
+  [mail, 'Mail', 'Messages with HTML and attachments over SMTP.', '/docs/language#sending-mail'],
+  [
+    archive,
+    'Object stores',
+    'Files in every store that speaks the S3 protocol.',
+    '/docs/language#files-in-an-object-store',
   ],
   [
     calendarClock,
