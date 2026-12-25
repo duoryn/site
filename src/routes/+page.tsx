@@ -117,6 +117,18 @@ const included = [
     '/docs/language#background-jobs',
   ],
   [
+    hardDrive,
+    'Your own data files',
+    'Files that stay open, shared memory and numbers in place, for databases and indexes.',
+    '/docs/language#your-own-data-files',
+  ],
+  [
+    layers,
+    'Your own protocol',
+    'One process for hundreds of connections, on a port or a local socket.',
+    '/docs/language#servers-with-their-own-protocol',
+  ],
+  [
     chartLine,
     'Metrics and logs',
     'Counters and durations for Prometheus, one log line per request.',

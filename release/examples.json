@@ -1,5 +1,5 @@
 {
-  "version": "0.7.0",
+  "version": "0.8.0",
   "output": {
     "hello": "Hello, humanity!\n",
     "orders": "1 waits for the payment\n2 paid 12.50\n3 on its way as DU-7\n3\n",

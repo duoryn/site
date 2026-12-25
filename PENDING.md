@@ -16,7 +16,7 @@ Cloudflare Pages serves the static site at www.duoryn.com. The public playground
 
 ## Language release
 
-The website uses the experimental 0.7.0 playground bundle from [GitHub Releases](https://github.com/duoryn/duoryn/releases/tag/v0.7.0). The portable distribution supports console programs on macOS, Windows and Linux ARM64. Native services and executable generation require Linux x86-64. Keep the release pin, checksums, example outputs and benchmarks synchronized. Recheck the browser and platform packages with every version.
+The website uses the experimental 0.8.0 playground bundle from [GitHub Releases](https://github.com/duoryn/duoryn/releases/tag/v0.8.0). The portable distribution supports console programs on macOS, Windows and Linux ARM64. Native services and executable generation require Linux x86-64. Keep the release pin, checksums, example outputs and benchmarks synchronized. Recheck the browser and platform packages with every version.
 
 ## Frameworks
 
