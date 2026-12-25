@@ -6,7 +6,7 @@ Fyrqo handles internal links with client navigation, hover prefetching and view 
 
 ## Start locally
 
-Use Bun 1.4 or later. From a clean checkout, build and preview exactly the files that will be published.
+Use Bun 1.4.5 or later. From a clean checkout, build and preview exactly the files that will be published.
 
 ```sh
 git clone https://github.com/duoryn/site.git

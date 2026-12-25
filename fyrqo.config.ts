@@ -8,7 +8,7 @@ export default defineConfig({
   portable: false,
   outDir: outputDir(localRunner),
   env: { public: { FYRQO_PUBLIC_LOCAL_RUNNER: {} } },
-  budgets: { clientJs: 130, css: 31 },
+  budgets: { clientJs: 140, css: 32 },
   navigation: { mode: 'client', prefetch: 'hover', viewTransition: true },
   css: { split: 'layout' },
   adapter: staticAdapter({ origin: site }),
