@@ -37,7 +37,7 @@ import release from '../generated/release.json'
 export const head = metadata(
   '/',
   'Duoryn — A small, safe language for services and tools on Linux',
-  'Duoryn is a typed, memory-safe programming language without a garbage collector. Write small Linux services that use little memory and build in 0.02 seconds.',
+  'Duoryn is a typed, memory-safe programming language without a garbage collector. Write fast programs that need little memory and build in 0.02 seconds.',
 )
 
 // What a service finds in the one file of the toolchain.
@@ -124,8 +124,8 @@ export default function Home() {
               <span>what you need.</span>
             </h1>
             <p class="lead">
-              Duoryn is a typed, memory-safe language for small services and tools on Linux. It has no garbage
-              collector, builds in 0.02 seconds and gives you one small file.
+              Duoryn is a general-purpose, memory-safe programming language. It has no garbage collector,
+              builds in 0.02 seconds and gives you one small, fast program.
             </p>
             <div class="cta">
               <Start />
@@ -248,8 +248,8 @@ export default function Home() {
           <p class="eyebrow">Toolchain</p>
           <h2 id="features-title">All of it in one file.</h2>
           <p>
-            The compiler is one file of 2.8 MB. It has what a small service needs, without packages to choose,
-            load and keep up to date.
+            The compiler is one file of 2.8 MB. It has what everyday programs need, without packages to
+            choose, load and keep up to date.
           </p>
           <ul class="included">
             <For each={included}>

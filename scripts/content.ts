@@ -145,7 +145,7 @@ write('public/docs/comparison.md', comparisonCopy)
 
 const index = `# Duoryn ${version}
 
-> Typed, memory-safe programming language for small services and tools on Linux. Experimental. Use trusted sources only.
+> General-purpose, memory-safe programming language. Native on Linux x86-64, console programs on Windows, macOS and Linux ARM64. Experimental. Use trusted sources only.
 
 ## Start here
 - [Duoryn on one page](${site}/docs/one-page.md) — written for assistants and people in a hurry
