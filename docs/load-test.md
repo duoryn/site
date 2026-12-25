@@ -2,13 +2,15 @@
 
 Two servers with eight workers each get valid, damaged, slow and aborted requests, uploads, streams and WebSocket messages for 24 hours. Every answer is compared with the expected one. In the second server workers are killed at random moments. A client may then lose its request, but no confirmed write may be lost and nobody may wait for nothing. A third program kills servers that work on background jobs and checks that every job is done exactly once.
 
-**The server of 0.5.1 where nobody is killed stopped after 5 hours and 33 minutes.** It had answered 24.2 million requests. Then one slow WebSocket client lost its connection without a close frame, and the test allows no such case. Every answer was right and no confirmed write was lost. Version 0.6.0 repairs this. The server with killed workers had no wrong answer and no lost write in 16 hours and 57 minutes.
+**The server of 0.5.1 with killed workers passed the whole day.** It answered 113 million requests and lost 492,776 workers, without a wrong answer or a lost write. The background jobs passed too: their programs were killed 1.6 million times, and no job was lost or done in a wrong way.
 
-| 0.5.1 | Nobody killed, 5:33 hours | Workers killed, 16:57 hours |
+**The server where nobody is killed stopped after 5 hours and 33 minutes.** One slow WebSocket client lost its connection without a close frame, and the test allows no such case. Every answer was right and no confirmed write was lost. Version 0.6.0 repairs this.
+
+| 0.5.1 | Nobody killed, 5:33 hours | Workers killed, 24 hours |
 | --- | ---: | ---: |
-| Requests answered | 24,208,369 | 79,380,258 |
-| Workers killed on purpose | 0 | 348,731 |
-| Confirmed writes to the store | 676,514 | 2,202,579 |
+| Requests answered | 24,208,369 | 113,379,106 |
+| Workers killed on purpose | 0 | 492,776 |
+| Confirmed writes to the store | 676,514 | 3,146,109 |
 | Wrong answers and lost writes | 0 | 0 |
 
 0.5.2 repairs faults of memory and ran under the same load for minutes, not for a day.
