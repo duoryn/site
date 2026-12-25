@@ -1,0 +1,5 @@
+Contact: https://github.com/duoryn/duoryn/security/advisories/new
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://www.duoryn.com/.well-known/security.txt
+Policy: https://github.com/duoryn/duoryn/blob/main/SECURITY.md

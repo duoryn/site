@@ -1,7 +1,7 @@
 import { readFileSync, existsSync, readdirSync } from 'node:fs'
 import { homedir } from 'node:os'
 import assert from 'node:assert/strict'
-import { benchmarkSource, guideKeys, guidePath, site, routes } from '../src/lib/site'
+import { benchmarkSource, guideKeys, guidePath, repository, site, routes } from '../src/lib/site'
 import { lessons } from '../src/lib/lessons'
 import { steps } from '../src/lib/service'
 import { mistakes } from '../src/lib/mistakes'
@@ -239,6 +239,11 @@ assert(read('/docs/production.html').includes('id="a-day-under-load"'))
 assert(read('/docs/production.md').includes('## A day under load'))
 for (const key of ['language', 'one-page'] as const)
   assert(/<!--email_off-->[\s\S]*@[\s\S]*<!--\/email_off-->/.test(read(page(guidePath(key)))))
+// RFC 9116 wants a date after which nobody relies on this file. Renew it in time.
+const contact = read('/.well-known/security.txt')
+assert(contact.includes('Contact: ' + repository + '/security/advisories/new\n'))
+const expires = Date.parse(/^Expires: (.+)$/m.exec(contact)?.[1] ?? '')
+assert(expires > Date.now() + 30 * 86400000, 'Renew the date in public/.well-known/security.txt')
 if (!localRunner) {
   const worker = playground.match(/data-worker="([^"]+\.js)"/)?.[1]
   assert(worker)
