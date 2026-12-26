@@ -17,7 +17,7 @@ module: decimal
 
 ### decimal
 Read an exact number from a text.
-Words: parse, string to decimal, money, price, BigDecimal, 0.1 + 0.2
+Words: parse, string to decimal, text to decimal, float to decimal, convert float, money, price, BigDecimal, 0.1 + 0.2, add floats, sum of floats
 
 Write the number between quotes. Without them, `0.1` would be a Float that has already lost its exact value. The `?` passes the error on when the text is no number.
 
