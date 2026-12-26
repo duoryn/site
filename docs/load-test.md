@@ -6,13 +6,13 @@ Two servers with eight workers each get valid, damaged, slow and aborted request
 
 **The server where nobody is killed stopped after 5 hours and 33 minutes.** One slow WebSocket client lost its connection without a close frame, and the test allows no such case. Every answer was right and no confirmed write was lost. Version 0.6.0 repairs this.
 
-**0.6.0 is in the same test now.** Its two servers started on 25 December 2026. In the first 17 hours they answered 146 million requests, and 363,856 workers were killed, without a problem. The calm server has passed the point where 0.5.1 stopped. The test goes on until both have run for 24 hours.
+**0.6.0 is in the same test now.** Its two servers started on 25 December 2026. In the first 19 hours they answered 158 million requests, and 400,777 workers were killed, without a problem. The calm server has passed the point where 0.5.1 stopped. The test goes on until both have run for 24 hours.
 
-**0.7.0 runs beside it,** on a local socket, and loses workers all the time. In the first 9 hours it answered 42 million requests without a problem. Two other servers of 0.7.0, in which nobody is killed, were stopped by mistakes of the tester: it threw away an answer that it had received, and on the busy machine it stood still for up to 3.3 seconds and then missed answers. The second one, with TLS, had run for 5 hours and 54 minutes until then. We count neither of them as passed. The tester is repaired since 0.9.0.
+**0.7.0 runs beside it,** on a local socket, and loses workers all the time. In the first 11 hours it answered 49 million requests without a problem. Two other servers of 0.7.0, in which nobody is killed, were stopped by mistakes of the tester: it threw away an answer that it had received, and on the busy machine it stood still for up to 3.3 seconds and then missed answers. The second one, with TLS, had run for 5 hours and 54 minutes until then. We count neither of them as passed. The tester is repaired since 0.9.0.
 
-**0.8.0 joined them** on 25 December 2026 at 21:05 UTC. In one server nobody is killed, and the other one speaks TLS and loses workers all the time. In the first 5 hours they answered 20 million requests without a problem.
+**0.8.0 joined them** on 25 December 2026 at 21:05 UTC. In one server nobody is killed, and the other one speaks TLS and loses workers all the time. In the first 6 hours they answered 27 million requests without a problem.
 
-**0.9.0 started on 26 December 2026,** in the same two forms as 0.8.0.
+**0.9.0 started on 26 December 2026,** in the same two forms as 0.8.0. In the first hour and a half its servers answered 7 million requests and lost 31,055 workers without a problem.
 
 | 0.5.1 | Nobody killed, 5:33 hours | Workers killed, 24 hours |
 | --- | ---: | ---: |
