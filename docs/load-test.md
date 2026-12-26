@@ -31,7 +31,7 @@ Two servers with eight workers each get valid, damaged, slow and aborted request
 | 0.9.0 | One where nobody is killed, one with TLS and killed workers | 18 hours | 101.3 million | 389,646 |
 | 0.10.0 | One where nobody is killed, one with TLS and killed workers | 9 hours | 53.8 million | 202,826 |
 
-**0.11.0 repairs what these tests showed about files.** About once in 4,000 kills, a worker died at the very moment in which it opened or closed a file, and the file stayed open until the next start of the server. The test allowed that up to now. It allows no such file any more.
+**0.11.1 repairs what these tests showed about open files.** About once in 4,000 kills, a worker died at the very moment in which it opened or closed a file or a pipe, and that stayed open until the next start of the server. The test allowed that up to now. It allows nothing of this kind any more.
 
 Two other servers of 0.7.0, in which nobody is killed, were stopped by mistakes of the tester: it threw away an answer that it had received, and on the busy machine it stood still for up to 3.3 seconds and then missed answers. The second one, with TLS, had run for 5 hours and 54 minutes until then. We count neither of them as passed. The tester is repaired since 0.9.0.
 
@@ -39,7 +39,7 @@ Two other servers of 0.7.0, in which nobody is killed, were stopped by mistakes 
 
 0.5.2 repairs faults of memory and ran under the same load for minutes, not for a day.
 
-**The same test found two faults in 0.5.0, and 0.5.1 repairs both.** The server with killed workers was stopped after 2 hours and 34 minutes, because its processes held 5.0 MiB of memory at rest where 4.4 MiB are allowed. Answers and stored data stayed right. We recommend 0.11.0 for every server.
+**The same test found two faults in 0.5.0, and 0.5.1 repairs both.** The server with killed workers was stopped after 2 hours and 34 minutes, because its processes held 5.0 MiB of memory at rest where 4.4 MiB are allowed. Answers and stored data stayed right. We recommend 0.11.1 for every server.
 
 - **The supervisor lost memory when a worker died.** It wrote a line that says why the worker ended and did not release the text of this line. The memory of a server whose workers crash or are killed again and again grew until its next start.
 - **An idle worker could keep free memory.** If a request released large blocks as its very last step, the worker could overlook them and keep up to 64 MiB until a later request made it look again.
