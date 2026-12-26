@@ -12,14 +12,15 @@ Two servers with eight workers each get valid, damaged, slow and aborted request
 | Confirmed writes to the store | 2,739,980 | 2,704,612 |
 | Wrong answers and lost writes | 0 | 0 |
 
-**Four newer versions are in the same test now.** The numbers are from 26 December 2026 at 11:52 UTC, and none of these servers has had a problem:
+**0.7.0 passed the day with killed workers.** The server on a local socket answered 109,727,355 requests, lost 495,378 workers and confirmed 3,067,436 writes, without a wrong answer or a lost write. The test ended on 26 December 2026 at 16:34 UTC. It ran a build from shortly before the release. The published 0.7.0 differs from it in the start of a server, which waits up to a second for a port or socket that is still in use, and in one check for sandboxes. The code that answers requests is the same.
+
+**Three newer versions are in the same test now, each as it was published.** The numbers are from 26 December 2026 at 16:34 UTC, and none of these servers has had a problem:
 
 | Version | Servers | Time so far | Requests answered | Workers killed |
 | --- | --- | ---: | ---: | ---: |
-| 0.7.0 | One on a local socket, with killed workers | 19 hours | 88.0 million | 397,858 |
-| 0.8.0 | One where nobody is killed, one with TLS and killed workers | 14 hours | 63.3 million | 291,811 |
-| 0.9.0 | One where nobody is killed, one with TLS and killed workers | 9 hours | 50.8 million | 199,067 |
-| 0.10.0 | One where nobody is killed, one with TLS and killed workers | 34 minutes | 3.1 million | 11,980 |
+| 0.8.0 | One where nobody is killed, one with TLS and killed workers | 19 hours | 83.0 million | 382,727 |
+| 0.9.0 | One where nobody is killed, one with TLS and killed workers | 14 hours | 75.4 million | 296,151 |
+| 0.10.0 | One where nobody is killed, one with TLS and killed workers | 5 hours | 27.7 million | 109,279 |
 
 Two other servers of 0.7.0, in which nobody is killed, were stopped by mistakes of the tester: it threw away an answer that it had received, and on the busy machine it stood still for up to 3.3 seconds and then missed answers. The second one, with TLS, had run for 5 hours and 54 minutes until then. We count neither of them as passed. The tester is repaired since 0.9.0.
 
