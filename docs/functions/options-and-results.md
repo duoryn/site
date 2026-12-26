@@ -30,7 +30,7 @@ record Guest { name: Text, table: Option<Int> }
 fn main() {
     for guest in [Guest { name: "Ada", table: Some(4) }, Guest { name: "Bo", table: None }] {
         match guest.table {
-            Some(number) { print(guest.name + " sits at table " + intText(number)) }
+            Some(number) { print(guest.name, "sits at table", number) }
             None { print(guest.name + " has no table") }
         }
     }
@@ -212,7 +212,7 @@ not a number
   if input.isOk() { print(input + 1) }
   1
 # Asking does not take the value out. Use `match` for both.
-x E206  type mismatch: expected Int, got Result<Int>, a ? behind the call passes its failure on, getOr(value) replaces it and match handles it
+x E206  type mismatch: expected Int, got Result<Int>, input in line 2 is a Result, write ? behind parseInt(...) there, or take it apart with match
 > if parseInt("12") { print("a number") }
   1
 x E206  type mismatch: expected Bool, got Result<Int>, a ? behind the call passes its failure on, getOr(value) replaces it and match handles it, a condition compares, such as n != 0
@@ -311,10 +311,10 @@ let size = Size.Medium
 x E205  wrong arguments to name: got (Size), write color.name -> Text
 > print(size)
   1
-x E206  print cannot show a value of the enum Size, value.name is its variant as a Text
+x E206  print cannot show a value of the enum Size, write print(size.name) for its variant
 > "size: " + size
 # Write `"size: " + size.name`.
-x E206  type mismatch: expected Text, got Size
+x E206  type mismatch: expected Text, got Size, toJson(value) makes a Text
 > size.name == "medium"
 = false
 > size == Size.Medium
@@ -370,5 +370,5 @@ x E206  type mismatch: expected Option<Size>, got Size, wrap the value in Some(.
 x E206  type mismatch: expected Text, got Int, intText(n) makes a Text
 > Shape.from("Empty")
 # One of its cases carries a value, so there is no `from`.
-x E210  unknown variant from of Shape, it has Circle, Empty
+x E210  Shape.from needs an enum without values, compare the text and write Shape.Circle(radius: Float)
 ```

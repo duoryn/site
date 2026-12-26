@@ -80,7 +80,6 @@ export function edgeProgram(
 // No case has this type, so the compiler answers with the real one.
 const probe = 'Map<Text, List<Option<Bool>>>'
 function show(value: string, type: string): string {
-  if (type === 'Decimal') return `${value}.decimalText()`
   return `toJson(${value})`
 }
 function printer(value: string, type: string) {

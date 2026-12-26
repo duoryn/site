@@ -77,7 +77,7 @@ true
 > crc32c("tea".asBytes()) == crc32c("tea")
 = true
 > crc32c(5)
-x E205  wrong arguments to crc32c: got (Int), write crc32c(data: Bytes) -> Int or crc32c(data: Bytes, before: Int) -> Int, the value is an Int already
+x E205  wrong arguments to crc32c: got (Int), write crc32c(data: Bytes) -> Int or crc32c(data: Bytes, before: Int) -> Int
 ```
 
 ## Digests

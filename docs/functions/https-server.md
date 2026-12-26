@@ -110,5 +110,5 @@ uses files, clock, random, net
 # The key belongs to it, also when one file holds both. Name it twice then.
 x E206  wrong arguments to useCertificate: got (Text), it is declared as fn useCertificate(chain: Text, key: Text) -> Result<Bool>
 > useCertificate("cert.pem".asBytes(), "key.pem")
-x E206  wrong arguments to useCertificate: got (Bytes, Text), it is declared as fn useCertificate(chain: Text, key: Text) -> Result<Bool>, tryText(data) makes a Text, readText(path) reads a file as one
+x E206  wrong arguments to useCertificate: got (Bytes, Text), it is declared as fn useCertificate(chain: Text, key: Text) -> Result<Bool>, tryText(data) makes a Text, hexText(data) of the module crypto shows any bytes such as a digest, readText(path) reads a file as a Text
 ```

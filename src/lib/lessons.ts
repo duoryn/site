@@ -186,7 +186,7 @@ fn main() {
         counts.getOr(word, 0) += 1
     }
     for word in counts.keys().sorted() {
-        print(word + " " + intText(counts[word]))
+        print(word, counts[word])
     }
 }`,
     output: 'be 2\nnot 1\nor 1\nto 2',
@@ -228,7 +228,7 @@ fn parse(line: Text) -> Result<Item> {
 fn main() {
     for line in ["tea, 3", "cake, five", "bread"] {
         match parse(line) {
-            Ok(item) { print(item.name + " costs " + intText(item.price)) }
+            Ok(item) { print(item.name, "costs", item.price) }
             Err(reason) { print(reason) }
         }
     }

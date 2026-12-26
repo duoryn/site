@@ -59,11 +59,11 @@ x E216  main calls itself each time and never ends, a repetition is written whil
 ```
 
 ### print
-Show a value on the screen, on a line of its own.
+Show one or more values on a line of the screen.
 Words: output, write, console, println, printf, cout, echo, log, show, print several values, print multiple values, comma, same line
-Form: `print(VALUE)`
+Form: `print(VALUE, VALUE, ...)`
 
-It takes one value: a Text, an Int, a Float or a Bool. Join several values to one text with `+`. For a list, a record or a map use `print(toJson(value))`.
+Give it a Text, an Int, a Float, a Bool or a Decimal, or several of them with commas. For a list, a record or a map use `print(toJson(value))`.
 
 ```duoryn
 fn main() {
@@ -81,14 +81,14 @@ Shopping list
 ["tea","milk"]
 ```
 
-Several values on one line, as `print(a, b, c)` in other languages. `intText` and `floatText` turn numbers into texts:
+Several values go on one line with a comma between them, and `print` puts a blank between them:
 
 ```duoryn
 fn main() {
     let name = "tea"
     let count = 3
     let price = 2.5
-    print(name + " " + intText(count) + " " + floatText(price))
+    print(name, count, price)
 }
 ```
 
@@ -97,27 +97,15 @@ tea 3 2.5
 ```
 
 ```edges
-> print("a", "b")
-  1
-# Join the parts: `print("a" + " " + "b")`.
-x E205  wrong arguments to print: got (Text, Text), write print(value: Text) uses console
-> print()
-  1
-# For an empty line write `print("")`.
-x E205  wrong arguments to print: got (), write print(value: Text) uses console
 > print("total: " + 5)
   1
 x E206  type mismatch: expected Text, got Int, intText(n) makes a Text
-> print("total: %d", 5)
-  1
-# There are no places such as `%d` in a text.
-x E205  wrong arguments to print: got (Text, Int), write print(value: Text) uses console
 > print(["tea", "milk"])
   1
-x E206  print requires Int, Bool, Float or Text, got List<Text>, join several values with + and intText(n), toJson(value) shows any other value
+x E206  print requires Int, Bool, Float, Decimal or Text, got List<Text>, write print(toJson(["tea", "milk"]))
 > print(["tea"].find(name => name == "milk"))
   1
-x E206  print cannot show an Option<Text>, take the Option apart with match or getOr(value)
+x E206  print cannot show an Option<Text>, write print(value.getOr("")), or take the Option apart with match
 > print 5
   1
 x E205  print is a function, a call is written print(...)
@@ -171,7 +159,7 @@ uses input
 x E205  wrong arguments to trim: got (Option<Text>), write text.trim() -> Text, take the Option apart with match or getOr(value)
 > readLine().getOr("")
 # The `?` is missing in front of `.getOr`.
-x E206  type mismatch: expected Option<Text>, got Text, wrap the value in Some(...)
+x E206  this Result has an Option inside, write ?.getOr(value) behind the call, the ? passes its failure on and getOr replaces a missing value
 > readLine("Name?")
 # Show the question with `print` first.
 x E205  wrong arguments to readLine: got (Text), write readLine() -> Result<Option<Text>> uses input
@@ -271,7 +259,7 @@ x E206  type mismatch: expected Float, got Int, toFloat(n) makes a Float
 > let price: Int
   price
 # Every name needs its first value.
-x E100  expected =, found let in line 3, a field is written name: Type
+x E100  expected =, found let in line 3, a variable needs its first value, such as var x = 0
 > let names = []
   names.len
 # Write `let names: List<Text> = []`.
@@ -335,12 +323,12 @@ x E205  n is the name of another variable of this function, choose a new one
 > total = 5
   total
 # The first time it needs `var` or `let` in front.
-x E205  unknown variable: total
+x E205  unknown variable: total, a new variable is written let total = ..., or var for one that changes
 > var n: Int
   n = 5
   n
 # Every name needs its first value, such as `var n = 0`.
-x E100  expected =, found n in line 3, a field is written name: Type
+x E100  expected =, found n in line 3, a variable needs its first value, such as var x = 0
 > var n = 5
   n = 6
   1
@@ -406,7 +394,7 @@ var n = 7
 x E104  expected a value, found +, write i += 1
 > n += 0.5
   n
-x E206  type mismatch: expected Int, got Float, x.toInt() makes an Int without the decimals, toFloat(n) a Float
+x E206  type mismatch: expected Int, got Float, toFloat(n) turns the Int into a Float, x.toInt() drops the decimals of the Float
 > n /= 0
   n
 ! division by zero
@@ -449,7 +437,7 @@ const MAX_TRIES = 3
 const COLORS: List<Text> = ["red", "green", "blue"]
 
 fn main() {
-    print("You have " + intText(MAX_TRIES) + " tries.")
+    print("You have", MAX_TRIES, "tries.")
     print(COLORS[0])
 }
 ```
@@ -503,7 +491,7 @@ fn main() {
     let age: Int = 36
     let height: Float = 1.65
     let member: Bool = true
-    print(name + " is " + intText(age) + " years old and " + floatText(height) + " m tall")
+    print(name, "is", age, "years old and", height, "m tall")
     print(member)
 }
 ```
@@ -596,7 +584,7 @@ x E205  unknown variable: True, Duoryn has true
 > true + true
 x E206  Bool has only the operators ==, !=, &&, || and !
 > "open: " + true
-x E206  type mismatch: expected Text, got Bool
+x E206  type mismatch: expected Text, got Bool, toJson(value) makes a Text
 > "open: " + toJson(true)
 = "open: true"
 ```
@@ -666,7 +654,7 @@ main.duo:3: division by zero
 x E206  Float has the operators +, -, * and / and the comparisons
 > 2 * 1.5
 # Write `2.0 * 1.5`.
-x E206  type mismatch: expected Int, got Float, x.toInt() makes an Int without the decimals, toFloat(n) a Float
+x E206  type mismatch: expected Int, got Float, toFloat(n) turns the Int into a Float, x.toInt() drops the decimals of the Float
 > 0.1 + 0.2
 = 0.30000000000000004
 > 9223372036854775807 + 1
@@ -674,7 +662,7 @@ x E206  type mismatch: expected Int, got Float, x.toInt() makes an Int without t
 > let n = 2 ** 3
   n
 # Write `2 * 2 * 2`, or `pow(2.0, 3.0)` from the module `math`.
-x E104  expected a value, found *
+x E104  expected a value, found *, pow(x, y) of the module math raises a Float to a power
 > let n = 2 ^ 3
   n
 x E104  expected a value, found ^, bits are combined with bitAnd, bitOr, bitXor, shiftLeft and shiftRight
@@ -727,7 +715,7 @@ x E104  expected a value, found ', a text needs double quotes
   milk"
 x E101  this text has no end in its line, close it with a double quote, write \n for a line break or three quotes around several lines
 > "tea"[0]
-x E206  a Text has no items, use text.asBytes()[i]
+x E206  a Text has no items, text.slice(from, to) is a part, text.chars()[i] a character and text.asBytes()[i] a byte
 > "tea".slice(0, 1)
 = "t"
 ```
@@ -743,7 +731,8 @@ A number has to become a text first, with `intText(n)` or `floatText(x)`. A text
 fn main() {
     let name = "Ada"
     let count = 3
-    print("Hello " + name + ", you have " + intText(count) + " new messages.")
+    let line = "Hello " + name + ", you have " + intText(count) + " new messages."
+    print(line)
 }
 ```
 
@@ -769,15 +758,15 @@ x E206  type mismatch: expected Int, got Text, parseInt(text) reads a number
 x E206  type mismatch: expected Text, got Float, floatText(x) makes a Text
 > "open: " + true
 # Write `toJson(true)`.
-x E206  type mismatch: expected Text, got Bool
+x E206  type mismatch: expected Text, got Bool, toJson(value) makes a Text
 > "tasks: " + ["tea", "milk"]
 # Write `["tea", "milk"].join(", ")`.
-x E206  type mismatch: expected Text, got List<Text>
+x E206  type mismatch: expected Text, got List<Text>, toJson(value) makes a Text
 > "Hello " + ["Ada"].find(n => n == "Ada")
 x E206  type mismatch: expected Text, got Option<Text>, take the Option apart with match or getOr(value)
 > "ab" * 3
 # Write `"ab".repeat(3)`.
-x E206  type mismatch: expected Text, got Int, intText(n) makes a Text
+x E206  a Text has no *, text.repeat(n) repeats it
 > "ab".repeat(3)
 = "ababab"
 > let line = "Hello " name
@@ -898,7 +887,7 @@ x E100  expected {, found :, a body stands in braces { }
 > if 1 < count < 5 { print("some") }
   1
 # Write `1 < count && count < 5`.
-x E206  type mismatch: expected Bool, got Int, a condition compares, such as n != 0
+x E206  type mismatch: expected Bool, got Int, compare one after the other, such as 0 < n && n < 5
 > if count > 2 { let word = "many" print(word) }
   word
 # Make `var word = ""` in front of the `if` when you need it afterwards.
@@ -939,7 +928,7 @@ An `if` with an `else` can also give a value. Use it where other languages have 
 fn main() {
     let count = 1
     let word = if count == 1 { "file" } else { "files" }
-    print(intText(count) + " " + word)
+    print(count, word)
 }
 ```
 
@@ -967,7 +956,7 @@ x E206  this part needs a value, so its last line has to be an expression, or re
 x E205  unknown variable: elif, write else if
 > count == 1 ? "file" : "files"
 # Write `if count == 1 { "file" } else { "files" }`.
-x E209  ? stands behind a Result or an Option, got Int
+x E209  ? stands behind a Result or an Option, got Int, a choice between two values is written if n == 1 { a } else { b }
 > var word = ""
   if count > 1 { word = "files" }
   else { word = "file" }
@@ -1024,7 +1013,7 @@ true
 # Compare the distance: `abs(a - b) < 0.001`.
 = false
 > 5 == 5.0
-x E206  type mismatch: expected Int, got Float, x.toInt() makes an Int without the decimals, toFloat(n) a Float
+x E206  type mismatch: expected Int, got Float, toFloat(n) turns the Int into a Float, x.toInt() drops the decimals of the Float
 > 5 == "5"
 x E206  type mismatch: expected Int, got Text, parseInt(text) reads a number
 > [1, 2] == [2, 1]
@@ -1036,14 +1025,14 @@ x E206  List<Int> has only the operators ==, != and +
 x E206  type mismatch: expected Option<Int>, got Int, wrap the value in Some(...)
 > 1 < 2 < 3
 # Write `1 < 2 && 2 < 3`.
-x E206  type mismatch: expected Bool, got Int, a condition compares, such as n != 0
+x E206  type mismatch: expected Bool, got Int, compare one after the other, such as 0 < n && n < 5
 > let same = 5 === 5
   same
 x E104  expected a value, found =, compare with == and !=
 > let other = 5 <> 6
   other
 # Write `5 != 6`.
-x E104  expected a value, found >
+x E104  expected a value, found >, values that differ are compared with !=
 ```
 
 ### &&, ||, !
@@ -1086,12 +1075,12 @@ let n = 3
 = false
 > n == 1 || 2
 # Write `n == 1 || n == 2`.
-x E206  type mismatch: expected Bool, got Int, a condition compares, such as n != 0
+x E206  type mismatch: expected Bool, got Int, both sides compare, such as n == 1 || n == 2
 > !n == 3
 # `!` belongs to `n` alone. Write `!(n == 3)` or `n != 3`.
-x E206  type mismatch: expected Bool, got Int, a condition compares, such as n != 0
+x E206  type mismatch: expected Bool, got Int, write != or put the comparison in parentheses
 > n && true
-x E206  type mismatch: expected Bool, got Int, a condition compares, such as n != 0
+x E206  type mismatch: expected Bool, got Int, both sides compare, such as n == 1 || n == 2
 > let both = true and false
   both
 x E205  unknown variable: and, conditions use &&, || and !
@@ -1150,7 +1139,7 @@ x E214  match of Int needs an else arm for all other values
 x E214  second arm for 6
 > match day { 1..5 { "work" } else { "weekend" } }
 # There are no ranges here. Write `1, 2, 3, 4`, or use `if`.
-x E100  expected {, found .., a body stands in braces { }
+x E100  expected {, found .., match compares with single values, use if for a range
 > match day { "6" { "Saturday" } else { "work" } }
 x E214  an arm for an Int starts with a constant such as 200, or with else
 > match day { 6 { "Saturday" } else { 0 } }
@@ -1245,7 +1234,7 @@ x E100  expected in behind the name i, found a comma, a loop has one name, write
 > for n in 5 { print(n) }
   1
 # Write `0..5`.
-x E206  for needs a List, Bytes or a range, got Int
+x E206  for needs a List, Bytes or a range, got Int, such as for i in 0..n { }
 > for name of ["tea"] { print(name) }
   1
 x E100  expected in behind the name name, found of, a loop is written for item in items { } or for i in 0..n { }
@@ -1256,7 +1245,7 @@ x E206  for needs a List, Bytes or a range, map.keys() and map.values() make lis
 > for (int i = 0; i < 3; i++) { print(i) }
   1
 # Write `for i in 0..3 { print(i) }`.
-x E104  expected a name, found (
+x E104  expected a name, found (, a loop is written for i in 0..n { }
 ```
 
 ### 0..n
@@ -1269,7 +1258,7 @@ Form: `for NAME in FROM..TO { ... }`
 ```duoryn
 fn main() {
     for i in 1..4 { print(i) }
-    for i in 0..3 { print("from the end: " + intText(2 - i)) }
+    for i in 0..3 { print("from the end:", 2 - i) }
 }
 ```
 
@@ -1308,14 +1297,14 @@ x E104  expected a value, found =, a range excludes its end, so write 0..n + 1
 > for i in 0..10 step 2 { list.push(i) }
   list
 # Use `while`, or `2 * i` with `0..5`.
-x E100  expected {, found step, a body stands in braces { }
+x E100  expected {, found step, a loop with other steps is written while i < n { }
 > for x in 0.0..1.0 { print(x) }
   1
-x E206  type mismatch: expected Int, got Float, x.toInt() makes an Int without the decimals, toFloat(n) a Float
+x E206  type mismatch: expected Int, got Float, toFloat(n) turns the Int into a Float, x.toInt() drops the decimals of the Float
 > let range = 0..3
   range
 # A range stands only behind `in`.
-x E104  expected a value, found .., a decimal starts with a digit, such as 0.5
+x E104  expected a value, found .., a range stands only behind in, such as for i in 0..n { }
 > let tasks = ["write", "test"]
   for i in 0..tasks.len + 1 { let _ = tasks[i] }
   1
@@ -1338,7 +1327,7 @@ fn main() {
         savings += savings * 5 / 100
         years += 1
     }
-    print(intText(years) + " years")
+    print(years, "years")
 }
 ```
 
@@ -1507,7 +1496,7 @@ x E205  unknown variable: _, _ takes a value that nobody needs, give it a name t
 > _ = 5
   1
 # Write `let _ = 5`.
-x E205  unknown variable: _, _ takes a value that nobody needs, give it a name to use it
+x E205  unknown variable: _, a new variable is written let _ = ..., or var for one that changes
 > let _count = 5
   _count + 1
 # `_count` is a usual name, only nobody has to use it.
@@ -1561,7 +1550,7 @@ x E206  wrong arguments to area: got (Int), it is declared as fn area(width: Int
 x E206  wrong arguments to area: got (Text, Int), it is declared as fn area(width: Int, height: Int) -> Int, parseInt(text) reads a number
 > area(width: 4, height: 5)
 # Arguments stand without names, in the order of the parameters.
-x E205  unknown variable: width
+x E205  unknown variable: width, arguments have no names, write only the value
 > let list = [1]
   added(list, 2).len - list.len
 # The function changes its own copy, `list` stays as it is.
@@ -1581,7 +1570,7 @@ x E205  unknown function: Area, did you mean area?
 x E205  area is a function, a call is written area(...)
 > fn double(n: Int) -> Int { return n * 2 }
   double(5)
-x E104  fn is a word of the language and gives no value, a function stands outside of all others, and a small expression is written items.map(item => item.name)
+x E104  fn is a word of the language and gives no value, a function stands outside of all others, and a small one in an argument is written item => item.name
 ```
 
 ### return
@@ -1687,7 +1676,7 @@ x E206  one name without parentheses stands in front of =>, such as map(item => 
 x E206  map needs an expression such as map(item => item) or the name of a function
 > let double = n => n * 2
   double(5)
-x E205  => stands only in map, filter, find, any, all, count, sum and sortedBy of a list
+x E205  => stands only in an argument, as in items.map(item => item.price), or in a call of an own function with a parameter such as body: fn(Int) -> Int
 > ["5", "x"].map(text => parseInt(text)?)
 # The first failure ends the whole function.
 ! expected an Int, found "x"
@@ -1808,7 +1797,7 @@ x E206  type mismatch: expected Int, got Text, parseInt(text) reads a number
 x E206  type mismatch: expected Int, got Text, parseInt(text) reads a number
 > [1, 2.5]
 # Write `[1.0, 2.5]`.
-x E206  type mismatch: expected Int, got Float, x.toInt() makes an Int without the decimals, toFloat(n) a Float
+x E206  type mismatch: expected Int, got Float, toFloat(n) turns the Int into a Float, x.toInt() drops the decimals of the Float
 > var names = []
   names.push("Ada")
   names
@@ -1936,7 +1925,7 @@ x E210  unknown field Name of Person, did you mean name? It has name, age
 x E206  Person has only the operators == and !=
 > print(ada())
   1
-x E206  print requires Int, Bool, Float or Text, got Person, join several values with + and intText(n), toJson(value) shows any other value
+x E206  print requires Int, Bool, Float, Decimal or Text, got Person, write print(toJson(ada()))
 > toJson(ada())
 = "{\"name\":\"Ada\",\"age\":36}"
 > record City { name: Text }
@@ -2106,7 +2095,7 @@ x E210  unknown variant Closed of State, it has Open, Paid, Cancelled
 x E205  unknown variable: Open, write State.Open
 > print(State.Open)
   1
-x E206  print cannot show a value of the enum State, value.name is its variant as a Text
+x E206  print cannot show a value of the enum State, write print(State.Open.name) for its variant or print(toJson(State.Open)) for all of it
 > state == "Paid"
 # Compare `state.name == "Paid"`.
 x E206  type mismatch: expected State, got Text
@@ -2294,9 +2283,9 @@ fn total(lines: List<Text>) -> Result<Int> {
 > total(["x"])? + 1
 ! expected an Int, found "x"
 > 5?
-x E209  ? stands behind a Result or an Option, got Int
+x E209  ? stands behind a Result or an Option, got Int, a choice between two values is written if n == 1 { a } else { b }
 > parseInt("5")??
-x E209  ? stands behind a Result or an Option, got Int
+x E209  ? stands behind a Result or an Option, got Int, a choice between two values is written if n == 1 { a } else { b }
 > ["tea"].find(name => name == "tea")?
 # `main` can pass on an error, but no missing value.
 x E209  ? behind an Option needs a function that returns an Option, write getOr(value) for a missing one or take it apart with match
@@ -2590,7 +2579,7 @@ x E206  type mismatch: expected Bool, got Int, a condition compares, such as n !
 > assertEqual(count, 0)
   1
 # Write `assert(count == 0)`.
-x E205  unknown function: assertEqual
+x E205  unknown function: assertEqual, Duoryn has assert(a == b)
 ```
 
 ### use
@@ -2631,10 +2620,10 @@ x E205  the module math has no floor, write floor(...) without a module
 > use time
   1
 # `use` stands at the top of the file.
-x E205  unknown variable: use
+x E205  unknown variable: use, a module is loaded with use name at the start of the file
 > import time
   1
-x E205  unknown variable: import
+x E205  unknown variable: import, a module is loaded with use name at the start of the file
 ```
 
 ### as

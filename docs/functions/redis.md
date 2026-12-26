@@ -222,7 +222,7 @@ let db = redisAt("redis://127.0.0.1:1")?
 = Err("expected at least 1 millisecond, found -1, use redisDelete() for now")
 > redisExpire(db, "cart/7", 1.5)
 # The time is a whole number of milliseconds.
-x E206  wrong arguments to redisExpire: got (Redis, Bytes, Float), it is declared as fn redisExpire(db: Redis, key: Bytes, millis: Int) -> Result<Bool>, x.toInt() makes an Int without the decimals, toFloat(n) a Float
+x E206  wrong arguments to redisExpire: got (Redis, Bytes, Float), it is declared as fn redisExpire(db: Redis, key: Bytes, millis: Int) -> Result<Bool>, toFloat(n) turns the Int into a Float, x.toInt() drops the decimals of the Float
 ```
 
 ### redisIncrement
@@ -254,7 +254,7 @@ x E206  wrong arguments to redisIncrement: got (Redis, Bytes), it is declared as
 x E206  wrong arguments to redisIncrement: got (Redis, Bytes, Text), it is declared as fn redisIncrement(db: Redis, key: Bytes, by: Int) -> Result<Int>, parseInt(text) reads a number
 > redisIncrement(db, "visits", 0.5)
 # For a number with a point, send `INCRBYFLOAT` with `redisCommand`.
-x E206  wrong arguments to redisIncrement: got (Redis, Bytes, Float), it is declared as fn redisIncrement(db: Redis, key: Bytes, by: Int) -> Result<Int>, x.toInt() makes an Int without the decimals, toFloat(n) a Float
+x E206  wrong arguments to redisIncrement: got (Redis, Bytes, Float), it is declared as fn redisIncrement(db: Redis, key: Bytes, by: Int) -> Result<Int>, toFloat(n) turns the Int into a Float, x.toInt() drops the decimals of the Float
 ```
 
 ## Any other command
@@ -352,7 +352,7 @@ use redis
 fn main() uses connect, files, clock, random, console {
     let db = redisAt("redis://127.0.0.1:6379")?
     let answers = redisTransaction(db, [["DECRBY", "stock/tea", "1"], ["RPUSH", "orders", "tea for Ada"]])?
-    match answers[0] { Number(left) { print(intText(left) + " left") } else { print("the stock is not a number") } }
+    match answers[0] { Number(left) { print(left, "left") } else { print("the stock is not a number") } }
 }
 ```
 
@@ -387,7 +387,7 @@ use redis
 fn main() uses connect, files, clock, random, console {
     let db = redisAt("redis://127.0.0.1:6379")?
     let listeners = redisPublish(db, "news", "The shop opens at nine")?
-    print(intText(listeners) + " listeners")
+    print(listeners, "listeners")
 }
 ```
 

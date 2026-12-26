@@ -273,8 +273,8 @@ fn main() uses random, clock, console {
 # Nobody needs the key for this.
 = Ok("{\"sub\":\"ada\"}")
 > tokenPayload(signToken("{}", ""), "", 0)
-# A token with an empty key can be made, but not be read.
-= Err("the key for the tokens is empty")
+# With an empty key everybody could make such a token.
+! the key for the tokens is empty
 > tokenPayload(signToken("tea", "a key"), "a key", 0)
 # The payload has to be a JSON object.
 = Err("invalid JSON at byte 0: expected a value")
@@ -816,7 +816,7 @@ fn main() uses random, console {
     let secret = randomBytes(32)?
     let publicKey = p256Key(secret)?
     let seal = p256Sign(secret, "order 17")?
-    print(intText(publicKey.len) + " and " + intText(seal.len) + " bytes")
+    print(publicKey.len, "and", seal.len, "bytes")
     print(p256Signed(publicKey, "order 17", seal))
 }
 ```
@@ -959,7 +959,7 @@ let key = PrivateKey { algorithm: "EdDSA", secret: bytes(32, 7) }
 > publicJson(key, "key-1")
 = Ok("{\"kid\":\"key-1\",\"use\":\"sig\",\"alg\":\"EdDSA\",\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"6kpsY-KcUgq-9VB7Ey7F-ZVHdq6-vnuSQh7qaRRG0iw\"}")
 > publicJson(key, "")
-= Ok("{\"kid\":\"\",\"use\":\"sig\",\"alg\":\"EdDSA\",\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"6kpsY-KcUgq-9VB7Ey7F-ZVHdq6-vnuSQh7qaRRG0iw\"}")
+= Ok("{\"use\":\"sig\",\"alg\":\"EdDSA\",\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"6kpsY-KcUgq-9VB7Ey7F-ZVHdq6-vnuSQh7qaRRG0iw\"}")
 > publicJson(PrivateKey { algorithm: "EdDSA", secret: "short" }, "mine")
 = Err("a secret for Ed25519 has 32 bytes, found 5")
 > publicJson(key, "a \"b\"")?.contains("a \\\"b\\\"")
@@ -1193,8 +1193,7 @@ let salt = bytes(16, 7)
 > pbkdf2Sha256("tea", salt, 1).len
 = 32
 > pbkdf2Sha256("tea", salt, 0) == pbkdf2Sha256("tea", salt, 1)
-# Less than one round counts as one.
-= true
+! expected at least one round
 > pbkdf2Sha256("tea", salt, 1000) == pbkdf2Sha256("tea", salt, 1001)
 # Store the number of rounds, another one gives another key.
 = false

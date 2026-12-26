@@ -232,7 +232,7 @@ x E208  fixed cannot change, declare it with var in line 2
   numbers[7]
 ! the map has no key 7
 > stock.tea
-x E210  unknown field tea of Map<Text, Int>
+x E210  unknown field tea of Map<Text, Int>, the value of a key is map[key], or map.getOr(key, other) when it can be missing
 ```
 
 ### get
@@ -400,8 +400,8 @@ fn main() {
     prices["tea"] = 250
     prices["cake"] = 390
     prices["jam"] = 320
-    for name in prices.keys().sorted() { print(name + ": " + intText(prices[name])) }
-    print("all together: " + intText(prices.values().sum()))
+    for name in prices.keys().sorted() { print(name + ":", prices[name]) }
+    print("all together:", prices.values().sum())
 }
 ```
 

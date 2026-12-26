@@ -284,7 +284,7 @@ record Product { name: Text, cents: Int }
 = "not found"
 > jsonResponse(200, Product { name: "Tea", cents: 950 })
 # Make the text with `toJson` first.
-x E206  wrong arguments to jsonResponse: got (Int, Product), it is declared as fn jsonResponse(status: Int, body: Text) -> Response
+x E206  wrong arguments to jsonResponse: got (Int, Product), it is declared as fn jsonResponse(status: Int, body: Text) -> Response, toJson(value) makes a Text
 > jsonResponse(toJson("not found"), 404)
 x E206  wrong arguments to jsonResponse: got (Text, Int), it is declared as fn jsonResponse(status: Int, body: Text) -> Response, parseInt(text) reads a number
 > jsonResponse(204, "").body.len
@@ -448,7 +448,7 @@ uses net
 > requestHeader("")
 = ""
 > requestHeader(["Accept", "Accept-Language"])
-x E205  wrong arguments to requestHeader: got (List<Text>), write requestHeader(name: Text) -> Text uses net
+x E205  wrong arguments to requestHeader: got (List<Text>), write requestHeader(name: Text) -> Text uses net, toJson(value) makes a Text
 ```
 
 ### requestHeaders
@@ -489,7 +489,7 @@ uses net
 = ""
 > requestHeaders("X-Tag").join(" and ")
 # The values are `Bytes`.
-x E205  wrong arguments to join: got (List<Bytes>, Text), write texts.join(separator: Text) -> Text
+x E205  wrong arguments to join: got (List<Bytes>, Text), write texts.join(separator: Text) -> Text, write items.map(item => toJson(item)).join(separator)
 ```
 
 ### requestQuery
@@ -916,7 +916,7 @@ use http
 fn countStock() uses clock, console {
     for shelf in 1..1000 {
         if stopping() {
-            print("Stopped before shelf " + intText(shelf))
+            print("Stopped before shelf", shelf)
             return
         }
         sleepMillis(100)
@@ -1052,7 +1052,7 @@ x E205  wrong arguments to socketBacklog: got (Text), write socketBacklog(id: In
 End the connection to one browser.
 Words: close websocket, disconnect, kick, 1000, goodbye
 
-The code tells the browser why. 1000 means that everything is done. For reasons of your own take a code from 3000 to 4999.
+The code tells the browser why. 1000 means that everything is done. 1008 stands for a client that breaks a rule and 1011 for a fault of the server. For reasons of your own take a code from 4000 to 4999.
 
 ```duoryn check
 use http
@@ -1084,6 +1084,11 @@ uses net
 > closeSocket(1, 4000)
 # The codes from 4000 on are yours.
 = false
+> closeSocket(1, 1008)
+# This one says that a client has broken a rule.
+= false
+> closeSocket(1, 5)
+! expected a code from 1000 to 1003, 1007 to 1014 or 3000 to 4999 for the end of a WebSocket, found 5
 > closeSocket(1)
 # The code belongs to it, 1000 for a normal end.
 x E205  wrong arguments to closeSocket: got (Int), write closeSocket(id: Int, code: Int) -> Bool uses net
@@ -1150,7 +1155,7 @@ uses net
   readCounters()
 ! integer overflow, the result needs more than 64 bits
 > addCounter("orders", 0.5)
-x E205  wrong arguments to addCounter: got (Text, Float), write addCounter(name: Text, n: Int) -> Bool uses net, x.toInt() makes an Int without the decimals, toFloat(n) a Float
+x E205  wrong arguments to addCounter: got (Text, Float), write addCounter(name: Text, n: Int) -> Bool uses net, toFloat(n) turns the Int into a Float, x.toInt() drops the decimals of the Float
 > addCounter("orders")
 x E205  wrong arguments to addCounter: got (Text), write addCounter(name: Text, n: Int) -> Bool uses net
 ```

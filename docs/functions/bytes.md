@@ -74,7 +74,7 @@ x E208  data cannot change, declare it with var in line 2
 = 3
 > bytes("tea")
 # A text needs `"tea".asBytes()`.
-x E205  wrong arguments to bytes: got (Text), write bytes(n: Int) -> Bytes or bytes(n: Int, value: Int) -> Bytes, parseInt(text) reads a number
+x E205  wrong arguments to bytes: got (Text), write bytes(n: Int) -> Bytes or bytes(n: Int, value: Int) -> Bytes, text.asBytes() makes Bytes of a Text
 ```
 
 ### tryBytes
@@ -188,7 +188,7 @@ let data = "hello".asBytes()
 ! slice from 0 to -1 ends before it starts
 > "hello".take(2)
 # For a text write `"hello".slice(0, 2)`.
-x E205  wrong arguments to take: got (Text, Int), write data.take(n: Int) -> Bytes
+x E205  wrong arguments to take: got (Text, Int), write data.take(n: Int) -> Bytes, write text.slice(0, n)
 ```
 
 ### slice
@@ -217,7 +217,7 @@ let data = "hello".asBytes()
 > data.slice(5).len
 = 0
 > data.slice(6).len
-! slice from 6 to 5 ends before it starts
+! slice from 6 to 5 outside range, the buffer has 5 bytes
 > data.slice(0, 6).len
 # `take(6)` gives what is there.
 ! slice from 0 to 6 outside range, the buffer has 5 bytes

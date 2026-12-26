@@ -60,7 +60,7 @@ fn main() {
 x E206  wrong arguments to pow: got (Int, Int), it is declared as fn pow(x: Float, y: Float) -> Float noalloc, toFloat(n) makes a Float
 > let n = 2.0 ** 10.0
   n
-x E104  expected a value, found *
+x E104  expected a value, found *, pow(x, y) of the module math raises a Float to a power
 ```
 
 ### exp
@@ -130,7 +130,7 @@ the money doubles in 14.2 years
 = 3
 > log(8.0)
 # The names are `ln`, `log2` and `log10`.
-x E205  unknown function: log, Duoryn has print
+x E205  unknown function: log, Duoryn has print, and ln, log2 and log10 in the module math
 > ln(8)
 x E206  wrong arguments to ln: got (Int), it is declared as fn ln(x: Float) -> Float noalloc, toFloat(n) makes a Float
 ```
@@ -211,7 +211,7 @@ x E205  pi is a function, a call is written pi(...)
 x E205  unknown variable: PI, did you mean pi?
 > 2 * pi()
 # Write `2.0 * pi()`.
-x E206  type mismatch: expected Int, got Float, x.toInt() makes an Int without the decimals, toFloat(n) a Float
+x E206  type mismatch: expected Int, got Float, toFloat(n) turns the Int into a Float, x.toInt() drops the decimals of the Float
 ```
 
 ### sin, cos, tan
@@ -377,16 +377,16 @@ uses random
   n >= -3 && n <= 3
 = true
 > randomInt(6, 1)
-! assertion failed: randomInt takes the lower limit first (6 <= 1)
+! randomInt takes the lower limit first
 > let names = emptyList<Text>()
   names[randomInt(0, names.len - 1)]
 # An empty list has no random item. Ask for `names.len > 0` first.
-! assertion failed: randomInt takes the lower limit first (0 <= -1)
+! randomInt takes the lower limit first
 > randomInt(6)
 # Write `randomInt(1, 6)`.
 x E206  wrong arguments to randomInt: got (Int), it is declared as fn randomInt(low: Int, high: Int) -> Int
 > randomInt(0.0, 1.0)
-x E206  wrong arguments to randomInt: got (Float, Float), it is declared as fn randomInt(low: Int, high: Int) -> Int, x.toInt() makes an Int without the decimals, toFloat(n) a Float
+x E206  wrong arguments to randomInt: got (Float, Float), it is declared as fn randomInt(low: Int, high: Int) -> Int, toFloat(n) turns the Int into a Float, x.toInt() drops the decimals of the Float
 > random()
 x E205  unknown function: random, Duoryn has randomBytes
 ```
@@ -422,7 +422,7 @@ fn main() {
 > clamp(5.0, 3.0, 3.0)
 = 3
 > clamp(5.0, 100.0, 0.0)
-! assertion failed: clamp takes the lower limit first (100 <= 0)
+! clamp takes the lower limit first
 > clamp(0.0 / 0.0, 0.0, 1.0)
 # NaN is no number and stays one.
 = NaN
@@ -497,7 +497,7 @@ fn main() {
 > mean([1.0, 2.0])
 = 1.5
 > mean([])
-! assertion failed: mean needs a value (0 > 0)
+! mean needs a value
 > mean([1, 2])
 x E206  wrong arguments to mean: got (List<Int>), it is declared as fn mean(values: List<Float>) -> Float noalloc
 > mean([1.0, 0.0 / 0.0])
@@ -521,7 +521,7 @@ fn main() {
     let days = ["Mon", "Tue", "Wed"]
     let hours = [6.5, 9.0, 7.25]
     let best = argmax(hours)
-    print(days[best] + ": " + floatText(hours[best]))
+    print(days[best] + ":", hours[best])
 }
 ```
 
@@ -538,7 +538,7 @@ Tue: 9
 > argmax([-3.0, -1.0])
 = 1
 > argmax([])
-! assertion failed: argmax needs a value (0 > 0)
+! argmax needs a value
 > argmax([1, 3, 2])
 x E206  wrong arguments to argmax: got (List<Int>), it is declared as fn argmax(values: List<Float>) -> Int noalloc
 > argmax([6.5, 9.0, 7.0].map(hour => -hour))

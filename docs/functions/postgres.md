@@ -28,7 +28,7 @@ use postgres
 fn main() {
     let db = postgresAt("postgres://ada@db.example.org/shop?sslmode=verify-full")?
     print(db.host + " port " + intText(db.port) + ", database " + db.database)
-    print(intText(db.connections) + " connections, " + intText(db.timeoutMillis) + " ms")
+    print(db.connections, "connections,", db.timeoutMillis, "ms")
 }
 ```
 
@@ -142,7 +142,7 @@ fn main() uses env, connect, files, clock, random, console {
     let db = postgresAt(environment("DATABASE_URL")?)?
     let city = "Paris"
     let customers = pgSelect<Customer>(db, "select id, name, phone from customers where city = $1 order by name", [Some(city)])?
-    for c in customers { print(intText(c.id) + " " + c.name + " " + c.phone.getOr("no phone")) }
+    for c in customers { print(c.id, c.name, c.phone.getOr("no phone")) }
 }
 ```
 
@@ -308,11 +308,11 @@ use postgres
 fn main() uses env, connect, files, clock, random, console {
     let db = postgresAt(environment("DATABASE_URL")?)?
     match pgQuery(db, "insert into customers (name, phone) values ($1, $2)", [Some("Ada"), None]) {
-        Ok(answer) { print(intText(answer.affected) + " added") }
+        Ok(answer) { print(answer.affected, "added") }
         Err(reason) { print(if reason.startsWith("23505") { "this customer exists already" } else { reason }) }
     }
     let raised = pgQuery(db, "update products set price = price + $1 where kind = $2", [Some(intText(5)), Some("tea")])?
-    print(intText(raised.affected) + " prices changed")
+    print(raised.affected, "prices changed")
 }
 ```
 
@@ -361,7 +361,7 @@ fn main() uses env, connect, files, clock, random, console {
     let customer = Some("17")
     let answers = pgQueryAll(db, [pgStatement("select name from customers where id = $1", [customer]), pgStatement("select number, cents from bills where customer = $1", [customer])])
     print(pgValue(answers[0]?, 0, "name").getOr("unknown"))
-    for bill in pgRecords<Bill>(answers[1])? { print(bill.number + " " + intText(bill.cents)) }
+    for bill in pgRecords<Bill>(answers[1])? { print(bill.number, bill.cents) }
 }
 ```
 
@@ -378,7 +378,7 @@ let db = postgresAt("postgres://ada@127.0.0.1:1/shop")?
 x E206  wrong arguments to pgQueryAll: got (Postgres, List<Text>), it is declared as fn pgQueryAll(db: Postgres, statements: List<PgStatement>) -> List<Result<Rows>>
 > pgQueryAll(db, [pgStatement("select 1", [])])?
 # The result is a list with a `Result` for each statement.
-x E209  ? stands behind a Result or an Option, got List<Result<Rows>>
+x E209  ? stands behind a Result or an Option, got List<Result<Rows>>, a choice between two values is written if n == 1 { a } else { b }
 > pgStatement("select $1", [Some("tea"), None])
 # It only holds the statement and sends nothing.
 = {"sql":"select $1","values":["tea",null]}
@@ -454,7 +454,7 @@ fn main() uses env, connect, files, clock, random, console {
     let id = pgBegin(db)?
     let result = clear(id, db)
     pgFinish(id, db)
-    print(intText(result?) + " old carts deleted")
+    print(result?, "old carts deleted")
 }
 
 fn clear(id: Int, db: Postgres) -> Result<Int> uses connect, files, clock, random {

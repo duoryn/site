@@ -9,7 +9,7 @@ This page is about how a program talks to the person or the program that started
 
 | You want | Use |
 | --- | --- |
-| Show something | `print("Hello")` |
+| Show something | `print("Hello")`, `print("total:", total)` |
 | Read what the user types | `readLine()?` |
 | Take words from the command line | `tryArg(0)` |
 | Wait a second | `sleepMillis(1000)` |
@@ -19,8 +19,8 @@ A program that only prints needs no permission. For everything else, `main` list
 ## Print
 
 ### print
-Show a text, a number or a Bool, and end the line.
-Words: println, printf, cout, echo, console.log, write, output, hello world, puts, show
+Show one or more values on a line.
+Words: several values, comma, println, printf, cout, echo, console.log, write, output, hello world, puts, show
 
 ```duoryn
 fn main() {
@@ -38,21 +38,36 @@ Hello Ada
 false
 ```
 
-To put a number into a text, turn it into a text first with `intText`. For a Float it is `floatText`, or `fixed` for a number of digits.
+Write several values with a comma between them. They can have different types, and `print` puts a blank between them.
 
 ```duoryn
 fn main() {
     let count = 3
     let price = 2.5
-    print(intText(count) + " cups of tea for " + price.fixed(2) + " each")
+    print(count, "cups of tea for", price)
+    print("The total is", toFloat(count) * price)
 }
 ```
 
 ```output
-3 cups of tea for 2.50 each
+3 cups of tea for 2.5
+The total is 7.5
 ```
 
-Lists, maps and records need `toJson`.
+Where you want no blank, or a text to keep, join the parts with `+`. A number becomes a text with `intText` or `floatText`, or with `fixed` for a number of digits.
+
+```duoryn
+fn main() {
+    let price = 2.5
+    print("Price: " + price.fixed(2) + "€")
+}
+```
+
+```output
+Price: 2.50€
+```
+
+`print()` without a value writes an empty line. Lists, maps and records need `toJson`.
 
 ```duoryn
 fn main() {
@@ -68,19 +83,19 @@ buy milk, call Bo
 ```
 
 ```edges
-> print("a" + "b", 5)
+> print("total", ["tea"])
   1
-# It takes one value. Join the parts with `+`.
-x E205  wrong arguments to print: got (Text, Int), write print(value: Text) uses console
+# Write `print("total", toJson(["tea"]))`.
+x E206  print requires Int, Bool, Float, Decimal or Text, got List<Text>, write toJson(["tea"])
 > print(["tea", "milk"])
   1
-x E206  print requires Int, Bool, Float or Text, got List<Text>, join several values with + and intText(n), toJson(value) shows any other value
+x E206  print requires Int, Bool, Float, Decimal or Text, got List<Text>, write print(toJson(["tea", "milk"]))
 > print(["tea"].find(name => name == "milk"))
   1
-x E206  print cannot show an Option<Text>, take the Option apart with match or getOr(value)
+x E206  print cannot show an Option<Text>, write print(value.getOr("")), or take the Option apart with match
 > print("tea".asBytes())
   1
-x E206  print cannot show Bytes, tryText(data) makes a Text, readText(path) reads a file as one
+x E206  print cannot show Bytes, tryText(data) makes a Text, hexText(data) of the module crypto shows any bytes such as a digest, readText(path) reads a file as a Text
 > print("total: " + 5)
   1
 x E206  type mismatch: expected Text, got Int, intText(n) makes a Text
@@ -123,7 +138,7 @@ x E205  wrong arguments to writeBytes: got (Text, Text), write writeBytes(data: 
 x E205  wrong arguments to writeBytes: got (List<Text>), write writeBytes(data: Bytes) uses console
 > write("a")
   1
-x E205  unknown function: write
+x E205  unknown function: write, Duoryn has print and writeBytes
 ```
 
 ### eprint
@@ -146,10 +161,10 @@ total: 12
 ```edges
 > eprint("careful", 5)
   1
-x E205  wrong arguments to eprint: got (Text, Int), write eprint(value: Text) uses console
+= 1
 > eprint(["a"])
   1
-x E206  print requires Int, Bool, Float or Text, got List<Text>, join several values with + and intText(n), toJson(value) shows any other value
+x E206  eprint requires Int, Bool, Float, Decimal or Text, got List<Text>, write eprint(toJson(["a"]))
 > let line = eprint("careful")
   line
 x E206  eprint gives no value
@@ -223,7 +238,7 @@ seven
 fn main() uses input, console {
     print("How old are you?")
     match parseInt(readLine()?.getOr("")) {
-        Ok(age) { print("Next year you are " + intText(age + 1)) }
+        Ok(age) { print("Next year you are", age + 1) }
         Err(_) { print("Please type a number") }
     }
 }
@@ -277,7 +292,7 @@ uses input
 x E205  wrong arguments to trim: got (Option<Text>), write text.trim() -> Text, take the Option apart with match or getOr(value)
 > readLine().getOr("")
 # The `?` is missing in front of `.getOr`.
-x E206  type mismatch: expected Option<Text>, got Text, wrap the value in Some(...)
+x E206  this Result has an Option inside, write ?.getOr(value) behind the call, the ? passes its failure on and getOr replaces a missing value
 > readLine("What is your name?")
 # Show the question with `print` first.
 x E205  wrong arguments to readLine: got (Text), write readLine() -> Result<Option<Text>> uses input
@@ -594,7 +609,7 @@ uses clock
 > sleepMillis(0.5)
   1
 # Write 500 for half a second.
-x E205  wrong arguments to sleepMillis: got (Float), write sleepMillis(n: Int) uses clock, x.toInt() makes an Int without the decimals, toFloat(n) a Float
+x E205  wrong arguments to sleepMillis: got (Float), write sleepMillis(n: Int) uses clock, toFloat(n) turns the Int into a Float, x.toInt() drops the decimals of the Float
 > sleep(1)
   1
 x E205  unknown function: sleep, Duoryn has sleepMillis

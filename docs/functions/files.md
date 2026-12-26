@@ -453,7 +453,7 @@ The result is a list of three numbers: the size in bytes, the time in millisecon
 fn main() uses files, console {
     writeFile("note.txt", "hello")?
     let info = fileInfo("note.txt")?
-    print("size: " + intText(info[0]))
+    print("size:", info[0])
     print("is a folder: " + if info[2] == 1 { "yes" } else { "no" })
     print(fileInfo("missing.txt").isOk())
 }

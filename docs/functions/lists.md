@@ -193,7 +193,7 @@ x E206  type mismatch: expected Int, got Text, parseInt(text) reads a number
 > list.push([3, 4])
   list
 # To add all items of another list write `list += [3, 4]`.
-x E206  type mismatch: expected Int, got List<Int>
+x E206  type mismatch: expected Int, got List<Int>, items += part adds a whole List
 > list += [3, 4]
   list
 = [1,2,3,4]
@@ -336,14 +336,14 @@ var list = [1, 2]
 > var none: List<Int> = []
   none.dropLast()
   none
-! list index -1 outside range, the list has 0 items
+! dropLast needs a list with an item, this one is empty
 > let shorter = list.dropLast()
   [list, shorter]
 # The result is the shorter list, not the last item.
 = [[1,2],[1]]
 > let last: Int = list.dropLast()
   last
-x E206  type mismatch: expected Int, got List<Int>
+x E206  type mismatch: expected Int, got List<Int>, items += part adds a whole List
 > list.pop()
   list
 x E205  unknown function: pop, Duoryn has dropLast, read the item and call remove(i) or dropLast()
@@ -465,7 +465,7 @@ let list = [1, 2, 3]
 > list.slice(3)
 = []
 > list.slice(4)
-! slice from 4 to 3 ends before it starts
+! slice from 4 to 3 outside range, the list has 3 items
 > list.slice(0, 4)
 ! slice from 0 to 4 outside range, the list has 3 items
 > list.slice(0, min(4, list.len))
@@ -478,7 +478,7 @@ let list = [1, 2, 3]
 > list.slice(1, 1)
 = []
 > list[0..2]
-x E100  expected ], found .., a part of Bytes is data.slice(from, to)
+x E100  expected ], found .., a part is written items.slice(from, to)
 > var part = list.slice(0, 2)
   part[0] = 9
   [list, part]
@@ -513,7 +513,7 @@ let list = [1, 2, 3]
 > list.trySlice(1)
 = Ok([2,3])
 > list.trySlice(4)
-= Err("slice from 4 to 3 ends before it starts")
+= Err("slice from 4 to 3 outside range, the list has 3 items")
 > list.trySlice(-1, 2)
 = Err("slice from -1 to 2 outside range, the list has 3 items")
 > list.trySlice(2, 1)
@@ -599,7 +599,7 @@ let list = ["a", "b", "a"]
 > list.indexOf("A")
 = 3
 > list.indexOf("a", 1)
-x E205  wrong arguments to indexOf: got (List<Text>, Text, Int), write text.indexOf(part: Text) -> Int or text.indexOf(part: Text, from: Int) -> Int or data.indexOf(byte: Int) -> Int or data.indexOf(byte: Int, from: Int) -> Int or data.indexOf(part: Bytes) -> Int or data.indexOf(part: Bytes, from: Int) -> Int or items.indexOf(value: T) -> Int
+x E205  wrong arguments to indexOf: got (List<Text>, Text, Int), write text.indexOf(part: Text) -> Int or text.indexOf(part: Text, from: Int) -> Int or data.indexOf(byte: Int) -> Int or data.indexOf(byte: Int, from: Int) -> Int or data.indexOf(part: Bytes) -> Int or data.indexOf(part: Bytes, from: Int) -> Int or items.indexOf(value: T) -> Int, toJson(value) makes a Text
 ```
 
 ### find
@@ -855,7 +855,7 @@ Friday, Tuesday, Monday
 = [[3],[1,2]]
 > "abc".reversed()
 # For a text write `"abc".chars().reversed().join("")`.
-x E205  wrong arguments to reversed: got (Text), write items.reversed() -> List<T>
+x E205  wrong arguments to reversed: got (Text), write items.reversed() -> List<T>, write text.chars().reversed().join("")
 ```
 
 ### join
@@ -889,11 +889,11 @@ tea, milk, bread
 = "a--b"
 > [1, 2].join(", ")
 # Write `[1, 2].map(intText).join(", ")`.
-x E205  wrong arguments to join: got (List<Int>, Text), write texts.join(separator: Text) -> Text
+x E205  wrong arguments to join: got (List<Int>, Text), write texts.join(separator: Text) -> Text, write items.map(intText).join(separator)
 > ["a", "b"].join()
 x E205  wrong arguments to join: got (List<Text>), write texts.join(separator: Text) -> Text
 > ", ".join(["a", "b"])
-x E205  wrong arguments to join: got (Text, List<Text>), write texts.join(separator: Text) -> Text
+x E205  wrong arguments to join: got (Text, List<Text>), write texts.join(separator: Text) -> Text, toJson(value) makes a Text
 ```
 
 ## Sort and add up
@@ -910,7 +910,7 @@ fn main() {
     let ordered = points.sorted()
     print(toJson(ordered))
     print(toJson(ordered.reversed()))
-    print("best: " + intText(ordered[ordered.len - 1]))
+    print("best:", ordered[ordered.len - 1])
 }
 ```
 
@@ -965,7 +965,7 @@ record Player { name: Text, points: Int }
 fn main() {
     let players = [Player { name: "Cy", points: 7 }, Player { name: "Ada", points: 9 }, Player { name: "Bo", points: 7 }]
     let ranking = players.sortedBy(player => player.name).sortedBy(player => -player.points)
-    for player in ranking { print(player.name + " " + intText(player.points)) }
+    for player in ranking { print(player.name, player.points) }
 }
 ```
 
@@ -990,7 +990,7 @@ Cy 7
 = [1,3,2,4]
 > ["b", "a"].sortedBy(word => -word)
 # For texts from Z to A use `.reversed()`.
-x E206  type mismatch: expected Int, got Text, parseInt(text) reads a number
+x E206  a Text has no sign, parseInt(text) reads a number, and .reversed() behind sortedBy turns an order around
 > [[2], [1]].sortedBy(list => list)
 x E206  sortedBy needs Int, Float or Text values, got List<Int>
 > emptyList<Int>().sortedBy(n => n)
@@ -1037,7 +1037,7 @@ fn main() {
 = 0
 > ["a", "b"].sum()
 # For texts use `join`.
-x E206  sum adds Int or Float values, got Text
+x E206  sum adds Int or Float values, got Text, texts.join("") puts texts together
 > ["a", "bb"].sum(word => word.len)
 = 3
 > [1, 2].sum() / 2

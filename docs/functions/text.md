@@ -104,8 +104,7 @@ let word = "hello"
 # A cut that starts right at the end gives an empty text.
 = ""
 > word.slice(6)
-# The end is 5 here, because that is the length.
-! slice from 6 to 5 ends before it starts
+! slice from 6 to 5 outside range, the text has 5 bytes
 > word.slice(0, 6)
 # Limit the end: `word.slice(0, min(6, word.len))`.
 ! slice from 0 to 6 outside range, the text has 5 bytes
@@ -121,10 +120,10 @@ let word = "hello"
 = "Zoë"
 > word[0]
 # For a letter write `word.chars()[0]`.
-x E206  a Text has no items, use text.asBytes()[i]
+x E206  a Text has no items, text.slice(from, to) is a part, text.chars()[i] a character and text.asBytes()[i] a byte
 > word[1..3]
 # Write `word.slice(1, 3)`.
-x E206  a Text has no items, use text.asBytes()[i]
+x E206  a Text has no items, text.slice(from, to) is a part, text.chars()[i] a character and text.asBytes()[i] a byte
 > word.substring(1, 3)
 x E205  unknown function: substring, Duoryn has slice
 ```
@@ -171,7 +170,7 @@ let word = "hello"
 > word.trySlice(1)
 = Ok("ello")
 > word.trySlice(6)
-= Err("slice from 6 to 5 ends before it starts")
+= Err("slice from 6 to 5 outside range, the text has 5 bytes")
 ```
 
 ### chars
@@ -368,7 +367,7 @@ let word = "banana"
 ! search from -1 outside range, the text has 6 bytes
 > word.slice(word.indexOf("x") + 1)
 # Ask with `contains` first when the part can be missing.
-! slice from 7 to 6 ends before it starts
+! slice from 7 to 6 outside range, the text has 6 bytes
 ```
 
 ## Split and clean
@@ -627,7 +626,7 @@ Invoice
 ! a text or buffer has at most 1 GiB
 > "ab" * 3
 # Write `"ab".repeat(3)`.
-x E206  type mismatch: expected Text, got Int, intText(n) makes a Text
+x E206  a Text has no *, text.repeat(n) repeats it
 > 3.repeat("ab")
 x E205  wrong arguments to repeat: got (Int, Text), write text.repeat(n: Int) -> Text, intText(n) makes a Text
 ```

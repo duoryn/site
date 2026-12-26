@@ -56,7 +56,7 @@ fn main() uses database, clock, random, console {
     let second = addJob(REMINDERS, Job { payload: "17", key: "order 17", runAt: inAnHour })?
     print(first == second)
     let counts = countJobs(REMINDERS)?
-    print(intText(counts.waiting) + " waiting, " + intText(counts.due) + " due now")
+    print(counts.waiting, "waiting,", counts.due, "due now")
 }
 ```
 
@@ -418,7 +418,7 @@ fn main() uses database, clock, random, console {
             None {}
         }
     }
-    for job in failedJobs(MAILS, 10)? { print(intText(job.attempt) + " attempts, " + job.error) }
+    for job in failedJobs(MAILS, 10)? { print(job.attempt, "attempts,", job.error) }
 }
 ```
 
@@ -472,7 +472,7 @@ fn main() uses database, clock, random, console {
         }
     }
     let counts = countJobs(PICTURES)?
-    print(intText(counts.waiting) + " waiting, " + intText(counts.due) + " due now")
+    print(counts.waiting, "waiting,", counts.due, "due now")
 }
 ```
 
@@ -626,7 +626,7 @@ fn main() uses database, clock, random, console {
     for _ in 0..2 {
         match takeJob(MAILS)? {
             Some(job) {
-                print("attempt " + intText(job.attempt))
+                print("attempt", job.attempt)
                 releaseJob(MAILS, job)?
             }
             None {}
@@ -838,7 +838,7 @@ fn main() uses database, clock, random, console {
     }
     for job in failedJobs(MAILS, 100)? { print(restartJob(MAILS, job.id)?) }
     let counts = countJobs(MAILS)?
-    print(intText(counts.failed) + " failed, " + intText(counts.waiting) + " waiting")
+    print(counts.failed, "failed,", counts.waiting, "waiting")
 }
 ```
 

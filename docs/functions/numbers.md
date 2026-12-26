@@ -160,7 +160,7 @@ You have 3 new messages.
 # The smallest Int.
 = "-9223372036854775808"
 > intText(2.5)
-x E205  wrong arguments to intText: got (Float), write intText(n: Int) -> Text, x.toInt() makes an Int without the decimals, toFloat(n) a Float
+x E205  wrong arguments to intText: got (Float), write intText(n: Int) -> Text, toFloat(n) turns the Int into a Float, x.toInt() drops the decimals of the Float
 > intText(5) + 1
 x E206  type mismatch: expected Text, got Int, intText(n) makes a Text
 ```
@@ -188,7 +188,7 @@ sum: 0.30000000000000004
 # A whole number has no point.
 = "1"
 > floatText(1)
-x E205  wrong arguments to floatText: got (Int), write floatText(x: Float) -> Text, toFloat(n) makes a Float
+x E205  wrong arguments to floatText: got (Int), write floatText(x: Float) -> Text, write floatText(1.0) or intText(1)
 > floatText(0.1 + 0.2)
 = "0.30000000000000004"
 > floatText(-0.0)
@@ -456,7 +456,7 @@ For the smallest number of a list, sort it or go through it with a loop.
 fn main() {
     let order = 12
     let stock = 8
-    print("we can send " + intText(min(order, stock)))
+    print("we can send", min(order, stock))
     var hottest = -100
     for degrees in [18, 24, 21] { hottest = max(hottest, degrees) }
     print(hottest)
@@ -477,7 +477,7 @@ we can send 8
 = 2.5
 > min(1, 2.0)
 # Both numbers have the same type.
-x E205  wrong arguments to min: got (Int, Float), write min(a: Int, b: Int) -> Int or min(a: Float, b: Float) -> Float, x.toInt() makes an Int without the decimals, toFloat(n) a Float
+x E205  wrong arguments to min: got (Int, Float), write min(a: Int, b: Int) -> Int or min(a: Float, b: Float) -> Float, toFloat(n) turns the Int into a Float, x.toInt() drops the decimals of the Float
 > max(0.0 / 0.0, 1.0)
 = NaN
 > min([3, 1, 2])
@@ -493,7 +493,7 @@ Words: absolute value, fabs, distance, difference, magnitude, positive
 fn main() {
     let planned = 40
     let needed = 46
-    print("off by " + intText(abs(planned - needed)))
+    print("off by", abs(planned - needed))
     print(abs(-2.5))
 }
 ```

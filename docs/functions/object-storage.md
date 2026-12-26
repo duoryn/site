@@ -73,7 +73,7 @@ fn main() uses connect, files, clock, random, env, console {
     match s3Get(pictures, "cats/ada.png")? {
         Some(picture) {
             writeFile("ada.png", picture.data)?
-            print(picture.contentType + ", " + intText(picture.size) + " bytes")
+            print(picture.contentType + ",", picture.size, "bytes")
         }
         None { print("there is no such picture") }
     }
@@ -112,7 +112,7 @@ use s3
 fn main() uses connect, files, clock, random, env, console {
     let logs = S3Bucket { endpoint: "https://s3.example.com", region: "eu-1", name: "logs", keyId: environment("S3_KEY_ID")?, secret: environment("S3_SECRET")? }
     match s3GetRange(logs, "2026/december.log", 0, 1000)? {
-        Some(part) { print(intText(part.data.len) + " of " + intText(part.size) + " bytes") }
+        Some(part) { print(part.data.len, "of", part.size, "bytes") }
         None { print("no such log") }
     }
 }
@@ -147,7 +147,7 @@ use s3
 fn main() uses connect, files, clock, random, env, console {
     let pictures = S3Bucket { endpoint: "https://s3.example.com", region: "eu-1", name: "pictures", keyId: environment("S3_KEY_ID")?, secret: environment("S3_SECRET")? }
     match s3Head(pictures, "cats/ada.png")? {
-        Some(info) { print(intText(info.size) + " bytes, " + info.contentType) }
+        Some(info) { print(info.size, "bytes,", info.contentType) }
         None { print("not there") }
     }
 }
@@ -193,7 +193,7 @@ let store = S3Bucket { endpoint: "http://127.0.0.1:1", name: "pictures", keyId: 
 = Err("expected the key of an object, found an empty text")
 > s3Delete(store, ["a.png", "b.png"])
 # It takes one key. Use a loop for several.
-x E206  wrong arguments to s3Delete: got (S3Bucket, List<Text>), it is declared as fn s3Delete(bucket: S3Bucket, key: Text) -> Result<Bool>
+x E206  wrong arguments to s3Delete: got (S3Bucket, List<Text>), it is declared as fn s3Delete(bucket: S3Bucket, key: Text) -> Result<Bool>, toJson(value) makes a Text
 ```
 
 ### s3List
@@ -209,7 +209,7 @@ fn main() uses connect, files, clock, random, env, console {
     let pictures = S3Bucket { endpoint: "https://s3.example.com", region: "eu-1", name: "pictures", keyId: environment("S3_KEY_ID")?, secret: environment("S3_SECRET")? }
     var page = s3List(pictures, "cats/", "")?
     while true {
-        for entry in page.objects { print(entry.key + " " + intText(entry.size)) }
+        for entry in page.objects { print(entry.key, entry.size) }
         if page.next == "" { break }
         page = s3List(pictures, "cats/", page.next)?
     }

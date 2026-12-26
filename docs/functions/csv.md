@@ -226,7 +226,7 @@ Two things to know when people open the file in a spreadsheet program. Put `"\uf
 = "=1+1\r\n"
 > csvText([["a"]], ";;")
 # A wrong separator stops the program here, while reading gives an error.
-! assertion failed: a CSV separator is one ASCII character other than a quote or a line end
+! a CSV separator is one ASCII character other than a quote or a line end
 > csvText([["a", 5]], ",")
 x E206  type mismatch: expected Text, got Int, intText(n) makes a Text
 > csvText(["a", "b"], ",")
@@ -273,7 +273,7 @@ Ada,9:30
 > csvLine([" a "], ",")
 = " a \r\n"
 > csvLine(["a"], "")
-! assertion failed: a CSV separator is one ASCII character other than a quote or a line end
+! a CSV separator is one ASCII character other than a quote or a line end
 > csvLine("a", ",")
 x E206  wrong arguments to csvLine: got (Text, Text), it is declared as fn csvLine(fields: List<Text>, separator: Text) -> Text
 ```

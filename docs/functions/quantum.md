@@ -64,7 +64,7 @@ use quantum
 fn main() uses random, console {
     let publicKey = mlkemKey(randomBytes(64)?)?
     let wrapped = mlkemWrap(publicKey, randomBytes(32)?)?
-    print("send " + intText(wrapped.sent.len) + " bytes, keep " + intText(wrapped.shared.len))
+    print("send", wrapped.sent.len, "bytes, keep", wrapped.shared.len)
 }
 ```
 

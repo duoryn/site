@@ -123,7 +123,7 @@ Ada Lovelace orders tea & cake
 # Use `get` for a field that can be missing.
 ! the map has no key "b"
 > formFields("a=1".asBytes())
-x E206  wrong arguments to formFields: got (Bytes), it is declared as fn formFields(source: Text) -> Map<Text, Text>, tryText(data) makes a Text, readText(path) reads a file as one
+x E206  wrong arguments to formFields: got (Bytes), it is declared as fn formFields(source: Text) -> Map<Text, Text>, tryText(data) makes a Text, hexText(data) of the module crypto shows any bytes such as a digest, readText(path) reads a file as a Text
 ```
 
 ### formValues
@@ -321,6 +321,9 @@ uses net
 > headerHas("Cache-Control", "no-cache")
 # The header is not there.
 = false
+> headerHas("Cache-Control", "")
+# No header contains an empty word.
+= false
 > headerHas("Cache-Control")
 x E206  wrong arguments to headerHas: got (Text), it is declared as fn headerHas(name: Text, word: Text) -> Bool
 ```
@@ -362,7 +365,7 @@ fn main() uses net { setCookie("name", "Ada Lovelace", 3600) }
 ```
 
 ```output
-web.duo:193: assertion failed: the value of the cookie name cannot hold the byte 32 at position 3, pass it through urlEncode
+main.duo:3: the value of the cookie name cannot hold the byte 32 at position 3, pass it through urlEncode
 ```
 
 ```edges
@@ -376,16 +379,16 @@ uses net
 = "set"
 > setCookie("", "Ada", 0)
   "set"
-! assertion failed: a cookie needs a name
+! a cookie needs a name
 > setCookie("my name", "Ada", 0)
   "set"
-! assertion failed: the name of a cookie cannot hold the byte 32 at position 2
+! the name of a cookie cannot hold the byte 32 at position 2
 > setCookie("name", "Käthe", 0)
   "set"
-! assertion failed: the value of the cookie name cannot hold the byte 195 at position 1, pass it through urlEncode
+! the value of the cookie name cannot hold the byte 195 at position 1, pass it through urlEncode
 > setCookie("name", "a;b", 0)
   "set"
-! assertion failed: the value of the cookie name cannot hold the byte 59 at position 1, pass it through urlEncode
+! the value of the cookie name cannot hold the byte 59 at position 1, pass it through urlEncode
 > setCookie("name", urlEncode("a;b Käthe"), 0)
   "set"
 = "set"
@@ -394,7 +397,7 @@ uses net
 = "set"
 > setCookie("name", "a".repeat(4093), 0)
   "set"
-! assertion failed: browsers take up to 4096 bytes as name and value of a cookie, found 4097, so store the data and send its key
+! browsers take up to 4096 bytes as name and value of a cookie, found 4097, so store the data and send its key
 > setCookie("name", "Ada")
   "set"
 x E206  wrong arguments to setCookie: got (Text, Text), it is declared as fn setCookie(name: Text, value: Text, seconds: Int)
@@ -436,19 +439,19 @@ uses net
 x E210  missing field name of Cookie
 > sendCookie(Cookie { name: "theme", sameSite: "lax" })
   "set"
-! assertion failed: sameSite of the cookie theme is Strict, Lax or None, found "lax"
+! sameSite of the cookie theme is Strict, Lax or None, found "lax"
 > sendCookie(Cookie { name: "theme", sameSite: "None", secure: false })
   "set"
-! assertion failed: browsers ignore the cookie theme unless it is secure
+! browsers ignore the cookie theme unless it is secure
 > sendCookie(Cookie { name: "theme", path: "shop" })
   "set"
-! assertion failed: the path of the cookie theme begins with a slash, found "shop"
+! the path of the cookie theme begins with a slash, found "shop"
 > sendCookie(Cookie { name: "theme", domain: "https://shop.example" })
   "set"
-! assertion failed: the domain of the cookie theme cannot hold the byte 58 at position 5
+! the domain of the cookie theme cannot hold the byte 58 at position 5
 > sendCookie(Cookie { name: "__Host-id", value: "7", path: "/shop" })
   "set"
-! assertion failed: browsers ignore the cookie __Host-id unless it has the path / and no domain
+! browsers ignore the cookie __Host-id unless it has the path / and no domain
 > sendCookie(Cookie { name: "theme", value: "dark", maxAge: 60 })
   "set"
 # The field is called `seconds`.
@@ -837,16 +840,16 @@ Thu, 01 Jan 2026 00:00:00 GMT
 > httpDate(0)
 = "Thu, 01 Jan 1970 00:00:00 GMT"
 > httpDate(-1)
-! assertion failed: httpDate takes seconds since 1970, up to the year 9999, found -1
+! httpDate takes seconds since 1970, up to the year 9999, found -1
 > httpDate(253402300799)
 = "Fri, 31 Dec 9999 23:59:59 GMT"
 > httpDate(253402300800)
-! assertion failed: httpDate takes seconds since 1970, up to the year 9999, found 253402300800
+! httpDate takes seconds since 1970, up to the year 9999, found 253402300800
 > httpDate(1767225600000)
 # These are milliseconds. Divide by 1000.
-! assertion failed: httpDate takes seconds since 1970, up to the year 9999, found 1767225600000
+! httpDate takes seconds since 1970, up to the year 9999, found 1767225600000
 > httpDate(1.5)
-x E206  wrong arguments to httpDate: got (Float), it is declared as fn httpDate(seconds: Int) -> Text, x.toInt() makes an Int without the decimals, toFloat(n) a Float
+x E206  wrong arguments to httpDate: got (Float), it is declared as fn httpDate(seconds: Int) -> Text, toFloat(n) turns the Int into a Float, x.toInt() drops the decimals of the Float
 ```
 
 ## Make answers smaller

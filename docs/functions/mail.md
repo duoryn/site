@@ -20,7 +20,7 @@ use mail
 
 fn main() uses console {
     let server = mailServer("smtps://ada%40shop.example:secret@mail.shop.example")?
-    print(server.host + " " + intText(server.port))
+    print(server.host, server.port)
     print(server.user)
 }
 ```

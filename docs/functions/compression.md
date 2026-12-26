@@ -51,13 +51,13 @@ fn main() uses files, console {
 true
 ```
 
-Check the name of the format. With any other name than `"gzip"` or `"br"`, the data comes back as it was, without an error.
+The name of the format is `"gzip"` or `"br"`. With an empty name the data stays as it is, and any other name stops the program.
 
 ```duoryn
 use compress
 
 fn main() {
-    print(compress("zip", "hello").asText())
+    print(compress("", "hello").asText())
 }
 ```
 
@@ -84,8 +84,8 @@ use crypto
 # There is no date in it, so the same data gives the same bytes.
 = true
 > compress("GZIP", "tea").asText()
-# The name is not known in capital letters, so nothing is compressed.
-= "tea"
+# The name stands in small letters.
+! expected gzip, br or an empty text, found GZIP
 > compress("", "tea").asText()
 = "tea"
 > compress("gzip", "tea").asText()
@@ -98,7 +98,7 @@ use crypto
 = true
 > compress("tea", "gzip").asText()
 # The name of the format stands in front, here the two are mixed up.
-= "gzip"
+! expected gzip, br or an empty text, found tea
 > compress("gzip", 5)
 x E206  wrong arguments to compress: got (Text, Int), it is declared as fn compress(encoding: Text, data: Bytes) -> Bytes
 ```
@@ -192,10 +192,10 @@ use crypto
 > hexText(compressStart("br").data)
 = "0c"
 > compressStart("zip").data.len
-# An unknown name compresses nothing and is no error.
-= 0
+# This name is not known.
+! expected gzip, br or an empty text, found zip
 > compressPart(compressStart("zip"), "tea").data.asText()
-= "tea"
+! expected gzip, br or an empty text, found zip
 > compressPart(compressStart("gzip"), "").data.len
 = 0
 > let start = compressStart("gzip")

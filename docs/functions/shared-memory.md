@@ -151,7 +151,7 @@ uses workspace, console
 > workAdd(8388608, 1)
 ! workspace index 8388608 outside range, the workspace has 8388608 cells
 > workAdd(0, 1.5)
-x E205  wrong arguments to workAdd: got (Int, Float), write workAdd(i: Int, n: Int) -> Int uses workspace, x.toInt() makes an Int without the decimals, toFloat(n) a Float
+x E205  wrong arguments to workAdd: got (Int, Float), write workAdd(i: Int, n: Int) -> Int uses workspace, toFloat(n) turns the Int into a Float, x.toInt() drops the decimals of the Float
 ```
 
 ### workSwap
@@ -974,8 +974,11 @@ uses files, console
   activateSlot("app", "v1")?
   activateSlot("app", "v1")
 = Ok(true)
+> createDir("app/v1")?
+  activateSlot("app", "v9")
+= Err("no such file or folder: app/v9")
 > activateSlot("missing", "v1")
-= Err("its folder does not exist: missing/current")
+= Err("no such file or folder: missing/v1")
 > createDir("app/v1")?
   activateSlot("app", "../v1")
 = Err("expected a name of up to 64 bytes without a slash and without a dot at its start, found \"../v1\"")

@@ -34,7 +34,7 @@ fn main() {
 {"name":"tea","price":3,"tags":["hot","green"]}
 ```
 
-`print` takes only a Text, an Int, a Float or a Bool. So `toJson` is also the quick way to look at a list or a map.
+`print` shows texts, numbers and Bool values only. So `toJson` is also the quick way to look at a list or a map.
 
 ```duoryn
 fn main() {
@@ -63,6 +63,25 @@ fn main() {
 
 ```output
 {"id":7,"first_name":"Ada"}
+```
+
+A price is best a [Decimal](/docs/functions/exact-numbers). In JSON it is a number with all its digits, and `fromJson` reads it back exactly, also from a text such as `"19.99"`.
+
+```duoryn
+use decimal
+
+record Order { name: Text, price: Decimal }
+
+fn main() {
+    let order = fromJson<Order>("""{"name":"tea","price":19.99}""")?
+    print(order.price * 3)
+    print(toJson(Order { name: "cup", price: order.price + 0.01 }))
+}
+```
+
+```output
+59.97
+{"name":"cup","price":20}
 ```
 
 ```edges
@@ -168,7 +187,7 @@ record Item { name: Text, price: Int }
 
 fn main() {
     let item = fromJson<Item>("{\"name\":\"tea\",\"price\":3}")?
-    print(item.name + " costs " + intText(item.price))
+    print(item.name, "costs", item.price)
 }
 ```
 

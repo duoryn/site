@@ -356,7 +356,7 @@ let none: List<Int> = []
 = Ok(["item 3","item 1","item 2"])
 > [1, 2].parallelMap(n => 2 * n)
 # Give it the name of a function.
-x E205  unknown function: n, => stands only in map, filter, find, any, all, count, sum and sortedBy of a list
+x E206  parallelMap needs the name of a function here, because another process calls it
 > [1, 2].parallelMap(check)
 # A function whose result is a Result does not fit.
 x E206  parallelMap needs a function from Int to Int, Bool, Float, Text or Bytes, got fn check(n: Int) -> Result<Int>

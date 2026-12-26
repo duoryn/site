@@ -54,7 +54,7 @@ false
 x E101  a text has no escape \d, use \n, \t, \", \\ or \u0041
 > matches(pattern("[abc"), "abc")
 # For a pattern from outside use `tryPattern`, which gives an error.
-! assertion failed: wrong pattern at position 4: a set without an end
+! wrong pattern at position 4: a set without an end
 > matches(pattern(""), "abc")
 # The empty pattern fits everywhere.
 = true
@@ -233,7 +233,7 @@ true
 = false
 > matches("abc", pattern("b"))
 # The pattern stands in front.
-x E206  wrong arguments to matches: got (Text, Pattern), it is declared as fn matches(p: Pattern, text: Text) -> Bool
+x E206  wrong arguments to matches: got (Text, Pattern), it is declared as fn matches(p: Pattern, text: Text) -> Bool, toJson(value) makes a Text
 ```
 
 ### firstMatch
@@ -251,7 +251,7 @@ fn main() {
         Some(found) {
             print(found.groups[0])
             print("year " + found.groups[1])
-            print("at position " + intText(found.start))
+            print("at position", found.start)
         }
         None { print("no date") }
     }
@@ -306,7 +306,7 @@ fn main() {
     let text = "a1 b22 c333"
     let digits = pattern("\\d+")
     match matchFrom(digits, text, 3) {
-        Some(found) { print(found.groups[0] + " ends at " + intText(found.end)) }
+        Some(found) { print(found.groups[0], "ends at", found.end) }
         None { print("no more numbers") }
     }
 }
@@ -328,12 +328,12 @@ let digits = pattern("\\d+")
 > matchFrom(digits, "a1 b22", 6)
 = None
 > matchFrom(digits, "a1 b22", 7)
-! assertion failed: matchFrom needs a place where a character starts
+! matchFrom needs a place where a character starts
 > matchFrom(digits, "a1 b22", -1)
-! assertion failed: matchFrom needs a place where a character starts
+! matchFrom needs a place where a character starts
 > matchFrom(digits, "ä1", 1)
 # The position 1 is in the middle of the `ä`.
-! assertion failed: matchFrom needs a place where a character starts
+! matchFrom needs a place where a character starts
 > matchFrom(digits, "ä1", 2)
 # The `ä` has two bytes, so the next character starts at 2.
 = Some({"start":2,"end":3,"groups":["1"]})

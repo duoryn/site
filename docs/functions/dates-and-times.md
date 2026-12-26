@@ -73,7 +73,7 @@ let day = 86400000
 > isoDate(253402300799999)
 = "9999-12-31"
 > isoDate(253402300800000)
-! assertion failed: expected milliseconds since 1970 in the years 1 to 9999, found 253402300800000
+! expected milliseconds since 1970 in the years 1 to 9999, found 253402300800000
 > isoDate("2026-12-24")
 # A text becomes a moment with `parseTime`.
 x E206  wrong arguments to isoDate: got (Text), it is declared as fn isoDate(millis: Int) -> Text, parseInt(text) reads a number
@@ -111,7 +111,7 @@ fn main() {
 = "0001-01-01T00:00:00.000Z"
 > isoTime(1798102800000000)
 # These are microseconds. Divide them by 1000 first.
-! assertion failed: expected milliseconds since 1970 in the years 1 to 9999, found 1798102800000000
+! expected milliseconds since 1970 in the years 1 to 9999, found 1798102800000000
 ```
 
 ### moment
@@ -153,7 +153,7 @@ x E210  unknown field weekday of Moment, it has year, month, day, hour, minute, 
 > moment(last)
 = {"year":9999,"month":12,"day":31,"hour":23,"minute":59,"second":59,"milli":999}
 > moment(last + 1).day
-! assertion failed: expected milliseconds since 1970 in the years 1 to 9999, found 253402300800000
+! expected milliseconds since 1970 in the years 1 to 9999, found 253402300800000
 > var m = moment(0)
   m.day = 31
   momentMillis(m)
@@ -194,7 +194,7 @@ let day = 86400000
 # This counts from 1 for Monday to 7 for Sunday.
 = 7
 > weekday(253402300800000)
-! assertion failed: expected milliseconds since 1970 in the years 1 to 9999, found 253402300800000
+! expected milliseconds since 1970 in the years 1 to 9999, found 253402300800000
 > weekday("2026-12-24")
 # A text becomes a moment with `parseTime`.
 x E206  wrong arguments to weekday: got (Text), it is declared as fn weekday(millis: Int) -> Int, parseInt(text) reads a number
@@ -378,7 +378,7 @@ let last = parseTime("2028-01-31").getOr(0)
 > isoDate(addMonths(last, 12 * 7971))
 = "9999-01-31"
 > addMonths(last, 100000)
-! assertion failed: 100000 months from 2028-01-31 are outside the years 1 to 9999
+! 100000 months from 2028-01-31 are outside the years 1 to 9999
 ```
 
 ### daysInMonth
@@ -508,7 +508,7 @@ let berlin = timeZone("Europe/Berlin")?
 = Ok(1798102800000)
 > localTime(berlin, 253402300799999)
 # In Berlin this is the year 10000 already.
-! assertion failed: expected milliseconds since 1970 in the years 1 to 9999, found 253402304399999
+! expected milliseconds since 1970 in the years 1 to 9999, found 253402304399999
 > localTime("Europe/Berlin", 0)
 # The name becomes a zone with `timeZone`.
 x E206  wrong arguments to localTime: got (Text, Int), it is declared as fn localTime(zone: Zone, millis: Int) -> Text
@@ -643,7 +643,7 @@ let before = parseTime("2026-03-28T02:30:00+01:00")?
 # These two days have only 47 hours.
 = 47
 > isoDate(addLocalDays(berlin, before, 10000000))
-! assertion failed: expected milliseconds since 1970 in the years 1 to 9999, found 865774661400000
+! expected milliseconds since 1970 in the years 1 to 9999, found 865774661400000
 ```
 
 ### addLocalMonths
@@ -678,7 +678,7 @@ let start = parseTime("2026-01-31T09:00:00+01:00")?
 > localTime(berlin, addLocalMonths(berlin, start, -2))
 = "2025-11-30T09:00:00.000+01:00"
 > addLocalMonths(berlin, start, 100000)
-! assertion failed: 100000 months from 2026-01-31 are outside the years 1 to 9999
+! 100000 months from 2026-01-31 are outside the years 1 to 9999
 > addLocalMonths(berlin, start, 0) == start
 = true
 > localTime(berlin, addLocalMonths(berlin, addLocalMonths(berlin, start, 1), 1))

@@ -186,7 +186,7 @@ fn main() uses connect, files, clock, random, console {
     let answers = fetchAll(shops.map(shop => FetchRequest { url: shop, timeoutMillis: 2000 }))
     for i in 0..shops.len {
         match answers[i] {
-            Ok(answer) { print(shops[i] + " answered with " + intText(answer.status)) }
+            Ok(answer) { print(shops[i], "answered with", answer.status) }
             Err(reason) { print(reason) }
         }
     }
@@ -212,7 +212,7 @@ let nobody = FetchRequest { url: "http://127.0.0.1:1/", timeoutMillis: 2000 }
 x E206  wrong arguments to fetchAll: got (List<Text>), it is declared as fn fetchAll(requests: List<FetchRequest>) -> List<Result<FetchResponse>>
 > fetchAll([nobody])?
 # The result is a list with a `Result` for each request.
-x E209  ? stands behind a Result or an Option, got List<Result<FetchResponse>>
+x E209  ? stands behind a Result or an Option, got List<Result<FetchResponse>>, a choice between two values is written if n == 1 { a } else { b }
 > fetchAll([nobody])[1].isOk()
 ! list index 1 outside range, the list has 1 item
 ```
@@ -412,7 +412,7 @@ use client
 
 fn main() uses console {
     let first = hostAndPort("cache.internal:7000", 6379)?
-    print(first.host + " and " + intText(first.port))
+    print(first.host, "and", first.port)
     print(hostAndPort("cache.internal", 6379)?.port)
     match hostAndPort("cache.internal:tea", 6379) {
         Ok(found) { print(found.port) }

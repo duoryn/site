@@ -255,7 +255,7 @@ let open = ClientSocket { id: line, place: "shop.example:80", protocol: "", even
 x E206  wrong arguments to sendMessage: got (ClientSocket, Int), it is declared as fn sendMessage(socket: ClientSocket, text: Text) -> Result<Bool>, intText(n) makes a Text
 > sendMessage(open, "ä".asBytes())
 # For bytes use `sendBinary`.
-x E206  wrong arguments to sendMessage: got (ClientSocket, Bytes), it is declared as fn sendMessage(socket: ClientSocket, text: Text) -> Result<Bool>, tryText(data) makes a Text, readText(path) reads a file as one
+x E206  wrong arguments to sendMessage: got (ClientSocket, Bytes), it is declared as fn sendMessage(socket: ClientSocket, text: Text) -> Result<Bool>, tryText(data) makes a Text, hexText(data) of the module crypto shows any bytes such as a digest, readText(path) reads a file as a Text
 ```
 
 ### sendBinary

@@ -104,7 +104,7 @@ x E206  type mismatch: expected Bool, got Int, a condition compares, such as n !
 > assertEquals(count, 0)
   1
 # Write `assert(count == 0)`.
-x E205  unknown function: assertEquals
+x E205  unknown function: assertEquals, Duoryn has assert(a == b)
 ```
 
 ## Replace what changes

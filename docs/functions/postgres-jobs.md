@@ -170,7 +170,7 @@ fn main() uses env, connect, files, clock, random, console {
     let mails = JobQueue { db: postgresAt(environment("DATABASE_URL")?)?, name: "mail" }
     let people = ["ada@example.org", "bo@example.org", "cy@example.org"]
     let ids = addJobs(mails, people.map(to => Job { payload: toJson(to) }))?
-    print(intText(ids.len) + " mails are waiting")
+    print(ids.len, "mails are waiting")
 }
 ```
 
@@ -274,8 +274,8 @@ var mails = JobQueue { db: postgresAt("postgres://ada@127.0.0.1:1/shop")?, name:
 > scheduleJob(mails, "30 2 * * *", "UTC", Job { payload: "17" })
 = Err("connection refused: 127.0.0.1:1")
 > scheduleJob(mails, "every day", "UTC", Job { payload: "17" })
-# A wrong schedule shows only when the database answers. `parseCron` of the module `cron` checks it before.
-= Err("connection refused: 127.0.0.1:1")
+# `every day` is `0 0 * * *`: at 0:00 on each day.
+= Err("a cron expression has five fields, not 2: every day")
 > scheduleJob(mails, "30 2 * * *", Job { payload: "17" })
 # The time zone belongs to every schedule, such as `"UTC"`.
 x E206  wrong arguments to scheduleJob: got (JobQueue, Text, Job), it is declared as fn scheduleJob(queue: JobQueue, cron: Text, zone: Text, job: Job) -> Result<Bool>
@@ -563,7 +563,7 @@ fn main() uses env, connect, files, clock, random, console {
     match takeJob(videos)? {
         Some(job) {
             for part in 1..4 {
-                print("part " + intText(part))
+                print("part", part)
                 if !keepJob(videos, job)? { return }
             }
             doneJob(videos, job)?
@@ -677,7 +677,7 @@ let mails = JobQueue { db: postgresAt("postgres://ada@127.0.0.1:1/shop")?, name:
 = Err("connection refused: 127.0.0.1:1")
 > restartJob(mails, Job { payload: "17", id: "a" })
 # It takes the id, here `job.id`.
-x E206  wrong arguments to restartJob: got (JobQueue, Job), it is declared as fn restartJob(queue: JobQueue, id: Text) -> Result<Bool>
+x E206  wrong arguments to restartJob: got (JobQueue, Job), it is declared as fn restartJob(queue: JobQueue, id: Text) -> Result<Bool>, toJson(value) makes a Text
 ```
 
 ### removeJob
