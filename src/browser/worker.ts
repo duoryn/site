@@ -7,7 +7,10 @@ self.onmessage = async (event: MessageEvent<Request>) => {
   try {
     const response = await fetch(COMPILER_WASM, { credentials: 'omit', mode: 'same-origin' })
     if (!response.ok) throw Error('Could not load Duoryn. Check your connection and try again.')
-    const compiler = await WebAssembly.compile(await response.arrayBuffer())
+    const bytes = await response.arrayBuffer()
+    self.postMessage({ loaded: true })
+    // WebKit sometimes never finishes the asynchronous form. Nothing else waits in this worker.
+    const compiler = new WebAssembly.Module(bytes)
     self.postMessage({ ready: true })
     // The compiler carries the standard library.
     self.postMessage(execute(compiler, {}, event.data))

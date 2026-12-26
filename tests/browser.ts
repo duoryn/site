@@ -283,6 +283,23 @@ async function exercise(browser: Browser, name: string) {
     return page.locator('#stdout').textContent()
   }
   assert.equal(await run(), records.output.hello)
+  if (staticOnly) {
+    // The first worker loads Duoryn and then gets stuck. A second one takes its place.
+    let stuck = 0
+    await page.route('**/generated/playground-*.js', (route) =>
+      stuck++
+        ? route.continue()
+        : route.fulfill({
+            contentType: 'text/javascript',
+            body: 'onmessage = () => postMessage({ loaded: true })',
+          }),
+    )
+    await page.click('[data-action="run"]')
+    await page.locator('#status[data-state="ok"]').waitFor({ timeout: 19000 })
+    assert.equal(await page.locator('#stdout').textContent(), records.output.hello)
+    assert.equal(stuck, 2)
+    await page.unroute('**/generated/playground-*.js')
+  }
   assert.equal(await picker.getAttribute('id'), 'program')
   const exampleOptions = await picker.locator(':scope > option').allTextContents()
   assert.equal(exampleOptions.length, 11)
