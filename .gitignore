@@ -3,6 +3,7 @@ node_modules/
 dist/
 reports/
 src/generated/
+src/lib/topics.json
 public/generated/
 .env*
 

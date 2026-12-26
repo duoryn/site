@@ -36,10 +36,12 @@ export function PlayControls() {
     let cm: ReturnType<typeof import('../lib/editor').editor> | undefined
     const lessons = document.querySelectorAll<HTMLElement>('[data-lesson]')
     for (const lesson of lessons) examples[lesson.dataset.lesson!] = lesson.dataset.source! + '\n'
-    let key = new URLSearchParams(location.search).get('example') ?? 'hello'
-    if (!Object.hasOwn(examples, key)) key = 'hello'
+    const wanted = new URLSearchParams(location.search).get('example') ?? 'hello'
+    let key = Object.hasOwn(examples, wanted) ? wanted : 'hello'
     const drafts = new Map<string, string>()
     const inputs = new Map<string, string>()
+    // What the examples of the function reference read.
+    const given: Record<string, string> = {}
     const storageKey = () => 'duoryn:draft:' + key
     let source = ''
     let originalInput = ''
@@ -52,6 +54,10 @@ export function PlayControls() {
       } catch {
         el('saved').textContent = 'Draft kept in this tab'
       }
+    }
+    function showPosition(line: number, column: number, selected: number) {
+      el('position').textContent =
+        `Line ${line}, column ${column}` + (selected ? ` (${selected} selected)` : '')
     }
     function clear() {
       el('console').scrollTop = 0
@@ -74,13 +80,19 @@ export function PlayControls() {
         picker.hidden = !active
         if (active) picker.value = key
       }
-      guide.href = learning ? '/docs/learn#' + key.slice('learn-'.length) : '/docs/learn'
-      guide.textContent = learning ? 'View lesson' : 'Learn Duoryn'
+      // An example of the function reference is called TOPIC.FUNCTION.
+      const [topic, name] = key.split('.')
+      guide.href = learning
+        ? '/docs/learn#' + key.slice('learn-'.length)
+        : name
+          ? `/docs/functions/${topic}#${name}`
+          : '/docs/learn'
+      guide.textContent = learning ? 'View lesson' : name ? 'About ' + name : 'Learn Duoryn'
       if (cm) cm.set(source)
       else plain.value = source
       if (reset) save(source)
       el('saved').textContent = !reset && saved !== undefined ? 'Draft restored' : 'Local session'
-      stdin.value = key === 'input' ? 'Ada' : ''
+      stdin.value = key === 'input' ? 'Ada' : (given[key] ?? '')
       for (const lesson of lessons) {
         lesson.hidden = lesson.dataset.lesson !== key
         if (!lesson.hidden) stdin.value = lesson.dataset.input ?? ''
@@ -150,12 +162,15 @@ export function PlayControls() {
         }
         el('stdout').textContent = result.stdout
         el('stderr').textContent = result.stderr
-        const line = result.stderr.match(/main\.duo:(\d+):/)
-        if (line && cm) {
-          el('jump').textContent = 'Go to line ' + line[1]
+        const place = result.stderr.match(/main\.duo:(\d+):(?:(\d+)\b)?/)
+        if (place && cm) {
+          const line = Number(place[1])
+          const column = place[2] ? Number(place[2]) : undefined
+          cm.mark(line, column)
+          el('jump').textContent = `Go to line ${line}` + (column ? `, column ${column}` : '')
           el('jump').onclick = () => {
             el('editor').scrollIntoView({ block: 'center' })
-            cm?.goto(Number(line[1]))
+            cm?.goto(line, column)
           }
           el('jump').hidden = false
         }
@@ -179,7 +194,31 @@ export function PlayControls() {
         }
       }
     }
+    async function loadFunction(topic: string) {
+      busy(true)
+      el('status').textContent = 'Loading the example…'
+      try {
+        const response = await fetch(`/generated/functions-${topic}.json`, { signal })
+        const all = (await response.json()) as Record<string, { code: string; input: string; title: string }>
+        const found = all[wanted]
+        if (!found) throw Error('No such example')
+        examples[wanted] = found.code
+        given[wanted] = found.input
+        const option = document.createElement('option')
+        option.value = wanted
+        option.textContent = 'Function ' + found.title
+        el('program').append(option)
+        key = wanted
+        load()
+      } catch {
+        if (!signal.aborted) el('status').textContent = 'This example could not be loaded.'
+      } finally {
+        if (!signal.aborted) busy(false)
+      }
+    }
     load()
+    const topic = /^([a-z0-9-]+)\.[\w.-]+$/.exec(wanted)?.[1]
+    if (topic) void loadFunction(topic)
     plain.addEventListener('input', () => save(plain.value), { signal })
     plain.addEventListener(
       'keydown',
@@ -193,7 +232,7 @@ export function PlayControls() {
     )
     void import('../lib/editor')
       .then(({ editor }) => {
-        if (!signal.aborted) cm = editor(el('editor'), source, save, () => void run())
+        if (!signal.aborted) cm = editor(el('editor'), source, save, () => void run(), showPosition)
       })
       .catch(() => {
         el('saved').textContent = 'Plain text editor'

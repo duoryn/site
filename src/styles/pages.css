@@ -208,7 +208,7 @@
   font-size: 1.5rem;
   margin: 46px 0 20px;
 }
-.docs section {
+.docs section:not(.fn, .fn-topics > *) {
   margin: 45px 0 60px;
   border-top: 1px solid var(--line);
   padding-top: 32px;

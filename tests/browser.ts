@@ -361,8 +361,26 @@ async function exercise(browser: Browser, name: string) {
   assert.equal(await Bun.file(await file.path()).text(), 'fn main() { print(39 + 3) }')
   await replace('fn main() { print(missing) }')
   await run('run', 'error')
-  assert.match(await page.locator('#stderr').innerText(), /E205/)
+  assert.match(await page.locator('#stderr').innerText(), /main\.duo:1:19\s+E205/)
+  // The error is underlined, and the button leads to the column that the message names.
+  assert.equal(await page.locator('.cm-error').textContent(), 'missing')
+  assert.equal(await page.locator('#jump').innerText(), 'Go to line 1, column 19')
   await page.click('#jump')
+  assert.equal(await page.locator('#position').innerText(), 'Line 1, column 19')
+  await page.keyboard.press('ArrowRight')
+  assert.equal(await page.locator('#position').innerText(), 'Line 1, column 20')
+  await page.keyboard.press('Shift+ArrowRight')
+  assert.equal(await page.locator('#position').innerText(), 'Line 1, column 21 (1 selected)')
+  await page.keyboard.press('End')
+  await page.keyboard.press('Enter')
+  assert.equal(await page.locator('#position').innerText(), 'Line 2, column 1')
+  assert.equal(await page.locator('.cm-error').count(), 0)
+  for (const part of ['.cm-scroller', '#stderr', '#stdout'])
+    assert.equal(
+      await page.locator(part).evaluate((el) => getComputedStyle(el).fontVariantLigatures),
+      'none',
+      'Joined signs in ' + part,
+    )
   await replace('fn main() { while true {} }')
   await page.click('[data-action="run"]')
   assert(await lessonsButton.isDisabled())
@@ -483,6 +501,66 @@ async function clientNavigation(browser: Browser, name: string) {
   await p.waitForSelector('#sample-report:visible')
   await p.close()
   console.log(name, 'passed all routes, history, drafts and side navigation without a document reload')
+}
+async function functionReference(browser: Browser, name: string) {
+  const p = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
+  watch(p)
+  await p.goto(base + '/docs')
+  await p.waitForFunction(() => !!customElements.get('fyrqo-outlet'))
+  const dialog = p.locator('#search[open]')
+  const field = p.locator('#search input')
+  const results = p.locator('#search-results li')
+  // The key opens the search, Escape closes it, and Ctrl K opens it again with the old words.
+  await p.keyboard.press('/')
+  await dialog.waitFor()
+  await p.getByText('Popular topics').waitFor()
+  assert.equal(await field.inputValue(), '')
+  await p.keyboard.type('xyzzy')
+  await p.locator('.search-state', { hasText: 'Nothing found' }).waitFor()
+  assert.equal(await results.count(), 0)
+  await p.keyboard.press('Escape')
+  await p.waitForSelector('#search:not([open])', { state: 'attached' })
+  await p.keyboard.press('Control+k')
+  await dialog.waitFor()
+  await p.keyboard.type('string to int')
+  await p.locator('#search-results li[aria-selected="true"]', { hasText: 'parseInt' }).waitFor()
+  await p.keyboard.press('ArrowDown')
+  assert.equal(await field.getAttribute('aria-activedescendant'), 'result-1')
+  await p.keyboard.press('ArrowUp')
+  await p.keyboard.press('Enter')
+  await p.waitForURL(base + '/docs/functions/numbers#parseInt')
+  assert.equal(await dialog.count(), 0)
+  await p.waitForSelector('.toc a[href="#parseInt"][aria-current="location"]')
+  assert(await p.locator('#parseInt h3').evaluate((el) => el.getBoundingClientRect().top < innerHeight))
+  // The example runs in the playground and prints what the page says.
+  const entry = p.locator('#parseInt .fn-example').first()
+  const code = await entry.locator('.fn-code').textContent()
+  const output = await entry.locator('.fn-output').last().textContent()
+  await entry.getByRole('link', { name: 'Try it' }).click()
+  await p.waitForURL(base + '/playground?example=numbers.parseInt')
+  await p.waitForSelector('.cm-content')
+  await p.waitForFunction(() => document.querySelector('.cm-content')?.textContent?.includes('parseInt'))
+  const shown = (await p.locator('.cm-line').allTextContents()).join('')
+  assert.equal(shown.replace(/\s/g, ''), code!.replace(/\s/g, ''))
+  await p.locator('[data-action="run"]').click()
+  await p.locator('#status[data-state="ok"]').waitFor({ timeout: 25000 })
+  assert.equal((await p.locator('#stdout').textContent())!.trimEnd(), output!.trimEnd())
+  // A slash in the editor is a sign of the program.
+  await p.click('.cm-content')
+  await p.keyboard.type('/')
+  assert.equal(await dialog.count(), 0)
+  assert.equal(await p.locator('#guide').getAttribute('href'), '/docs/functions/numbers#parseInt')
+  await p.click('#guide')
+  await p.waitForURL(base + '/docs/functions/numbers#parseInt')
+  // On a small screen the button of the header opens it, and a click beside it closes it.
+  await p.setViewportSize({ width: 375, height: 760 })
+  await p.locator('header [data-search]').click()
+  await dialog.waitFor()
+  await fits(p, 375, 760)
+  await p.mouse.click(4, 755)
+  await p.waitForSelector('#search:not([open])', { state: 'attached' })
+  await p.close()
+  console.log(name, 'passed the search and the examples of the function reference')
 }
 async function touch(browser: Browser, name: string) {
   const p = await browser.newPage({
@@ -661,67 +739,76 @@ async function audit(browser: Browser) {
     viewport: { width: 1440, height: 940 },
     permissions: ['clipboard-read', 'clipboard-write'],
   })
+  const waiting = [...routes]
+  async function look() {
+    const p = await ctx.newPage()
+    watch(p)
+    await p.addInitScript({ path: 'node_modules/axe-core/axe.min.js' })
+    for (let path = waiting.shift(); path; path = waiting.shift()) {
+      await p.goto(base + path)
+      if (path === '/playground') await p.waitForSelector('.cm-content')
+      for (const width of [320, 360, 390, 720, 768, 840, 970, 1024, 1280, 1440]) await fits(p, width)
+      if (path === '/') {
+        await p.click('#tab-future')
+        await p.locator('.replay').waitFor()
+        if (await p.locator('.playing').count()) await p.locator('.replay').click()
+        await p.locator('.replay').click()
+        await p.waitForSelector('.playing')
+        await p.click('[data-step="1"]')
+        await p.locator('#sample-future pm-copy-button button').click()
+        assert.match(await p.evaluate(() => navigator.clipboard.readText()), /fn main\(\)/)
+        assert.equal(await p.locator('.feature-demos article a[href^="/playground?example="]').count(), 4)
+        const ai = p.locator('[data-scene="ai"]')
+        await ai.locator('button').click()
+        assert(
+          await ai.evaluate((el) =>
+            el.getAnimations({ subtree: true }).some((a) => a.playState === 'running'),
+          ),
+        )
+        await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
+      }
+      if (path === '/compare') {
+        await p.click('[data-phase-index="0"]')
+        await p.click('.play-phases')
+        await p.waitForSelector('.memory-board.running[data-phase="1"]')
+        await p.click('.play-phases')
+        await p.waitForSelector('.memory-board.paused')
+        await p.click('[data-phase-index="3"]')
+        assert.equal(await p.locator('.play-phases').innerText(), 'Replay')
+        await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
+      }
+      for (const [width, mode] of [
+        [375, 'dark'],
+        [1440, 'light'],
+      ] as const) {
+        await fits(p, width)
+        await p.evaluate((m) => {
+          document.documentElement.dataset.mode = m
+        }, mode)
+        await p.waitForTimeout(360)
+        const violations = await p.evaluate(async () => {
+          const axe = (window as unknown as { axe: { run: () => Promise<AxeResults> } }).axe
+          const { violations } = await axe.run()
+          return violations.map((v) => [v.id, v.nodes[0]?.target, v.nodes[0]?.failureSummary])
+        })
+        for (const issue of violations) axErrors.add(path + ' ' + mode + ' ' + JSON.stringify(issue))
+        await p.screenshot({
+          path:
+            'reports/' +
+            (staticOnly ? 'static-' : '') +
+            (path.slice(1).replaceAll('/', '-') || 'home') +
+            '-' +
+            width +
+            '.png',
+        })
+      }
+      console.log('Checked', path)
+    }
+    await p.close()
+  }
+  await Promise.all([look(), look(), look(), look()])
   const p = await ctx.newPage()
   watch(p)
-  await p.addInitScript({ path: 'node_modules/axe-core/axe.min.js' })
-  for (const path of routes) {
-    await p.goto(base + path)
-    if (path === '/playground') await p.waitForSelector('.cm-content')
-    for (const width of [320, 360, 390, 720, 768, 840, 970, 1024, 1280, 1440]) await fits(p, width)
-    if (path === '/') {
-      await p.click('#tab-future')
-      await p.locator('.replay').waitFor()
-      if (await p.locator('.playing').count()) await p.locator('.replay').click()
-      await p.locator('.replay').click()
-      await p.waitForSelector('.playing')
-      await p.click('[data-step="1"]')
-      await p.locator('#sample-future pm-copy-button button').click()
-      assert.match(await p.evaluate(() => navigator.clipboard.readText()), /fn main\(\)/)
-      assert.equal(await p.locator('.feature-demos article a[href^="/playground?example="]').count(), 4)
-      const ai = p.locator('[data-scene="ai"]')
-      await ai.locator('button').click()
-      assert(
-        await ai.evaluate((el) => el.getAnimations({ subtree: true }).some((a) => a.playState === 'running')),
-      )
-      await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
-    }
-    if (path === '/compare') {
-      await p.click('[data-phase-index="0"]')
-      await p.click('.play-phases')
-      await p.waitForSelector('.memory-board.running[data-phase="1"]')
-      await p.click('.play-phases')
-      await p.waitForSelector('.memory-board.paused')
-      await p.click('[data-phase-index="3"]')
-      assert.equal(await p.locator('.play-phases').innerText(), 'Replay')
-      await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
-    }
-    for (const [width, mode] of [
-      [375, 'dark'],
-      [1440, 'light'],
-    ] as const) {
-      await fits(p, width)
-      await p.evaluate((m) => {
-        document.documentElement.dataset.mode = m
-      }, mode)
-      await p.waitForTimeout(360)
-      const violations = await p.evaluate(async () => {
-        const axe = (window as unknown as { axe: { run: () => Promise<AxeResults> } }).axe
-        const { violations } = await axe.run()
-        return violations.map((v) => [v.id, v.nodes[0]?.target, v.nodes[0]?.failureSummary])
-      })
-      for (const issue of violations) axErrors.add(path + ' ' + mode + ' ' + JSON.stringify(issue))
-      await p.screenshot({
-        path:
-          'reports/' +
-          (staticOnly ? 'static-' : '') +
-          (path.slice(1).replaceAll('/', '-') || 'home') +
-          '-' +
-          width +
-          '.png',
-      })
-    }
-    console.log('Checked', path)
-  }
   await p.goto(base + '/get-started')
   for (const url of [releasePage, ...downloads.map((item) => item.url)]) {
     assert.equal(await p.locator('main a[href="' + url + '"]').count(), 1)
@@ -760,8 +847,8 @@ async function audit(browser: Browser) {
     )
   }
   await noJS.goto(base + '/docs')
-  // The lessons and the service stand in front of the guides.
-  assert.equal(await noJS.locator('main a[href^="/docs/"]:visible').count(), guideKeys.length + 2)
+  // The search, the functions, the lessons and the service stand in front of the guides.
+  assert.equal(await noJS.locator('main a[href^="/docs/"]:visible').count(), guideKeys.length + 4)
   await fits(noJS, 1440)
   assert(await noJS.getByRole('banner').getByRole('link', { name: 'Duoryn on GitHub' }).isVisible())
   await noJS.goto(base + '/docs/overview')
@@ -790,7 +877,10 @@ async function audit(browser: Browser) {
   await ctx.close()
 }
 try {
-  for (const engine of [chromium, firefox, webkit]) {
+  // `--chromium`, `--firefox` and `--webkit` choose some of them, so that they can run side by side.
+  const engines = [chromium, firefox, webkit]
+  const chosen = engines.filter((engine) => process.argv.includes('--' + engine.name()))
+  for (const engine of chosen.length ? chosen : engines) {
     const browser = await engine.launch({
       downloadsPath,
       ...(engine === chromium ? { executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome' } : {}),
@@ -798,6 +888,7 @@ try {
     try {
       await exercise(browser, engine.name())
       await clientNavigation(browser, engine.name())
+      await functionReference(browser, engine.name())
       if (engine !== firefox) await touch(browser, engine.name())
       if (engine === chromium) await audit(browser)
     } finally {

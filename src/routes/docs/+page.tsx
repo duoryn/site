@@ -14,6 +14,7 @@ import {
   server,
 } from '@prismora/icons'
 import { Icon, Intro } from '../../components/Common'
+import { SearchLink } from '../../components/GuideNav'
 import { guideKeys, guidePath, guides, metadata, type Guide } from '../../lib/site'
 import { lessons } from '../../lib/lessons'
 import release from '../../generated/release.json'
@@ -22,7 +23,6 @@ const icons = {
   overview: layers,
   'one-page': fileText,
   language: bookText,
-  reference: braces,
   errors: alertCircle,
   memory: gauge,
   architecture: cpu,
@@ -30,6 +30,12 @@ const icons = {
   production: listChecks,
 } satisfies Record<Guide, unknown>
 const first = [
+  [
+    braces,
+    '/docs/functions',
+    'Functions by topic',
+    'Every function with its types, a complete example and its output.',
+  ],
   [
     graduationCap,
     '/docs/learn',
@@ -57,6 +63,7 @@ export default function Docs() {
         title="Documentation"
         intro="Start with the lessons, or go straight to a guide. The same texts are in the compiler. duoryn guide prints them for the version that you use."
       />
+      <SearchLink large />
       <h2 class="docs-group">Start here</h2>
       <div class="resources">
         <For each={first}>

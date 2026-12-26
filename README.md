@@ -1,6 +1,6 @@
 # [Duoryn website](https://www.duoryn.com/)
 
-The website and playground for the [Duoryn programming language](https://github.com/duoryn/duoryn). [Fyrqo 0.20.1](https://github.com/fyrqo/fyrqo/releases/tag/fyrqo%400.20.1) prerenders every page with its static adapter. [Prismora 0.14.0](https://github.com/axxra/prismora/releases/tag/v0.14.0) supplies the theme, the `pm-select` example picker with a mobile sheet, controls, icons and locally hosted fonts. The playground loads CodeMirror only on its own page.
+The website and playground for the [Duoryn programming language](https://github.com/duoryn/duoryn). [Fyrqo 0.25.2](https://github.com/fyrqo/fyrqo/releases/tag/fyrqo%400.25.2) prerenders every page with its static adapter. [Prismora 0.19.0](https://github.com/axxra/prismora/releases/tag/v0.19.0) supplies the theme, the `pm-select` example picker with a mobile sheet, controls, icons and locally hosted fonts. The playground loads CodeMirror only on its own page.
 
 Fyrqo handles internal links with client navigation, hover prefetching and view transitions. Each route keeps its static HTML and loads its own styles. Learn and Docs share Prismora side navigation with a drawer on narrow screens. Reset uses a Prismora dialog whenever code or standard input has changed.
 
@@ -58,6 +58,7 @@ Each route has a unique title, description, canonical URL, JSON-LD, Open Graph a
 | `/docs/learn` | Fifteen hands-on lessons with editable programs, expected results, exercises and hints |
 | `/docs/service` | A small web service in seven steps, from an empty folder to systemd |
 | `/docs` | Index of the lessons, the service and the nine guides, each on a page of its own under `/docs/` |
+| `/docs/functions` | Every function, word and sign of the language in 38 topics, each with its types, a complete example and the output |
 | `/examples` | Ten verified programs with source, downloads and output |
 | `/playground` | Editor, console input and output, diagnostics, memory explanations, drafts and source downloads |
 | `/compare` | When to choose Duoryn, C, C++, Rust or Zig. Mistakes, architecture, memory, toolchain and what is missing |
@@ -70,6 +71,16 @@ Open the [console input lesson](https://www.duoryn.com/docs/learn#input) and sel
 The playground has two collections. **Examples** contains complete programs and **New program**. **Lessons** contains the fifteen numbered exercises. Switching collections restores the last selection and its input in this tab. Use **View lesson** to return to the guide at that exercise.
 
 The [lesson source](src/lib/lessons.ts) supplies the guide, the playground, [Markdown](https://www.duoryn.com/docs/learn.md) and the AI reference. The guide stays readable with JavaScript disabled. Interactive editing and execution require JavaScript.
+
+The line under the editor shows the line and column of the cursor. After an error the place is underlined, and **Go to line** puts the cursor there.
+
+## Function reference and search
+
+The topics are Markdown files in [docs/functions](docs/functions). The head of a file gives its title, group and summary. Every `###` is one entry: its purpose, `Words:` with other names that people search for, and programs with their output. The types come from the released compiler, so they are not written down twice.
+
+`bun run sync:functions` runs all programs with the released compiler and compares the outputs, notes which of them run in a browser, and fails when a public function has no entry. It writes [release/functions.json](release/functions.json). Run it after each release and after each change of a topic.
+
+The search in the header opens with a click, `/` or **Ctrl+K**. It finds functions, words of other languages, headings of the guides and error codes. Its list is loaded with the first search, and nothing that somebody types leaves the browser.
 
 ## How browser execution works
 

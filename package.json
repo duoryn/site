@@ -8,7 +8,8 @@
   },
   "scripts": {
     "sync:release": "bun scripts/sync-release.ts",
-    "content": "bun scripts/content.ts",
+    "sync:functions": "bun scripts/check-functions.ts",
+    "content": "bun scripts/prepare.ts && bun scripts/content.ts",
     "dev": "FYRQO_PUBLIC_LOCAL_RUNNER=1 bun run content && FYRQO_PUBLIC_LOCAL_RUNNER=1 DUORYN_DEV_RUNNER=1 fyrqo dev",
     "build": "bun run content && fyrqo build && bun scripts/check-output.ts",
     "build:local": "FYRQO_PUBLIC_LOCAL_RUNNER=1 bun run build",

@@ -144,7 +144,18 @@ code,
 kbd,
 samp {
   font-family: var(--mono);
-  font-variant-ligatures: none;
+}
+/* The font would draw -> and != as one sign that nobody can type. A `font` further down sets this back. */
+pre,
+code,
+kbd,
+samp,
+textarea,
+#console,
+.cm-scroller,
+.fn-name,
+.fn-names a {
+  font-variant-ligatures: none !important;
 }
 pre {
   font-size: 0.91rem;
@@ -721,6 +732,151 @@ pre:has(.line) code {
 }
 html:has(:is(pm-dialog, pm-drawer)[open]) {
   overflow: hidden;
+}
+
+#search {
+  width: min(44rem, calc(100vw - 24px));
+  max-height: min(42rem, calc(100dvh - 24px));
+  margin: max(12px, 9dvh) auto auto;
+  padding: 0;
+  color: var(--fg);
+  background: var(--box);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 24px 70px #0006;
+  overflow: hidden;
+}
+#search[open] {
+  display: flex;
+  flex-direction: column;
+}
+#search::backdrop {
+  background: rgb(3 8 16 / 58%);
+}
+html:has(#search[open]) {
+  overflow: hidden;
+}
+.search-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 18px;
+  border-bottom: 1px solid var(--line);
+  color: var(--accent);
+}
+.search-field input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  appearance: none;
+  background: transparent;
+  color: var(--fg);
+  font-size: 1.1rem;
+}
+.search-field input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.search-field input::-webkit-search-cancel-button {
+  display: none;
+}
+.search-state {
+  padding: 10px 18px 4px;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+#search-results {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  padding: 4px 8px 10px;
+}
+#search-results a {
+  color: var(--fg);
+  text-decoration: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1px 14px;
+  align-items: baseline;
+  padding: 9px 12px;
+  border-radius: 9px;
+}
+#search-results :is(strong, span) {
+  overflow-wrap: anywhere;
+}
+#search-results strong {
+  font-weight: 620;
+}
+#search-results small {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+#search-results span {
+  grid-column: 1 / -1;
+  color: var(--sub);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+#search-results a:hover {
+  background: var(--raised);
+}
+#search-results [aria-selected="true"] a {
+  background: var(--wash);
+}
+#search-results [aria-selected="true"] strong {
+  color: var(--accent);
+}
+.search-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 6px 12px;
+  margin-bottom: 18px;
+  color: var(--sub);
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 0.93rem;
+}
+.search-link:hover {
+  color: var(--fg);
+  border-color: var(--accent);
+}
+.search-link kbd {
+  margin-left: auto;
+  padding: 0 7px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--muted);
+  font: 0.8rem / 1.5 var(--mono);
+}
+.search-link[data-large] {
+  max-width: 40rem;
+  min-height: 54px;
+  margin: 26px 0 8px;
+  padding-inline: 18px;
+  font-size: 1.03rem;
+}
+.search-link .icon {
+  flex: none;
+  color: var(--accent);
+}
+@media (max-width: 560px) {
+  /* The menu has the link to the repository as well. */
+  .actions > [href^="https://github.com"] {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  .search-link kbd {
+    display: none;
+  }
 }
 
 .pm-page-progress {

@@ -40,7 +40,8 @@ for (const entry of readdirSync(root, { recursive: true, withFileTypes: true }))
   const file = entry.parentPath + '/' + entry.name
   assert(!entry.isSymbolicLink(), 'Unexpected symlink in static output at ' + file)
   assert(
-    !/^(?:_worker\.js|functions|server|\.runtime|api|wrangler\.(?:toml|jsonc?))$/.test(entry.name),
+    file.endsWith('/docs/functions') ||
+      !/^(?:_worker\.js|functions|server|\.runtime|api|wrangler\.(?:toml|jsonc?))$/.test(entry.name),
     'Server file in static output at ' + file,
   )
   if (!localRunner && entry.name.endsWith('.js')) {
@@ -212,7 +213,10 @@ for (const url of [
 assert(!setup.includes('href="/downloads/'))
 assert(!existsSync(root + '/downloads'))
 // The lessons stood outside of the documentation before.
-assert.equal(read('/_redirects'), '/learn /docs/learn 301\n/learn/service /docs/service 301\n')
+assert.equal(
+  read('/_redirects'),
+  '/learn /docs/learn 301\n/learn/service /docs/service 301\n/docs/reference /docs/functions 301\n',
+)
 assert.equal(meta.languageModelContext, site + '/llms-full.txt')
 assert(read('/robots.txt').includes('Sitemap: ' + site + '/sitemap.xml'))
 for (const link of [

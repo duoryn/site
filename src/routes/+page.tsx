@@ -52,19 +52,19 @@ const included = [
     server,
     'HTTP server',
     'Routes, streams and uploads, with TLS 1.3 and a deadline for every request.',
-    '/docs/reference#http-server',
+    '/docs/functions/http-server',
   ],
   [
     braces,
     'JSON to records',
     'Checked against your types. An error names the exact place.',
-    '/docs/reference#json',
+    '/docs/functions/json',
   ],
   [
     hardDrive,
     'A store in one file',
     'Atomic writes that survive a crash, also with several workers.',
-    '/docs/reference#the-store',
+    '/docs/functions/store',
   ],
   [
     database,

@@ -1,3 +1,5 @@
+import { topicOf, topicPath, topics } from './topics'
+
 export const site = 'https://www.duoryn.com'
 export const repository = 'https://github.com/duoryn/duoryn'
 // The commit that holds the programs behind release/languages.json.
@@ -35,13 +37,6 @@ export const guides = {
     head: 'Duoryn language guide — Types, errors, services and jobs',
     description:
       'Learn every form of Duoryn with examples. Records, enums, patterns, maps, errors, permissions, HTTP services, WebSocket, databases, jobs and tests.',
-  },
-  reference: {
-    title: 'Operations',
-    summary: 'Every built-in operation with its types, its permission and what it does.',
-    head: 'Duoryn reference — All built-in operations',
-    description:
-      'Look up every built-in operation of Duoryn with its types and permission. Text, lists, maps, JSON, files, the store, HTTP servers and connections.',
   },
   errors: {
     title: 'Error messages',
@@ -83,7 +78,7 @@ export type Guide = keyof typeof guides
 export const guideKeys = Object.keys(guides) as Guide[]
 export const guidePath = <K extends Guide>(key: K) => `/docs/${key}` as const
 
-export const routes = [
+const pages = [
   '/',
   '/get-started',
   '/docs/learn',
@@ -92,7 +87,7 @@ export const routes = [
   '/docs/overview',
   '/docs/one-page',
   '/docs/language',
-  '/docs/reference',
+  '/docs/functions',
   '/docs/errors',
   '/docs/memory',
   '/docs/architecture',
@@ -106,7 +101,11 @@ export const routes = [
   '/ai',
   '/brand',
 ] as const
-export type Route = (typeof routes)[number]
+type Page = (typeof pages)[number]
+export type Route = Page | ReturnType<typeof topicPath>
+export const routes: Route[] = pages.flatMap((path) =>
+  path === '/docs/functions' ? [path, ...topics.map(({ key }) => topicPath(key))] : [path],
+)
 const stack = (title: string) =>
   title + '. Stacked pages, one of them glowing, stand for the guides of Duoryn.'
 const imageDescriptions = {
@@ -115,10 +114,10 @@ const imageDescriptions = {
   '/docs/learn': 'Learn Duoryn. Nine blocks form a staircase around a glowing one.',
   '/docs/service': 'Build a small service. Four separate blocks stand in a row, one of them glowing.',
   '/docs': 'Duoryn documentation. Stacked pages stand for the guides.',
+  '/docs/functions': stack('All functions by topic'),
   '/docs/overview': stack(guides.overview.title),
   '/docs/one-page': stack(guides['one-page'].title),
   '/docs/language': stack(guides.language.title),
-  '/docs/reference': stack(guides.reference.title),
   '/docs/errors': stack(guides.errors.title),
   '/docs/memory': stack(guides.memory.title),
   '/docs/architecture': stack(guides.architecture.title),
@@ -132,12 +131,15 @@ const imageDescriptions = {
   '/benchmarks': 'Duoryn benchmarks. An illustrated bar chart stands for the measurements.',
   '/ai': 'Duoryn for AI assistants. A network of connected nodes floats above the processor.',
   '/brand': 'Duoryn brand assets. The blue and mint Duoryn icon floats above a circuit board.',
-} satisfies Record<Route, string>
+} satisfies Record<Page, string>
+const describeImage = (route: Route) =>
+  route in imageDescriptions ? imageDescriptions[route as Page] : stack(topicOf(route)!.title + ' in Duoryn')
 const pageNames: Partial<Record<Route, string>> = {
   '/': 'Duoryn',
   '/get-started': 'Get started',
   '/docs/learn': 'Learn Duoryn',
   '/docs/service': 'Build a small service',
+  '/docs/functions': 'Functions',
   '/compare/mistakes': 'Fifteen mistakes in five languages',
   '/brand': 'Brand assets',
 }
@@ -175,10 +177,11 @@ export function pageSchema(path: string) {
   const name =
     navigation.find(([url]) => url === route)?.[1] ??
     pageNames[route] ??
+    topicOf(route)?.title ??
     guides[route.slice('/docs/'.length) as Guide].title
   return JSON.stringify({
     '@context': 'https://schema.org',
-    '@type': route === '/examples' ? 'CollectionPage' : 'WebPage',
+    '@type': route === '/examples' || route === '/docs/functions' ? 'CollectionPage' : 'WebPage',
     '@id': site + route + '#page',
     url: site + route,
     name,
@@ -190,13 +193,13 @@ export function pageSchema(path: string) {
       url: site + '/og' + (route === '/' ? '/index' : route) + '.png',
       width: 1200,
       height: 630,
-      caption: imageDescriptions[route],
+      caption: describeImage(route),
     },
   }).replaceAll('<', '\\u003c')
 }
 export function metadata(path: Route, title: string, description: string) {
   const url = site + path
-  const alt = imageDescriptions[path]
+  const alt = describeImage(path)
   return {
     title,
     description,

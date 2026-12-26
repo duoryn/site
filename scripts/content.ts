@@ -23,9 +23,12 @@ import { overview } from './overview'
 import { generateBrand } from './brand'
 import { localRunner } from './target'
 import { published, relink, render, sections, type Page } from './pages'
+import { readRelease, readTopic } from './functions'
+import { playable, topicCopy, topicFinds, topicPage, type Found } from './render-functions'
 import { lessons } from '../src/lib/lessons'
 import { complete, steps } from '../src/lib/service'
 import { benchmarkSource, guideKeys, guides, routes, site, titles, type Guide } from '../src/lib/site'
+import { groups, topicPath, topics } from '../src/lib/topics'
 import records from '../release/examples.json'
 import languages from '../release/languages.json'
 
@@ -130,6 +133,62 @@ for (const key of guideKeys) {
   references[key] = copy
 }
 json('src/generated/docs.json', docs)
+const operations = absolute(relink(decode('docs/reference.md'), false))
+write('public/docs/reference.md', operations)
+
+// The function reference: a page and a Markdown file for each topic, and its examples for the playground.
+const functions = readRelease()
+if (functions.version !== version) throw Error('Run bun run sync:functions for the new release.')
+mkdirSync('public/docs/functions')
+const read = topics.map(({ key }) => readTopic(key, functions))
+for (const topic of read) {
+  if (topic.missing.length) throw Error(`${topic.key}: not described: ${topic.missing.join(', ')}`)
+  write(`public/docs/functions/${topic.key}.md`, topicCopy(topic))
+  json(`public/generated/functions-${topic.key}.json`, playable(topic, functions))
+}
+json(
+  'src/generated/functions.json',
+  Object.fromEntries(read.map((topic) => [topic.key, topicPage(topic, functions)])),
+)
+const plain = (html: string) =>
+  html
+    .replace(/<[^>]+>/g, '')
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>')
+    .replaceAll('&quot;', '"')
+    .replaceAll('&#39;', "'")
+    .replaceAll('&amp;', '&')
+const finds: Found[] = [
+  ...read.flatMap(topicFinds),
+  ...guideKeys.flatMap((key): Found[] => [
+    ['Guide', guides[key].title, `/docs/${key}`, guides[key].summary],
+    ...Array.from(
+      docs[key].html.matchAll(/<h[23] id="([^"]+)"><a [^>]+>(.*?)<\/a><\/h[23]>/g),
+      ([, id, title]): Found => [guides[key].title, plain(title!), `/docs/${key}#${id}`, ''],
+    ),
+  ]),
+  ...lessons.map(
+    (l): Found => [
+      'Lesson',
+      l.title,
+      '/docs/learn#' + l.id,
+      l.task,
+      'learn,tutorial,' + l.topic.toLowerCase(),
+    ],
+  ),
+  ['Guide', 'Build a small service', '/docs/service', 'From an empty folder to a service under systemd.'],
+  [
+    'Page',
+    'Get started',
+    '/get-started',
+    'Download Duoryn and run a first program.',
+    'install,download,setup',
+  ],
+  ['Page', 'Playground', '/playground', 'Write and run Duoryn in your browser.', 'try,online,editor,run'],
+  ['Page', 'Examples', '/examples', 'Complete programs to read and edit.', 'samples'],
+  ['Page', 'Compare', '/compare', 'Duoryn beside C, C++, Rust and Zig.'],
+]
+write('public/generated/search.json', JSON.stringify(finds))
 const comparison = sections(relink(markdown.comparison!, true))
 // Its first paragraph introduces the page.
 const [lead, ...choose] = comparison.start.split('\n\n')
@@ -158,6 +217,13 @@ ${guideKeys
   .map((k) => `- [${guides[k].title}](${site}/docs/${k}.md) — ${guides[k].summary}`)
   .join('\n')}
 - [Duoryn, C, C++, Rust and Zig](${site}/docs/comparison.md) — when to choose which, with measurements
+
+## Functions by topic
+- [All operations with their types on one page](${site}/docs/reference.md)
+${groups
+  .flatMap((group) => group.topics)
+  .map((t) => `- [${t.title}](${site}${topicPath(t.key)}.md) — ${t.summary}`)
+  .join('\n')}
 
 ## Data
 - [Machine-readable release](${site}/duoryn.json)
@@ -194,7 +260,9 @@ write('public/llms.txt', index)
 const { 'one-page': _, ...rest } = references
 write(
   'public/llms-full.txt',
-  [index, references['one-page'], learning, service, ...Object.values(rest), comparisonCopy].join('\n\n') +
+  [index, references['one-page'], learning, service, ...Object.values(rest), operations, comparisonCopy].join(
+    '\n\n',
+  ) +
     samples
       .map(
         (k) =>
@@ -222,7 +290,10 @@ json('public/duoryn.json', {
   editorDownload,
   checksums: assetUrl('SHA256SUMS'),
   download: { url: assetUrl(archive), sha256: digest },
-  docs: [...guideKeys, 'comparison', 'learn', 'service'].map((k) => site + '/docs/' + k + '.md'),
+  docs: [
+    ...[...guideKeys, 'reference', 'comparison', 'learn', 'service'].map((k) => site + '/docs/' + k + '.md'),
+    ...topics.map(({ key }) => site + topicPath(key) + '.md'),
+  ],
   learn: site + '/docs/learn',
   commands: [
     'guide',

@@ -23,6 +23,10 @@ import { goesOn, mistakes, warned } from '../src/lib/mistakes'
 import { compared, languages, serverKeys } from '../src/lib/results'
 import programs from '../release/mistakes.json'
 import { complete } from '../src/lib/service'
+import { prepare, search } from '../src/lib/search'
+import { examplesOf, exampleHash, readRelease, readTopic } from '../scripts/functions'
+import { topicPage } from '../scripts/render-functions'
+import { topics } from '../src/lib/topics'
 
 const files = await unpack()
 prepareRuntime(files)
@@ -97,6 +101,64 @@ describe('release', () => {
     const html = highlight('fn main() { print("<b>&") } // <svg>')
     expect(html).toContain('&lt;b&gt;&amp;')
     expect(html).not.toContain('<svg>')
+  })
+})
+describe('function reference', () => {
+  const release = readRelease()
+  test('describes every function of the release with an example that ran', () => {
+    expect(release.version).toBe(version)
+    const read = topics.map(({ key }) => readTopic(key, release))
+    expect(read.flatMap((topic) => topic.missing)).toEqual([])
+    for (const topic of read)
+      for (const { example } of examplesOf(topic))
+        expect(release.examples).toHaveProperty(exampleHash(example))
+    const all = new Set(read.flatMap((t) => t.chapters.flatMap((c) => c.entries.flatMap((e) => e.names))))
+    const text = new TextDecoder().decode(files.get('docs/reference.md'))
+    // The sections of the reference that no topic names would be forgotten otherwise.
+    for (const section of Object.keys(release.sections)) expect(text).toContain('## ' + section)
+    for (const [section, known] of Object.entries(release.sections))
+      if (!known.some(({ name }) => all.has(name)))
+        expect(known.map((k) => section + ': ' + k.name)).toEqual([])
+    const used = new Set(read.flatMap((t) => t.module))
+    expect(Object.keys(release.modules).filter((name) => !used.has(name))).toEqual([])
+  })
+  test('finds functions with the words of beginners', async () => {
+    const items = prepare(await Bun.file('public/generated/search.json').json())
+    const expected = {
+      substring: 'slice',
+      'string to int': 'parseInt',
+      'how to split a string': 'split',
+      append: 'push',
+      sleep: 'sleepMillis',
+      'length of list': 'len',
+      'length of a text': 'len',
+      substing: 'slice',
+      'read file': 'readText',
+      println: 'print',
+      '0.1 + 0.2': 'decimal',
+      sort: 'sorted',
+      'for loop': 'for',
+      '&&': '&&',
+      E206: 'E206 A value has the wrong type',
+    }
+    for (const [query, title] of Object.entries(expected))
+      expect([
+        query,
+        ...search(items, query)
+          .slice(0, 3)
+          .map((f) => f[1]),
+      ]).toContain(title)
+    expect(search(items, 'xyzzy')).toEqual([])
+    expect(search(items, '  ')).toEqual([])
+  })
+
+  test('gives every box of a page a name of its own', () => {
+    for (const { key } of topics) {
+      const html = topicPage(readTopic(key, release), release).html
+      const names = [...html.matchAll(/role="region" aria-label="([^"]*)"/g)].map((m) => m[1])
+      expect(names.length).toBeGreaterThan(0)
+      expect(names.filter((name, i) => names.indexOf(name) !== i)).toEqual([])
+    }
   })
 })
 describe('sandboxed Duoryn compiler', () => {

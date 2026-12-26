@@ -219,7 +219,10 @@ export default function Playground() {
           <span id="saved" role="status">
             Local session
           </span>
-          <span>Ctrl / ⌘ + Enter to run</span>
+          <span class="run-key">Ctrl / ⌘ + Enter to run</span>
+          <span id="position" title="Where the cursor stands. Errors name the same line and column.">
+            Line 1, column 1
+          </span>
         </div>
       </div>
       <pm-dialog

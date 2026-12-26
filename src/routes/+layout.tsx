@@ -1,4 +1,4 @@
-import { download, menu, moon, sun, x } from '@prismora/icons'
+import { download, menu, moon, search, sun, x } from '@prismora/icons'
 import { github } from '@prismora/icons/brands'
 import { For, type LayoutProps } from 'fyrqo'
 import { Logo, Icon } from '../components/Common'
@@ -42,6 +42,15 @@ export default function Layout(props: LayoutProps) {
             <Nav path={props.url.pathname} />
           </div>
           <div class="actions">
+            <a
+              class="icon-button"
+              href="/docs/functions"
+              data-search
+              aria-label="Search the documentation"
+              title="Search (press /)"
+            >
+              <Icon i={search} />
+            </a>
             <button id="theme" class="icon-button" aria-label="Switch color theme" title="Switch color theme">
               <Icon i={sun} />
               <Icon i={moon} />
@@ -90,6 +99,28 @@ export default function Layout(props: LayoutProps) {
           </nav>
         </div>
       </footer>
+      <dialog id="search" aria-label="Search the documentation">
+        <div class="search-field">
+          <Icon i={search} />
+          <input
+            type="search"
+            role="combobox"
+            aria-expanded="false"
+            aria-autocomplete="list"
+            aria-controls="search-results"
+            aria-label="Search functions and guides"
+            placeholder="split a text, read a file, E206 …"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck={false}
+          />
+          <button class="icon-button" type="button" data-close aria-label="Close the search">
+            <Icon i={x} />
+          </button>
+        </div>
+        <p class="search-state" role="status" />
+        <ul id="search-results" role="listbox" aria-label="Results" />
+      </dialog>
       <Controls client:load />
     </>
   )

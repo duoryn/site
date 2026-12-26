@@ -1,0 +1,4903 @@
+{
+ "version": "0.8.0",
+ "sections": {
+  "Numbers": [
+   {
+    "name": "intText",
+    "signature": "intText(n: Int) -> Text",
+    "text": "The decimal digits"
+   },
+   {
+    "name": "floatText",
+    "signature": "floatText(x: Float) -> Text",
+    "text": "The shortest decimal number that reads back as the same Float"
+   },
+   {
+    "name": "fixed",
+    "signature": "x.fixed(decimals: Int) -> Text",
+    "text": "With 0 to 100 decimals. The exact binary value is rounded, a half away from zero, so `(1.005).fixed(2)` is `1.00`."
+   },
+   {
+    "name": "parseInt",
+    "signature": "parseInt(text: Text) -> Result<Int>",
+    "text": "Reads a decimal Int such as `-12`. The error tells a number that is too large from a text that is none."
+   },
+   {
+    "name": "parseFloat",
+    "signature": "parseFloat(text: Text) -> Result<Float>",
+    "text": "Reads a decimal number such as `2.5e3`. One that rounds to infinity is an error."
+   },
+   {
+    "name": "toFloat",
+    "signature": "toFloat(n: Int) -> Float",
+    "text": "The nearest Float. Nothing converts by itself."
+   },
+   {
+    "name": "toInt",
+    "signature": "x.toInt() -> Int",
+    "text": "Without the decimals. NaN and numbers outside of the range of Int stop the program."
+   },
+   {
+    "name": "tryToInt",
+    "signature": "x.tryToInt() -> Result<Int>",
+    "text": "The same with an error for these numbers"
+   },
+   {
+    "name": "min",
+    "signature": "min(a: Int, b: Int) -> Int",
+    "text": "The smaller and the larger Int"
+   },
+   {
+    "name": "max",
+    "signature": "max(a: Int, b: Int) -> Int",
+    "text": "The smaller and the larger Int"
+   },
+   {
+    "name": "min",
+    "signature": "min(a: Float, b: Float) -> Float",
+    "text": "The smaller and the larger Float. A NaN stays a NaN."
+   },
+   {
+    "name": "max",
+    "signature": "max(a: Float, b: Float) -> Float",
+    "text": "The smaller and the larger Float. A NaN stays a NaN."
+   },
+   {
+    "name": "abs",
+    "signature": "abs(n: Int) -> Int",
+    "text": "Without the sign. The smallest Int has no positive counterpart and stops the program."
+   },
+   {
+    "name": "abs",
+    "signature": "abs(x: Float) -> Float",
+    "text": "Without the sign"
+   },
+   {
+    "name": "sqrt",
+    "signature": "sqrt(x: Float) -> Float",
+    "text": "The square root"
+   },
+   {
+    "name": "floor",
+    "signature": "floor(x: Float) -> Float",
+    "text": "The whole number below and above"
+   },
+   {
+    "name": "ceil",
+    "signature": "ceil(x: Float) -> Float",
+    "text": "The whole number below and above"
+   },
+   {
+    "name": "round",
+    "signature": "round(x: Float) -> Float",
+    "text": "The nearest whole number, a half away from zero: `(-2.5).round()` is -3"
+   },
+   {
+    "name": "tryAdd",
+    "signature": "tryAdd(a: Int, b: Int) -> Result<Int>",
+    "text": "`+`, `-` and `*` with an error in place of an overflow, which otherwise stops the program"
+   },
+   {
+    "name": "trySub",
+    "signature": "trySub(a: Int, b: Int) -> Result<Int>",
+    "text": "`+`, `-` and `*` with an error in place of an overflow, which otherwise stops the program"
+   },
+   {
+    "name": "tryMul",
+    "signature": "tryMul(a: Int, b: Int) -> Result<Int>",
+    "text": "`+`, `-` and `*` with an error in place of an overflow, which otherwise stops the program"
+   },
+   {
+    "name": "tryDiv",
+    "signature": "tryDiv(a: Int, b: Int) -> Result<Int>",
+    "text": "`/` and `%` with an error for a division by zero"
+   },
+   {
+    "name": "tryRem",
+    "signature": "tryRem(a: Int, b: Int) -> Result<Int>",
+    "text": "`/` and `%` with an error for a division by zero"
+   },
+   {
+    "name": "bitAnd",
+    "signature": "bitAnd(a: Int, b: Int) -> Int",
+    "text": "On the 64 bits of both numbers"
+   },
+   {
+    "name": "bitOr",
+    "signature": "bitOr(a: Int, b: Int) -> Int",
+    "text": "On the 64 bits of both numbers"
+   },
+   {
+    "name": "bitXor",
+    "signature": "bitXor(a: Int, b: Int) -> Int",
+    "text": "On the 64 bits of both numbers"
+   },
+   {
+    "name": "shiftLeft",
+    "signature": "shiftLeft(a: Int, n: Int) -> Int",
+    "text": "The 64 bits moved by `n` places and filled with zeros. A shift by less than 0 or more than 63 places gives 0."
+   },
+   {
+    "name": "shiftRight",
+    "signature": "shiftRight(a: Int, n: Int) -> Int",
+    "text": "The 64 bits moved by `n` places and filled with zeros. A shift by less than 0 or more than 63 places gives 0."
+   },
+   {
+    "name": "shiftRightSigned",
+    "signature": "shiftRightSigned(a: Int, n: Int) -> Int",
+    "text": "Moved to the right with the sign in the free places, so a negative number stays negative. A shift by less than 0 or more than 63 places gives 0 or -1."
+   },
+   {
+    "name": "wrapAdd",
+    "signature": "wrapAdd(a: Int, b: Int) -> Int",
+    "text": "The lower 64 bits of the result, without an error for an overflow. For digests, random numbers and numbers of several words."
+   },
+   {
+    "name": "wrapSub",
+    "signature": "wrapSub(a: Int, b: Int) -> Int",
+    "text": "The lower 64 bits of the result, without an error for an overflow. For digests, random numbers and numbers of several words."
+   },
+   {
+    "name": "wrapMul",
+    "signature": "wrapMul(a: Int, b: Int) -> Int",
+    "text": "The lower 64 bits of the result, without an error for an overflow. For digests, random numbers and numbers of several words."
+   },
+   {
+    "name": "mulHigh",
+    "signature": "mulHigh(a: Int, b: Int) -> Int",
+    "text": "The upper 64 bits of the product with its 128 bits. `wrapMul` gives the lower ones."
+   },
+   {
+    "name": "swapBytes",
+    "signature": "swapBytes(n: Int) -> Int",
+    "text": "The eight bytes of a number in the opposite order. `data.intAt(at)` reads the lowest byte first, so `swapBytes(data.intAt(at))` reads the highest first, as sorted keys and many protocols have it."
+   },
+   {
+    "name": "floatBits",
+    "signature": "floatBits(x: Float) -> Int",
+    "text": "The 64 bits of a Float as an Int, and back"
+   },
+   {
+    "name": "floatFromBits",
+    "signature": "floatFromBits(n: Int) -> Float",
+    "text": "The 64 bits of a Float as an Int, and back"
+   }
+  ],
+  "Text": [
+   {
+    "name": "len",
+    "signature": "text.len -> Int",
+    "text": "The length in bytes"
+   },
+   {
+    "name": "split",
+    "signature": "text.split(separator: Text) -> List<Text>",
+    "text": "The parts between the separators. Empty parts stay. An empty separator stops the program."
+   },
+   {
+    "name": "chars",
+    "signature": "text.chars() -> List<Text>",
+    "text": "Every character as a text of its own. An accent that is written as a second character stands alone."
+   },
+   {
+    "name": "lines",
+    "signature": "text.lines() -> List<Text>",
+    "text": "The lines without their ends, with or without a carriage return. An end of line at the very end adds no empty line."
+   },
+   {
+    "name": "contains",
+    "signature": "text.contains(part: Text) -> Bool",
+    "text": "Whether the text has this part, begins or ends with it"
+   },
+   {
+    "name": "startsWith",
+    "signature": "text.startsWith(part: Text) -> Bool",
+    "text": "Whether the text has this part, begins or ends with it"
+   },
+   {
+    "name": "endsWith",
+    "signature": "text.endsWith(part: Text) -> Bool",
+    "text": "Whether the text has this part, begins or ends with it"
+   },
+   {
+    "name": "indexOf",
+    "signature": "text.indexOf(part: Text) -> Int",
+    "text": "The position of the first match, at or behind `from`, or `text.len` without one. A `from` beyond the end stops the program."
+   },
+   {
+    "name": "indexOf",
+    "signature": "text.indexOf(part: Text, from: Int) -> Int",
+    "text": "The position of the first match, at or behind `from`, or `text.len` without one. A `from` beyond the end stops the program."
+   },
+   {
+    "name": "slice",
+    "signature": "text.slice(from: Int) -> Text",
+    "text": "The bytes from the first position up to the second or to the end. Cutting a character in two stops the program."
+   },
+   {
+    "name": "slice",
+    "signature": "text.slice(from: Int, to: Int) -> Text",
+    "text": "The bytes from the first position up to the second or to the end. Cutting a character in two stops the program."
+   },
+   {
+    "name": "trySlice",
+    "signature": "text.trySlice(from: Int, to: Int) -> Result<Text>",
+    "text": "The same with an error for positions outside or within a character"
+   },
+   {
+    "name": "replace",
+    "signature": "text.replace(old: Text, new: Text) -> Text",
+    "text": "With every match replaced, from the start to the end. An empty `old` stops the program."
+   },
+   {
+    "name": "trim",
+    "signature": "text.trim() -> Text",
+    "text": "Without blanks, tabs, line ends and form feeds at both ends. Other white space of Unicode stays."
+   },
+   {
+    "name": "lower",
+    "signature": "text.lower() -> Text",
+    "text": "With the letters A to Z changed and everything else kept"
+   },
+   {
+    "name": "upper",
+    "signature": "text.upper() -> Text",
+    "text": "With the letters A to Z changed and everything else kept"
+   },
+   {
+    "name": "repeat",
+    "signature": "text.repeat(n: Int) -> Text",
+    "text": "The text `n` times"
+   },
+   {
+    "name": "padStart",
+    "signature": "text.padStart(n: Int) -> Text",
+    "text": "Filled up to `n` characters at the start or at the end, with blanks or another text that repeats itself: `\"7\".padStart(6, \"ab\")` is `ababa7`"
+   },
+   {
+    "name": "padStart",
+    "signature": "text.padStart(n: Int, fill: Text) -> Text",
+    "text": "Filled up to `n` characters at the start or at the end, with blanks or another text that repeats itself: `\"7\".padStart(6, \"ab\")` is `ababa7`"
+   },
+   {
+    "name": "padEnd",
+    "signature": "text.padEnd(n: Int) -> Text",
+    "text": "Filled up to `n` characters at the start or at the end, with blanks or another text that repeats itself: `\"7\".padStart(6, \"ab\")` is `ababa7`"
+   },
+   {
+    "name": "padEnd",
+    "signature": "text.padEnd(n: Int, fill: Text) -> Text",
+    "text": "Filled up to `n` characters at the start or at the end, with blanks or another text that repeats itself: `\"7\".padStart(6, \"ab\")` is `ababa7`"
+   },
+   {
+    "name": "quoted",
+    "signature": "quoted(text: Text) -> Text",
+    "text": "The text in quotes for a message such as `\"expected a color, found \" + quoted(word)`. Line breaks and other control characters appear as escapes, and a long text is cut."
+   },
+   {
+    "name": "asBytes",
+    "signature": "text.asBytes() -> Bytes",
+    "text": "The bytes, without a copy. It is needed only for what `Text` does not have, such as `text.asBytes()[0]`."
+   }
+  ],
+  "Bytes": [
+   {
+    "name": "bytes",
+    "signature": "bytes(n: Int) -> Bytes",
+    "text": "`n` zeros, or `n` times the same byte. Up to 1 GiB."
+   },
+   {
+    "name": "bytes",
+    "signature": "bytes(n: Int, value: Int) -> Bytes",
+    "text": "`n` zeros, or `n` times the same byte. Up to 1 GiB."
+   },
+   {
+    "name": "tryBytes",
+    "signature": "tryBytes(n: Int) -> Result<Bytes>",
+    "text": "The same with an error for another size or value"
+   },
+   {
+    "name": "tryBytes",
+    "signature": "tryBytes(n: Int, value: Int) -> Result<Bytes>",
+    "text": "The same with an error for another size or value"
+   },
+   {
+    "name": "len",
+    "signature": "data.len -> Int",
+    "text": "The number of bytes"
+   },
+   {
+    "name": "take",
+    "signature": "data.take(n: Int) -> Bytes",
+    "text": "The first `n` bytes, or all of them when there are fewer"
+   },
+   {
+    "name": "slice",
+    "signature": "data.slice(from: Int) -> Bytes",
+    "text": "The bytes from the first position up to the second or to the end"
+   },
+   {
+    "name": "slice",
+    "signature": "data.slice(from: Int, to: Int) -> Bytes",
+    "text": "The bytes from the first position up to the second or to the end"
+   },
+   {
+    "name": "trySlice",
+    "signature": "data.trySlice(from: Int, to: Int) -> Result<Bytes>",
+    "text": "A part and a single byte, with an error for positions outside"
+   },
+   {
+    "name": "tryByte",
+    "signature": "data.tryByte(i: Int) -> Result<Int>",
+    "text": "A part and a single byte, with an error for positions outside"
+   },
+   {
+    "name": "tryPut",
+    "signature": "data.tryPut(i: Int, value: Int) -> Result<Bytes>",
+    "text": "The changed copy, with an error for a position outside or a value above 255"
+   },
+   {
+    "name": "intAt",
+    "signature": "data.intAt(at: Int) -> Int",
+    "text": "The number that starts at this position, lowest byte first: one of 8 bytes, or one of 1 to 7 bytes without a sign"
+   },
+   {
+    "name": "numberAt",
+    "signature": "data.numberAt(at: Int, size: Int) -> Int",
+    "text": "The number that starts at this position, lowest byte first: one of 8 bytes, or one of 1 to 7 bytes without a sign"
+   },
+   {
+    "name": "put",
+    "signature": "data.put(at: Int, part: Bytes) -> Bytes",
+    "text": "The copy with other bytes from this position on. On a line of its own such a call changes the `var` in place. The length stays."
+   },
+   {
+    "name": "putInt",
+    "signature": "data.putInt(at: Int, value: Int) -> Bytes",
+    "text": "The copy with other bytes from this position on. On a line of its own such a call changes the `var` in place. The length stays."
+   },
+   {
+    "name": "putNumber",
+    "signature": "data.putNumber(at: Int, size: Int, value: Int) -> Bytes",
+    "text": "The copy with other bytes from this position on. On a line of its own such a call changes the `var` in place. The length stays."
+   },
+   {
+    "name": "indexOf",
+    "signature": "data.indexOf(byte: Int) -> Int",
+    "text": "The position of the first match, at or behind `from`, or `data.len` without one. A `from` beyond the end stops the program."
+   },
+   {
+    "name": "indexOf",
+    "signature": "data.indexOf(byte: Int, from: Int) -> Int",
+    "text": "The position of the first match, at or behind `from`, or `data.len` without one. A `from` beyond the end stops the program."
+   },
+   {
+    "name": "indexOf",
+    "signature": "data.indexOf(part: Bytes) -> Int",
+    "text": "The position of the first match, at or behind `from`, or `data.len` without one. A `from` beyond the end stops the program."
+   },
+   {
+    "name": "indexOf",
+    "signature": "data.indexOf(part: Bytes, from: Int) -> Int",
+    "text": "The position of the first match, at or behind `from`, or `data.len` without one. A `from` beyond the end stops the program."
+   },
+   {
+    "name": "asText",
+    "signature": "data.asText() -> Text",
+    "text": "The same bytes as a Text, without a copy. Other bytes than valid UTF-8 stop the program."
+   },
+   {
+    "name": "tryText",
+    "signature": "tryText(data: Bytes) -> Result<Text>",
+    "text": "The same with an error for them"
+   }
+  ],
+  "Lists": [
+   {
+    "name": "emptyList",
+    "signature": "emptyList<T>() -> List<T>",
+    "text": "`[]` means the same where the type is known"
+   },
+   {
+    "name": "filledList",
+    "signature": "filledList(n: Int, value: T) -> List<T>",
+    "text": "`n` times the same value"
+   },
+   {
+    "name": "len",
+    "signature": "items.len -> Int",
+    "text": "The number of items"
+   },
+   {
+    "name": "tryGet",
+    "signature": "items.tryGet(i: Int) -> Result<T>",
+    "text": "`items[i]` with an error for a position outside"
+   },
+   {
+    "name": "map",
+    "signature": "items.map(item => value) -> List<V>",
+    "text": "The value of the expression for every item"
+   },
+   {
+    "name": "filter",
+    "signature": "items.filter(item => condition) -> List<T>",
+    "text": "The items for which the condition is true"
+   },
+   {
+    "name": "find",
+    "signature": "items.find(item => condition) -> Option<T>",
+    "text": "The first of them, or `None`"
+   },
+   {
+    "name": "any",
+    "signature": "items.any(item => condition) -> Bool",
+    "text": "Whether the condition is true for one item, or for every item"
+   },
+   {
+    "name": "all",
+    "signature": "items.all(item => condition) -> Bool",
+    "text": "Whether the condition is true for one item, or for every item"
+   },
+   {
+    "name": "count",
+    "signature": "items.count(item => condition) -> Int",
+    "text": "For how many items it is true"
+   },
+   {
+    "name": "sum",
+    "signature": "items.sum(item => number) -> Int",
+    "text": "The sum of the Int or Float values"
+   },
+   {
+    "name": "sum",
+    "signature": "numbers.sum() -> Int",
+    "text": "The sum of the items, an Int or a Float"
+   },
+   {
+    "name": "sortedBy",
+    "signature": "items.sortedBy(item => key) -> List<T>",
+    "text": "In the order of an Int, Float, Text, Bool or enum without values. Items with equal keys keep their order. `-key` turns numbers around."
+   },
+   {
+    "name": "sorted",
+    "signature": "numbers.sorted() -> List<Int>",
+    "text": "In ascending order. Text compares by Unicode scalar values. A NaN stands at the end."
+   },
+   {
+    "name": "sorted",
+    "signature": "texts.sorted() -> List<Text>",
+    "text": "In ascending order. Text compares by Unicode scalar values. A NaN stands at the end."
+   },
+   {
+    "name": "reversed",
+    "signature": "items.reversed() -> List<T>",
+    "text": "From the last to the first"
+   },
+   {
+    "name": "slice",
+    "signature": "items.slice(from: Int) -> List<T>",
+    "text": "The items from the first position up to the second or to the end"
+   },
+   {
+    "name": "slice",
+    "signature": "items.slice(from: Int, to: Int) -> List<T>",
+    "text": "The items from the first position up to the second or to the end"
+   },
+   {
+    "name": "trySlice",
+    "signature": "items.trySlice(from: Int) -> Result<List<T>>",
+    "text": "The same with an error for positions outside"
+   },
+   {
+    "name": "trySlice",
+    "signature": "items.trySlice(from: Int, to: Int) -> Result<List<T>>",
+    "text": "The same with an error for positions outside"
+   },
+   {
+    "name": "contains",
+    "signature": "items.contains(value: T) -> Bool",
+    "text": "Whether an item equals the value"
+   },
+   {
+    "name": "indexOf",
+    "signature": "items.indexOf(value: T) -> Int",
+    "text": "The position of the first one, or `items.len` without one"
+   },
+   {
+    "name": "join",
+    "signature": "texts.join(separator: Text) -> Text",
+    "text": "One Text with the separator between the items"
+   },
+   {
+    "name": "push",
+    "signature": "items.push(value: T) -> List<T>",
+    "text": "The changed copy. As a statement on a `var` such as `items.push(5)` they change the list in place."
+   },
+   {
+    "name": "insert",
+    "signature": "items.insert(i: Int, value: T) -> List<T>",
+    "text": "The changed copy. As a statement on a `var` such as `items.push(5)` they change the list in place."
+   },
+   {
+    "name": "remove",
+    "signature": "items.remove(i: Int) -> List<T>",
+    "text": "The changed copy. As a statement on a `var` such as `items.push(5)` they change the list in place."
+   },
+   {
+    "name": "dropLast",
+    "signature": "items.dropLast() -> List<T>",
+    "text": "The changed copy. As a statement on a `var` such as `items.push(5)` they change the list in place."
+   },
+   {
+    "name": "withItem",
+    "signature": "items.withItem(i: Int, value: T) -> List<T>",
+    "text": "The copy with another item. `items[i] = value` changes a `var` in place."
+   }
+  ],
+  "Maps": [
+   {
+    "name": "emptyMap",
+    "signature": "emptyMap<K, V>() -> Map<K, V>",
+    "text": "`emptyMap()` means the same where the type is known"
+   },
+   {
+    "name": "len",
+    "signature": "m.len -> Int",
+    "text": "The number of keys"
+   },
+   {
+    "name": "get",
+    "signature": "m.get(key: K) -> Option<V>",
+    "text": "The value of the key, or `None`"
+   },
+   {
+    "name": "getOr",
+    "signature": "m.getOr(key: K, other: V) -> V",
+    "text": "The value of the key, or the other one. That is worked out only when the key is missing."
+   },
+   {
+    "name": "has",
+    "signature": "m.has(key: K) -> Bool",
+    "text": "Whether the map has the key"
+   },
+   {
+    "name": "keys",
+    "signature": "m.keys() -> List<K>",
+    "text": "All keys, and all values"
+   },
+   {
+    "name": "values",
+    "signature": "m.values() -> List<V>",
+    "text": "All keys, and all values"
+   },
+   {
+    "name": "put",
+    "signature": "m.put(key: K, value: V) -> Map<K, V>",
+    "text": "The changed copy. As a statement on a `var` such as `m.put(\"a\", 5)` they change the map in place."
+   },
+   {
+    "name": "remove",
+    "signature": "m.remove(key: K) -> Map<K, V>",
+    "text": "The changed copy. As a statement on a `var` such as `m.put(\"a\", 5)` they change the map in place."
+   }
+  ],
+  "Options, results and enums": [
+   {
+    "name": "Some",
+    "signature": "Some(value: T) -> Option<T>",
+    "text": "A value and no value. `None` alone means the same where the type is known."
+   },
+   {
+    "name": "None",
+    "signature": "None<T>() -> Option<T>",
+    "text": "A value and no value. `None` alone means the same where the type is known."
+   },
+   {
+    "name": "Ok",
+    "signature": "Ok(value: T) -> Result<T>",
+    "text": "A value and an error. `Err(reason)` is enough where the type is known, such as behind `return`."
+   },
+   {
+    "name": "Err",
+    "signature": "Err<T>(reason: Text) -> Result<T>",
+    "text": "A value and an error. `Err(reason)` is enough where the type is known, such as behind `return`."
+   },
+   {
+    "name": "isSome",
+    "signature": "option.isSome() -> Bool",
+    "text": "Whether there is a value"
+   },
+   {
+    "name": "isNone",
+    "signature": "option.isNone() -> Bool",
+    "text": "Whether there is a value"
+   },
+   {
+    "name": "isOk",
+    "signature": "result.isOk() -> Bool",
+    "text": "Whether it went well"
+   },
+   {
+    "name": "isErr",
+    "signature": "result.isErr() -> Bool",
+    "text": "Whether it went well"
+   },
+   {
+    "name": "getOr",
+    "signature": "option.getOr(other: T) -> T",
+    "text": "The value, or the other one. That is worked out only when it is needed."
+   },
+   {
+    "name": "getOr",
+    "signature": "result.getOr(other: T) -> T",
+    "text": "The value, or the other one. That is worked out only when it is needed."
+   },
+   {
+    "name": "name",
+    "signature": "color.name -> Text",
+    "text": "The name of the variant. `Color.from(text)` finds a variant without values by its name and returns an `Option`."
+   }
+  ],
+  "JSON": [
+   {
+    "name": "toJson",
+    "signature": "toJson(value: T) -> Text",
+    "text": "Compact JSON of an Int, Bool, Float, Text, enum or record, or of lists, maps and Options of them"
+   },
+   {
+    "name": "fromJson",
+    "signature": "fromJson<T>(text: Text) -> Result<T>",
+    "text": "Reads and checks a value of the type. The error names the place, such as `expected Int at /items/3/price, found a text`."
+   },
+   {
+    "name": "jsonGet",
+    "signature": "jsonGet(text: Text, pointer: Text) -> Result<Text>",
+    "text": "One value from JSON of unknown form by a JSON Pointer such as `\"/users/0/name\"`. A string comes decoded, everything else as JSON. A name that stands twice on the way is an error. The error names the pointer, such as `no value at /users/0/name`."
+   },
+   {
+    "name": "jsonRaw",
+    "signature": "jsonRaw(text: Text, pointer: Text) -> Result<Text>",
+    "text": "The same, with the quotes of a string"
+   },
+   {
+    "name": "jsonQuote",
+    "signature": "jsonQuote(text: Text) -> Text",
+    "text": "The text as a JSON string with quotes"
+   }
+  ],
+  "Output, input and time": [
+   {
+    "name": "print",
+    "signature": "print(value: Text) uses console",
+    "text": "Writes a Text, Int, Float or Bool and an end of line. Use `print(toJson(value))` for everything else."
+   },
+   {
+    "name": "eprint",
+    "signature": "eprint(value: Text) uses console",
+    "text": "The same on standard error"
+   },
+   {
+    "name": "writeBytes",
+    "signature": "writeBytes(data: Bytes) uses console",
+    "text": "Writes the bytes and nothing else"
+   },
+   {
+    "name": "exitProgram",
+    "signature": "exitProgram(status: Int) uses console",
+    "text": "Ends the process with this status"
+   },
+   {
+    "name": "arg",
+    "signature": "arg(i: Int) -> Text uses args",
+    "text": "An argument of the program, counted from 0"
+   },
+   {
+    "name": "tryArg",
+    "signature": "tryArg(i: Int) -> Result<Text> uses args",
+    "text": "An argument of the program, counted from 0"
+   },
+   {
+    "name": "argCount",
+    "signature": "argCount() -> Int uses args",
+    "text": "The number of arguments"
+   },
+   {
+    "name": "environment",
+    "signature": "environment(name: Text) -> Result<Text> uses env",
+    "text": "A variable of the environment. A missing one is an error."
+   },
+   {
+    "name": "readLine",
+    "signature": "readLine() -> Result<Option<Text>> uses input",
+    "text": "The next line without its end, up to 16 MiB. `None` at the end of the input."
+   },
+   {
+    "name": "readExact",
+    "signature": "readExact(n: Int) -> Result<Bytes> uses input",
+    "text": "The next `n` bytes, up to 16 MiB. `readUpTo` accepts fewer at the end of the input."
+   },
+   {
+    "name": "readUpTo",
+    "signature": "readUpTo(n: Int) -> Result<Bytes> uses input",
+    "text": "The next `n` bytes, up to 16 MiB. `readUpTo` accepts fewer at the end of the input."
+   },
+   {
+    "name": "inputWaiting",
+    "signature": "inputWaiting() -> Bool uses input",
+    "text": "Whether the next read returns at once, because something has arrived or the input is over"
+   },
+   {
+    "name": "unixMillis",
+    "signature": "unixMillis() -> Int uses clock",
+    "text": "Milliseconds since 1970 in UTC. The module `time` turns them into dates."
+   },
+   {
+    "name": "monotonicNanos",
+    "signature": "monotonicNanos() -> Int uses clock",
+    "text": "A clock for measurements that never goes back"
+   },
+   {
+    "name": "sleepMillis",
+    "signature": "sleepMillis(n: Int) uses clock",
+    "text": "Waits up to a day"
+   },
+   {
+    "name": "timeLimit",
+    "signature": "timeLimit(millis: Int) uses clock",
+    "text": "Ends this process when the time is over, up to a day. A new call sets a new end, and 0 takes it back. In a server it counts for one request."
+   },
+   {
+    "name": "randomBytes",
+    "signature": "randomBytes(n: Int) -> Result<Bytes> uses random",
+    "text": "Up to 16 MiB of random bytes from the system, also for keys. The module `math` has `randomInt(low, high)`."
+   }
+  ],
+  "Checks": [
+   {
+    "name": "assert",
+    "signature": "assert(condition: Bool)",
+    "text": "Stops the program when the condition is false. Tests are made of these. A comparison such as `assert(total == 20)` shows both values then."
+   },
+   {
+    "name": "assert",
+    "signature": "assert(condition: Bool, reason: Text)",
+    "text": "The same with a reason in the message, which is worked out only then"
+   },
+   {
+    "name": "testFolder",
+    "signature": "testFolder() -> Text uses files",
+    "text": "A new empty folder for the running test. It disappears with everything in it when the test has ended."
+   },
+   {
+    "name": "testClock",
+    "signature": "testClock(millis: Int) uses clock",
+    "text": "From here on the running test has a clock of its own, which shows these milliseconds since 1970 and stands still. `sleepMillis` puts it forward and does not wait."
+   },
+   {
+    "name": "testRandom",
+    "signature": "testRandom(seed: Int) uses random",
+    "text": "From here on `randomBytes` gives the running test the same bytes for the same number, also through `math` and `crypto`"
+   },
+   {
+    "name": "testArgs",
+    "signature": "testArgs(words: List<Text>) uses args",
+    "text": "From here on these are the arguments of the program for the running test"
+   },
+   {
+    "name": "testEnvironment",
+    "signature": "testEnvironment(variables: List<Text>) uses env",
+    "text": "From here on these texts `NAME=value` are the whole environment for the running test, also for programs that it starts"
+   },
+   {
+    "name": "testServer",
+    "signature": "testServer(handler) -> Text uses net",
+    "text": "Starts a server beside the running test, on a free port of this machine and with two workers, and gives its address such as `http://127.0.0.1:41873`. `handler` and `messages` are the names of functions as for `serveHttp`. It ends with the test."
+   },
+   {
+    "name": "testServer",
+    "signature": "testServer(handler, messages) -> Text uses net",
+    "text": "Starts a server beside the running test, on a free port of this machine and with two workers, and gives its address such as `http://127.0.0.1:41873`. `handler` and `messages` are the names of functions as for `serveHttp`. It ends with the test."
+   }
+  ],
+  "Files": [
+   {
+    "name": "readFile",
+    "signature": "readFile(path: Text) -> Result<Bytes> uses files",
+    "text": "The contents of a file up to 1 GiB, with an error when they are longer than `limit` bytes. Use a limit for pipes and devices."
+   },
+   {
+    "name": "readFile",
+    "signature": "readFile(path: Text, limit: Int) -> Result<Bytes> uses files",
+    "text": "The contents of a file up to 1 GiB, with an error when they are longer than `limit` bytes. Use a limit for pipes and devices."
+   },
+   {
+    "name": "readText",
+    "signature": "readText(path: Text) -> Result<Text> uses files",
+    "text": "The same as a Text. Other bytes than valid UTF-8 are an error."
+   },
+   {
+    "name": "readText",
+    "signature": "readText(path: Text, limit: Int) -> Result<Text> uses files",
+    "text": "The same as a Text. Other bytes than valid UTF-8 are an error."
+   },
+   {
+    "name": "readRange",
+    "signature": "readRange(path: Text, offset: Int, count: Int) -> Result<Bytes> uses files",
+    "text": "A part of a file, shorter at its end"
+   },
+   {
+    "name": "fileBytes",
+    "signature": "fileBytes(path: Text) -> Result<Bytes> uses files",
+    "text": "The same bytes, which stay in the file until something reads them. As the `body` of a `Response` they go to the client without taking memory, however large the file and however slow the client is."
+   },
+   {
+    "name": "fileBytes",
+    "signature": "fileBytes(path: Text, offset: Int, count: Int) -> Result<Bytes> uses files",
+    "text": "The same bytes, which stay in the file until something reads them. As the `body` of a `Response` they go to the client without taking memory, however large the file and however slow the client is."
+   },
+   {
+    "name": "readRangeInto",
+    "signature": "readRangeInto(path: Text, offset: Int, buffer: Bytes) -> Result<Bytes> uses files",
+    "text": "As many bytes as the buffer has. It uses the memory of the buffer again when nothing else needs it."
+   },
+   {
+    "name": "writeFile",
+    "signature": "writeFile(path: Text, data: Bytes) -> Result<Bool> uses files",
+    "text": "Replaces the whole file or creates it, readable for its owner only. Readers and a crash of the machine leave either the old or the new contents, never a part. An existing file keeps its permissions and, where the system allows it, its owner. A program that is killed in the middle leaves an unfinished file beside it whose name begins with `.duoryn-`. A server deletes those of its workers."
+   },
+   {
+    "name": "createFile",
+    "signature": "createFile(path: Text, data: Bytes) -> Result<Bool> uses files",
+    "text": "Creates a file, readable for its owner only, and refuses an existing one"
+   },
+   {
+    "name": "appendFile",
+    "signature": "appendFile(path: Text, data: Bytes) -> Result<Bool> uses files",
+    "text": "Adds to the end of a file and creates it when it is missing. The parts of several processes do not mix."
+   },
+   {
+    "name": "renameFile",
+    "signature": "renameFile(from: Text, to: Text) -> Result<Bool> uses files",
+    "text": "Gives a file or a folder another name on the same file system. An existing file `to` is replaced."
+   },
+   {
+    "name": "deleteFile",
+    "signature": "deleteFile(path: Text) -> Result<Bool> uses files",
+    "text": "Deletes a file, or an empty folder"
+   },
+   {
+    "name": "deleteDir",
+    "signature": "deleteDir(path: Text) -> Result<Bool> uses files",
+    "text": "Deletes a file, or an empty folder"
+   },
+   {
+    "name": "createDir",
+    "signature": "createDir(path: Text) -> Result<Bool> uses files",
+    "text": "Creates a folder together with the missing ones above it. `Ok(false)` means that it was there already."
+   },
+   {
+    "name": "listDir",
+    "signature": "listDir(path: Text) -> Result<List<Text>> uses files",
+    "text": "The names in a folder in no special order, without `.` and `..`. A name that is not valid UTF-8 is an error that shows it."
+   },
+   {
+    "name": "fileInfo",
+    "signature": "fileInfo(path: Text) -> Result<List<Int>> uses files",
+    "text": "The size, the time of the last change in milliseconds since 1970, and 0 for a file, 1 for a folder or 2 for anything else"
+   },
+   {
+    "name": "lockFile",
+    "signature": "lockFile(path: Text, write: Bool) -> Result<Bool> uses files",
+    "text": "Waits until no other process or worker holds a lock on the file. Locks for reading share, a lock for writing is alone. It creates the file if needed. Use it around several steps that belong together, such as reading a file and writing it again. A process holds one lock at a time."
+   },
+   {
+    "name": "tryLockFile",
+    "signature": "tryLockFile(path: Text, write: Bool) -> Result<Bool> uses files",
+    "text": "The same without waiting. It gives `Ok(false)` while somebody else holds the lock, so that a second program can say that the file is in use."
+   },
+   {
+    "name": "openFile",
+    "signature": "openFile(path: Text, write: Bool) -> Result<Int> uses files",
+    "text": "Opens a file and keeps it open, for programs that read or write many small parts of a large file, such as a database. The result is a number for the operations below. With `true` the file can be written, and a missing one is created. A program can have 32 of them. Open them before `serveHttp`, and all workers can use them."
+   },
+   {
+    "name": "readAt",
+    "signature": "readAt(file: Int, offset: Int, count: Int) -> Result<Bytes> uses files",
+    "text": "A part of an open file, shorter at its end"
+   },
+   {
+    "name": "writeAt",
+    "signature": "writeAt(file: Int, offset: Int, data: Bytes) -> Result<Bool> uses files",
+    "text": "Writes at this place of an open file, also behind its end. The data can still get lost with the power."
+   },
+   {
+    "name": "syncFile",
+    "signature": "syncFile(file: Int) -> Result<Bool> uses files",
+    "text": "Returns when everything written to an open file is on the disk. After an error nobody knows what is there: end the program, and read the file again after its next start."
+   },
+   {
+    "name": "openSize",
+    "signature": "openSize(file: Int) -> Result<Int> uses files",
+    "text": "The size of an open file in bytes, and another one. What is added reads as zeros."
+   },
+   {
+    "name": "resizeFile",
+    "signature": "resizeFile(file: Int, size: Int) -> Result<Bool> uses files",
+    "text": "The size of an open file in bytes, and another one. What is added reads as zeros."
+   },
+   {
+    "name": "reserveFile",
+    "signature": "reserveFile(file: Int, size: Int) -> Result<Bool> uses files",
+    "text": "Takes the first `size` bytes of an open file on the disk now, so that a later write into them does not find the disk full. The file grows if it is smaller, and what it had stays."
+   },
+   {
+    "name": "closeFile",
+    "signature": "closeFile(file: Int) -> Result<Bool> uses files",
+    "text": "Closes it. The end of the program does it as well."
+   },
+   {
+    "name": "unlockFile",
+    "signature": "unlockFile() uses files",
+    "text": "Gives the lock back. The end of the process does it as well, and in a server the end of the request."
+   },
+   {
+    "name": "workingDirectory",
+    "signature": "workingDirectory() -> Text uses files",
+    "text": "The current folder, and the one of the executable. Both end with a slash."
+   },
+   {
+    "name": "appDirectory",
+    "signature": "appDirectory() -> Text uses files",
+    "text": "The current folder, and the one of the executable. Both end with a slash."
+   }
+  ],
+  "The store": [
+   {
+    "name": "dbPut",
+    "signature": "dbPut(path: Text, key: Text, text: Text) -> Result<Bool> uses database",
+    "text": "Stores a text under a key"
+   },
+   {
+    "name": "dbGet",
+    "signature": "dbGet(path: Text, key: Text) -> Result<Option<Text>> uses database",
+    "text": "The text of a key, or `None` when the store or the key is not there"
+   },
+   {
+    "name": "dbDelete",
+    "signature": "dbDelete(path: Text, key: Text) -> Result<Bool> uses database",
+    "text": "Deletes a key. `Ok(false)` means that there was none."
+   },
+   {
+    "name": "dbReplace",
+    "signature": "dbReplace(path: Text, key: Text, old: Text, new: Text) -> Result<Bool> uses database",
+    "text": "Stores the new text only if the key still has the old one. `Ok(false)` otherwise: read again and decide."
+   },
+   {
+    "name": "dbBatch",
+    "signature": "dbBatch(path: Text, keys: List<Text>, texts: List<Text>) -> Result<Bool> uses database",
+    "text": "Stores several texts together, all or none. Both lists have the same length and at least one item."
+   },
+   {
+    "name": "dbChange",
+    "signature": "dbChange(path: Text, key: Text, expected: Option<Text>, keys: List<Text>, texts: List<Option<Text>>) -> Result<Bool> uses database",
+    "text": "Stores and deletes several texts together, as long as `key` still has the `expected` text or, for `None`, is missing. A `None` among the texts deletes its key. `Ok(false)` otherwise: read again and decide. With two lists instead, several keys have to hold what is expected, such as both accounts of a transfer."
+   },
+   {
+    "name": "dbChange",
+    "signature": "dbChange(path: Text, known: List<Text>, expected: List<Option<Text>>, keys: List<Text>, texts: List<Option<Text>>) -> Result<Bool> uses database",
+    "text": "Stores and deletes several texts together, as long as `key` still has the `expected` text or, for `None`, is missing. A `None` among the texts deletes its key. `Ok(false)` otherwise: read again and decide. With two lists instead, several keys have to hold what is expected, such as both accounts of a transfer."
+   },
+   {
+    "name": "dbKeys",
+    "signature": "dbKeys(path: Text, prefix: Text, after: Text, limit: Int) -> Result<List<Text>> uses database",
+    "text": "Up to `limit` keys that start with `prefix` and stand behind `after`, in the order of their bytes. Give the last key of a page as `after` for the next one, and `\"\"` for the first. It looks at every key, which takes about 5 ms for 100,000. A missing store has no keys."
+   },
+   {
+    "name": "dbBackup",
+    "signature": "dbBackup(path: Text) -> Result<Bytes> uses database",
+    "text": "A checked copy of the store as one file, without old versions. The store stays in use meanwhile."
+   },
+   {
+    "name": "dbRecover",
+    "signature": "dbRecover(path: Text) -> Result<List<Bytes>> uses database",
+    "text": "What can be saved of a damaged store: a new store as a file, and a text about what is missing. `duoryn db recover` does the same."
+   }
+  ],
+  "HTTP server": [
+   {
+    "name": "listen",
+    "signature": "listen(port: Int) -> Result<Int> uses net",
+    "text": "Listens on this port of 127.0.0.1 and gives it back. 0 takes a free one."
+   },
+   {
+    "name": "listenOn",
+    "signature": "listenOn(host: Text, port: Int) -> Result<Int> uses net",
+    "text": "The same on another IPv4 address, such as `\"0.0.0.0\"` for all. `listenOn(\"unix:/run/app.sock\", 0)` takes a local socket that only programs on this machine reach."
+   },
+   {
+    "name": "serveHttp",
+    "signature": "serveHttp(handler, workers: Int) uses net",
+    "text": "Answers requests with 1 to 512 processes until SIGTERM. A request may take 30 seconds or the given time. `messages` is the name of a function `(Message)` for WebSocket."
+   },
+   {
+    "name": "serveHttp",
+    "signature": "serveHttp(handler, workers: Int, seconds: Int) uses net",
+    "text": "Answers requests with 1 to 512 processes until SIGTERM. A request may take 30 seconds or the given time. `messages` is the name of a function `(Message)` for WebSocket."
+   },
+   {
+    "name": "serveHttp",
+    "signature": "serveHttp(handler, workers: Int, seconds: Int, messages) uses net",
+    "text": "Answers requests with 1 to 512 processes until SIGTERM. A request may take 30 seconds or the given time. `messages` is the name of a function `(Message)` for WebSocket."
+   },
+   {
+    "name": "runEvery",
+    "signature": "runEvery(millis: Int, job) uses net",
+    "text": "Before `serveHttp`: runs the function `job` in a process of its own, at once and then every so many milliseconds. Runs never overlap."
+   },
+   {
+    "name": "wakeOn",
+    "signature": "wakeOn(name: Text) uses clock",
+    "text": "In a function of `runEvery`: the next run starts as soon as somebody calls `wake` with this name. Call it before you look for work, for up to seven names in a run."
+   },
+   {
+    "name": "wake",
+    "signature": "wake(name: Text) -> Bool uses clock",
+    "text": "Starts the next run of one function that waits for this name"
+   },
+   {
+    "name": "stopping",
+    "signature": "stopping() -> Bool uses clock",
+    "text": "Whether the server has been asked to stop. A long run of `runEvery` then comes to its end."
+   },
+   {
+    "name": "requestHeader",
+    "signature": "requestHeader(name: Text) -> Text uses net",
+    "text": "A header of the current request in any letter case, or an empty Text"
+   },
+   {
+    "name": "requestHeaders",
+    "signature": "requestHeaders(name: Text) -> List<Bytes> uses net",
+    "text": "All headers of this name"
+   },
+   {
+    "name": "requestQuery",
+    "signature": "requestQuery() -> Text uses net",
+    "text": "The query without its question mark. The module `web` has `queryValue(name)`."
+   },
+   {
+    "name": "requestTarget",
+    "signature": "requestTarget() -> Text uses net",
+    "text": "The path and the query exactly as sent"
+   },
+   {
+    "name": "requestAddress",
+    "signature": "requestAddress() -> Text uses net",
+    "text": "The IPv4 address of the other end of the connection"
+   },
+   {
+    "name": "responseHeader",
+    "signature": "responseHeader(name: Text, value: Text) uses net",
+    "text": "Adds a header to the response. A name or a value that HTTP does not allow stops the request with the reason. Given as Bytes, the value may also have bytes from 128 on."
+   },
+   {
+    "name": "responseHeader",
+    "signature": "responseHeader(name: Text, value: Bytes) uses net",
+    "text": "Adds a header to the response. A name or a value that HTTP does not allow stops the request with the reason. Given as Bytes, the value may also have bytes from 128 on."
+   },
+   {
+    "name": "tryResponseHeader",
+    "signature": "tryResponseHeader(name: Text, value: Text) -> Result<Bool> uses net",
+    "text": "The same with an error, for a value that comes from outside"
+   },
+   {
+    "name": "tryResponseHeader",
+    "signature": "tryResponseHeader(name: Text, value: Bytes) -> Result<Bool> uses net",
+    "text": "The same with an error, for a value that comes from outside"
+   },
+   {
+    "name": "bodyLimit",
+    "signature": "bodyLimit(bytes: Int) uses net",
+    "text": "Before `serveHttp`: the largest body of a request, 1 MiB without this call and up to 256 MiB. The pool answers a larger one with 413. With `true` the handler gets the request without its body."
+   },
+   {
+    "name": "bodyLimit",
+    "signature": "bodyLimit(bytes: Int, answered: Bool) uses net",
+    "text": "Before `serveHttp`: the largest body of a request, 1 MiB without this call and up to 256 MiB. The pool answers a larger one with 413. With `true` the handler gets the request without its body."
+   },
+   {
+    "name": "bufferLimit",
+    "signature": "bufferLimit(bytes: Int) uses net",
+    "text": "Before `serveHttp`: how many bytes the server keeps for slow clients in all, 64 MiB without this call. They are parts of requests that still come in, and the rest of answers and messages. Above the limit the client with the most bytes loses its connection, and the server says so in its log. Bodies from `fileBytes` do not count."
+   },
+   {
+    "name": "bodyTooLarge",
+    "signature": "bodyTooLarge() -> Bool uses net",
+    "text": "Whether the current request is such a one"
+   },
+   {
+    "name": "startStream",
+    "signature": "startStream(status: Int, type: Text) -> Bool uses net",
+    "text": "Starts a response in parts. False when the client is gone."
+   },
+   {
+    "name": "sendPart",
+    "signature": "sendPart(data: Bytes) -> Bool uses net",
+    "text": "Sends the next part. False when the client is gone."
+   },
+   {
+    "name": "clientGone",
+    "signature": "clientGone() -> Bool uses net",
+    "text": "Whether the client has closed the connection"
+   },
+   {
+    "name": "sockets",
+    "signature": "sockets(tag: Text) -> List<Int> uses net",
+    "text": "The open WebSocket connections with this tag in all workers. `openSocket(request, tag)` of the module `web` accepts them. A connection that has ended is no longer in the list, so it also tells who is still there."
+   },
+   {
+    "name": "sendSocket",
+    "signature": "sendSocket(id: Int, data: Text) -> Bool uses net",
+    "text": "Sends a text or a binary message of up to 16 MiB. False when the client is gone. What a slow client does not take at once waits in the server, so it never holds up the others. Only a function that handles a message waits, for the client of this message, once it has sent it more than 1 MiB."
+   },
+   {
+    "name": "sendSocket",
+    "signature": "sendSocket(id: Int, data: Bytes) -> Bool uses net",
+    "text": "Sends a text or a binary message of up to 16 MiB. False when the client is gone. What a slow client does not take at once waits in the server, so it never holds up the others. Only a function that handles a message waits, for the client of this message, once it has sent it more than 1 MiB."
+   },
+   {
+    "name": "socketBacklog",
+    "signature": "socketBacklog(id: Int) -> Int uses net",
+    "text": "How many bytes wait in the server for a slow client. A program that sends often can leave out messages for it."
+   },
+   {
+    "name": "closeSocket",
+    "signature": "closeSocket(id: Int, code: Int) -> Bool uses net",
+    "text": "Closes one with a code such as 1000"
+   },
+   {
+    "name": "startSocket",
+    "signature": "startSocket(key: Text, tag: Text) -> Bool uses net",
+    "text": "The last step of `openSocket`, which checks the request first"
+   },
+   {
+    "name": "addCounter",
+    "signature": "addCounter(name: Text, n: Int) -> Bool uses net",
+    "text": "Adds to a total that all workers share. Up to 16,384 names of up to 240 bytes stay until the end, so no part of a name should come from a request. `false` for a name that found no place."
+   },
+   {
+    "name": "readCounters",
+    "signature": "readCounters() -> List<Text> uses net",
+    "text": "Lines of the form `name total`"
+   },
+   {
+    "name": "poolState",
+    "signature": "poolState() -> List<Int> uses net",
+    "text": "Fifteen numbers: workers, busy workers, open connections, workers that died, what the server itself has answered with 400, 408, 413, 500, 503 and 504, clients that lost their connection because they took nothing for ten seconds, because too much waited for slow clients, or because they did not answer a WebSocket ping, and TLS handshakes that were finished and that failed"
+   }
+  ],
+  "Connections": [
+   {
+    "name": "openConnection",
+    "signature": "openConnection(address: Bytes, datagram: Bool, name: Text, timeoutMillis: Int) -> Result<Int> uses connect",
+    "text": "Connects to a socket address. The name groups connections that are used again. With a time limit of 0 it does not wait until the connection stands."
+   },
+   {
+    "name": "openListener",
+    "signature": "openListener(host: Text, port: Int) -> Result<Int> uses net",
+    "text": "Listens for a protocol of your own, on an address and port or on `unix:/path` with port 0. See [servers with their own protocol](language.md#servers-with-their-own-protocol)."
+   },
+   {
+    "name": "acceptConnection",
+    "signature": "acceptConnection(id: Int) -> Result<Option<Int>> uses net",
+    "text": "The connection of the next one who waits at a listener, or None, and the port of the listener"
+   },
+   {
+    "name": "listenerPort",
+    "signature": "listenerPort(id: Int) -> Int uses net",
+    "text": "The connection of the next one who waits at a listener, or None, and the port of the listener"
+   },
+   {
+    "name": "keptConnection",
+    "signature": "keptConnection(name: Text, limit: Int, timeoutMillis: Int) -> Result<Int> uses connect",
+    "text": "An open connection of this name that nobody uses. With `limit` open ones it waits for the next, and 0 tells to open a new one."
+   },
+   {
+    "name": "keepConnection",
+    "signature": "keepConnection(id: Int) -> Bool uses connect",
+    "text": "Hands a connection back for the next use, or closes it"
+   },
+   {
+    "name": "closeConnection",
+    "signature": "closeConnection(id: Int) -> Bool uses connect",
+    "text": "Hands a connection back for the next use, or closes it"
+   },
+   {
+    "name": "sendData",
+    "signature": "sendData(id: Int, data: Bytes, timeoutMillis: Int) -> Result<Bool> uses connect",
+    "text": "Sends all of it"
+   },
+   {
+    "name": "sendSome",
+    "signature": "sendSome(id: Int, data: Bytes, from: Int) -> Result<Int> uses connect",
+    "text": "Sends what fits without waiting, from this position on, and returns the next position"
+   },
+   {
+    "name": "waitConnections",
+    "signature": "waitConnections(receiving: List<Int>, sending: List<Int>, timeoutMillis: Int) -> List<Int> uses connect",
+    "text": "Waits until one of several connections can go on and returns all that can, or none when the time is over"
+   },
+   {
+    "name": "receiveData",
+    "signature": "receiveData(id: Int, max: Int, timeoutMillis: Int) -> Result<Bytes> uses connect",
+    "text": "The next bytes, none at the end. With a time limit of 0 only what is there already."
+   },
+   {
+    "name": "markConnection",
+    "signature": "markConnection(id: Int, place: Int, number: Int) -> Bool uses connect",
+    "text": "256 numbers beside a connection for whoever borrows it next"
+   },
+   {
+    "name": "connectionMark",
+    "signature": "connectionMark(id: Int, place: Int) -> Int uses connect",
+    "text": "256 numbers beside a connection for whoever borrows it next"
+   }
+  ],
+  "Other programs and parallel work": [
+   {
+    "name": "runProgram",
+    "signature": "runProgram(words: List<Text>, variables: List<Text>, folder: Text, input: Bytes, timeoutMillis: Int, limit: Int) -> Result<List<Bytes>> uses process",
+    "text": "Runs a program without a shell. The module `process` has the simpler `outputOf` and `runCommand`."
+   },
+   {
+    "name": "parallelMap",
+    "signature": "items.parallelMap(work) -> Result<List<V>>",
+    "text": "The results of the function `work` for all items, [worked out on all processors](language.md#parallel-work). The function has one parameter, uses no permission and gives an Int, Bool, Float, Text or Bytes. The default limit is 30,000 ms."
+   },
+   {
+    "name": "parallelMap",
+    "signature": "items.parallelMap(work, timeoutMillis: Int) -> Result<List<V>>",
+    "text": "The results of the function `work` for all items, [worked out on all processors](language.md#parallel-work). The function has one parameter, uses no permission and gives an Int, Bool, Float, Text or Bytes. The default limit is 30,000 ms."
+   }
+  ],
+  "Digests and keys": [
+   {
+    "name": "crc32c",
+    "signature": "crc32c(data: Bytes) -> Int",
+    "text": "The checksum CRC-32C, which finds damage in files and messages but protects against nobody. With the checksum of what came `before`, it goes on from there."
+   },
+   {
+    "name": "crc32c",
+    "signature": "crc32c(data: Bytes, before: Int) -> Int",
+    "text": "The checksum CRC-32C, which finds damage in files and messages but protects against nobody. With the checksum of what came `before`, it goes on from there."
+   },
+   {
+    "name": "digest",
+    "signature": "digest(bits: Int, data: Bytes) -> Bytes",
+    "text": "SHA-2 with 256, 384 or 512 bits"
+   },
+   {
+    "name": "keyedDigest",
+    "signature": "keyedDigest(bits: Int, key: Bytes, data: Bytes) -> Bytes",
+    "text": "HMAC with the same digests"
+   },
+   {
+    "name": "stretchedKey",
+    "signature": "stretchedKey(password: Bytes, salt: Bytes, rounds: Int) -> Bytes",
+    "text": "PBKDF2 with HMAC-SHA-256"
+   }
+  ],
+  "Vectors": [
+   {
+    "name": "packedDot",
+    "signature": "packedDot(a: List<Float>, b: List<Float>) -> Float",
+    "text": "The sum of the products. Lists of different length stop the program."
+   },
+   {
+    "name": "dot32",
+    "signature": "dot32(a: Bytes, b: Bytes) -> Float",
+    "text": "The same for numbers of 32 bits in Bytes"
+   },
+   {
+    "name": "dot32At",
+    "signature": "dot32At(matrix: Bytes, offset: Int, vector: Bytes) -> Float",
+    "text": "One row of a matrix with a vector, and all of its rows"
+   },
+   {
+    "name": "dot32Rows",
+    "signature": "dot32Rows(matrix: Bytes, vector: Bytes) -> List<Float>",
+    "text": "One row of a matrix with a vector, and all of its rows"
+   }
+  ],
+  "Memory": [
+   {
+    "name": "memoryLive",
+    "signature": "memoryLive() -> Int",
+    "text": "The bytes of all values now, and the most so far"
+   },
+   {
+    "name": "memoryPeak",
+    "signature": "memoryPeak() -> Int",
+    "text": "The bytes of all values now, and the most so far"
+   },
+   {
+    "name": "memoryCopied",
+    "signature": "memoryCopied() -> Int",
+    "text": "How many bytes were copied so far, and how many slices share"
+   },
+   {
+    "name": "memoryShared",
+    "signature": "memoryShared() -> Int",
+    "text": "How many bytes were copied so far, and how many slices share"
+   }
+  ],
+  "Tools for compilers": [
+   {
+    "name": "workGet",
+    "signature": "workGet(i: Int) -> Int uses workspace",
+    "text": "One of 8,388,608 numbers of the process, which start with 0. A program whose `main` also has the permission `executable` has 268,435,456 unless the system refuses such a range. Its number 8,388,607 starts with how many there are. They need memory only where the program uses them."
+   },
+   {
+    "name": "workSet",
+    "signature": "workSet(i: Int, value: Int) uses workspace",
+    "text": "One of 8,388,608 numbers of the process, which start with 0. A program whose `main` also has the permission `executable` has 268,435,456 unless the system refuses such a range. Its number 8,388,607 starts with how many there are. They need memory only where the program uses them."
+   },
+   {
+    "name": "shareWork",
+    "signature": "shareWork(from: Int, count: Int) uses workspace",
+    "text": "Makes a range of them common to this process and all that it starts later, such as the workers of a pool. They start with 0, and both arguments are multiples of 512. Changes that belong together need `lockFile`, and a worker can end between two of them."
+   },
+   {
+    "name": "workAdd",
+    "signature": "workAdd(i: Int, n: Int) -> Int uses workspace",
+    "text": "Steps on a cell that no other process can divide: add and give the new number, or store `new` only when the cell still has `old`"
+   },
+   {
+    "name": "workSwap",
+    "signature": "workSwap(i: Int, old: Int, new: Int) -> Bool uses workspace",
+    "text": "Steps on a cell that no other process can divide: add and give the new number, or store `new` only when the cell still has `old`"
+   },
+   {
+    "name": "workWait",
+    "signature": "workWait(i: Int, value: Int, millis: Int) -> Bool uses workspace",
+    "text": "Sleeps until a shared cell no longer has this value, `false` when the time is over first. `workWake` wakes all processes that wait for the cell."
+   },
+   {
+    "name": "workWake",
+    "signature": "workWake(i: Int) uses workspace",
+    "text": "Sleeps until a shared cell no longer has this value, `false` when the time is over first. `workWake` wakes all processes that wait for the cell."
+   },
+   {
+    "name": "workBytes",
+    "signature": "workBytes(from: Int, count: Int) -> Bytes uses workspace",
+    "text": "Copies bytes out of cells or into them, eight for each cell"
+   },
+   {
+    "name": "workStore",
+    "signature": "workStore(from: Int, data: Bytes) uses workspace",
+    "text": "Copies bytes out of cells or into them, eight for each cell"
+   },
+   {
+    "name": "shareMemory",
+    "signature": "shareMemory(size: Int) -> Result<Bool> uses workspace",
+    "text": "Bytes that this process and all that it starts later have in common, up to 1 TiB, once for each program and before `serveHttp`. They start as zeros and need memory only where they are used."
+   },
+   {
+    "name": "sharedInt",
+    "signature": "sharedInt(at: Int) -> Int uses workspace",
+    "text": "A number at any place of it, lowest byte first: one of 8 bytes, or one of 1 to 7 bytes without a sign"
+   },
+   {
+    "name": "sharedNumber",
+    "signature": "sharedNumber(at: Int, size: Int) -> Int uses workspace",
+    "text": "A number at any place of it, lowest byte first: one of 8 bytes, or one of 1 to 7 bytes without a sign"
+   },
+   {
+    "name": "setSharedInt",
+    "signature": "setSharedInt(at: Int, value: Int) uses workspace",
+    "text": "Writes such a number"
+   },
+   {
+    "name": "setSharedNumber",
+    "signature": "setSharedNumber(at: Int, size: Int, value: Int) uses workspace",
+    "text": "Writes such a number"
+   },
+   {
+    "name": "sharedBytes",
+    "signature": "sharedBytes(at: Int, count: Int) -> Bytes uses workspace",
+    "text": "Copies bytes out of it or into it"
+   },
+   {
+    "name": "setSharedBytes",
+    "signature": "setSharedBytes(at: Int, data: Bytes) uses workspace",
+    "text": "Copies bytes out of it or into it"
+   },
+   {
+    "name": "compareShared",
+    "signature": "compareShared(at: Int, count: Int, data: Bytes) -> Int uses workspace",
+    "text": "-1, 0 or 1: whether these bytes sort before `data`, are the same or sort behind it, without a copy"
+   },
+   {
+    "name": "sharedCrc32c",
+    "signature": "sharedCrc32c(at: Int, count: Int) -> Int uses workspace",
+    "text": "The CRC-32C of these bytes, see `crc32c`"
+   },
+   {
+    "name": "sharedCrc32c",
+    "signature": "sharedCrc32c(at: Int, count: Int, before: Int) -> Int uses workspace",
+    "text": "The CRC-32C of these bytes, see `crc32c`"
+   },
+   {
+    "name": "moveShared",
+    "signature": "moveShared(from: Int, to: Int, count: Int) uses workspace",
+    "text": "Copies bytes inside of it, also when both parts overlap"
+   },
+   {
+    "name": "clearShared",
+    "signature": "clearShared(at: Int, count: Int) uses workspace",
+    "text": "Sets these bytes to zero"
+   },
+   {
+    "name": "dropShared",
+    "signature": "dropShared(from: Int, count: Int) uses workspace",
+    "text": "The same for whole pages, and the system gets their memory back until somebody writes there again. Both are multiples of 4096."
+   },
+   {
+    "name": "largePages",
+    "signature": "largePages(at: Int, count: Int) -> Bool uses workspace",
+    "text": "Puts the used pages of this part together into pages of 2 MiB, which makes reads at random places of a large part faster. False when the system has none, for example before Linux 6.1. Call it once a part is filled, it copies all of it."
+   },
+   {
+    "name": "sealMemory",
+    "signature": "sealMemory(from: Int, count: Int) uses workspace",
+    "text": "From now on this process and all that it starts can only read this part, and nothing undoes that. Both are multiples of 4096. A process can seal 256 separate parts, and parts that touch count as one."
+   },
+   {
+    "name": "readShared",
+    "signature": "readShared(file: Int, offset: Int, at: Int, count: Int) -> Result<Int> uses files, workspace",
+    "text": "Reads from an open file into the shared memory, with the number of bytes that were there, or writes from it into the file"
+   },
+   {
+    "name": "writeShared",
+    "signature": "writeShared(file: Int, offset: Int, at: Int, count: Int) -> Result<Bool> uses files, workspace",
+    "text": "Reads from an open file into the shared memory, with the number of bytes that were there, or writes from it into the file"
+   },
+   {
+    "name": "writeExecutable",
+    "signature": "writeExecutable(path: Text, image: Bytes) -> Result<Bool> uses executable",
+    "text": "Writes a new executable file"
+   },
+   {
+    "name": "launchBuild",
+    "signature": "launchBuild(image: Bytes, skip: Int) uses executable",
+    "text": "Replaces this process with an executable and skips so many arguments"
+   },
+   {
+    "name": "testImage",
+    "signature": "testImage(image: Bytes) -> Int uses executable",
+    "text": "Runs one in a child process and returns its status"
+   },
+   {
+    "name": "forkWait",
+    "signature": "forkWait() -> Int uses executable",
+    "text": "0 in a copy of this process. The original waits and gets 1 after success and -1 after a failure."
+   },
+   {
+    "name": "activateSlot",
+    "signature": "activateSlot(root: Text, slot: Text) -> Result<Bool> uses files",
+    "text": "Switches the link of an installation to another version"
+   }
+  ]
+ },
+ "modules": {
+  "client": {
+   "functions": [
+    {
+     "name": "fetchRequest",
+     "signature": "fetchRequest(method: Text, url: Text, body: Bytes) -> FetchRequest",
+     "text": "A request with ten seconds for everything and up to 8 MiB of response."
+    },
+    {
+     "name": "fetch",
+     "signature": "fetch(r: FetchRequest) -> Result<FetchResponse> uses connect, files, clock, random",
+     "text": "Send a request and read the whole response. Any status is a success here, also\n301: the header Location then names the other place, and nobody goes there by\nitself. Connections are kept for later requests to the same server. An error\nsays at which step the request failed and ends with the name of the server,\nsuch as \"connection refused: 127.0.0.1:8080\"."
+    },
+    {
+     "name": "fetchAll",
+     "signature": "fetchAll(requests: List<FetchRequest>) -> List<Result<FetchResponse>> uses connect, files, clock, random",
+     "text": "Send several requests at the same time and read all responses. The results\ncome in the order of the requests, and a failure of one does not touch the\nothers. The time limit of each request counts from its own start. Up to 32\nare under way at once. The next one starts as soon as another is done."
+    },
+    {
+     "name": "fetchedHeader",
+     "signature": "fetchedHeader(r: FetchResponse, name: Text) -> Text",
+     "text": "The first response header with this name, or an empty text."
+    },
+    {
+     "name": "clientHeadEnd",
+     "signature": "clientHeadEnd(raw: Bytes, from: Int) -> Int",
+     "text": "For other modules that speak HTTP: the position after the empty line that\nends a header, or zero."
+    },
+    {
+     "name": "clientHex",
+     "signature": "clientHex(line: Bytes) -> Int",
+     "text": "For other modules: the number that hexadecimal digits stand for, up to the\nfirst semicolon or space, or -1."
+    },
+    {
+     "name": "clientDecoded",
+     "signature": "clientDecoded(data: Bytes, kind: Text) -> Result<Text>",
+     "text": "For other modules: a part of an address with each %2F as its byte. `kind`\nnames the address in the reason."
+    },
+    {
+     "name": "clientEnd",
+     "signature": "clientEnd(timeoutMillis: Int) -> Result<Int> uses clock",
+     "text": "For other modules: the end of a time limit in milliseconds on the clock of\nmonotonicNanos()."
+    },
+    {
+     "name": "urlStart",
+     "signature": "urlStart(url: Text) -> Text",
+     "text": "For other modules: how a URL starts, for a message. The rest may hold a\npassword."
+    },
+    {
+     "name": "clientHidden",
+     "signature": "clientHidden(words: Text, secrets: List<Text>) -> Text",
+     "text": "For other modules: words of a server without these secrets. Some servers\nrepeat what they do not understand and cut it somewhere, so eight bytes of a\nsecret are enough to find it."
+    },
+    {
+     "name": "hostAndPort",
+     "signature": "hostAndPort(value: Text, usual: Int) -> Result<ClientUrl>",
+     "text": "Split \"host:port\", \"[::1]:port\", a host alone or \"unix:/path\"."
+    },
+    {
+     "name": "clientTime",
+     "signature": "clientTime(end: Int) -> Int uses clock",
+     "text": "For other modules: the milliseconds from now to a moment of\nmonotonicNanos(), but at least one."
+    },
+    {
+     "name": "dial",
+     "signature": "dial(host: Text, port: Int, name: Text, end: Int) -> Result<Int> uses connect, files, clock, random",
+     "text": "Open a connection to a host by name. Each address gets its share of the\ntime until `end` on the monotonic clock. An error ends with the host and the\nport."
+    },
+    {
+     "name": "placeText",
+     "signature": "placeText(host: Text, port: Int) -> Text",
+     "text": "How messages call a server: \"host:port\", or the path of a local socket."
+    },
+    {
+     "name": "addresses",
+     "signature": "addresses(host: Text, port: Int, end: Int) -> Result<List<Bytes>> uses connect, files, clock, random",
+     "text": "Socket addresses of a host with IPv4 first. Numeric addresses, local\nsockets such as \"unix:/run/db.sock\" and /etc/hosts need no name server."
+    },
+    {
+     "name": "numericAddress",
+     "signature": "numericAddress(host: Text, port: Int) -> Bytes",
+     "text": "The socket address of a numeric IPv4 or IPv6 address, or empty bytes."
+    }
+   ],
+   "types": [
+    {
+     "name": "FetchRequest",
+     "signature": "record FetchRequest {\n    method: Text = \"GET\"\n    url: Text\n    headers: List<Text> = []\n    body: Bytes = bytes(0)\n    timeoutMillis: Int = 10000\n    maxBytes: Int = 8388608\n    gateway: Text = \"\"\n    roots: Text = \"\"\n}",
+     "text": "One outgoing HTTP request. Only the URL is needed. The time limit covers\neverything up to the end of the response, which may have `maxBytes`. Each\nheader is one \"Name: value\" line. Host and User-Agent have a usual value that\na line of yours replaces. Content-Length, Transfer-Encoding and Connection\nare written by fetch() alone. For an https URL the server needs\nTLS 1.3 and a certificate of an authority that the system trusts, or of one\nin the PEM file `roots`. A `gateway` is the address of a local proxy that\nadds TLS instead, such as \"127.0.0.1:8443\" or \"unix:/run/egress.sock\"."
+    },
+    {
+     "name": "FetchResponse",
+     "signature": "record FetchResponse {\n    status: Int = 200\n    headers: List<Text> = []\n    body: Bytes = bytes(0)\n}",
+     "text": "The answer of a server. fetchedHeader(response, name) finds one of the\nheaders, which stand here as they came, such as \"Content-Type: text/plain\"."
+    }
+   ]
+  },
+  "compress": {
+   "functions": [
+    {
+     "name": "compressStart",
+     "signature": "compressStart(encoding: Text) -> Compression",
+     "text": "Start a \"gzip\" or \"br\" stream. Any other name leaves the data unchanged."
+    },
+    {
+     "name": "compressPart",
+     "signature": "compressPart(c: Compression, data: Bytes) -> Compression",
+     "text": "Compress the next part of a stream."
+    },
+    {
+     "name": "compressEnd",
+     "signature": "compressEnd(c: Compression) -> Compression",
+     "text": "Finish a stream."
+    },
+    {
+     "name": "compress",
+     "signature": "compress(encoding: Text, data: Bytes) -> Bytes",
+     "text": "Compress a complete value as \"gzip\" or \"br\"."
+    },
+    {
+     "name": "crc32",
+     "signature": "crc32(data: Bytes) -> Int",
+     "text": "CRC-32 as used by gzip and PNG."
+    },
+    {
+     "name": "encodingFor",
+     "signature": "encodingFor(accept: Text) -> Text",
+     "text": "Choose \"br\", \"gzip\" or \"\" from an Accept-Encoding header. The highest\nweight wins and Brotli wins ties."
+    }
+   ],
+   "types": [
+    {
+     "name": "Compression",
+     "signature": "record Compression {\n    encoding: Text\n    checksum: Int\n    size: Int\n    data: Bytes\n}",
+     "text": "State of one compressed stream. `data` holds the bytes to send next."
+    }
+   ]
+  },
+  "cron": {
+   "functions": [
+    {
+     "name": "parseCron",
+     "signature": "parseCron(text: Text) -> Result<Cron>",
+     "text": "Read a cron expression: minute, hour, day of the month, month and day of the\nweek, such as \"30 2 * * MON-FRI\" or \"*/15 8-18 * * *\". A field is a star, a\nnumber, a range such as 1-5 or a list of them, and /15 takes every 15th\nvalue. Months and days of the week also have their English names in three\nletters, and Sunday is 0 or 7. When both day fields name days, one of them\nhas to fit. \"@hourly\", \"@daily\", \"@weekly\", \"@monthly\" and \"@yearly\" are\nshort forms for the start of each."
+    },
+    {
+     "name": "nextRun",
+     "signature": "nextRun(cron: Cron, zone: Zone, after: Int) -> Option<Int>",
+     "text": "The next time after a moment at which an expression comes up on the clocks\nof a zone, in Unix milliseconds, or None if it never does, as on 30 February.\n\nTwo rules hold when the clocks change. An expression for times of the day\ncomes up once each day: at the moment of the change when its time is left\nout, and only the first time when it occurs twice. One whose minute or hour\nstarts with a star follows the minutes that really pass."
+    }
+   ],
+   "types": [
+    {
+     "name": "Cron",
+     "signature": "record Cron {\n    // One bit for each value that a field allows.\n    minutes: Int\n    hours: Int\n    days: Int\n    months: Int\n    weekdays: Int\n    // Whether it is enough that one of the two day fields fits.\n    either: Bool\n    // Whether it names times of the day and not a number of minutes or hours.\n    fixed: Bool\n}",
+     "text": "A cron expression that parseCron() has read."
+    }
+   ]
+  },
+  "crypto": {
+   "functions": [
+    {
+     "name": "sha256",
+     "signature": "sha256(data: Bytes) -> Bytes",
+     "text": "SHA-256 digest, 32 bytes."
+    },
+    {
+     "name": "pbkdf2Sha256",
+     "signature": "pbkdf2Sha256(password: Bytes, salt: Bytes, rounds: Int) -> Bytes",
+     "text": "Derive 32 bytes from a password. Each guess costs an attacker as many\nrounds. Store the salt and the number of rounds beside the result."
+    },
+    {
+     "name": "passwordHash",
+     "signature": "passwordHash(password: Text) -> Result<Text> uses random",
+     "text": "A text to store instead of a password. It holds a random salt and the\nresult of 600,000 rounds, so an attacker who steals it pays as much for\neach guess as this call takes: about 65 milliseconds."
+    },
+    {
+     "name": "passwordMatches",
+     "signature": "passwordMatches(password: Text, stored: Text) -> Bool",
+     "text": "Whether a password belongs to a text from passwordHash(). Another number\nof rounds is fine. A damaged or empty text never matches, but takes as\nlong. So pass an empty one for an unknown user, and nobody learns from\nthe time which users exist."
+    },
+    {
+     "name": "sha1",
+     "signature": "sha1(data: Bytes) -> Bytes",
+     "text": "SHA-1 digest, 20 bytes. It is no longer secure. Use it only where a\nprotocol such as WebSocket demands it."
+    },
+    {
+     "name": "hmacSha256",
+     "signature": "hmacSha256(key: Bytes, message: Bytes) -> Bytes",
+     "text": "Keyed digest for signed cookies, tokens and webhook signatures."
+    },
+    {
+     "name": "sha512",
+     "signature": "sha512(data: Bytes) -> Bytes",
+     "text": "The digest SHA-512 with 64 bytes."
+    },
+    {
+     "name": "hmacSha512",
+     "signature": "hmacSha512(key: Bytes, message: Bytes) -> Bytes",
+     "text": "Like hmacSha256, with 64 bytes."
+    },
+    {
+     "name": "hkdfSha256",
+     "signature": "hkdfSha256(secret: Bytes, salt: Bytes, info: Text, size: Int) -> Result<Bytes>",
+     "text": "Derive a key of up to 8,160 bytes from a strong secret (HKDF with SHA-256).\n`info` names the purpose, so that one secret gives independent keys. This is\nnot for passwords, which need passwordHash or pbkdf2Sha256."
+    },
+    {
+     "name": "encryptBytes",
+     "signature": "encryptBytes(key: Bytes, data: Bytes) -> Result<Bytes> uses random",
+     "text": "Encrypt data with a key of 32 random bytes so that nobody can read or alter\nit unnoticed. A random nonce stands in front, then follow ChaCha20 text and\nits Poly1305 tag. Use one key for at most four billion messages."
+    },
+    {
+     "name": "decryptBytes",
+     "signature": "decryptBytes(key: Bytes, data: Bytes) -> Result<Bytes>",
+     "text": "Read data from encryptBytes. A wrong key and altered data are errors."
+    },
+    {
+     "name": "sameSecret",
+     "signature": "sameSecret(a: Bytes, b: Bytes) -> Bool",
+     "text": "Compare secrets without stopping at the first difference."
+    },
+    {
+     "name": "hexText",
+     "signature": "hexText(data: Bytes) -> Text",
+     "text": "Lower-case hexadecimal text."
+    },
+    {
+     "name": "base64",
+     "signature": "base64(data: Bytes) -> Text",
+     "text": "Standard base64 with padding."
+    },
+    {
+     "name": "base64Url",
+     "signature": "base64Url(data: Bytes) -> Text",
+     "text": "URL-safe base64 without padding."
+    },
+    {
+     "name": "fromBase64",
+     "signature": "fromBase64(value: Text) -> Result<Bytes>",
+     "text": "Decode either base64 alphabet, with or without padding. Other characters,\nimpossible lengths and unused nonzero bits are errors."
+    },
+    {
+     "name": "fromBase64Url",
+     "signature": "fromBase64Url(value: Text) -> Result<Bytes>",
+     "text": "Decode the URL-safe form without padding."
+    },
+    {
+     "name": "uuid",
+     "signature": "uuid() -> Text uses random",
+     "text": "A random UUID, version 4."
+    },
+    {
+     "name": "timeUuid",
+     "signature": "timeUuid() -> Text uses random, clock",
+     "text": "A UUID that starts with the current time, version 7. Keys of this form\nstay close to the order in which they were made."
+    },
+    {
+     "name": "signToken",
+     "signature": "signToken(payload: Text, key: Bytes) -> Text",
+     "text": "Sign a payload such as {\"sub\":\"7\",\"exp\":1798761600} as a JSON web token\nwith HS256. Use a random key of 32 bytes or more."
+    },
+    {
+     "name": "tokenPayload",
+     "signature": "tokenPayload(token: Text, key: Bytes, now: Int) -> Result<Text>",
+     "text": "The payload of a JSON web token. A wrong signature, another algorithm and\na time before `nbf` or after `exp` are errors. Give the current time in\nseconds, unixMillis() / 1000. A token without `exp` never ends. An empty key\nis an error, because everybody could sign with it."
+    },
+    {
+     "name": "verifyToken",
+     "signature": "verifyToken(token: Text, keys: Text, rules: TokenRules, now: Int) -> Result<Text>",
+     "text": "The payload of a JSON web token that somebody else has signed with RS256,\nES256 or EdDSA, such as the login of an OpenID provider. `keys` is the text of the\nJWKS document of the provider. The signature, the issuer and the audience\nhave to be right, and the time `exp` must not have passed. Give the current\ntime in seconds, unixMillis() / 1000. The reason starts with \"unknown key\"\nwhen the document has no key for the token, perhaps because it is too old."
+    },
+    {
+     "name": "rsaSigned",
+     "signature": "rsaSigned(modulus: Bytes, exponent: Bytes, hash: Bytes, seal: Bytes) -> Bool",
+     "text": "Whether an RSA key has signed a digest of 256, 384 or 512 bits, in the form\nPKCS #1 version 1.5. The numbers of the key start with their highest byte."
+    },
+    {
+     "name": "rsaStrong",
+     "signature": "rsaStrong(modulus: Bytes) -> Bool",
+     "text": "Whether the modulus of an RSA key has 2048 bits or more."
+    },
+    {
+     "name": "exchangeKey",
+     "signature": "exchangeKey(secret: Bytes) -> Result<Bytes>",
+     "text": "The public X25519 key for a secret of 32 random bytes. Two sides send each\nother these keys, and sharedSecret gives both the same bytes."
+    },
+    {
+     "name": "sharedSecret",
+     "signature": "sharedSecret(secret: Bytes, theirs: Bytes) -> Result<Bytes>",
+     "text": "What the owner of `secret` and the owner of the secret behind `theirs` have in\ncommon. Give it to hkdfSha256 to get a key. It says nothing about who the\nother side is, so their key has to come from a source that you trust."
+    },
+    {
+     "name": "ed25519Key",
+     "signature": "ed25519Key(secret: Bytes) -> Result<Bytes>",
+     "text": "The public Ed25519 key for a secret of 32 random bytes."
+    },
+    {
+     "name": "ed25519Sign",
+     "signature": "ed25519Sign(secret: Bytes, message: Bytes) -> Result<Bytes>",
+     "text": "A signature of 64 bytes that everybody can check with the public key."
+    },
+    {
+     "name": "ed25519Signed",
+     "signature": "ed25519Signed(key: Bytes, message: Bytes, seal: Bytes) -> Bool",
+     "text": "Whether the owner of this public key has signed the message."
+    },
+    {
+     "name": "p256Key",
+     "signature": "p256Key(secret: Bytes) -> Result<Bytes>",
+     "text": "The public key for a secret of 32 random bytes on the curve P-256, as 65\nbytes that start with 4."
+    },
+    {
+     "name": "p256Sign",
+     "signature": "p256Sign(secret: Bytes, message: Bytes) -> Result<Bytes>",
+     "text": "Sign the SHA-256 digest of a message with ECDSA. The 64 bytes hold the two\nnumbers of the signature. The same message always gives the same ones."
+    },
+    {
+     "name": "p256Signed",
+     "signature": "p256Signed(key: Bytes, message: Bytes, seal: Bytes) -> Bool",
+     "text": "Whether the owner of this public key has signed the message."
+    },
+    {
+     "name": "privateKey",
+     "signature": "privateKey(pem: Text) -> Result<PrivateKey>",
+     "text": "Read a private key in PEM form, as openssl and cloud services write it: RSA\nwith 2048 bits or more, P-256 or Ed25519. The text comes from a file or a\nvariable. The reason of a failure never shows a part of the key."
+    },
+    {
+     "name": "signWith",
+     "signature": "signWith(key: PrivateKey, message: Bytes) -> Result<Bytes>",
+     "text": "Sign a message with a private key: 64 bytes for ES256 and EdDSA, and as many as\nthe key has for RS256."
+    },
+    {
+     "name": "publicJson",
+     "signature": "publicJson(key: PrivateKey, kid: Text) -> Result<Text>",
+     "text": "The public half as a JSON web key, for the list of keys that others read."
+    },
+    {
+     "name": "signTokenWith",
+     "signature": "signTokenWith(payload: Text, key: PrivateKey, kid: Text) -> Result<Text>",
+     "text": "A JSON web token that others check with the public half of the key, as cloud\nservices want it for a login. `payload` is a JSON object with claims such as\niss, aud and exp. An empty `kid` leaves the name of the key out. For tokens\nthat only your own service reads, signToken is enough."
+    },
+    {
+     "name": "loginCode",
+     "signature": "loginCode(secret: Bytes, seconds: Int) -> Text",
+     "text": "The code of six digits that an authenticator app shows at this time in\nseconds. `secret` has 20 random bytes, and the app gets it as base32 text in\nan address such as otpauth://totp/Shop:ada?secret=...&issuer=Shop."
+    },
+    {
+     "name": "loginCodeStep",
+     "signature": "loginCodeStep(secret: Bytes, code: Text, seconds: Int, last: Int) -> Option<Int>",
+     "text": "The number of the half minute whose code a person has typed, or None for a wrong\ncode. The one just before or after counts too, for clocks that differ. Store the\nnumber and pass it as `last` at the next login, and 0 at the first one. A code\nthat is not newer than `last` is wrong, so that nobody can use one again. Count\nthe wrong ones, a code has only six digits. A secret needs 10 bytes or more."
+    },
+    {
+     "name": "base32",
+     "signature": "base32(data: Bytes) -> Text",
+     "text": "Text of capital letters and the digits 2 to 7, for people and authenticator\napps, without the signs = at the end."
+    }
+   ],
+   "types": [
+    {
+     "name": "TokenRules",
+     "signature": "record TokenRules {\n    issuer: Text\n    audience: Text\n    skew: Int = 60\n    anyAudience: Bool = false\n}",
+     "text": "What a token has to say besides its signature. `issuer` is the `iss` of the\nprovider. `audience` has to be among its `aud`, so that a token for another\nservice counts for nothing here. Only tokens without an audience need\n`anyAudience`. `skew` allows for clocks that differ by so many seconds."
+    },
+    {
+     "name": "PrivateKey",
+     "signature": "record PrivateKey {\n    algorithm: Text\n    secret: Bytes\n    modulus: Bytes = bytes(0)\n    exponent: Bytes = bytes(0)\n}",
+     "text": "A secret key from a file, see privateKey. `algorithm` is the name that signed\ntokens use for it: RS256, ES256 or EdDSA."
+    }
+   ]
+  },
+  "csv": {
+   "functions": [
+    {
+     "name": "csvRows",
+     "signature": "csvRows(text: Text, separator: Text) -> Result<List<List<Text>>>",
+     "text": "The rows of a CSV text. Fields are separated by `separator`, one character\nsuch as \",\" or \";\" or \"\\t\", and rows by a line feed, a carriage return or\nboth. A field in quotes can hold all of them, and \"\" stands for a quote.\nEmpty lines and a byte order mark at the start are left out. The rows may\nhave different lengths, so look at `row.len` first, or use csvMaps."
+    },
+    {
+     "name": "csvMaps",
+     "signature": "csvMaps(text: Text, separator: Text) -> Result<List<Map<Text, Text>>>",
+     "text": "The rows of a CSV text whose first row holds the names of the columns, each\nas a map from the name to the value. It is an error when a row has more or\nfewer fields than there are names."
+    },
+    {
+     "name": "csvText",
+     "signature": "csvText(rows: List<List<Text>>, separator: Text) -> Text",
+     "text": "CSV text with one line for each row. Only fields that need quotes get them."
+    },
+    {
+     "name": "csvLine",
+     "signature": "csvLine(fields: List<Text>, separator: Text) -> Text",
+     "text": "One row as a line of CSV with its line end, for a long answer in parts."
+    }
+   ],
+   "types": []
+  },
+  "decimal": {
+   "functions": [
+    {
+     "name": "decimal",
+     "signature": "decimal(text: Text) -> Result<Decimal>",
+     "text": "Read a number such as 12.50, -3 or 1.5e-7, with up to 10,000 digits on each\nside of the point."
+    },
+    {
+     "name": "decimalOf",
+     "signature": "decimalOf(n: Int) -> Decimal",
+     "text": "The Decimal of an Int."
+    },
+    {
+     "name": "decimalText",
+     "signature": "decimalText(a: Decimal) -> Text",
+     "text": "All digits without an exponent and without zeros at the end, such as -12.5."
+    },
+    {
+     "name": "decimalFixed",
+     "signature": "decimalFixed(a: Decimal, places: Int, rounding: Rounding) -> Text",
+     "text": "Rounded and with exactly so many digits behind the point, such as 12.50."
+    },
+    {
+     "name": "decimalInt",
+     "signature": "decimalInt(a: Decimal) -> Result<Int>",
+     "text": "The value as an Int. A fraction or a number outside of the range is an error."
+    },
+    {
+     "name": "decimalOrder",
+     "signature": "decimalOrder(a: Decimal) -> Text",
+     "text": "A text that sorts like the number: `items.sortedBy(item => item.price.decimalOrder())`."
+    },
+    {
+     "name": "negated",
+     "signature": "negated(a: Decimal) -> Decimal",
+     "text": "The same number with the other sign."
+    },
+    {
+     "name": "compared",
+     "signature": "compared(a: Decimal, b: Decimal) -> Int uses none",
+     "text": "-1, 0 or 1 when a is smaller than b, equal to it or larger."
+    },
+    {
+     "name": "plus",
+     "signature": "plus(a: Decimal, b: Decimal) -> Decimal",
+     "text": "The exact sum."
+    },
+    {
+     "name": "minus",
+     "signature": "minus(a: Decimal, b: Decimal) -> Decimal",
+     "text": "The exact difference."
+    },
+    {
+     "name": "decimalSum",
+     "signature": "decimalSum(items: List<Decimal>) -> Decimal",
+     "text": "The sum of a list, zero for an empty one."
+    },
+    {
+     "name": "times",
+     "signature": "times(a: Decimal, b: Decimal) -> Decimal",
+     "text": "The exact product."
+    },
+    {
+     "name": "raised",
+     "signature": "raised(a: Decimal, n: Int) -> Decimal",
+     "text": "The exact power for n from 0, such as 1.05 to the power 30. The result has up\nto n times as many digits, so round it."
+    },
+    {
+     "name": "rounded",
+     "signature": "rounded(a: Decimal, places: Int, rounding: Rounding) -> Decimal",
+     "text": "The nearest number with so many digits behind the point. With -3 it is a\nmultiple of 1000."
+    },
+    {
+     "name": "dividedBy",
+     "signature": "dividedBy(a: Decimal, b: Decimal, places: Int, rounding: Rounding) -> Decimal",
+     "text": "The quotient with up to so many digits behind the point. A division by zero\nstops the program."
+    },
+    {
+     "name": "remainder",
+     "signature": "remainder(a: Decimal, b: Decimal) -> Decimal",
+     "text": "What is left after the whole part of a / b, with the sign of a like `%`."
+    },
+    {
+     "name": "squareRoot",
+     "signature": "squareRoot(a: Decimal, places: Int, rounding: Rounding) -> Decimal",
+     "text": "The square root with up to so many digits behind the point. One of a negative\nnumber stops the program."
+    },
+    {
+     "name": "shares",
+     "signature": "shares(amount: Decimal, weights: List<Int>, places: Int) -> List<Decimal>",
+     "text": "Share an amount by weights, such as [1, 1, 1] or [50, 30, 20], without losing or\nadding anything: 100.00 in three parts is 33.34, 33.33 and 33.33. What is left\ngoes to those whose share was cut the most, the first one of equals. An amount\nwith more digits behind the point than `places` stops the program."
+    }
+   ],
+   "types": [
+    {
+     "name": "Decimal",
+     "signature": "record Decimal {\n    negative: Bool = false\n    // Groups of nine digits, the lowest first. `behind` of them stand behind the\n    // point. The highest group is never zero, and neither is the lowest one behind\n    // the point.\n    parts: List<Int> = emptyList<Int>()\n    behind: Int = 0\n}",
+     "text": "An exact decimal number of any size, for money, rates and measured values.\nTwo equal numbers have equal fields, so 1.5 == 1.50. `Decimal {}` is zero.\nThe fields can change with a later version: use the functions of this module."
+    },
+    {
+     "name": "Rounding",
+     "signature": "enum Rounding {\n    /// To the nearest one, a half to the even digit: 2.5 gives 2 and 3.5 gives 4.\n    /// Errors do not add up over many amounts, so banks often use it.\n    HalfEven\n    /// To the nearest one, a half away from zero: 2.5 gives 3 and -2.5 gives -3.\n    HalfUp\n    /// To the nearest one, a half towards zero.\n    HalfDown\n    /// Away from zero.\n    Up\n    /// Towards zero, which cuts the digits off.\n    Down\n    /// To the larger number.\n    Ceiling\n    /// To the smaller number.\n    Floor\n}",
+     "text": "Where a number goes that has more digits than the result."
+    }
+   ]
+  },
+  "http": {
+   "functions": [
+    {
+     "name": "jsonResponse",
+     "signature": "jsonResponse(status: Int, body: Text) -> Response",
+     "text": "An answer with JSON, which toJson(value) writes."
+    }
+   ],
+   "types": [
+    {
+     "name": "Request",
+     "signature": "record Request {\n    method: Text = \"GET\"\n    path: Text\n    body: Bytes = \"\"\n}",
+     "text": "What a client asks for. The path has no query, see requestQuery() and, in\nthe module web, queryValue(name)."
+    },
+    {
+     "name": "Response",
+     "signature": "record Response {\n    status: Int = 200\n    contentType: Text = \"text/plain; charset=utf-8\"\n    body: Bytes = \"\"\n}",
+     "text": "An answer. Its body is a text or any other bytes."
+    },
+    {
+     "name": "Message",
+     "signature": "record Message {\n    socket: Int\n    tag: Text = \"\"\n    text: Bool = true\n    data: Bytes\n}",
+     "text": "One complete WebSocket message. The tag is the one given to openSocket.\nText data is valid UTF-8."
+    }
+   ]
+  },
+  "https": {
+   "functions": [
+    {
+     "name": "useCertificate",
+     "signature": "useCertificate(chain: Text, key: Text) -> Result<Bool> uses files, clock, random, net",
+     "text": "Answer https requests with the certificate in the PEM file `chain`, which holds the\ncertificate of the server first and then those between it and the authority. The\nPEM file `key` has its private key, for P-256, Ed25519 or RSA. Call it in `main`\nbefore serveHttp. Each further call adds a certificate, and the server name that\nthe client asks for selects one of them. The first one serves all other names.\n\nNew files take effect with the next connection, without a restart and without the\nend of open connections. As long as they do not fit together the old ones stay."
+    },
+    {
+     "name": "httpsAnswer",
+     "signature": "httpsAnswer(input: List<Bytes>) -> List<Bytes> uses files, clock, random, net",
+     "text": "For the runtime: answer the greeting in the first item. The second one is the state\nthat an earlier answer has asked to keep. __tlsGreet in the runtime says what the\nitems of the result mean."
+    }
+   ],
+   "types": []
+  },
+  "jobrules": {
+   "functions": [
+    {
+     "name": "jobPause",
+     "signature": "jobPause(attempt: Int, delay: Int, maxDelay: Int) -> Int uses random",
+     "text": "The pause after a failed attempt in milliseconds: `delay` after the first,\ntwice as much after each further one, and `maxDelay` at most. Chance takes\noff up to half of it, so that jobs that failed together come back apart."
+    },
+    {
+     "name": "newJob",
+     "signature": "newJob(name: Text, job: Job) -> Result<Job> uses clock, random",
+     "text": "A job with everything that its queue fills in, after a check of the rest."
+    },
+    {
+     "name": "slotJob",
+     "signature": "slotJob(name: Text, cron: Text, zone: Text, job: Job, slot: Int) -> Result<Job> uses clock, random",
+     "text": "The job of a schedule as its queue keeps it, once the time `slot` has come.\nIts key makes sure that there is one at a time."
+    },
+    {
+     "name": "lastSlot",
+     "signature": "lastSlot(cron: Text, zone: Text, seen: Int, now: Int) -> Result<Option<Int>> uses files",
+     "text": "The last time at which a schedule came up after `seen` and until `now`, or\nNone. An expression or a zone that nobody can read is an error, and so is a\nschedule that never comes up."
+    },
+    {
+     "name": "jobTimeout",
+     "signature": "jobTimeout(timeout: Int) -> Result<Int>",
+     "text": "The time limits that a queue accepts, or the reason against one."
+    },
+    {
+     "name": "jobReason",
+     "signature": "jobReason(reason: Text) -> Text",
+     "text": "What stays of the reason of a failure."
+    }
+   ],
+   "types": [
+    {
+     "name": "Job",
+     "signature": "record Job {\n    payload: Text\n    key: Text = \"\"\n    runAt: Int = 0\n    requestId: Text = \"\"\n    id: Text = \"\"\n    name: Text = \"\"\n    attempt: Int = 0\n    createdAt: Int = 0\n    heldUntil: Int = 0\n    heldTicks: Int = 0\n    failedAt: Int = 0\n    error: Text = \"\"\n}",
+     "text": "A piece of work. Its payload is the JSON text of a value. A `key` keeps\nother jobs of the queue with the same key out while this one waits or runs.\n`runAt` in Unix milliseconds starts it later. The queue fills in the rest.\n`createdAt` is the time of the slot for a job from a schedule. The lease of a\nrunning job ends at `heldUntil`, and at `heldTicks` on the clock of the\ncomputer that nobody can set."
+    },
+    {
+     "name": "JobCounts",
+     "signature": "record JobCounts {\n    waiting: Int = 0\n    due: Int = 0\n    running: Int = 0\n    failed: Int = 0\n    oldest: Int = 0\n}",
+     "text": "How many jobs wait, how many of them could run now, how many run and how\nmany have failed for good. `oldest` is the time of the first that could run,\nor 0."
+    }
+   ]
+  },
+  "jobs": {
+   "functions": [
+    {
+     "name": "addJob",
+     "signature": "addJob(queue: JobQueue, job: Job) -> Result<Text> uses database, clock, random",
+     "text": "Keep a job until it is done. The result is its id, or the id of the job with\nthe same key that waits or runs already."
+    },
+    {
+     "name": "addJobs",
+     "signature": "addJobs(queue: JobQueue, jobs: List<Job>) -> Result<List<Text>> uses database, clock, random",
+     "text": "Keep many jobs with one commit. Those with a key follow one by one. The\nresult has the ids in the same order."
+    },
+    {
+     "name": "scheduleJob",
+     "signature": "scheduleJob(queue: JobQueue, cron: Text, zone: Text, job: Job) -> Result<Bool> uses database, files, clock, random",
+     "text": "Keep a job each time a schedule comes up, once for all processes. Call this\nagain and again, before takeJob() in the function of `runEvery`. The schedule\nis a cron expression such as \"0 2 * * *\", which counts on the clocks of the\ntime zone `zone`, for example \"Europe/Berlin\" or \"UTC\".\n\nOk(true) means that this call has added the job. Its `createdAt` is the time\nof the schedule. The next one follows when the last one is done or has failed\nfor good, and times that pass until then, or while the program does not run,\nbecome one job. A new schedule starts with its next time. Two schedules with\nthe same expression in one queue need different keys."
+    },
+    {
+     "name": "jobEntry",
+     "signature": "jobEntry(queue: JobQueue, job: Job) -> Result<JobEntry> uses clock, random",
+     "text": "The entry of a new job without a key, for a program that keeps it together\nwith data of its own: `dbBatch(store, [\"order 17\", entry.key], [order,\nentry.text])`. So there is never an order without its job. Call `wakeJobs`\nafterwards."
+    },
+    {
+     "name": "wakeJobs",
+     "signature": "wakeJobs(queue: JobQueue) uses clock",
+     "text": "Start the function of `runEvery` that waits for jobs of this queue, without\nwaiting for the end of its pause. The functions that add jobs do it."
+    },
+    {
+     "name": "takeJob",
+     "signature": "takeJob(queue: JobQueue) -> Result<Option<Job>> uses database, clock",
+     "text": "Take the next job that is due, or None. It belongs to this process until one\nof the functions below reports what has become of it, for `timeout`\nmilliseconds at most. Then the process ends, and the job comes up again as\nits next attempt. While the server stops, there is no next job."
+    },
+    {
+     "name": "finishJob",
+     "signature": "finishJob<T>(queue: JobQueue, job: Job, outcome: Result<T>) -> Result<Bool> uses database, clock, random",
+     "text": "Report the end of an attempt: done after Ok, failed with its reason after\nErr. Like the next five functions it returns Ok(false) when the job no longer\nbelongs to this process."
+    },
+    {
+     "name": "doneJob",
+     "signature": "doneJob(queue: JobQueue, job: Job) -> Result<Bool> uses database, clock",
+     "text": "The job is done. It never runs again after Ok(true)."
+    },
+    {
+     "name": "failJob",
+     "signature": "failJob(queue: JobQueue, job: Job, reason: Text) -> Result<Bool> uses database, clock, random",
+     "text": "The attempt has failed. The job runs again after a pause, or becomes a dead\nletter after the last attempt."
+    },
+    {
+     "name": "retryJob",
+     "signature": "retryJob(queue: JobQueue, job: Job, reason: Text, runAt: Int) -> Result<Bool> uses database, clock",
+     "text": "The attempt has failed, and the program itself chooses the time of the next\none in Unix milliseconds."
+    },
+    {
+     "name": "dropJob",
+     "signature": "dropJob(queue: JobQueue, job: Job, reason: Text) -> Result<Bool> uses database, clock",
+     "text": "The job cannot succeed. It becomes a dead letter at once."
+    },
+    {
+     "name": "releaseJob",
+     "signature": "releaseJob(queue: JobQueue, job: Job) -> Result<Bool> uses database, clock",
+     "text": "Give a job back untouched. The attempt does not count."
+    },
+    {
+     "name": "keepJob",
+     "signature": "keepJob(queue: JobQueue, job: Job) -> Result<Bool> uses database, clock",
+     "text": "Give a long attempt its full time once more."
+    },
+    {
+     "name": "failedJobs",
+     "signature": "failedJobs(queue: JobQueue, limit: Int) -> Result<List<Job>> uses database",
+     "text": "The dead letters of a queue, the newest first. For this function and the\nnext three, the name \"\" stands for all queues of the store."
+    },
+    {
+     "name": "restartJob",
+     "signature": "restartJob(queue: JobQueue, id: Text) -> Result<Bool> uses database, clock",
+     "text": "Start a dead letter again with all its attempts. Ok(false) means that there\nis none with this id."
+    },
+    {
+     "name": "removeJob",
+     "signature": "removeJob(queue: JobQueue, id: Text) -> Result<Bool> uses database",
+     "text": "Take a job out that waits or has failed for good. Ok(false) means that there\nis none with this id, or that it runs."
+    },
+    {
+     "name": "countJobs",
+     "signature": "countJobs(queue: JobQueue) -> Result<JobCounts> uses database, clock",
+     "text": "Count the jobs of a queue, for example for `/metrics`."
+    }
+   ],
+   "types": [
+    {
+     "name": "JobQueue",
+     "signature": "record JobQueue {\n    store: Text\n    name: Text\n    attempts: Int = 3\n    delay: Int = 10000\n    maxDelay: Int = 3600000\n    timeout: Int = 60000\n}",
+     "text": "The jobs of one name in a store file, and how they are tried. After a failed\nattempt a job waits for `delay` milliseconds, then twice as long each time up\nto `maxDelay`. The last of `attempts` makes it a dead letter. A process that\nworks longer than `timeout` milliseconds on one job is ended."
+    },
+    {
+     "name": "JobEntry",
+     "signature": "record JobEntry {\n    key: Text\n    text: Text\n    id: Text\n}",
+     "text": "The key and the text of a new job in the store, and its id."
+    }
+   ]
+  },
+  "mail": {
+   "functions": [
+    {
+     "name": "mailServer",
+     "signature": "mailServer(url: Text) -> Result<MailServer>",
+     "text": "Read \"smtps://user:password@host:465\" for TLS or\n\"smtp://user:password@host:587\" for STARTTLS. These are also the usual ports.\nWrite %40 for an @ in the user or the password, %3F for a ? and %25 for a %.\nOptions follow behind a question mark: `roots=/path/ca.pem`, `name=www.example.org` and\n`tls=none` for a server without TLS, usually on port 25. A password then needs\n`login=plain` as well."
+    },
+    {
+     "name": "sendMail",
+     "signature": "sendMail(server: MailServer, message: MailMessage) -> Result<MailReceipt> uses connect, files, clock, random",
+     "text": "Send one mail. The result is Ok as soon as the server has taken it for at\nleast one address, and `rejected` names the others. An error means that the\nserver has not taken the mail. There is one exception: when the connection\nbreaks at the very end, nobody knows. mailUnclear(reason) recognises it. An\nerror names the step, the words of the server and its place, such as \"login\nfailed: 535 5.7.8 wrong password: mail.example.org:587\"."
+    },
+    {
+     "name": "mailUnclear",
+     "signature": "mailUnclear(reason: Text) -> Bool",
+     "text": "Whether an error of sendMail() leaves open if the server has taken the mail.\nSending it again can then bring it twice. After any other error the server has\nnot taken it."
+    }
+   ],
+   "types": [
+    {
+     "name": "MailSecurity",
+     "signature": "enum MailSecurity { Tls StartTls Plain }",
+     "text": "How the connection to a mail server is protected: `Tls` from its first byte\non, usually on port 465, `StartTls` after a few words in plain text, usually\non port 587, or `Plain`, which protects nothing. `StartTls` never goes on\nwithout TLS."
+    },
+    {
+     "name": "MailServer",
+     "signature": "record MailServer {\n    host: Text\n    port: Int = 587\n    security: MailSecurity = MailSecurity.StartTls\n    user: Text = \"\"\n    password: Text = \"\"\n    token: Text = \"\"\n    plainLogin: Bool = false\n    roots: Text = \"\"\n    name: Text = \"localhost\"\n    timeoutMillis: Int = 30000\n}",
+     "text": "The server that takes the mails, also from mailServer(). Without a `user`\nthere is no login. A `token` for OAuth 2 stands in place of the password. On a\n`Plain` connection a login is an error unless `plainLogin` allows it. TLS needs\nversion 1.3 and a certificate of an authority that the system trusts, or of\none in the PEM file `roots`. `name` is how this computer calls itself. A server\nthat takes mails from strangers may want its full host name. The time limit\ncovers one whole call of sendMail()."
+    },
+    {
+     "name": "MailFile",
+     "signature": "record MailFile {\n    name: Text\n    contentType: Text = \"application/octet-stream\"\n    data: Bytes\n}",
+     "text": "A file in a mail. The module web has mimeType(name) for the type."
+    },
+    {
+     "name": "MailMessage",
+     "signature": "record MailMessage {\n    from: Text\n    to: List<Text> = []\n    cc: List<Text> = []\n    bcc: List<Text> = []\n    replyTo: List<Text> = []\n    subject: Text = \"\"\n    text: Text = \"\"\n    html: Text = \"\"\n    files: List<MailFile> = []\n    headers: List<Text> = []\n    id: Text = \"\"\n}",
+     "text": "One mail. An address is \"ada@example.org\" or \"Ada Lovelace <ada@example.org>\",\nand each item of a list is one address. Nobody sees the addresses in `bcc`.\nWith both `text` and `html` the reader's program chooses. A line in `headers`\nis \"Name: value\". The `id` becomes the Message-ID. Give the same one, such as\n\"order-17@example.org\", when a mail is sent again, because many mail servers\nthen drop the second copy. Without it every mail gets a random one."
+    },
+    {
+     "name": "MailReceipt",
+     "signature": "record MailReceipt {\n    id: Text\n    answer: Text\n    rejected: List<MailRejection> = []\n}",
+     "text": "What the server said when it took a mail. It delivers nothing to the\naddresses in `rejected`, so look at them."
+    },
+    {
+     "name": "MailRejection",
+     "signature": "record MailRejection {\n    address: Text\n    answer: Text\n}",
+     "text": "An address that the server has refused, and its words such as\n\"550 5.1.1 no such user\"."
+    }
+   ]
+  },
+  "math": {
+   "functions": [
+    {
+     "name": "dot",
+     "signature": "dot(a: List<Float>, b: List<Float>) -> Float noalloc uses none",
+     "text": "Inner product of equal-length vectors."
+    },
+    {
+     "name": "relu",
+     "signature": "relu(x: Float) -> Float noalloc uses none",
+     "text": "The number itself, or zero for a negative one."
+    },
+    {
+     "name": "clamp",
+     "signature": "clamp(x: Float, low: Float, high: Float) -> Float noalloc uses none",
+     "text": "Restrict x to the closed interval from low to high."
+    },
+    {
+     "name": "mean",
+     "signature": "mean(values: List<Float>) -> Float noalloc uses none",
+     "text": "Arithmetic mean of a nonempty vector."
+    },
+    {
+     "name": "argmax",
+     "signature": "argmax(values: List<Float>) -> Int noalloc uses none",
+     "text": "First index of the largest element of a nonempty vector."
+    },
+    {
+     "name": "pi",
+     "signature": "pi() -> Float noalloc uses none",
+     "text": "The ratio of a circle to its diameter."
+    },
+    {
+     "name": "exp",
+     "signature": "exp(x: Float) -> Float noalloc uses none",
+     "text": "e to the power x."
+    },
+    {
+     "name": "ln",
+     "signature": "ln(x: Float) -> Float noalloc uses none",
+     "text": "The natural logarithm. It is minus infinity for 0 and NaN below."
+    },
+    {
+     "name": "log2",
+     "signature": "log2(x: Float) -> Float noalloc uses none",
+     "text": "The logarithm to base 2."
+    },
+    {
+     "name": "log10",
+     "signature": "log10(x: Float) -> Float noalloc uses none",
+     "text": "The logarithm to base 10."
+    },
+    {
+     "name": "pow",
+     "signature": "pow(x: Float, y: Float) -> Float noalloc uses none",
+     "text": "x to the power y. A negative x needs a whole number as y, or gives NaN."
+    },
+    {
+     "name": "sin",
+     "signature": "sin(x: Float) -> Float noalloc uses none",
+     "text": "The sine of an angle in radians. NaN for an infinite one."
+    },
+    {
+     "name": "cos",
+     "signature": "cos(x: Float) -> Float noalloc uses none",
+     "text": "The cosine of an angle in radians. NaN for an infinite one."
+    },
+    {
+     "name": "tan",
+     "signature": "tan(x: Float) -> Float noalloc uses none",
+     "text": "The tangent of an angle in radians. NaN for an infinite one."
+    },
+    {
+     "name": "atan",
+     "signature": "atan(x: Float) -> Float noalloc uses none",
+     "text": "The angle between -pi/2 and pi/2 with this tangent."
+    },
+    {
+     "name": "atan2",
+     "signature": "atan2(y: Float, x: Float) -> Float noalloc uses none",
+     "text": "The angle of the point (x, y) between -pi and pi."
+    },
+    {
+     "name": "asin",
+     "signature": "asin(x: Float) -> Float noalloc uses none",
+     "text": "The angle between -pi/2 and pi/2 with this sine. NaN outside of -1 to 1."
+    },
+    {
+     "name": "acos",
+     "signature": "acos(x: Float) -> Float noalloc uses none",
+     "text": "The angle between 0 and pi with this cosine. NaN outside of -1 to 1."
+    },
+    {
+     "name": "randomInt",
+     "signature": "randomInt(low: Int, high: Int) -> Int uses random",
+     "text": "A random whole number from low to high, both included."
+    }
+   ],
+   "types": []
+  },
+  "metrics": {
+   "functions": [
+    {
+     "name": "observeRequest",
+     "signature": "observeRequest(method: Text, route: Text, status: Int, started: Int) uses clock, net",
+     "text": "Count a request and the time since `started`, a value of monotonicNanos().\nName the route by its pattern, such as \"/notes/:id\". Every new text takes\nup to 16 of the 16,384 places for counters, so the paths themselves would\nfill them. A method that no client needs counts as \"other\" for that reason."
+    },
+    {
+     "name": "observe",
+     "signature": "observe(name: Text, labels: Text, started: Int) uses clock, net",
+     "text": "Put the time since `started` into a histogram. The labels are empty or have\nthe form query=\"list\",table=\"notes\"."
+    },
+    {
+     "name": "metricLabel",
+     "signature": "metricLabel(value: Text) -> Text",
+     "text": "A label value in quotes, with escapes for quotes and backslashes. Control\ncharacters, which the format does not know, become spaces."
+    },
+    {
+     "name": "metricsText",
+     "signature": "metricsText() -> Text uses net",
+     "text": "All totals of addCounter, the histograms and the state of the worker pool\nin the text format of Prometheus. Send it with metricsType()."
+    },
+    {
+     "name": "metricsType",
+     "signature": "metricsType() -> Text",
+     "text": "The content type of metricsText."
+    },
+    {
+     "name": "logRequest",
+     "signature": "logRequest(req: Request, status: Int, started: Int, proxied: Bool) uses clock, net, console",
+     "text": "Write one line of JSON about a request to the diagnostic output. The query\nstays out, because it often holds secrets. Behind a proxy the client is the\nlast entry of X-Forwarded-For, which that proxy adds."
+    }
+   ],
+   "types": []
+  },
+  "pattern": {
+   "functions": [
+    {
+     "name": "pattern",
+     "signature": "pattern(text: Text) -> Pattern uses none",
+     "text": "Prepare a pattern that stands in the program. A mistake in it stops the\nprogram. The program prepares pattern(\"...\") only once. A pattern from other\nparts belongs into a constant."
+    },
+    {
+     "name": "tryPattern",
+     "signature": "tryPattern(text: Text) -> Result<Pattern> uses none",
+     "text": "Prepare a pattern from outside of the program, such as a search field."
+    },
+    {
+     "name": "matches",
+     "signature": "matches(p: Pattern, text: Text) -> Bool uses none",
+     "text": "Whether the pattern matches somewhere in the text. With ^ in front and $ at\nthe end it has to match the whole text."
+    },
+    {
+     "name": "matchFrom",
+     "signature": "matchFrom(p: Pattern, text: Text, start: Int) -> Option<PatternMatch> uses none",
+     "text": "The first match at or behind this byte of the text."
+    },
+    {
+     "name": "firstMatch",
+     "signature": "firstMatch(p: Pattern, text: Text) -> Option<PatternMatch> uses none",
+     "text": "The first match in the text."
+    },
+    {
+     "name": "namedGroup",
+     "signature": "namedGroup(p: Pattern, found: PatternMatch, name: Text) -> Text uses none",
+     "text": "The text of a group with a name, as in (?<year>\\d+)."
+    },
+    {
+     "name": "allMatches",
+     "signature": "allMatches(p: Pattern, text: Text) -> List<PatternMatch> uses none",
+     "text": "All matches from left to right. They never overlap."
+    },
+    {
+     "name": "replaceMatches",
+     "signature": "replaceMatches(p: Pattern, text: Text, new: Text) -> Text uses none",
+     "text": "The text with every match replaced. $1 or $<name> in the new text stands for a\ngroup, $& for the match and $$ for a dollar sign."
+    },
+    {
+     "name": "splitMatches",
+     "signature": "splitMatches(p: Pattern, text: Text) -> List<Text> uses none",
+     "text": "The parts of the text between the matches."
+    },
+    {
+     "name": "patternQuote",
+     "signature": "patternQuote(text: Text) -> Text uses none",
+     "text": "Text from outside as part of a pattern, with a backslash before every sign\nthat has a meaning there."
+    }
+   ],
+   "types": [
+    {
+     "name": "Pattern",
+     "signature": "record Pattern { steps: List<Int>, sets: List<Int>, ranges: List<Int>, first: List<Int>, names: List<Text>, table: PatternTable }",
+     "text": "A pattern that is ready for use, made with pattern(text) or tryPattern(text)."
+    },
+    {
+     "name": "PatternMatch",
+     "signature": "record PatternMatch { start: Int, end: Int, groups: List<Text> }",
+     "text": "A place where a pattern matched, as positions of bytes. groups[0] is the\nmatched text, groups[1] that of the first pair of parentheses. A group that\ntook no part is an empty text."
+    }
+   ]
+  },
+  "pgjobs": {
+   "functions": [
+    {
+     "name": "createJobs",
+     "signature": "createJobs(queue: JobQueue) -> Result<Bool> uses connect, files, clock, random",
+     "text": "Create the table and its index unless they exist. Call it before the server\nstarts, or run the same statements with your other migrations."
+    },
+    {
+     "name": "addJob",
+     "signature": "addJob(queue: JobQueue, job: Job) -> Result<Text> uses connect, files, clock, random",
+     "text": "Keep a job until it is done. The result is its id, or the id of the job with\nthe same key that waits or runs already."
+    },
+    {
+     "name": "addJobOn",
+     "signature": "addJobOn(id: Int, queue: JobQueue, job: Job) -> Result<Text> uses connect, files, clock, random",
+     "text": "The same on a connection from pgBegin(). In a transaction the job and the\nother changes come into being together with the commit. Call wakeJobs() then."
+    },
+    {
+     "name": "addJobs",
+     "signature": "addJobs(queue: JobQueue, jobs: List<Job>) -> Result<List<Text>> uses connect, files, clock, random",
+     "text": "Keep many jobs with one statement. Those whose key is taken already follow\none by one. The result has the ids in the same order."
+    },
+    {
+     "name": "scheduleJob",
+     "signature": "scheduleJob(queue: JobQueue, cron: Text, zone: Text, job: Job) -> Result<Bool> uses connect, files, clock, random",
+     "text": "Keep a job each time a schedule comes up, once for all processes. Call this\nagain and again, before takeJob() in the function of `runEvery`. The schedule\nis a cron expression such as \"0 2 * * *\", which counts on the clocks of the\ntime zone `zone`, for example \"Europe/Berlin\" or \"UTC\".\n\nOk(true) means that this call has added the job. Its `createdAt` is the time\nof the schedule. The next one follows when the last one is done or has failed\nfor good, and times that pass until then, or while the program does not run,\nbecome one job. A new schedule starts with its next time. Two schedules with\nthe same expression in one queue need different keys."
+    },
+    {
+     "name": "wakeJobs",
+     "signature": "wakeJobs(queue: JobQueue) uses clock",
+     "text": "Start the function of `runEvery` that waits for jobs of this queue, without\nwaiting for the end of its pause. The functions that add jobs do it. Other\nmachines see a new job when their pause is over."
+    },
+    {
+     "name": "takeJob",
+     "signature": "takeJob(queue: JobQueue) -> Result<Option<Job>> uses connect, files, clock, random",
+     "text": "Take the next job that is due, or None. It belongs to this process until one\nof the functions below reports what has become of it, for `timeout`\nmilliseconds at most. Then the process ends, and the job comes up again as\nits next attempt. While the server stops, there is no next job."
+    },
+    {
+     "name": "finishJob",
+     "signature": "finishJob<T>(queue: JobQueue, job: Job, outcome: Result<T>) -> Result<Bool> uses connect, files, clock, random",
+     "text": "Report the end of an attempt: done after Ok, failed with its reason after\nErr. Like the next five functions it returns Ok(false) when the job no longer\nbelongs to this process."
+    },
+    {
+     "name": "doneJob",
+     "signature": "doneJob(queue: JobQueue, job: Job) -> Result<Bool> uses connect, files, clock, random",
+     "text": "The job is done. It never runs again after Ok(true)."
+    },
+    {
+     "name": "doneJobOn",
+     "signature": "doneJobOn(id: Int, queue: JobQueue, job: Job) -> Result<Bool> uses connect, files, clock, random",
+     "text": "The same on a connection from pgBegin(), for a transaction with the changes\nthat the job has made. So they happen once, together with its end. Roll back\nafter Ok(false)."
+    },
+    {
+     "name": "failJob",
+     "signature": "failJob(queue: JobQueue, job: Job, reason: Text) -> Result<Bool> uses connect, files, clock, random",
+     "text": "The attempt has failed. The job runs again after a pause, or becomes a dead\nletter after the last attempt."
+    },
+    {
+     "name": "retryJob",
+     "signature": "retryJob(queue: JobQueue, job: Job, reason: Text, runAt: Int) -> Result<Bool> uses connect, files, clock, random",
+     "text": "The attempt has failed, and the program itself chooses the time of the next\none in Unix milliseconds."
+    },
+    {
+     "name": "dropJob",
+     "signature": "dropJob(queue: JobQueue, job: Job, reason: Text) -> Result<Bool> uses connect, files, clock, random",
+     "text": "The job cannot succeed. It becomes a dead letter at once."
+    },
+    {
+     "name": "releaseJob",
+     "signature": "releaseJob(queue: JobQueue, job: Job) -> Result<Bool> uses connect, files, clock, random",
+     "text": "Give a job back untouched. The attempt does not count."
+    },
+    {
+     "name": "keepJob",
+     "signature": "keepJob(queue: JobQueue, job: Job) -> Result<Bool> uses connect, files, clock, random",
+     "text": "Give a long attempt its full time once more."
+    },
+    {
+     "name": "failedJobs",
+     "signature": "failedJobs(queue: JobQueue, limit: Int) -> Result<List<Job>> uses connect, files, clock, random",
+     "text": "The dead letters of a queue, the newest first. For this function and the\nnext three, the name \"\" stands for all queues of the table."
+    },
+    {
+     "name": "restartJob",
+     "signature": "restartJob(queue: JobQueue, id: Text) -> Result<Bool> uses connect, files, clock, random",
+     "text": "Start a dead letter again with all its attempts. Ok(false) means that there\nis none with this id."
+    },
+    {
+     "name": "removeJob",
+     "signature": "removeJob(queue: JobQueue, id: Text) -> Result<Bool> uses connect, files, clock, random",
+     "text": "Take a job out that waits or has failed for good. Ok(false) means that there\nis none with this id, or that it runs."
+    },
+    {
+     "name": "countJobs",
+     "signature": "countJobs(queue: JobQueue) -> Result<JobCounts> uses connect, files, clock, random",
+     "text": "Count the jobs of a queue, for example for `/metrics`."
+    }
+   ],
+   "types": [
+    {
+     "name": "JobQueue",
+     "signature": "record JobQueue {\n    db: Postgres\n    name: Text\n    table: Text = \"duoryn_jobs\"\n    attempts: Int = 3\n    delay: Int = 10000\n    maxDelay: Int = 3600000\n    timeout: Int = 60000\n}",
+     "text": "The jobs of one name in a table, and how they are tried. createJobs() makes\nthe table. After a failed attempt a job waits for `delay` milliseconds, then\ntwice as long each time up to `maxDelay`. The last of `attempts` makes it a\ndead letter. A process that works longer than `timeout` milliseconds on one\njob is ended."
+    }
+   ]
+  },
+  "postgres": {
+   "functions": [
+    {
+     "name": "pgStatement",
+     "signature": "pgStatement(sql: Text, values: List<Option<Text>>) -> PgStatement",
+     "text": "A statement with its values for pgQueryAll()."
+    },
+    {
+     "name": "postgresAt",
+     "signature": "postgresAt(url: Text) -> Result<Postgres>",
+     "text": "Read \"postgres://user:password@host:5432/database\". A local socket goes\ninto the query: \"postgres://user@/database?host=/run/postgresql\", with\n`port` for another one than 5432. With\n`sslmode=verify-full` or `require` the connection uses TLS 1.3, and the\nserver has to prove its name with a certificate. `verify-ca` leaves out the\nname. `sslrootcert=/path/ca.pem` names the authority to trust instead of\nthose of the system. `channel_binding=require` refuses a server that cannot\ntie the login to its certificate. Without `sslmode` nothing is encrypted. Add\n`prepare=false` if a proxy such as PgBouncer hands every transaction to\nanother session and does not know prepared statements."
+    },
+    {
+     "name": "pgQuery",
+     "signature": "pgQuery(db: Postgres, sql: Text, values: List<Option<Text>>) -> Result<Rows> uses connect, files, clock, random",
+     "text": "Run one statement on a pooled connection. Values replace $1, $2 and so\non. They travel apart from the statement, so they cannot change it. An\nerror text from the server starts with its five-character code. Any other\nends with the host and the port."
+    },
+    {
+     "name": "pgQueryAll",
+     "signature": "pgQueryAll(db: Postgres, statements: List<PgStatement>) -> List<Result<Rows>> uses connect, files, clock, random",
+     "text": "Run several statements that do not need each other in one round trip on one\npooled connection. The server works on them one after another, each in a\ntransaction of its own, so one that fails leaves the others alone. The\nresults stand in the order of the statements. One that the server had to\nprepare again may run after the others. Once the time limit of the whole\ncall is over, a statement without a result has run or not."
+    },
+    {
+     "name": "pgRecords",
+     "signature": "pgRecords<T>(answer: Result<Rows>) -> Result<List<T>>",
+     "text": "The rows of pgQueryAll() or pgQuery() as records, with the same rules as in\npgSelect(). The error of a statement stays what it is."
+    },
+    {
+     "name": "pgBegin",
+     "signature": "pgBegin(db: Postgres) -> Result<Int> uses connect, files, clock, random",
+     "text": "Borrow one connection for several statements, for example a transaction.\nReturn it with pgFinish(). A handler that ends early closes it, and the\nserver then rolls back."
+    },
+    {
+     "name": "pgQueryOn",
+     "signature": "pgQueryOn(id: Int, db: Postgres, sql: Text, values: List<Option<Text>>) -> Result<Rows> uses connect, files, clock, random",
+     "text": "Run one statement on a borrowed connection. An error of the server\nstarts with its code and leaves the connection open. Any other error, for\nexample a time-out, cancels the statement and closes the connection."
+    },
+    {
+     "name": "pgSelect",
+     "signature": "pgSelect<T>(db: Postgres, sql: Text, values: List<Option<Text>>) -> Result<List<T>> uses connect, files, clock, random",
+     "text": "Run one statement on a pooled connection and return its rows as records.\nEach field takes the column of its name, or of the name behind its `as`,\nand an Option takes NULL as None. Columns with integers fit Int and Float,\nfloat8 and float4 fit Float, boolean fits Bool, and json and jsonb fit\nwhatever fromJson() would read from them. Everything else is a Text, also\ndates and numeric. A cast such as `total::int8` chooses another type, and\n`to_json(tags) as tags` turns an array into a List."
+    },
+    {
+     "name": "pgSelectOn",
+     "signature": "pgSelectOn<T>(id: Int, db: Postgres, sql: Text, values: List<Option<Text>>) -> Result<List<T>> uses connect, files, clock, random",
+     "text": "The same on a borrowed connection, for example within a transaction."
+    },
+    {
+     "name": "pgFinish",
+     "signature": "pgFinish(id: Int, db: Postgres) -> Bool uses connect, clock",
+     "text": "Return a borrowed connection after \"commit\" or \"rollback\". A transaction\nthat is still open ends here with a rollback."
+    },
+    {
+     "name": "pgValue",
+     "signature": "pgValue(r: Rows, row: Int, column: Text) -> Option<Text>",
+     "text": "One value by row and column name, or None for NULL and unknown names."
+    }
+   ],
+   "types": [
+    {
+     "name": "Postgres",
+     "signature": "record Postgres {\n    host: Text\n    port: Int = 5432\n    user: Text\n    password: Text = \"\"\n    database: Text\n    connections: Int = 16\n    timeoutMillis: Int = 10000\n    sslmode: Text = \"disable\"\n    roots: Text = \"\"\n    channelBinding: Text = \"prefer\"\n    prepare: Bool = true\n}",
+     "text": "How to reach a PostgreSQL server. postgresAt() reads it from a URL. At\nmost `connections` are open at once in all workers together, and a request\nwaits for a free one. The time limit covers one whole call. `sslmode` is\n\"disable\", \"verify-ca\" or \"verify-full\", and `roots` a PEM file with the\nauthorities to trust, or empty for those of the system. `channelBinding` ties\nthe login to the certificate of the server: \"prefer\" if the server can do it,\n\"require\" or \"disable\". With `prepare`,\neach connection remembers up to 127 statements that had values, and the\nserver parses them only once."
+    },
+    {
+     "name": "Rows",
+     "signature": "record Rows {\n    columns: List<Text> = []\n    rows: List<List<Option<Text>>> = []\n    affected: Int = 0\n    open: Bool = false\n    types: List<Int> = []\n}",
+     "text": "The result of one statement. None stands for NULL. `affected` counts the\nrows that the statement selected or changed. `open` tells whether a\ntransaction is in progress, and `types` holds the number that the server\ngives to the type of each column."
+    },
+    {
+     "name": "PgStatement",
+     "signature": "record PgStatement {\n    sql: Text\n    values: List<Option<Text>> = []\n}",
+     "text": "What pgStatement() returns."
+    }
+   ]
+  },
+  "process": {
+   "functions": [
+    {
+     "name": "command",
+     "signature": "command(program: Text, arguments: List<Text>) -> Command",
+     "text": "A command without input and with the usual limits."
+    },
+    {
+     "name": "runCommand",
+     "signature": "runCommand(c: Command) -> Result<CommandResult> uses process",
+     "text": "Run a program to its end. A name without a slash is looked up in PATH.\nEvery status is a success here. The result is an error when the program\ncannot start, takes longer than `timeoutMillis` or writes more than\n`maxBytes` to its output or its errors. It is then ended together with the\nprograms that it has started."
+    },
+    {
+     "name": "outputOf",
+     "signature": "outputOf(program: Text, arguments: List<Text>) -> Result<Text> uses process",
+     "text": "The output of a program as text, without the line ending at its end. A\nstatus other than 0 is an error with what the program wrote about it."
+    }
+   ],
+   "types": [
+    {
+     "name": "Command",
+     "signature": "record Command {\n    program: Text\n    arguments: List<Text> = []\n    input: Bytes = \"\"\n    folder: Text = \"\"\n    variables: List<Text> = []\n    timeoutMillis: Int = 30000\n    maxBytes: Int = 16777216\n}",
+     "text": "A program and its arguments. No shell takes part: every argument arrives as\nit is, whatever characters it has. `folder` is where the program runs, \"\"\nfor the current one. `variables` are NAME=value entries on top of the\nenvironment of this process. Without other limits the program may run for\n30 seconds and write 16 MiB."
+    },
+    {
+     "name": "CommandResult",
+     "signature": "record CommandResult {\n    status: Int = 0\n    output: Bytes = \"\"\n    errors: Bytes = \"\"\n}",
+     "text": "The exit status, or 128 plus the number of the signal that ended the\nprogram, and everything it wrote."
+    }
+   ]
+  },
+  "quantum": {
+   "functions": [
+    {
+     "name": "mlkemKey",
+     "signature": "mlkemKey(secret: Bytes) -> Result<Bytes>",
+     "text": "The public ML-KEM-768 key of 1,184 bytes for a secret of 64 random bytes."
+    },
+    {
+     "name": "mlkemWrap",
+     "signature": "mlkemWrap(theirs: Bytes, noise: Bytes) -> Result<WrappedSecret>",
+     "text": "Agree on 32 secret bytes with the owner of a public key. `noise` has 32 new\nrandom bytes. Give the result to hkdfSha256 to get a key."
+    },
+    {
+     "name": "mlkemOpen",
+     "signature": "mlkemOpen(secret: Bytes, sent: Bytes) -> Result<Bytes>",
+     "text": "The 32 bytes that somebody has agreed on with the owner of this secret. Bytes\nthat were altered on the way give other bytes and no error, as the standard\nwants it, so the first message under the key tells whether all went well."
+    },
+    {
+     "name": "mldsaKey",
+     "signature": "mldsaKey(secret: Bytes) -> Result<Bytes>",
+     "text": "The public ML-DSA-65 key of 1,952 bytes for a secret of 32 random bytes."
+    },
+    {
+     "name": "mldsaSign",
+     "signature": "mldsaSign(secret: Bytes, message: Bytes) -> Result<Bytes>",
+     "text": "A signature of 3,309 bytes that everybody can check with the public key. The\nsame message always gives the same one. The time differs between messages."
+    },
+    {
+     "name": "mldsaSigned",
+     "signature": "mldsaSigned(key: Bytes, message: Bytes, seal: Bytes) -> Bool",
+     "text": "Whether the owner of this public key has signed the message."
+    }
+   ],
+   "types": [
+    {
+     "name": "WrappedSecret",
+     "signature": "record WrappedSecret {\n    sent: Bytes\n    shared: Bytes\n}",
+     "text": "What mlkemWrap gives: `sent` goes to the owner of the key, 1,088 bytes, and\n`shared` is what both sides then have in common, 32 bytes."
+    }
+   ]
+  },
+  "redis": {
+   "functions": [
+    {
+     "name": "redisAt",
+     "signature": "redisAt(url: Text) -> Result<Redis>",
+     "text": "Read \"redis://user:password@host:6379/0\", where the user, the password, the\nport and the number of the database can be left out. \"rediss://\" stands for\nTLS, and the server then has to prove its name with a certificate. Add\n`?roots=/path/ca.pem` for an authority of your own. A local socket is\n\"unix:///run/redis.sock?db=0\", with \"user:password@\" in front of the path if\nneeded. Write other characters than letters and digits in a password as\n`%2F`. The remaining fields are changed afterwards, such as\n`db.timeoutMillis = 500`."
+    },
+    {
+     "name": "redisCommand",
+     "signature": "redisCommand(db: Redis, words: List<Bytes>) -> Result<RedisAnswer> uses connect, files, clock, random",
+     "text": "Send one command with its values, such as `[\"HGET\", \"cart/7\", \"tea\"]`. Each\nword is a Text or Bytes and arrives as it is, so a value can never become\nanother command. An error of the server is the answer Refused. The reason of\nan Err ends with the server, and after one such as a time-out the command has\nrun or not. No command is sent twice, unless the server has certainly not seen\nall of it. Commands that would change the connection for the next\none, such as SELECT, are an error. Give a command that waits, such as BLPOP, a\ntime below `timeoutMillis`."
+    },
+    {
+     "name": "redisAll",
+     "signature": "redisAll(db: Redis, commands: List<List<Bytes>>) -> List<Result<RedisAnswer>> uses connect, files, clock, random",
+     "text": "Send several commands in one round trip on one connection. The server works on\nthem one after another, and others may come between them. The answers stand in\nthe order of the commands. One that fails leaves the others alone. When the\nconnection breaks or the time is over, the remaining ones are an Err and have\nrun or not. When one of the commands is not allowed here, none is sent."
+    },
+    {
+     "name": "redisTransaction",
+     "signature": "redisTransaction(db: Redis, commands: List<List<Bytes>>) -> Result<List<RedisAnswer>> uses connect, files, clock, random",
+     "text": "Run several commands in one round trip with nobody between them (MULTI and\nEXEC). When the server does not accept one of them, none runs, and its\nreason is the Err. One that fails while it runs is Refused in the list, and\nthe others keep what they have done, since the server does not roll back. A step\nthat depends on a value read before needs a script with EVAL."
+    },
+    {
+     "name": "redisGet",
+     "signature": "redisGet(db: Redis, key: Bytes) -> Result<Option<Bytes>> uses connect, files, clock, random",
+     "text": "The value of a key, or None without one."
+    },
+    {
+     "name": "redisSet",
+     "signature": "redisSet(db: Redis, key: Bytes, value: Bytes, expireMillis: Int) -> Result<Bool> uses connect, files, clock, random",
+     "text": "Store a value in place of whatever the key holds. It disappears after\n`expireMillis`, or stays with 0."
+    },
+    {
+     "name": "redisSetNew",
+     "signature": "redisSetNew(db: Redis, key: Bytes, value: Bytes, expireMillis: Int) -> Result<Bool> uses connect, files, clock, random",
+     "text": "Store a value only if the key has none. The result is false if it has one.\nOf several callers at the same time only one gets true."
+    },
+    {
+     "name": "redisDelete",
+     "signature": "redisDelete(db: Redis, key: Bytes) -> Result<Bool> uses connect, files, clock, random",
+     "text": "Delete a key with everything in it. The result is false if there was none."
+    },
+    {
+     "name": "redisIncrement",
+     "signature": "redisIncrement(db: Redis, key: Bytes, by: Int) -> Result<Int> uses connect, files, clock, random",
+     "text": "Add a number, which can be negative, to the one in a key and return the sum. A\nmissing key counts as 0."
+    },
+    {
+     "name": "redisExpire",
+     "signature": "redisExpire(db: Redis, key: Bytes, millis: Int) -> Result<Bool> uses connect, files, clock, random",
+     "text": "Let a key disappear after this time, counted from now. The result is false if\nthere is no such key."
+    },
+    {
+     "name": "redisPublish",
+     "signature": "redisPublish(db: Redis, channel: Bytes, data: Bytes) -> Result<Int> uses connect, files, clock, random",
+     "text": "Send a message to all who listen to a channel right now, and return how many\nthere are on this server. Nobody gets it later."
+    },
+    {
+     "name": "redisSubscribe",
+     "signature": "redisSubscribe(db: Redis, channels: List<Bytes>) -> Result<Int> uses connect, files, clock, random",
+     "text": "Listen to channels on a connection of its own, which does not count among\n`connections`. redisReceive() takes the messages, and closeConnection(id)\nends it. Messages from the time before or between two connections are lost."
+    },
+    {
+     "name": "redisReceive",
+     "signature": "redisReceive(id: Int, db: Redis, millis: Int) -> Result<Option<RedisMessage>> uses connect, clock",
+     "text": "The next message of a subscription, or None when none came within this time.\n0 only takes what is there. After an Err the connection is closed and needs\na new redisSubscribe(). A server that is silent for longer than\n`timeoutMillis` is asked for a sign of life, so a dead one becomes an Err as\nwell."
+    }
+   ],
+   "types": [
+    {
+     "name": "Redis",
+     "signature": "record Redis {\n    host: Text\n    port: Int = 6379\n    user: Text = \"\"\n    password: Text = \"\"\n    database: Int = 0\n    connections: Int = 16\n    timeoutMillis: Int = 10000\n    maxBytes: Int = 67108864\n    secure: Bool = false\n    roots: Text = \"\"\n    protocol: Int = 2\n}",
+     "text": "How to reach a Redis or Valkey server. redisAt() reads it from a URL. At\nmost `connections` are open at once in all workers together, and a command\nwaits for a free one. The time limit covers one whole call, and `maxBytes`\nall answers of that call, where each value of a list counts 32 bytes more.\nWith `secure` the connection uses TLS 1.3, and `roots` is a PEM file with the\nauthorities to trust, or empty for those of the system. `protocol` 2 suits\nevery server, 3 asks for RESP3."
+    },
+    {
+     "name": "RedisAnswer",
+     "signature": "enum RedisAnswer {\n    Nothing\n    Number(value: Int)\n    Data(value: Bytes)\n    Items(items: List<RedisAnswer>)\n    Refused(reason: Text)\n}",
+     "text": "The answer to one command. Nothing stands for a missing value, Data for a\ntext or bytes of any kind, also a status such as \"OK\" or a number with\ndecimals, and Items for a list or a set. A map is a list too, with each name\nin front of its value. An error of the server is Refused with its text, such\nas \"WRONGTYPE Operation against a key holding the wrong kind of value\"."
+    },
+    {
+     "name": "RedisMessage",
+     "signature": "record RedisMessage {\n    channel: Bytes\n    data: Bytes\n}",
+     "text": "What redisReceive() returns."
+    }
+   ]
+  },
+  "s3": {
+   "functions": [
+    {
+     "name": "s3Put",
+     "signature": "s3Put(bucket: S3Bucket, key: Text, data: Bytes, headers: List<Text>) -> Result<Text> uses connect, files, clock, random",
+     "text": "Store an object, also in place of an old one, and return its ETag. `headers`\nare \"Name: value\" lines that the store keeps with it, such as\n\"Content-Type: image/png\", \"Cache-Control: max-age=60\" and \"x-amz-meta-owner: 7\".\nMany stores take \"If-None-Match: *\" for a new object only. The reason then\nstarts with \"PreconditionFailed\". When the connection breaks, the request goes\nout a second time, which can then meet the object of the first one."
+    },
+    {
+     "name": "s3Get",
+     "signature": "s3Get(bucket: S3Bucket, key: Text) -> Result<Option<S3Object>> uses connect, files, clock, random",
+     "text": "Read an object, or None if there is none with this key. An error of the\nstore starts with its code, such as \"AccessDenied: Access Denied (status\n403): 127.0.0.1:9000\". Any other error is one of fetch()."
+    },
+    {
+     "name": "s3GetRange",
+     "signature": "s3GetRange(bucket: S3Bucket, key: Text, from: Int, to: Int) -> Result<Option<S3Object>> uses connect, files, clock, random",
+     "text": "Read the bytes of an object from one position up to another, like slice().\nFewer come when the object ends before, and a start behind its end is an error\nthat starts with \"InvalidRange\"."
+    },
+    {
+     "name": "s3Head",
+     "signature": "s3Head(bucket: S3Bucket, key: Text) -> Result<Option<S3Object>> uses connect, files, clock, random",
+     "text": "What s3Get() returns, without the data. A store cannot say more here, so None\ncan also mean that the bucket is missing."
+    },
+    {
+     "name": "s3Delete",
+     "signature": "s3Delete(bucket: S3Bucket, key: Text) -> Result<Bool> uses connect, files, clock, random",
+     "text": "Delete an object. One that does not exist is no error."
+    },
+    {
+     "name": "s3List",
+     "signature": "s3List(bucket: S3Bucket, prefix: Text, after: Text) -> Result<S3Page> uses connect, files, clock, random",
+     "text": "The objects whose keys start with `prefix`. `after` is empty at first, and then\nthe `next` of the page before."
+    },
+    {
+     "name": "s3Link",
+     "signature": "s3Link(bucket: S3Bucket, method: Text, key: Text, seconds: Int, now: Int) -> Result<Text>",
+     "text": "A URL with which anybody can read an object, with the method \"GET\", or store\none with \"PUT\", without the keys of the bucket, for up to seven days. Give the current\ntime, unixMillis(). Whoever has the URL has the right, so treat it like a\npassword. Browsers and most programs take the parts \".\" and \"..\" out of a URL,\nso a key with one of them has no link that works."
+    },
+    {
+     "name": "s3Request",
+     "signature": "s3Request(bucket: S3Bucket, method: Text, key: Text, query: Map<Text, Text>, headers: List<Text>, body: Bytes, now: Int) -> Result<FetchRequest>",
+     "text": "A signed request for fetch(), for operations that this module does not have. An\nempty key means the bucket itself. The store refuses a request that is\nmore than some minutes old. Give the current time, unixMillis()."
+    }
+   ],
+   "types": [
+    {
+     "name": "S3Bucket",
+     "signature": "record S3Bucket {\n    endpoint: Text\n    region: Text = \"us-east-1\"\n    name: Text\n    keyId: Text\n    secret: Text\n    sessionToken: Text = \"\"\n    hostStyle: Bool = false\n    timeoutMillis: Int = 30000\n    maxBytes: Int = 67108864\n    roots: Text = \"\"\n}",
+     "text": "A bucket of a store that speaks the S3 protocol. The `endpoint` is the\naddress of the store, such as \"https://s3.eu-central-1.amazonaws.com\" or\n\"http://127.0.0.1:9000\". Requests go to endpoint/name, or with `hostStyle` to\nname.endpoint, which some stores demand. A `sessionToken` belongs to keys that\nhold only for a while. The secret never leaves this computer, it only signs.\nThe time limit covers one whole request, and an object to read may have\n`maxBytes`. `roots` is a PEM file with an authority to trust, or empty for\nthose of the system."
+    },
+    {
+     "name": "S3Object",
+     "signature": "record S3Object {\n    data: Bytes = bytes(0)\n    size: Int = 0\n    contentType: Text = \"\"\n    etag: Text = \"\"\n    modified: Int = 0\n    headers: List<Text> = []\n}",
+     "text": "An object. `size` is that of the whole object, also when `data` holds only a\npart of it or, after s3Head(), nothing. `modified` is in milliseconds since\n1970. The `headers` are all of the answer, also \"x-amz-meta-...\" lines."
+    },
+    {
+     "name": "S3Entry",
+     "signature": "record S3Entry {\n    key: Text\n    size: Int\n    etag: Text\n    modified: Int\n}",
+     "text": "A line of a list. Read the object with s3Get(bucket, key)."
+    },
+    {
+     "name": "S3Page",
+     "signature": "record S3Page {\n    objects: List<S3Entry>\n    next: Text\n}",
+     "text": "Up to 1000 objects in the order of their keys. Give `next` to s3List() for\nmore. It is empty at the end."
+    }
+   ]
+  },
+  "time": {
+   "functions": [
+    {
+     "name": "moment",
+     "signature": "moment(millis: Int) -> Moment",
+     "text": "Calendar values for milliseconds since 1970 in UTC, such as unixMillis().\nTake years 1 through 9999."
+    },
+    {
+     "name": "daysInMonth",
+     "signature": "daysInMonth(year: Int, month: Int) -> Int",
+     "text": "Days in a month, 0 for a month that does not exist."
+    },
+    {
+     "name": "momentMillis",
+     "signature": "momentMillis(m: Moment) -> Result<Int>",
+     "text": "Milliseconds since 1970 for UTC calendar values. A date or time that does\nnot exist, such as 30 February, is an error."
+    },
+    {
+     "name": "isoTime",
+     "signature": "isoTime(millis: Int) -> Text",
+     "text": "Text such as 2026-12-22T16:34:05.120Z for milliseconds since 1970."
+    },
+    {
+     "name": "isoDate",
+     "signature": "isoDate(millis: Int) -> Text",
+     "text": "The UTC date as text, such as 2026-12-22."
+    },
+    {
+     "name": "weekday",
+     "signature": "weekday(millis: Int) -> Int",
+     "text": "The day of the week in UTC, 0 for Sunday through 6 for Saturday."
+    },
+    {
+     "name": "addMonths",
+     "signature": "addMonths(millis: Int, months: Int) -> Int",
+     "text": "The same time of day some calendar months later or earlier. When the month\nis too short, take its last day: one month after 31 January is 28 February."
+    },
+    {
+     "name": "parseTime",
+     "signature": "parseTime(value: Text) -> Result<Int>",
+     "text": "Read a date such as 2026-12-22, which means midnight UTC, or a date with a\ntime and Z or an offset, such as 2026-12-22T17:34:05.12+01:00. A space may\nstand for the T. A time without Z or an offset is an error, because nobody\ncan tell where it holds."
+    },
+    {
+     "name": "timeZone",
+     "signature": "timeZone(name: Text) -> Result<Zone> uses files",
+     "text": "Read a zone such as \"Europe/Berlin\" from the data of the system in\n/usr/share/zoneinfo, the package tzdata. \"UTC\" needs no files."
+    },
+    {
+     "name": "readZone",
+     "signature": "readZone(name: Text, data: Bytes) -> Result<Zone>",
+     "text": "Read a zone from the bytes of a file of that kind, version 2 or later."
+    },
+    {
+     "name": "zoneOffset",
+     "signature": "zoneOffset(zone: Zone, millis: Int) -> Int",
+     "text": "How far the clocks of a zone are ahead of UTC at a moment, in milliseconds.\nWest of Greenwich the result is negative. isoDate() and weekday() of\n`millis + zoneOffset(zone, millis)` give the local day."
+    },
+    {
+     "name": "zoneChange",
+     "signature": "zoneChange(zone: Zone, millis: Int) -> Option<Int>",
+     "text": "The next moment at which the offset of a zone changes, or None if it stays\nas it is."
+    },
+    {
+     "name": "localMoment",
+     "signature": "localMoment(zone: Zone, millis: Int) -> Moment",
+     "text": "The calendar values that clocks in a zone show at a moment."
+    },
+    {
+     "name": "localMillis",
+     "signature": "localMillis(zone: Zone, local: Moment) -> Result<Int>",
+     "text": "The moment at which clocks in a zone show these calendar values. When they\nare set back, a time occurs twice, and this is the first of the two. A time\nthat is left out when they are set forward counts as on a clock that nobody\nhas set: 02:30 is then the moment that others call 03:30."
+    },
+    {
+     "name": "localTime",
+     "signature": "localTime(zone: Zone, millis: Int) -> Text",
+     "text": "The local time with its offset, such as 2026-07-01T14:00:00.000+02:00."
+    },
+    {
+     "name": "addLocalDays",
+     "signature": "addLocalDays(zone: Zone, millis: Int, days: Int) -> Int",
+     "text": "The same local time some days later or earlier. That can be 23 or 25 hours\na day. localMillis() tells what happens to a time that occurs twice or never."
+    },
+    {
+     "name": "addLocalMonths",
+     "signature": "addLocalMonths(zone: Zone, millis: Int, months: Int) -> Int",
+     "text": "The same local time some months later or earlier, on the last day of a month\nthat is too short."
+    }
+   ],
+   "types": [
+    {
+     "name": "Moment",
+     "signature": "record Moment {\n    year: Int\n    month: Int = 1\n    day: Int = 1\n    hour: Int = 0\n    minute: Int = 0\n    second: Int = 0\n    milli: Int = 0\n}",
+     "text": "UTC calendar values. Month and day start at 1."
+    },
+    {
+     "name": "Zone",
+     "signature": "record Zone {\n    name: Text\n    // Seconds since 1970 at which another offset begins. Offsets count seconds\n    // to the east. The first one holds before all changes.\n    changes: List<Int> = []\n    offsets: List<Int> = [0]\n    // After the last change `usual` holds, and every year `other` between two days.\n    usual: Int = 0\n    other: Int = 0\n    begin: YearDay = YearDay {}\n    end: YearDay = YearDay {}\n}",
+     "text": "A time zone with all its changes, from timeZone(). Load it once, in a\nconstant. The other functions of this module that take one work without files."
+    }
+   ]
+  },
+  "tls": {
+   "functions": [
+    {
+     "name": "tlsStart",
+     "signature": "tlsStart(id: Int, host: Text, protocol: Text, roots: Text, end: Int) -> Result<Bytes> uses connect, files, clock, random",
+     "text": "Secure an open connection to a host, before any other data. The server has\nto prove its name with a certificate that leads to an authority in the file\n`roots`, or in the list of the system for an empty name. `protocol` is a\nname for ALPN such as \"http/1.1\", or empty. Return the digest of the\ncertificate, which some protocols bind their login to. After an error only\ncloseConnection() is of use."
+    },
+    {
+     "name": "tlsStartUnnamed",
+     "signature": "tlsStartUnnamed(id: Int, host: Text, protocol: Text, roots: Text, end: Int) -> Result<Bytes> uses connect, files, clock, random",
+     "text": "The same without a check of the name, for a private authority that only\nsigns certificates of this one server."
+    },
+    {
+     "name": "tlsFailure",
+     "signature": "tlsFailure(id: Int, task: TlsTask, problem: Text) -> Text uses connect",
+     "text": "For the module client: tell the server why a handshake ends, and give the\nreason for the caller."
+    },
+    {
+     "name": "tlsOpen",
+     "signature": "tlsOpen(id: Int, host: Text, protocol: Text, roots: Text, named: Bool) -> Result<TlsTask> uses connect, random",
+     "text": "For the module client: begin a handshake on an open connection. The caller\nsends the reply in the task."
+    },
+    {
+     "name": "tlsTake",
+     "signature": "tlsTake(id: Int, task: TlsTask, data: Bytes) -> Result<TlsTask> uses connect, files, clock, random",
+     "text": "For the module client: go on with what the server has sent. The caller sends\nthe new reply."
+    },
+    {
+     "name": "tlsSettled",
+     "signature": "tlsSettled(id: Int, task: TlsTask) -> Bool uses connect",
+     "text": "For the module client: use the keys for data from now on."
+    },
+    {
+     "name": "tlsKeys",
+     "signature": "tlsKeys(bits: Int, shared: Bytes, log: Bytes) -> TlsKeys",
+     "text": "For the module https: the secrets after both greetings, which `log` holds."
+    },
+    {
+     "name": "tlsFinished",
+     "signature": "tlsFinished(bits: Int, secret: Bytes, log: Bytes) -> Bytes",
+     "text": "For the module https: the message that ends one side of the handshake and\ncovers all before it."
+    },
+    {
+     "name": "tlsBits",
+     "signature": "tlsBits(suite: Int) -> Int",
+     "text": "For the module https: the digest of a cipher suite in bits."
+    },
+    {
+     "name": "tlsNumber",
+     "signature": "tlsNumber(data: Bytes, at: Int, size: Int) -> Int",
+     "text": "For the module https: a number of so many bytes."
+    },
+    {
+     "name": "tlsSized",
+     "signature": "tlsSized(size: Int, data: Bytes) -> Bytes",
+     "text": "For the module https: contents after their size."
+    },
+    {
+     "name": "tlsMessage",
+     "signature": "tlsMessage(kind: Int, body: Bytes) -> Bytes",
+     "text": "For the module https: a message of the handshake."
+    },
+    {
+     "name": "tlsHex",
+     "signature": "tlsHex(digits: Text) -> Bytes",
+     "text": "For the module https: the bytes of hexadecimal digits."
+    },
+    {
+     "name": "tlsExpand",
+     "signature": "tlsExpand(bits: Int, secret: Bytes, label: Text, context: Bytes) -> Bytes",
+     "text": "For the module https: HKDF-Expand-Label for one digest."
+    },
+    {
+     "name": "tlsExtensions",
+     "signature": "tlsExtensions(data: Bytes) -> Result<List<TlsExtension>>",
+     "text": "For the module https: a list of extensions, each kind at most once."
+    },
+    {
+     "name": "certRead",
+     "signature": "certRead(raw: Bytes) -> Result<TlsCertificate>",
+     "text": "For the module https: read a certificate. A `problem` tells why a client would\nrefuse it."
+    },
+    {
+     "name": "certHost",
+     "signature": "certHost(host: Text) -> Bytes",
+     "text": "A host name in small letters without a dot at its end."
+    },
+    {
+     "name": "certListed",
+     "signature": "certListed(names: Bytes, host: Text) -> Bool",
+     "text": "For the module https: whether the alternative names of a certificate cover a host."
+    }
+   ],
+   "types": [
+    {
+     "name": "TlsExtension",
+     "signature": "record TlsExtension {\n    kind: Int\n    value: Bytes\n}",
+     "text": "For the module https: one extension of a message."
+    },
+    {
+     "name": "TlsTask",
+     "signature": "record TlsTask {\n    host: Text\n    protocol: Text\n    roots: Text\n    named: Bool\n    stage: Int\n    random: Bytes\n    group: Int\n    secret: Bytes\n    suite: Int\n    log: Bytes\n    data: Bytes\n    reply: Bytes\n    keys: TlsKeys\n    asked: Bool\n    leaf: List<TlsCertificate>\n    binding: Bytes\n}",
+     "text": "For the module client: a handshake that is under way. tlsOpen() starts it and\ntlsTake() goes on with what the server sends. The caller sends the reply after\neach of them and never has to wait inside. The stage tells what comes next: 1 the answer\nof the server, 2 the one to a second greeting, 3 its settings, 4 its\ncertificate or first a wish for one of this client, 5 its certificate, 6 the\nsignature, 7 the end, and 8 nothing more. When the last reply has left,\ntlsSettled() turns to the keys for data."
+    },
+    {
+     "name": "TlsKeys",
+     "signature": "record TlsKeys {\n    mine: Bytes\n    theirs: Bytes\n    main: Bytes\n}",
+     "text": "For the module https: the secrets of both sides for the handshake, those of the\nclient first, and the one for what follows."
+    },
+    {
+     "name": "TlsCertificate",
+     "signature": "record TlsCertificate {\n    raw: Bytes\n    signed: Bytes\n    method: Int\n    seal: Bytes\n    issuer: Bytes\n    subject: Bytes\n    from: Int\n    until: Int\n    kind: Int\n    key: Bytes\n    exponent: Bytes\n    authority: Int\n    depth: Int\n    usage: Int\n    purpose: Int\n    names: Bytes\n    limits: Bytes\n    problem: Text\n}",
+     "text": ""
+    }
+   ]
+  },
+  "web": {
+   "functions": [
+    {
+     "name": "httpDate",
+     "signature": "httpDate(seconds: Int) -> Text",
+     "text": "IMF-fixdate text for an HTTP header, such as Sun, 06 Nov 1994 08:49:37 GMT."
+    },
+    {
+     "name": "publicPath",
+     "signature": "publicPath(path: Text) -> Option<Text>",
+     "text": "Decode a request path to a relative file name. Refuse traversal, hidden\nnames, backslashes, control characters, bad escapes and invalid UTF-8."
+    },
+    {
+     "name": "mimeType",
+     "signature": "mimeType(name: Text) -> Text",
+     "text": "Content type by file extension."
+    },
+    {
+     "name": "headerList",
+     "signature": "headerList(name: Text) -> Text uses net",
+     "text": "All values of a repeated request header, joined with commas."
+    },
+    {
+     "name": "headerHas",
+     "signature": "headerHas(name: Text, word: Text) -> Bool uses net",
+     "text": "Whether a comma-separated header contains this word in any letter case."
+    },
+    {
+     "name": "sameOrigin",
+     "signature": "sameOrigin() -> Bool uses net",
+     "text": "Whether the request comes from a page of this host, from the address line of\nthe browser or from a client that is not a browser. Check this before\nopenSocket and before every change that a cookie allows, because browsers let\nany page connect, link and send forms, with the cookies. Never let a GET change\nsomething: browsers from before 2023 do not tell where a link comes from."
+    },
+    {
+     "name": "openSocket",
+     "signature": "openSocket(req: Request, tag: Text) -> Bool uses net",
+     "text": "Turn this request into a WebSocket. The tag names what it belongs to, such\nas a user or a room, in up to 112 bytes. Every message then goes to the\nmessage handler given to serveHttp, and `sockets(tag)` finds the open\nconnections. The body of the returned response is an optional first\nmessage. False means that the request asks for no valid upgrade, or that\nWebSockets already use about three quarters of the server's descriptors."
+    },
+    {
+     "name": "cookie",
+     "signature": "cookie(name: Text) -> Option<Text> uses net",
+     "text": "Value of one cookie."
+    },
+    {
+     "name": "sendCookie",
+     "signature": "sendCookie(c: Cookie) uses net",
+     "text": "Send a cookie with this response. A name, a value or another field that\ncookies cannot hold stops the request with the reason, and so does a cookie\nthat browsers ignore. Pass a value that comes from outside through urlEncode."
+    },
+    {
+     "name": "setCookie",
+     "signature": "setCookie(name: Text, value: Text, seconds: Int) uses net",
+     "text": "Send a cookie for the whole site that lasts for `seconds`, with the careful\nsettings of Cookie. 0 keeps it until the browser ends, and -1 deletes it."
+    },
+    {
+     "name": "urlEncode",
+     "signature": "urlEncode(value: Text) -> Text",
+     "text": "Encode a text as one value in a URL. A space becomes %20."
+    },
+    {
+     "name": "escapeHtml",
+     "signature": "escapeHtml(text: Text) -> Text",
+     "text": "Text that can stand in the content of an HTML element or in an attribute\nbetween quotes. It replaces the characters & < > \" and '. This does not make\na text safe within a script or a style, or as the address of a link."
+    },
+    {
+     "name": "urlDecode",
+     "signature": "urlDecode(value: Text) -> Text",
+     "text": "Undo the escapes of one value in a URL path. An escape without two\nhexadecimal digits stays as it is."
+    },
+    {
+     "name": "lossyText",
+     "signature": "lossyText(data: Bytes) -> Text",
+     "text": "Text from bytes that should be UTF-8. Every part that is not becomes the\nreplacement character U+FFFD, as in a browser."
+    },
+    {
+     "name": "formFields",
+     "signature": "formFields(source: Text) -> Map<Text, Text>",
+     "text": "The fields of a query or a form, such as a=1&b=two+words. A name that\noccurs several times keeps its first value."
+    },
+    {
+     "name": "formValues",
+     "signature": "formValues(source: Text, name: Text) -> List<Text>",
+     "text": "All values of one name in a query or a form."
+    },
+    {
+     "name": "queryValue",
+     "signature": "queryValue(name: Text) -> Option<Text> uses net",
+     "text": "One value from the query of this request."
+    },
+    {
+     "name": "formParts",
+     "signature": "formParts(req: Request) -> Result<List<FormPart>> uses net",
+     "text": "The parts of a request with the content type multipart/form-data, which\nbrowsers send for forms with files. See bodyLimit for large files."
+    },
+    {
+     "name": "negotiated",
+     "signature": "negotiated(kind: Text) -> Text uses net",
+     "text": "Choose the encoding of this response and add Vary and Content-Encoding.\nThe result is \"br\", \"gzip\" or \"\" for no compression."
+    },
+    {
+     "name": "compressed",
+     "signature": "compressed(r: Response) -> Response uses net",
+     "text": "Compress a response body when the client accepts it and it helps. Use this\nfor generated content. Static files already do it."
+    },
+    {
+     "name": "staticFile",
+     "signature": "staticFile(root: Text, req: Request) -> Option<Response> uses files, net",
+     "text": "Answer GET or HEAD from the files below root, with validators, single byte\nranges and compression. A path without a file tries name.html, and a folder\ntries index.html. A file name.br or name.gz beside the original is sent in\nits place, so a build can compress once. Without one, a text of up to 1 MiB\nis compressed each time. None leaves the request to the application. The\nserver sends the files from the disk without holding them in memory. A folder\nwith files from users can hold pages with scripts, so give such a folder a\ndomain of its own, or send the header `Content-Security-Policy: sandbox`."
+    }
+   ],
+   "types": [
+    {
+     "name": "Cookie",
+     "signature": "record Cookie {\n    name: Text\n    value: Text = \"\"\n    seconds: Int = 0\n    path: Text = \"/\"\n    domain: Text = \"\"\n    sameSite: Text = \"Lax\"\n    secure: Bool = true\n    httpOnly: Bool = true\n}",
+     "text": "A cookie for sendCookie(). As it stands, it belongs to the whole site and\nends with the browser session. Scripts cannot read it, and browsers send it\nover TLS only and not with forms of other sites. `seconds` is how long it\nlasts, a negative number deletes it. `sameSite` is \"Strict\", \"Lax\" or\n\"None\", and `domain` extends the cookie to all names below it. Other hosts\nbelow the same domain cannot replace a cookie whose name begins with __Host-."
+    },
+    {
+     "name": "FormPart",
+     "signature": "record FormPart {\n    name: Text\n    fileName: Option<Text> = None\n    contentType: Text = \"text/plain\"\n    data: Bytes\n}",
+     "text": "One part of a form with files. `fileName` is None for an ordinary field.\nIt comes from the client without its folders. Do not use it as a path."
+    }
+   ]
+  },
+  "websocket": {
+   "functions": [
+    {
+     "name": "connectSocket",
+     "signature": "connectSocket(r: SocketRequest) -> Result<ClientSocket> uses connect, files, clock, random",
+     "text": "Open a WebSocket. In a server the connection ends with the request that\nopened it. An error says at which step it failed and ends with the server,\nsuch as \"connection refused: 127.0.0.1:8080\"."
+    },
+    {
+     "name": "nextMessage",
+     "signature": "nextMessage(socket: ClientSocket, millis: Int) -> Result<ClientSocket> uses connect, clock, random",
+     "text": "Wait up to this many milliseconds for the next message, and with 0 only look\nat what is there already. Go on with the socket that comes back, as in\n`socket = nextMessage(socket, 1000)?`, and look at its `event`. A message of\nwhich only a part has come continues in the next call. Pings are answered on\nthe way. After `Closed`, and after an error of the server or the network, the\nconnection is closed."
+    },
+    {
+     "name": "sendMessage",
+     "signature": "sendMessage(socket: ClientSocket, text: Text) -> Result<Bool> uses connect, random",
+     "text": "Send a text message. It waits until the system has taken all of it, up to\nthe time limit of the request. A server that waits for you to read its\nmessages may take none, so read in between when you send a lot. After the\nerror \"connection lost\", nextMessage() may still tell why the server ended."
+    },
+    {
+     "name": "sendBinary",
+     "signature": "sendBinary(socket: ClientSocket, data: Bytes) -> Result<Bool> uses connect, random",
+     "text": "Send a binary message, with the same rules as sendMessage()."
+    },
+    {
+     "name": "pingServer",
+     "signature": "pingServer(socket: ClientSocket) -> Result<Bool> uses connect, random",
+     "text": "Send a ping, which every server answers. `heardAt` then moves on in one of the\nnext calls of nextMessage(), or the server is gone. This also keeps a proxy\nfrom closing a quiet connection."
+    },
+    {
+     "name": "endSocket",
+     "signature": "endSocket(socket: ClientSocket, code: Int, reason: Text) -> Result<Bool> uses connect, clock, random",
+     "text": "Close a socket with a code such as 1000 and a reason of up to 123 bytes, and\nwait for the answer of the server up to the time limit of the request.\nMessages that still arrive are dropped. The connection is closed in every\ncase, and an error only tells that the server did not confirm it."
+    }
+   ],
+   "types": [
+    {
+     "name": "SocketRequest",
+     "signature": "record SocketRequest {\n    url: Text\n    headers: List<Text> = []\n    protocols: List<Text> = []\n    timeoutMillis: Int = 10000\n    maxBytes: Int = 1048576\n    roots: Text = \"\"\n}",
+     "text": "How to open a WebSocket. Only the URL is needed, which starts with ws:// or\nwss://. The time limit covers the whole way up to the open socket, and later\neach message that is sent. Each header is one \"Name: value\" line. Of the\n`protocols` the server chooses at most one. A message of the server may have\n`maxBytes`. For wss the server needs TLS 1.3 and a certificate of an\nauthority that the system trusts, or of one in the PEM file `roots`."
+    },
+    {
+     "name": "SocketEvent",
+     "signature": "enum SocketEvent {\n    Quiet\n    Message(text: Text)\n    Binary(data: Bytes)\n    Closed(code: Int, reason: Text)\n}",
+     "text": "What nextMessage() has found. `Quiet` means that the time is over without a\nwhole message. `Closed` has the code and the reason of the server, and the\ncode 1005 when it gave none."
+    },
+    {
+     "name": "ClientSocket",
+     "signature": "record ClientSocket {\n    id: Int\n    place: Text\n    protocol: Text\n    event: SocketEvent\n    heardAt: Int\n    timeoutMillis: Int\n    maxBytes: Int\n    // How often nextMessage() has returned. The connection has the same number,\n    // so an older copy of the socket does not go on in the middle of a frame.\n    turn: Int\n    // What has arrived and is not used yet, from the position `at` on.\n    raw: Bytes\n    at: Int\n    // A message in several frames: its kind, or 0 for none, and its bytes.\n    kind: Int\n    whole: Bytes\n    // The answer to the last ping, as long as it could not leave.\n    pong: Bytes\n    closing: Bool\n}",
+     "text": "An open WebSocket. `event` is what the last nextMessage() has found,\n`protocol` the one that the server chose or an empty text, and `heardAt` the\ntime on the clock of monotonicNanos() when the server last sent anything.\nThe other fields belong to this module."
+    }
+   ]
+  }
+ },
+ "examples": {
+  "b46a409f19bd09b0b59ca76b": {
+   "portable": false
+  },
+  "1892ea03024daa92f233c113": {
+   "portable": false
+  },
+  "d05010241557e93da9b4e25a": {
+   "portable": false
+  },
+  "04162fc768a2eaa3901af702": {
+   "portable": false
+  },
+  "63eb5017483753ef5154bf69": {
+   "portable": false
+  },
+  "7e0c50ed7da58aae19ce5571": {
+   "portable": false
+  },
+  "d27b6ceca842b169a28cf236": {
+   "portable": false
+  },
+  "7533262bf939d77f720a9b34": {
+   "portable": false
+  },
+  "9a8d420a7bd14f9977a0e4bd": {
+   "portable": false
+  },
+  "2056904be77fbae3c969a795": {
+   "portable": false
+  },
+  "92d0533c1b46df4ae7558eef": {
+   "portable": false
+  },
+  "2b770c15de4e48d41986eaa6": {
+   "portable": false
+  },
+  "17c4652d6664e52c11c091cc": {
+   "portable": false
+  },
+  "62a6074d41bf1db95271f65b": {
+   "portable": true
+  },
+  "34b2a7ac6ec89200648749fe": {
+   "portable": true
+  },
+  "8d3a1f01b6077a969230dca1": {
+   "portable": true
+  },
+  "2cf82abfa0b1056cec0ac262": {
+   "portable": true
+  },
+  "afe3747bc78bb8b2eed8f541": {
+   "portable": true
+  },
+  "e103bed554911335ae46357c": {
+   "portable": true
+  },
+  "b99c22721d5775f967b5de49": {
+   "portable": true
+  },
+  "8a277639b872619222c03f38": {
+   "portable": true
+  },
+  "c2df5481848ca8e89c3f7c46": {
+   "portable": true
+  },
+  "f7bf876afb680a1a16d6591a": {
+   "portable": true
+  },
+  "6aff8abc3d40bed9d9c3a2f4": {
+   "portable": false
+  },
+  "7b26ea7dad3c7a9789985f9d": {
+   "portable": false
+  },
+  "3952787bc4920d8214880ab8": {
+   "portable": false
+  },
+  "bdd32e5178b34ae2a590b58d": {
+   "portable": false
+  },
+  "c3f453149130d530b9e518f7": {
+   "portable": false
+  },
+  "180daf2bfec0f57e59b18847": {
+   "portable": false
+  },
+  "394949023e55f5c35a754acf": {
+   "portable": false
+  },
+  "c532639407ad3c7c25a01ffc": {
+   "portable": false
+  },
+  "bb4da0bf0c468327b4a994e6": {
+   "portable": false
+  },
+  "30045436b285fb13c564836d": {
+   "portable": false
+  },
+  "1820399b9378fda121da545d": {
+   "portable": true
+  },
+  "e6f60a6a18f74bf8423b9d03": {
+   "portable": false
+  },
+  "22e46839aa79aeb6ee932194": {
+   "portable": false
+  },
+  "3252ad4d2021ca57629f5aa1": {
+   "portable": false
+  },
+  "0c3b887e0591bee249aa677b": {
+   "portable": false
+  },
+  "01db39227eabf96227d71ba5": {
+   "portable": false
+  },
+  "b86211baad0a8282d52a5046": {
+   "portable": false
+  },
+  "aa957545b9ece5af1f06d636": {
+   "portable": false
+  },
+  "daacf7d2e1fa9953f48a3d9f": {
+   "portable": false
+  },
+  "843cd2d3991a6b1bf467dde5": {
+   "portable": false
+  },
+  "b6eba67a25d6121a27ad3746": {
+   "portable": false
+  },
+  "89af107f797ebbad19e76c72": {
+   "portable": false
+  },
+  "163be3d9535c61e3ae9b5856": {
+   "portable": false
+  },
+  "0c4e347ad1189673ec8ebced": {
+   "portable": false
+  },
+  "3bfbbff1c3642e5927318e03": {
+   "portable": false
+  },
+  "6cd6393d4703cd9a537f4bee": {
+   "portable": false
+  },
+  "190fbebd5d6776a73db41d10": {
+   "portable": false
+  },
+  "bdc191596fe0f784037805bf": {
+   "portable": false
+  },
+  "412108256b7f5b1f17ab1506": {
+   "portable": false
+  },
+  "9a87b24e7b913ec621e12c4f": {
+   "portable": false
+  },
+  "71a8cdf8353e7d0bc7b06c98": {
+   "portable": false
+  },
+  "b234e1e5caa0f937ddec7527": {
+   "portable": false
+  },
+  "3dfd11afd08b6b288e4ec007": {
+   "portable": false
+  },
+  "b1b37e8511ac6ecbb04e16fe": {
+   "portable": false
+  },
+  "3c3e9606b5450def392420c9": {
+   "portable": false
+  },
+  "c3c79a2cab36cb32e6436dcf": {
+   "portable": false
+  },
+  "a53a4862734110c507e1462a": {
+   "portable": false
+  },
+  "aae5808a428ff52d9d7e5b0f": {
+   "portable": false
+  },
+  "92877c087b024b085f818619": {
+   "portable": false
+  },
+  "15ea36975ef58737fb7e0297": {
+   "portable": false
+  },
+  "b134943b26d944760eaced89": {
+   "portable": false
+  },
+  "639c5cbf15e89e8aaaad5463": {
+   "portable": false
+  },
+  "69d5b35fa918c72e12e11445": {
+   "portable": false
+  },
+  "1f91ab125b320f743770c396": {
+   "portable": false
+  },
+  "612ab7366eb1e13aac209e17": {
+   "portable": false
+  },
+  "9fabe7c6974ba5f9dce9b1f7": {
+   "portable": false
+  },
+  "99b93872d801437e1038700d": {
+   "portable": false
+  },
+  "d708b9df7ead6c04bbebaae6": {
+   "portable": false
+  },
+  "cf0bf5b37bae7746668670ba": {
+   "portable": false
+  },
+  "413b27c943a5ad57fc1455fa": {
+   "portable": false
+  },
+  "e549b226da6c6381f00ba0e3": {
+   "portable": false
+  },
+  "030614df7f0e2d489f7dce38": {
+   "portable": false
+  },
+  "02324cf40a65068c990bd3df": {
+   "portable": false
+  },
+  "bc102a52f7fc7c238cad4a3c": {
+   "portable": false
+  },
+  "6c52d8ab1e590963567dec8c": {
+   "portable": false
+  },
+  "b2de5a895e08256a36917751": {
+   "portable": false
+  },
+  "73223174b6d1732ed540397f": {
+   "portable": true
+  },
+  "29ee129bcab2bec12b05fa3f": {
+   "portable": false
+  },
+  "5c2dfd9622b1e422f2707099": {
+   "portable": false
+  },
+  "d26b6c4efd695b35ce06ad26": {
+   "portable": false
+  },
+  "e52572090d17f72ad378592b": {
+   "portable": false
+  },
+  "e43ba6d458340401d052f3a3": {
+   "portable": false
+  },
+  "53ecadcd8e94f6e9e648fa66": {
+   "portable": false
+  },
+  "5e803e9ab7c3f5b71fa98968": {
+   "portable": true
+  },
+  "24bfbe5f4244149a8d15df0d": {
+   "portable": false
+  },
+  "bca5a0c79b6d3ae0ef701025": {
+   "portable": false
+  },
+  "89249ffb6cd9be130f2c5462": {
+   "portable": false
+  },
+  "4741ef7301f57904113b8141": {
+   "portable": false
+  },
+  "dfce10ff05b33f49e2e53dfd": {
+   "portable": false
+  },
+  "233b27a70f6962fe08f3f2d9": {
+   "portable": true
+  },
+  "4dec2805ea0f13a42f8f0cc1": {
+   "portable": true
+  },
+  "0b7bbfd20e229f448bfe9dca": {
+   "portable": true
+  },
+  "d8bb3e031ba92d86b2fc2971": {
+   "portable": true
+  },
+  "a525415d82bfa637755ab305": {
+   "portable": true
+  },
+  "3f5da1e4bf743b17f54c66a6": {
+   "portable": true
+  },
+  "a57fc5ff0641bb587b9d318e": {
+   "portable": true
+  },
+  "7cff6f75d2d13246570b8f18": {
+   "portable": true
+  },
+  "8d1a49db85d2f71f3ab0d8ef": {
+   "portable": true
+  },
+  "33c52dd251d2ffc6a92a7552": {
+   "portable": true
+  },
+  "0b074858ff93c7c8c3f5b39d": {
+   "portable": true
+  },
+  "590f03963c31234da8bee00c": {
+   "portable": true
+  },
+  "d7f74368c94933c8c0084841": {
+   "portable": true
+  },
+  "d290038d8088725be5afacd2": {
+   "portable": true
+  },
+  "e3d83b5aa05f440b02273b46": {
+   "portable": false
+  },
+  "67220ecd001e59f559fbe477": {
+   "portable": false
+  },
+  "d9423ac8cbeb2f1a01bb0027": {
+   "portable": false
+  },
+  "62252e68dcbbc36aa976c3ff": {
+   "portable": false
+  },
+  "983d6b9d380daa9a163e0b8b": {
+   "portable": false
+  },
+  "ee59b6adc20317ba80d8bcbc": {
+   "portable": false
+  },
+  "10207832866eda06331d8fad": {
+   "portable": false
+  },
+  "c6b37cc5c69ebe12f7454e0a": {
+   "portable": true
+  },
+  "44a76517ae7ef165ee981ac2": {
+   "portable": false
+  },
+  "29d56857c9ad5198407d5f35": {
+   "portable": true
+  },
+  "251ad8d3b35009aa38562774": {
+   "portable": false
+  },
+  "40632829701448d783367ba0": {
+   "portable": true
+  },
+  "8332f379f1c2d6960906ca73": {
+   "portable": true
+  },
+  "7b2ddc949769070a6b994e66": {
+   "portable": true
+  },
+  "10b5751d76a0e957df321311": {
+   "portable": true
+  },
+  "59b266ecd3d1e83ad3b8fba6": {
+   "portable": false
+  },
+  "825d28c367ba1df384045f21": {
+   "portable": true
+  },
+  "6efb90ee63bf9a94a6c9000f": {
+   "portable": true
+  },
+  "6fbe93a78e0a7fae194fa6b0": {
+   "portable": true
+  },
+  "a52adc487916c9618cfc35f0": {
+   "portable": true
+  },
+  "7211c29ca881edb16f0214c1": {
+   "portable": true
+  },
+  "6eeee8e6d581e4eeac7163ec": {
+   "portable": true
+  },
+  "7ad2008795e8556fe25397ec": {
+   "portable": true
+  },
+  "a740ce0a46ae2aa77f288a84": {
+   "portable": false
+  },
+  "9dd0d2f896b813460324e695": {
+   "portable": false
+  },
+  "f991e953a3569aca22f5c3f3": {
+   "portable": false
+  },
+  "1a7025a02e5947675ce3923d": {
+   "portable": false
+  },
+  "33bb8f2256722a3f0bc9f315": {
+   "portable": false
+  },
+  "1fa0f7b7dfa06ea0e06b7a5c": {
+   "portable": false
+  },
+  "c5e273010869bd87fb2b759a": {
+   "portable": false
+  },
+  "f14557cc19b3c63d72b5c22b": {
+   "portable": false
+  },
+  "d1bea9d1c985e242daefa2f5": {
+   "portable": false
+  },
+  "2e35b5b6f5978305cb1c3084": {
+   "portable": false
+  },
+  "9e0fe59ae4df6660b110e1fd": {
+   "portable": false
+  },
+  "f864272a023de47a1bf10859": {
+   "portable": false
+  },
+  "db5cface12ab3431d34c4cde": {
+   "portable": false
+  },
+  "b7181354b893c95402e181d7": {
+   "portable": false
+  },
+  "991014718cec5a25ad444b68": {
+   "portable": false
+  },
+  "179bdb530dce5b0246798bc2": {
+   "portable": false
+  },
+  "0a362a846d9a340d18c79c81": {
+   "portable": true
+  },
+  "4f332bd427e4a002bf25ccec": {
+   "portable": false
+  },
+  "de4143d702be16b55c658cf1": {
+   "portable": true
+  },
+  "d1c5d2d2471d3308daec28fb": {
+   "portable": false
+  },
+  "5af15c95f7ed7fd6ecc7ba45": {
+   "portable": false
+  },
+  "ac268a2c12e42940b2cd931b": {
+   "portable": true
+  },
+  "b47a7443b28d701401c82b51": {
+   "portable": false
+  },
+  "f1192db410601d4af6bf2351": {
+   "portable": false
+  },
+  "e5769fefdaa0ed8fe809a08f": {
+   "portable": false
+  },
+  "eeaf351bcc5b19d45aa3dc70": {
+   "portable": false
+  },
+  "f905f8f1ce83ddc61af599f9": {
+   "portable": false
+  },
+  "a20969f97abffa770a8b3e82": {
+   "portable": false
+  },
+  "272da738b3b7bccf56d23989": {
+   "portable": false
+  },
+  "ab686018c475de34686eef1d": {
+   "portable": false
+  },
+  "008ac700d434255c4fb029b9": {
+   "portable": false
+  },
+  "ed59f4c56b9dcdc3517bac73": {
+   "portable": false
+  },
+  "07120d878b8758d8505d726c": {
+   "portable": false
+  },
+  "8b7f450ca58c53349677859c": {
+   "portable": false
+  },
+  "c63cfc75b4773dce2df86e74": {
+   "portable": false
+  },
+  "095b6c40bc5558995a9a7127": {
+   "portable": false
+  },
+  "0ee6ba1f47f0bc223d89a9a3": {
+   "portable": false
+  },
+  "dabe22b63420499805b0c4c2": {
+   "portable": false
+  },
+  "f6ba710e11c9091d6a8bd09a": {
+   "portable": false
+  },
+  "2b3bc5971c23e42da1aba3fe": {
+   "portable": false
+  },
+  "578fbabad1a2b1b377776a63": {
+   "portable": true
+  },
+  "10d498cbacafea97d8486588": {
+   "portable": true
+  },
+  "17a83934808a4dd2202b24a4": {
+   "portable": true
+  },
+  "d1a294f36acc375b7c0f3e31": {
+   "portable": true
+  },
+  "0f503005d306c5fb8f835f4d": {
+   "portable": true
+  },
+  "fbd381921eb2f5da0cabb14a": {
+   "portable": true
+  },
+  "f1ae4ef175854354d5d36b74": {
+   "portable": true
+  },
+  "abf9e86275ae64735ec74382": {
+   "portable": true
+  },
+  "549602f6e34b8d4ed9ae9e04": {
+   "portable": true
+  },
+  "1575e7a34c3812afaae5c28f": {
+   "portable": true
+  },
+  "6c18d25db6ed0bd59cd96f33": {
+   "portable": true
+  },
+  "6f7fea48f013e89147583928": {
+   "portable": true
+  },
+  "76e6ee57107508468dcb0b3c": {
+   "portable": true
+  },
+  "f1cfb95620308fa148cf5ebe": {
+   "portable": true
+  },
+  "9f178883cd38ad3f182444cc": {
+   "portable": true
+  },
+  "e97a164b8348bb0c0793c694": {
+   "portable": true
+  },
+  "72dd511862804bbd88639ae9": {
+   "portable": true
+  },
+  "f2d555df38f1f5664b1dd639": {
+   "portable": true
+  },
+  "e48c090fb7180495f7ddc4cf": {
+   "portable": true
+  },
+  "af5232d91ebaaed0f5135513": {
+   "portable": true
+  },
+  "6272b1fbc7e990c09d284380": {
+   "portable": true
+  },
+  "9b51e72aa36d920fdb053996": {
+   "portable": true
+  },
+  "3f1b6276c64f114861393380": {
+   "portable": true
+  },
+  "c1972deea3c8e52c12511f7b": {
+   "portable": true
+  },
+  "ac4e400e7bca6211fe5ac98d": {
+   "portable": true
+  },
+  "52fdd0066f74e2e679618837": {
+   "portable": true
+  },
+  "c0838f5e3525352a438de391": {
+   "portable": true
+  },
+  "416c9ab275dcb9f81c61037f": {
+   "portable": true
+  },
+  "da139ec9bca3fa87686111f9": {
+   "portable": true
+  },
+  "5dbbfd691b9fcb1170ebb50a": {
+   "portable": true
+  },
+  "65978dbb6c5f29fbc98dd548": {
+   "portable": true
+  },
+  "7adee173ef560a6aee4ef8d4": {
+   "portable": true
+  },
+  "c4ca5b0c68ae027b78e91d1f": {
+   "portable": true
+  },
+  "cf62e2c685c3490b2dc91a44": {
+   "portable": true
+  },
+  "fba61d38a0a4bd21ea412e83": {
+   "portable": true
+  },
+  "fb6b54dedf7c2933e25c4ba0": {
+   "portable": true
+  },
+  "e9c270d310c35e405cf22068": {
+   "portable": false
+  },
+  "c4a556bfb44545a7221b4118": {
+   "portable": true
+  },
+  "7c53624607f3059eebeb8d44": {
+   "portable": true
+  },
+  "c0c42fa598106f665a64b9e6": {
+   "portable": true
+  },
+  "86730d220d5fa9793afa4cae": {
+   "portable": true
+  },
+  "4b3577b29689d05954833b4a": {
+   "portable": true
+  },
+  "4e62b7c4db0c4fd4c4078952": {
+   "portable": true
+  },
+  "2fef1f47c811c023cf4e91dc": {
+   "portable": true
+  },
+  "1c0cb2e0fc7ade1873222d6d": {
+   "portable": true
+  },
+  "5e1541a75872d4c31d3a438b": {
+   "portable": true
+  },
+  "2cef52e7bfd087765f798c9d": {
+   "portable": true
+  },
+  "bdcee03b7066c74a913db2e8": {
+   "portable": true
+  },
+  "5ecabbb2f40ffbd937f82cb9": {
+   "portable": true
+  },
+  "27c3bf6d4f4503db5fdd0333": {
+   "portable": true
+  },
+  "b87aa44bd4294b95a216424d": {
+   "portable": true
+  },
+  "7a8b128f9934b576eb15d07a": {
+   "portable": true
+  },
+  "2cd18d1bc794251342636c91": {
+   "portable": true
+  },
+  "2b65a8ed031a159ed1e3c8cd": {
+   "portable": true
+  },
+  "f9191e7bbf74d6866660605a": {
+   "portable": true
+  },
+  "df74fafdd931b1d358f4c71d": {
+   "portable": true
+  },
+  "a71a2146db48fe21cbfb7310": {
+   "portable": true
+  },
+  "45e125f8685360ef615723f0": {
+   "portable": true
+  },
+  "6cf180843a7aab3b19c7b280": {
+   "portable": true
+  },
+  "5c56183ae9ae241bbb526647": {
+   "portable": true
+  },
+  "daff9562a0d02129f5bd6a8c": {
+   "portable": false
+  },
+  "0dcc61e49513642022876917": {
+   "portable": true
+  },
+  "2ea829911e688aafb09b5a27": {
+   "portable": true
+  },
+  "2f8a01ef1e3c49086c974618": {
+   "portable": true
+  },
+  "93a64b41bb7498a1b9131dd5": {
+   "portable": true
+  },
+  "10c623e24536ab455c06d717": {
+   "portable": true
+  },
+  "8d55c85ea3694402f6bf56f5": {
+   "portable": true
+  },
+  "69c0714a922b8f5693a6cefa": {
+   "portable": true
+  },
+  "b0dd9cb9306085545e95b6a0": {
+   "portable": true
+  },
+  "8e78811f7fa15f107da5c71b": {
+   "portable": false
+  },
+  "82b583527586da1b6fd17d49": {
+   "portable": false
+  },
+  "076806eb5ef212dd12b1efc5": {
+   "portable": true
+  },
+  "6130afd8a9957103857c0540": {
+   "portable": true
+  },
+  "5e6ef31f895d69811173d376": {
+   "portable": true
+  },
+  "68c9949368a4bcf2a5e2671c": {
+   "portable": true
+  },
+  "8c899fa0b5eb360e952a0938": {
+   "portable": true
+  },
+  "888a1848dfb31c1500946668": {
+   "portable": false
+  },
+  "407a9f39df86d9c806a64093": {
+   "portable": true
+  },
+  "6c246c5938c9e8830e060642": {
+   "portable": true
+  },
+  "c6212c38bd6d1d2a2e2183b9": {
+   "portable": true
+  },
+  "bd02f736c6e52ca2c25a2ea3": {
+   "portable": true
+  },
+  "49d66f3538a6056bdcde68ba": {
+   "portable": true
+  },
+  "c179d94b7926f9dfc8aa00bf": {
+   "portable": true
+  },
+  "f1d94049cb1805c22609b7f3": {
+   "portable": true
+  },
+  "f046f222128ebb66c953c1bc": {
+   "portable": true
+  },
+  "5ce9b578f7a200ca04cb2e7d": {
+   "portable": false
+  },
+  "cc8a9561ab37659b8bac07a7": {
+   "portable": false
+  },
+  "fe36919c1ea6e281cda61b15": {
+   "portable": true
+  },
+  "845bea82f961db91ef2ec07b": {
+   "portable": true
+  },
+  "8086116a7fff3e5da687639c": {
+   "portable": false
+  },
+  "4cea56c91432e27563ee54da": {
+   "portable": true
+  },
+  "4fd5a1c525ed32fc90464bff": {
+   "portable": true
+  },
+  "989d7e8e862feafe1f42d626": {
+   "portable": false
+  },
+  "00a2c35f71b686fd4ff52d50": {
+   "portable": true
+  },
+  "b15137657152d3e575996375": {
+   "portable": true
+  },
+  "1c1ad0b3849806c73a1793d2": {
+   "portable": true
+  },
+  "ce2c4f9330e752e4ef093b3c": {
+   "portable": true
+  },
+  "96fa7626266590c2492bd593": {
+   "portable": true
+  },
+  "282cc1a83944440b5502f5e8": {
+   "portable": true
+  },
+  "bad5c5f6ccbf372413e6260c": {
+   "portable": true
+  },
+  "ba911c326383048a8d911e2f": {
+   "portable": true
+  },
+  "30daab9314192d916468b435": {
+   "portable": true
+  },
+  "4950b89858f43262a9fc27f4": {
+   "portable": true
+  },
+  "4f98032ca59e61ae1a02b785": {
+   "portable": true
+  },
+  "363678844bf53abc17285b04": {
+   "portable": true
+  },
+  "00ca2eac7efce1cbb484cc97": {
+   "portable": true
+  },
+  "787b0f28deddf8a543ccecf6": {
+   "portable": true
+  },
+  "43020bf5f6286b96a92b7d48": {
+   "portable": true
+  },
+  "5d98fff69247cb48eddcdd4c": {
+   "portable": false
+  },
+  "421c8b784af882b3151d3802": {
+   "portable": false
+  },
+  "f1f50be2b9531ea74c4cc388": {
+   "portable": false
+  },
+  "97966600c536b143f7ded5ee": {
+   "portable": false
+  },
+  "414ee8ea30e9230f2709106d": {
+   "portable": false
+  },
+  "aa13eeb29309719c3f6a2c75": {
+   "portable": false
+  },
+  "9b74fdc769e37b1d9fa0e223": {
+   "portable": true
+  },
+  "5f6ebe831f36766212dc45c8": {
+   "portable": false
+  },
+  "374e7a682dd770a7a6d8b38a": {
+   "portable": false
+  },
+  "cf0ab13b6ba341c7fdc349a7": {
+   "portable": false
+  },
+  "fc0a77c1e2d4988bb3779d1f": {
+   "portable": false
+  },
+  "81b63d5170db0c3abcec06e5": {
+   "portable": true
+  },
+  "095a271c7da7eab449f1ff69": {
+   "portable": false
+  },
+  "c00746e514624a50c9f15a81": {
+   "portable": true
+  },
+  "9602d650199306d1f5ec66a8": {
+   "portable": true
+  },
+  "0c02bdeb6d6fbdee78f933ac": {
+   "portable": false
+  },
+  "0628f12dc0073e846a7990e0": {
+   "portable": true
+  },
+  "234f931b96dec1b01edfd5d1": {
+   "portable": true
+  },
+  "2ee8843bc3213007567ff9ba": {
+   "portable": false
+  },
+  "78a0d2c52899b15265aea461": {
+   "portable": true
+  },
+  "e009fedd51df76fcccc3efed": {
+   "portable": true
+  },
+  "e0fa1e5fd24775bb0b615b1c": {
+   "portable": true
+  },
+  "938746e4100d8a1498f0fea2": {
+   "portable": true
+  },
+  "0e8830d284d9dd829e351716": {
+   "portable": true
+  },
+  "f71767907f3ba4a37a2ff777": {
+   "portable": false
+  },
+  "b02b6b8322cc473c212d41a0": {
+   "portable": false
+  },
+  "b177ea1d3cb2244688505227": {
+   "portable": false
+  },
+  "55f5e7003992c44ea1c587e3": {
+   "portable": false
+  },
+  "cab87b0078a7530b066c23c7": {
+   "portable": true
+  },
+  "9f3f6549cb401accd87d547c": {
+   "portable": false
+  },
+  "3fed24a17c32ec9296daf900": {
+   "portable": true
+  },
+  "eebce330097415765f36c658": {
+   "portable": true
+  },
+  "77094c066e36eb0eff8a6eae": {
+   "portable": true
+  },
+  "ea679cf5577c7f4d58c78f31": {
+   "portable": false
+  },
+  "372a6a6cb176469fae059ce3": {
+   "portable": false
+  },
+  "0c91ca682398bcfb71e186fc": {
+   "portable": false
+  },
+  "af466e4ff8054e88fe51c785": {
+   "portable": false
+  },
+  "280648dbd2dbf1c29d7b7616": {
+   "portable": false
+  },
+  "d8de2f5fe710f1146d33dcf9": {
+   "portable": false
+  },
+  "55e7a25aebd262e2a3994d1e": {
+   "portable": true
+  },
+  "0bf0ddfc5df372d429ce444c": {
+   "portable": true
+  },
+  "8da55256c28b49dbeb77a11f": {
+   "portable": true
+  },
+  "6c1b8cc50170b1e27f52461e": {
+   "portable": true
+  },
+  "c4c99a1053be01c95a16c7eb": {
+   "portable": true
+  },
+  "e05e86a2f8250a3dc52823d5": {
+   "portable": false
+  },
+  "bd719aa198ab091446965d41": {
+   "portable": false
+  },
+  "300221ca1994f01f04926079": {
+   "portable": true
+  },
+  "936e1ab967253fa0f91ce899": {
+   "portable": true
+  },
+  "a293e8ad75aeb1f9f3fbd299": {
+   "portable": false
+  },
+  "3af1e5e20c5d5f6597811845": {
+   "portable": true
+  },
+  "133faa41e32d416ad7ab4153": {
+   "portable": true
+  },
+  "3348e9e52b73c4f124e57d0f": {
+   "portable": false
+  },
+  "165b83f3eb0027b9b3fa1987": {
+   "portable": true
+  },
+  "1d0acc865edb3571a6395f5b": {
+   "portable": false
+  },
+  "4a0310bd7319cc3831c23f6e": {
+   "portable": false
+  },
+  "40f4787e4c9d31dc09dabf76": {
+   "portable": false
+  },
+  "8a98a74b5a7d4d0a497b0a2e": {
+   "portable": false
+  },
+  "c8a1ecce43ea2a54ad770726": {
+   "portable": false
+  },
+  "ad8811991418127c9fda918f": {
+   "portable": false
+  },
+  "fa428dd040756e9d5085e1d0": {
+   "portable": false
+  },
+  "fab158b65b00b091800bf0e3": {
+   "portable": false
+  },
+  "40276925b27297c85e211e9f": {
+   "portable": false
+  },
+  "7556fb6148c1411d28d32edd": {
+   "portable": false
+  },
+  "80bc7a6a1ebf812b45585a26": {
+   "portable": false
+  },
+  "923d61d118ff94b457d17dc0": {
+   "portable": false
+  },
+  "ac776b2ac4a05d4bc9c0587e": {
+   "portable": false
+  },
+  "2b2313ac881c022a1e5874ff": {
+   "portable": false
+  },
+  "209b4612fa30edf709b49123": {
+   "portable": false
+  },
+  "a09d5dda806aacff46499e8a": {
+   "portable": false
+  },
+  "5cabefa18edb8742da27d71d": {
+   "portable": false
+  },
+  "e8ce43e65fe871c74ad7ba14": {
+   "portable": false
+  },
+  "91e0954160e7fe66170cb4d9": {
+   "portable": false
+  },
+  "a17a5222bb18cf59fe93cac9": {
+   "portable": false
+  },
+  "1f364c78fea7744d696d21d9": {
+   "portable": false
+  },
+  "3c5603207e107a5519988ba4": {
+   "portable": true
+  },
+  "44faa24563193823342a9c46": {
+   "portable": false
+  },
+  "3b89bc17dfe60c06e147f390": {
+   "portable": true
+  },
+  "f515366b9e71a0504fdd07bb": {
+   "portable": false
+  },
+  "42faededb9b8d8bbb0078159": {
+   "portable": true
+  },
+  "bcd3086ffcc1beeb7cddec00": {
+   "portable": true
+  },
+  "f696b58a949166f7c48f50de": {
+   "portable": true
+  },
+  "8ab45c95d1c7fecbcc28edba": {
+   "portable": true
+  },
+  "c1db58bcd4bee16febbe04a5": {
+   "portable": true
+  },
+  "c232bbb89b10384be57f6828": {
+   "portable": true
+  },
+  "872ab6a274a6af2ce9507d27": {
+   "portable": true
+  },
+  "1db2c807c123ef0b7ed71620": {
+   "portable": true
+  },
+  "a562920786a0b93fae2409dc": {
+   "portable": true
+  },
+  "14724100624db5d68ff53c38": {
+   "portable": true
+  },
+  "194dc6cc19e49bf269c204f9": {
+   "portable": true
+  },
+  "1fb6a064262767fa433e0119": {
+   "portable": true
+  },
+  "2edb70a86102b139e3d44174": {
+   "portable": true
+  },
+  "ce4b5e96bb99a2f5e8d546f2": {
+   "portable": true
+  },
+  "4b3746068a462e870b6c2da0": {
+   "portable": true
+  },
+  "b4d3bc8f0d623b9599ce42a3": {
+   "portable": true
+  },
+  "a7563e4fe26c1a616046d442": {
+   "portable": true
+  },
+  "dea8ec3ad46ee8df28c59eb2": {
+   "portable": true
+  },
+  "a43964e08409515c483be051": {
+   "portable": true
+  },
+  "23c43c0544894f96c10efbb4": {
+   "portable": false
+  },
+  "3f934fb6b3965651cb1b8fd5": {
+   "portable": true
+  },
+  "6b63339f62b9953326b0a99b": {
+   "portable": true
+  },
+  "2cfe31885554563324a14e6a": {
+   "portable": true
+  },
+  "bc2c2cf039f300f082103ddc": {
+   "portable": true
+  },
+  "6348442ccca5fde391fb2d6e": {
+   "portable": true
+  },
+  "93c967e67d5e5a686589e33b": {
+   "portable": true
+  },
+  "5ec70eab864466c7028459ca": {
+   "portable": true
+  },
+  "e8803edad1fd67b4f353f8d8": {
+   "portable": true
+  },
+  "c2c62c8fd1f990c053d89cf5": {
+   "portable": true
+  },
+  "b1e679b9d75339f583c1419b": {
+   "portable": true
+  },
+  "66f124b2a5333987a5722643": {
+   "portable": true
+  },
+  "b9a37c9a20c0f44493619002": {
+   "portable": true
+  },
+  "4897e9b27d3a4f7e3c66a52c": {
+   "portable": true
+  },
+  "826f1affbe28f81c5041bf7b": {
+   "portable": true
+  },
+  "50d3faeb08de7dd991770948": {
+   "portable": true
+  },
+  "2c25cf296bdb3a8cce99bb9b": {
+   "portable": true
+  },
+  "16a0f620f5ed8923552d0743": {
+   "portable": true
+  },
+  "fc0b07a7b6cc850288c9cdfe": {
+   "portable": true
+  },
+  "a6d22976218a649f07c910a9": {
+   "portable": true
+  },
+  "febad79402c43d6de2debd84": {
+   "portable": true
+  },
+  "8fb2c9ce8b38c843f59dfc7b": {
+   "portable": true
+  },
+  "c2f91e9b14ffd8339f8e47d0": {
+   "portable": true
+  },
+  "c21408c033d6168507550d39": {
+   "portable": true
+  },
+  "e7e073c18d32267cc265d8c5": {
+   "portable": true
+  },
+  "13cc1a680c5d496eeb550170": {
+   "portable": true
+  },
+  "9bbc0f4a52782c3b8214ed8e": {
+   "portable": true
+  },
+  "4622ca05e070cdfabb779564": {
+   "portable": true
+  },
+  "7360a311d8c2611c27192371": {
+   "portable": true
+  },
+  "17d0cf078e0a8a67dbf9031c": {
+   "portable": true
+  },
+  "e143d698c0254865f24a8645": {
+   "portable": true
+  },
+  "2477b62952e9263c065b40e7": {
+   "portable": true
+  },
+  "3aaea6454ca70725f6044bd7": {
+   "portable": true
+  },
+  "cbeec095752caad9aad84e24": {
+   "portable": true
+  },
+  "212791c68304156a3d05ea20": {
+   "portable": true
+  },
+  "c60d8e9dcbe13229ca5a115d": {
+   "portable": true
+  },
+  "be260b4c8f9ce91b550f278b": {
+   "portable": true
+  },
+  "047965a2f060be8e8a053604": {
+   "portable": true
+  },
+  "b581734ac6df63d181b5fb0b": {
+   "portable": true
+  },
+  "906feefdf98dcdf2cdb710ff": {
+   "portable": true
+  },
+  "85be2a85dc72d7018ff8839a": {
+   "portable": true
+  },
+  "eb2899cd048703b5a1cb1b8f": {
+   "portable": true
+  },
+  "061d1b6f969d6a3eb764ddc3": {
+   "portable": true
+  },
+  "839531bc7d517d01c2f4233f": {
+   "portable": false
+  },
+  "32fe8ff5d07ea977bdc096e9": {
+   "portable": false
+  },
+  "f241e29ac375efd5fe605a1d": {
+   "portable": false
+  },
+  "61d49af4abdb84357c8092e8": {
+   "portable": false
+  },
+  "2bafe21c5f61cff9499555b8": {
+   "portable": false
+  },
+  "28a48c9e64b9b9361832e686": {
+   "portable": false
+  },
+  "17548857fb90044a98b9ce16": {
+   "portable": false
+  },
+  "afbc568846da2c1dbde45793": {
+   "portable": false
+  },
+  "17e4cbf7f0a36fdcc1033249": {
+   "portable": false
+  },
+  "558f99d6b0cdb921679a4523": {
+   "portable": false
+  },
+  "0451e069ef1d14382c187120": {
+   "portable": false
+  },
+  "4604072b1bcb8fb97bfc55a0": {
+   "portable": false
+  },
+  "ce29c49532b40df7abe72980": {
+   "portable": false
+  },
+  "77181bfbf5d1936276eb3143": {
+   "portable": false
+  },
+  "2185f53a4555e0fe9c9ea8c7": {
+   "portable": false
+  },
+  "7c152636cf9104e7dc4aa99d": {
+   "portable": false
+  },
+  "207a56cd34c3f78572db513e": {
+   "portable": false
+  },
+  "cb4331382065a54c7492bf21": {
+   "portable": false
+  },
+  "2ed6306a7136de9f3fa7c2d3": {
+   "portable": false
+  },
+  "f812832049c0dd3b13ed4b3c": {
+   "portable": false
+  },
+  "e2c5d86a25e59baacc86f44d": {
+   "portable": true
+  },
+  "a03502d80393536214d8ab06": {
+   "portable": false
+  },
+  "99505d185dbaf106a3d51fbe": {
+   "portable": false
+  },
+  "5c796b681e143deb3461ee04": {
+   "portable": false
+  },
+  "d7476b893b2c92f401acfb46": {
+   "portable": false
+  },
+  "90b80591fb40c29437e646a0": {
+   "portable": false
+  },
+  "19279661f23e752ac4ca357e": {
+   "portable": false
+  },
+  "fc4006998b2e16acca5ce2eb": {
+   "portable": false
+  },
+  "88d56083a63608bddc40b89c": {
+   "portable": false
+  },
+  "1642fee64a1ab37dcf7fcfbd": {
+   "portable": false
+  },
+  "7699ad1c61fb0b611c1b5cdb": {
+   "portable": false
+  },
+  "c0958c045b9a8d2cc88b4212": {
+   "portable": false
+  },
+  "06b8c58f5dab29f09ed2bf27": {
+   "portable": false
+  },
+  "62b9f8df86fe9cf384c96196": {
+   "portable": true
+  },
+  "80c4c872d5fef06068bf6ebc": {
+   "portable": true
+  },
+  "4538cd31d26ecea8375366c0": {
+   "portable": false
+  },
+  "d7ba460e8af7f3a29cf22e93": {
+   "portable": false
+  },
+  "0f19dbb02a25655574754faa": {
+   "portable": false
+  },
+  "30a93ec6deee72ec85bc2a39": {
+   "portable": false
+  },
+  "888ff0c9368fa3b989730961": {
+   "portable": false
+  },
+  "1dd5c84ed36e1ba7b80303de": {
+   "portable": false
+  },
+  "b50367a4f6759884144039ec": {
+   "portable": false
+  },
+  "93caf1764d5f70cffd7a9cb5": {
+   "portable": true
+  },
+  "72aa1060f2412cfe6b856980": {
+   "portable": true
+  },
+  "9b5dae59c330302d79c5088c": {
+   "portable": true
+  },
+  "e96389c2ac0d35fb43bfe1b1": {
+   "portable": true
+  },
+  "9f6badd950f9b0f3462231c0": {
+   "portable": false
+  },
+  "426ab6eac8cac414cee5641f": {
+   "portable": true
+  },
+  "5353846efe778ab698c40fb8": {
+   "portable": true
+  },
+  "06a1c0eda3058509bda05d90": {
+   "portable": true
+  },
+  "8430b62d5c0942c50a1eede5": {
+   "portable": false
+  },
+  "ed5da30f09045a9933f83f8a": {
+   "portable": false
+  },
+  "2e342897cf44676e5a0ca560": {
+   "portable": false
+  },
+  "9eb3d604ea5814ae2d81642d": {
+   "portable": false
+  },
+  "bc166b56637ed132e50b0656": {
+   "portable": true
+  },
+  "9291e6730053de6ecb2acadd": {
+   "portable": true
+  },
+  "51e7d76d2cd3746392dd8c1f": {
+   "portable": true
+  },
+  "5d970dda339842baedc076fa": {
+   "portable": true
+  },
+  "936318b4fb166e283a62384a": {
+   "portable": true
+  },
+  "fbab1761661412c5c01dd5e7": {
+   "portable": true
+  },
+  "2eedf5fc0c6ae179fa7a98d6": {
+   "portable": true
+  },
+  "fe6b17032184460c838b2ba7": {
+   "portable": true
+  },
+  "7757cd42de4ffbe7dc7df718": {
+   "portable": true
+  },
+  "c4a9395e2a57a71bdfd39b65": {
+   "portable": true
+  },
+  "48a6b10c6b6175c837e3ba6f": {
+   "portable": true
+  },
+  "7be02e1e4ae1e72b8e90a69a": {
+   "portable": true
+  },
+  "669686a3bb0fbdf47e09a604": {
+   "portable": true
+  },
+  "f69b4a33f4178a9161041714": {
+   "portable": true
+  },
+  "4c35075af2a3e070cea198a8": {
+   "portable": true
+  },
+  "4977dbfa04631943eeef2dff": {
+   "portable": true
+  },
+  "26d36b18fc7ec2f1bdeeee76": {
+   "portable": true
+  },
+  "5d5aebd8922e145dcc3e4821": {
+   "portable": true
+  },
+  "b14cf99e71c2fffb14010805": {
+   "portable": true
+  },
+  "27ad2f987d06e995821a9683": {
+   "portable": true
+  },
+  "e054de619668c6dfdc981bc1": {
+   "portable": true
+  },
+  "66bda702eacb4b3083e306a4": {
+   "portable": true
+  },
+  "b650016184c9e8a4c313055f": {
+   "portable": true
+  },
+  "c735d786dd995cb645b62b74": {
+   "portable": true
+  },
+  "6a64f9544e3c0851ffc86689": {
+   "portable": true
+  },
+  "ab24aed5f5b319882772517e": {
+   "portable": true
+  },
+  "37629bec61913e66c7156666": {
+   "portable": true
+  },
+  "0dbed8611d5977aa53b738b4": {
+   "portable": false
+  },
+  "8bab5d5c903234b567d90226": {
+   "portable": false
+  },
+  "126490700c8dd2be6c967b2e": {
+   "portable": false
+  },
+  "789f2c31b1e1d6a21e563293": {
+   "portable": false
+  },
+  "7f9b8333ee510776f2832e60": {
+   "portable": false
+  },
+  "c397a82ffd371afc380dc0d7": {
+   "portable": false
+  },
+  "4c59e494767bb6eb69495063": {
+   "portable": false
+  },
+  "fd6d4c6cf3ee92dade2890d1": {
+   "portable": false
+  },
+  "52742b07fa88b4a4335e7b0d": {
+   "portable": false
+  },
+  "3c036e849bdaa6bb3098845d": {
+   "portable": true
+  },
+  "b11f8a82462299445934b3d6": {
+   "portable": true
+  },
+  "98c9f3d89d50bc8dc6dfebb6": {
+   "portable": true
+  },
+  "c82c1bf6b94a9436211ec94f": {
+   "portable": true
+  },
+  "bc693f26b8f260a0f5680d19": {
+   "portable": false
+  },
+  "24c5a0e877c803365411b366": {
+   "portable": true
+  },
+  "dfabacdbd287a30fc987afa6": {
+   "portable": true
+  },
+  "2823b5bcc9386d1639bc5a23": {
+   "portable": true
+  },
+  "9d8a704cdf9622915cf56a02": {
+   "portable": true
+  },
+  "132fafc8664eefdd7415ea6c": {
+   "portable": true
+  },
+  "886dc38f1e6ed6713ac77a07": {
+   "portable": false
+  },
+  "25dff53ba4a67641e2b1fd0b": {
+   "portable": true
+  },
+  "f43f56fd920b8957dd78a1c4": {
+   "portable": true
+  },
+  "40727f8cb4e03983048fcc80": {
+   "portable": true
+  },
+  "02c4e7f237ab7770b403a890": {
+   "portable": true
+  },
+  "39d0349da64e8ef97d210fd9": {
+   "portable": false
+  },
+  "0b83e37a2b53c897b6cae92e": {
+   "portable": true
+  },
+  "025103e983a20da66eb93feb": {
+   "portable": false
+  },
+  "614ba2482aae4a72cbbf842b": {
+   "portable": true
+  },
+  "79b6383308465c0c910aa5b4": {
+   "portable": true
+  },
+  "e6f3b2ecba401f828d46ace1": {
+   "portable": true
+  },
+  "9986f31defd607186eaa147a": {
+   "portable": true
+  },
+  "eb98d2047eb48542083178f6": {
+   "portable": true
+  },
+  "c207e643c4cb6fae05d1d0ef": {
+   "portable": false
+  },
+  "db3e8669727f6906bf928396": {
+   "portable": true
+  },
+  "4c9bf7610fa6677c85784c65": {
+   "portable": false
+  },
+  "dd3bf2e11dc7f5f9b32925eb": {
+   "portable": false
+  },
+  "6988fcedc93b887c876f696d": {
+   "portable": false
+  },
+  "6a3d32682437ee5a31f58e13": {
+   "portable": false
+  },
+  "5e015bb215972f8e9f97a2ae": {
+   "portable": false
+  },
+  "ea5775dfdd29b0622e96fe45": {
+   "portable": false
+  },
+  "b29c3adb792562192a8bfbdf": {
+   "portable": false
+  },
+  "bf7387b4398d53b5f94d8617": {
+   "portable": false
+  },
+  "4f5c91383d6097f6f540c84f": {
+   "portable": false
+  },
+  "bf9e6401070f23848f6623c0": {
+   "portable": false
+  },
+  "65ce74a5671a78d6d9c5a795": {
+   "portable": false
+  },
+  "1f443583c65a943ecb3f40aa": {
+   "portable": false
+  },
+  "b6443291f0c0c56a216ae1bc": {
+   "portable": false
+  },
+  "c57a0141462bf8c0e07793fb": {
+   "portable": false
+  },
+  "0f2e28c88dc237b80992ce60": {
+   "portable": false
+  },
+  "62a288187e9e947d7b226482": {
+   "portable": false
+  },
+  "20b5b158af112125d975d1aa": {
+   "portable": false
+  },
+  "4e267bdc166581283f04ef12": {
+   "portable": false
+  },
+  "2641bf4847bff10d4c7995ab": {
+   "portable": true
+  }
+ }
+}

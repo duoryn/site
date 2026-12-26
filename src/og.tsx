@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { previewArt } from '../scripts/art'
 import type { Route } from './lib/site'
+import { topicOf } from './lib/topics'
 
 const headlines = {
   '/': ['Keep only', 'what you need.', 'A safe, small language for services on Linux'],
@@ -11,7 +12,7 @@ const headlines = {
   '/docs/overview': ['How Duoryn', 'works.', 'Memory, snapshots and the compiler'],
   '/docs/one-page': ['Duoryn', 'on one page.', 'The short guide for people and assistants'],
   '/docs/language': ['Language', 'guide.', 'Types, errors, services and jobs'],
-  '/docs/reference': ['Built-in', 'operations.', 'Every operation with its types'],
+  '/docs/functions': ['Functions', 'by topic.', 'Every function with its types and an example'],
   '/docs/errors': ['Error', 'messages.', 'Every code with its cause and repair'],
   '/docs/memory': ['Memory', 'in Duoryn.', 'Release, limits and measurements'],
   '/docs/architecture': ['Compiler', 'and server.', 'How Duoryn works inside'],
@@ -24,14 +25,17 @@ const headlines = {
   '/benchmarks': ['Measured', 'side by side.', 'Duoryn, C, C++, Rust and Zig'],
   '/ai': ['Duoryn for', 'AI assistants.', 'A short guide, exact errors and a prompt'],
   '/brand': ['Duoryn', 'brand assets.', 'Download the logo and icon in SVG or PNG'],
-} satisfies Record<Route, [string, string, string]>
+} satisfies Partial<Record<Route, [string, string, string]>>
 
 const image = (svg: string) => 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64')
 const logo = image(readFileSync('public/favicon.svg', 'utf8'))
 
 // Fyrqo renders this component to a PNG for each prerendered page at build time.
 export default function Preview({ path }: { path: Route }) {
-  const [first, second, caption] = headlines[path]
+  const [first, second, caption] =
+    path in headlines
+      ? headlines[path as keyof typeof headlines]
+      : ['Functions', 'with examples.', topicOf(path)!.title]
   return (
     <div style="display:flex;width:100%;height:100%;background:#070c16;color:white;font-family:Space Grotesk;font-weight:700">
       <img

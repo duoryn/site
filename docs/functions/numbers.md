@@ -1,0 +1,518 @@
+---
+title: Numbers
+group: Values
+summary: Convert, round and compare numbers, read them from a text, and work with single bits.
+from: Numbers
+---
+
+A whole number is an `Int`, from about -9 to 9 quintillion (19 digits). A number with a point is a `Float`, with about 16 exact digits. `+`, `-`, `*`, `/` and `%` are on the page Basics, sine and logarithms on the page Math and vectors.
+
+| You have | You want | Use |
+| --- | --- | --- |
+| A text | An Int or a Float | `parseInt(text)?`, `parseFloat(text)?` |
+| An Int | A text | `intText(n)` |
+| A Float | A text | `floatText(x)`, or `x.fixed(2)` for two decimals |
+| An Int | A Float | `toFloat(n)` |
+| A Float | An Int | `x.toInt()`, or `x.round().toInt()` |
+| A price | A sum that is exact | An Int with cents, or the module `decimal` |
+
+## Numbers and texts
+
+### parseInt
+Read a whole number from a text.
+Words: string to int, atoi, strtol, stoi, convert text to number, parse, to integer, user input
+
+What users type is a text, also when it looks like a number. It may be no number, so the result is a `Result`. Blanks around the number are an error: use `text.trim()` first.
+
+```duoryn
+fn main() {
+    let answer = " 42 "
+    print(parseInt(answer.trim())? + 1)
+    match parseInt("12 apples") {
+        Ok(n) { print(n) }
+        Err(reason) { print(reason) }
+    }
+}
+```
+
+```output
+43
+expected an Int, found "12 apples"
+```
+
+`getOr` gives another number when the text is none.
+
+```duoryn
+fn main() {
+    print(parseInt("").getOr(0))
+}
+```
+
+```output
+0
+```
+
+### parseFloat
+Read a number with a point from a text.
+Words: string to float, string to double, atof, strtod, stod, decimal number, parse
+
+The point is always `.`, never a comma. For money use `decimal`, which keeps every digit.
+
+```duoryn
+fn main() {
+    let height = parseFloat("1.75")?
+    print(height * 2.0)
+    match parseFloat("1,75") {
+        Ok(x) { print(x) }
+        Err(reason) { print(reason) }
+    }
+}
+```
+
+```output
+3.5
+expected a Float, found "1,75"
+```
+
+### intText
+Turn a whole number into a text.
+Words: int to string, itoa, to_string, number to text, convert, concatenate a number
+
+You need it to put a number into a text with `+`. `print(n)` works without it.
+
+```duoryn
+fn main() {
+    let count = 3
+    print("You have " + intText(count) + " new messages.")
+    print(intText(7).padStart(3, "0"))
+}
+```
+
+```output
+You have 3 new messages.
+007
+```
+
+### floatText
+Turn a Float into a text with all the digits that it needs.
+Words: float to string, double to string, number to text, convert, 0.1 + 0.2, rounding error
+
+A Float is binary, so some results have a small error, and this shows it. For a fixed number of decimals use `fixed`.
+
+```duoryn
+fn main() {
+    print("height: " + floatText(1.65) + " m")
+    print("sum: " + floatText(0.1 + 0.2))
+}
+```
+
+```output
+height: 1.65 m
+sum: 0.30000000000000004
+```
+
+### fixed
+Show a Float with exactly so many digits behind the point.
+Words: two decimals, format number, toFixed, printf %.2f, setprecision, round to text, decimals
+
+The result is a text to show, not a number to calculate with. `fixed(0)` leaves the point out.
+
+```duoryn
+fn main() {
+    let average = 23.0 / 7.0
+    print(average.fixed(2))
+    print((12.5).fixed(2) + " kg")
+}
+```
+
+```output
+3.29
+12.50 kg
+```
+
+## Int and Float
+
+### toFloat
+Turn a whole number into a Float.
+Words: int to float, int to double, cast, convert, static_cast, as f64, average
+
+An Int and a Float do not mix: `total / 2.0` is an error for an Int `total`. Convert before you divide, because `/` between two Int values drops the decimals.
+
+```duoryn
+fn main() {
+    let total = 17
+    let people = 5
+    print(total / people)
+    print(toFloat(total) / toFloat(people))
+}
+```
+
+```output
+3
+3.4
+```
+
+### toInt
+Turn a Float into a whole number and drop the digits behind the point.
+Words: float to int, double to int, cast, truncate, cut off decimals, trunc, as i64
+
+It does not round. Use `x.round().toInt()` for the nearest whole number.
+
+```duoryn
+fn main() {
+    print((7.9).toInt())
+    print((-7.9).toInt())
+    print((7.9).round().toInt())
+}
+```
+
+```output
+7
+-7
+8
+```
+
+### tryToInt
+Turn a Float into a whole number, with an error for one that does not fit.
+Words: checked cast, float to int, NaN, infinity, overflow, safe conversion
+
+`toInt` stops the program for such a number. Use this one when the number comes from outside.
+
+```duoryn
+fn main() {
+    print((2.5e3).tryToInt()?)
+    match (1e30).tryToInt() {
+        Ok(n) { print(n) }
+        Err(reason) { print(reason) }
+    }
+}
+```
+
+```output
+2500
+the Float 1e30 does not fit an Int of 64 bits
+```
+
+## Round
+
+### round
+Round to the nearest whole number.
+Words: nearest, rounding, round half up, whole number, round to two decimals
+
+The result is still a Float. A half goes away from zero. To show a number with two decimals use `fixed(2)`.
+
+```duoryn
+fn main() {
+    print((2.4).round())
+    print((2.5).round())
+    print((-2.5).round())
+}
+```
+
+```output
+2
+3
+-3
+```
+
+To round to a step, divide by it first and multiply afterwards.
+
+```duoryn
+fn main() {
+    let minutes = 52.0
+    print((minutes / 15.0).round() * 15.0)
+}
+```
+
+```output
+45
+```
+
+### floor, ceil
+Round down or up to a whole number.
+Words: round down, round up, ceiling, pages needed, next whole number
+
+Down means towards the smaller number, so `(-2.5).floor()` is -3. For two positive Int values, `(a + b - 1) / b` rounds up without a Float.
+
+```duoryn
+fn main() {
+    let eggs = 32.0
+    print((eggs / 10.0).floor())
+    print((eggs / 10.0).ceil())
+    print((-2.5).floor())
+}
+```
+
+```output
+3
+4
+-3
+```
+
+## Everyday arithmetic
+
+### min, max
+Get the smaller or the larger of two numbers.
+Words: minimum, maximum, smallest, largest, limit, clamp, fmin, fmax, at most, at least
+
+For the smallest number of a list, sort it or go through it with a loop.
+
+```duoryn
+fn main() {
+    let order = 12
+    let stock = 8
+    print("we can send " + intText(min(order, stock)))
+    var hottest = -100
+    for degrees in [18, 24, 21] { hottest = max(hottest, degrees) }
+    print(hottest)
+}
+```
+
+```output
+we can send 8
+24
+```
+
+### abs
+Get a number without its sign.
+Words: absolute value, fabs, distance, difference, magnitude, positive
+
+```duoryn
+fn main() {
+    let planned = 40
+    let needed = 46
+    print("off by " + intText(abs(planned - needed)))
+    print(abs(-2.5))
+}
+```
+
+```output
+off by 6
+2.5
+```
+
+### sqrt
+Take the square root of a Float.
+Words: square root, root, distance, pythagoras, hypot
+
+An Int has to become a Float first. The root of a negative number is `NaN`, which means that it is no number.
+
+```duoryn
+fn main() {
+    let width = 3.0
+    let height = 4.0
+    print((width * width + height * height).sqrt())
+    print(sqrt(toFloat(2)))
+}
+```
+
+```output
+5
+1.4142135623730951
+```
+
+## Limits and errors
+
+### tryAdd, trySub, tryMul
+Add, subtract or multiply, with an error when the result is too large.
+Words: overflow, checked arithmetic, checked_add, integer overflow, wraparound, too large, __builtin_add_overflow
+
+`+`, `-` and `*` never give a wrong result. They stop the program when the result does not fit into an Int. Use these three for numbers from outside, where the program has to go on.
+
+```duoryn
+fn main() {
+    let price = 9000000000000000000
+    match tryMul(price, 2) {
+        Ok(total) { print(total) }
+        Err(reason) { print(reason) }
+    }
+    print(tryAdd(2, 3)?)
+}
+```
+
+```output
+integer overflow, the result needs more than 64 bits
+5
+```
+
+```duoryn stops
+fn main() {
+    let price = 9000000000000000000
+    print(price * 2)
+}
+```
+
+```output
+main.duo:3: integer overflow, the result needs more than 64 bits
+```
+
+### tryDiv, tryRem
+Divide, or get the rest, with an error for a division by zero.
+Words: divide by zero, checked division, modulo, remainder, safe division, average of nothing
+
+```duoryn
+fn main() {
+    let visitors: List<Int> = []
+    print(tryDiv(100, visitors.len).getOr(0))
+    match tryRem(17, 0) {
+        Ok(rest) { print(rest) }
+        Err(reason) { print(reason) }
+    }
+}
+```
+
+```output
+0
+division by zero
+```
+
+## Bits
+
+These functions work on the 64 bits of an Int. Use them for flags, file formats, protocols and checksums. There are no signs such as `&`, `|`, `<<` or `0xff`.
+
+### bitAnd, bitOr, bitXor
+Combine the bits of two numbers.
+Words: &, |, ^, bitwise and, bitwise or, xor, mask, flags, bit test, bitmask
+
+`bitAnd` keeps the bits that both have, `bitOr` those of either one, `bitXor` those that differ. `bitXor(n, -1)` turns all bits around.
+
+```duoryn
+const READ = 1
+const WRITE = 2
+const SHARE = 4
+
+fn main() {
+    let rights = bitOr(READ, SHARE)
+    print(rights)
+    print(bitAnd(rights, WRITE) != 0)
+    print(bitAnd(rights, SHARE) != 0)
+    print(bitXor(rights, SHARE))
+}
+```
+
+```output
+5
+false
+true
+1
+```
+
+### shiftLeft, shiftRight
+Move the bits of a number to the left or to the right.
+Words: <<, >>, bit shift, logical shift, power of two, high bits, unsigned shift
+
+A step to the left doubles the number. `shiftRight` fills with zeros, so a negative number becomes a large positive one. Use `shiftRightSigned` when the sign counts.
+
+The number of a color holds red, green and blue in eight bits each. This takes out the first two.
+
+```duoryn
+fn main() {
+    print(shiftLeft(1, 10))
+    let color = 16744448
+    print(bitAnd(shiftRight(color, 16), 255))
+    print(bitAnd(shiftRight(color, 8), 255))
+}
+```
+
+```output
+1024
+255
+128
+```
+
+### shiftRightSigned
+Move the bits to the right and keep the sign.
+Words: >>, arithmetic shift, signed shift, sar, negative number
+
+```duoryn
+fn main() {
+    print(shiftRightSigned(-80, 3))
+    print(shiftRight(-80, 3))
+}
+```
+
+```output
+-10
+2305843009213693942
+```
+
+### wrapAdd, wrapSub, wrapMul
+Calculate and keep only the lower 64 bits, without an error.
+Words: wraparound, wrapping_add, unsigned arithmetic, modulo 2^64, hash function, overflow allowed, random generator
+
+Digests and simple random numbers need this. For amounts and counters use `+`, `-` and `*`, which report a number that is too large.
+
+```duoryn
+fn hash(text: Text) -> Int {
+    var h = 5381
+    for byte in text.asBytes() { h = wrapAdd(wrapMul(h, 33), byte) }
+    return h
+}
+
+fn main() {
+    print(hash("tea"))
+    print(hash("a longer text overflows"))
+}
+```
+
+```output
+193506751
+-2708226668742937543
+```
+
+### mulHigh
+Get the upper half of a product that has 128 bits.
+Words: 128 bit multiplication, __int128, high word, umulh, big numbers, unsigned
+
+Together with `wrapMul`, which gives the lower half, this makes numbers of several words.
+
+```duoryn
+fn main() {
+    let a = 4294967296
+    let b = 8589934592
+    print(mulHigh(a, b))
+    print(wrapMul(a, b))
+}
+```
+
+```output
+2
+0
+```
+
+### swapBytes
+Turn the order of the eight bytes of a number around.
+Words: endian, big endian, little endian, bswap, htonl, ntohl, network byte order, byteswap
+
+```duoryn
+fn main() {
+    let first = swapBytes(1)
+    print(first == shiftLeft(1, 56))
+    print(swapBytes(first))
+}
+```
+
+```output
+true
+1
+```
+
+### floatBits, floatFromBits
+See the 64 bits of a Float as an Int, and turn them back.
+Words: bit pattern, reinterpret cast, to_bits, from_bits, ieee 754, serialize a float, memcpy, bit_cast
+
+This is no conversion: `floatBits(1.0)` is not 1. Use it to store a Float in Bytes.
+
+```duoryn
+fn main() {
+    let bits = floatBits(36.6)
+    let stored = bytes(8).putInt(0, bits)
+    print(floatFromBits(stored.intAt(0)))
+    print(floatBits(1.0))
+}
+```
+
+```output
+36.6
+4607182418800017408
+```

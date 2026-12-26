@@ -175,6 +175,17 @@
 #editor .cm-lineNumbers .cm-gutterElement {
   padding: 0 14px 0 18px;
 }
+#editor .cm-error {
+  background: color-mix(in srgb, #ff5c5c 16%, transparent);
+  text-decoration: underline wavy #ff5c5c 1.5px;
+  text-underline-offset: 4px;
+}
+#position {
+  min-width: 11em;
+  color: var(--fg);
+  font: 0.8rem var(--mono);
+  text-align: right;
+}
 #editor .cm-selectionBackground {
   background-color: color-mix(in srgb, var(--blue) 32%, transparent);
 }
@@ -245,6 +256,7 @@
   color: var(--muted);
 }
 .play-bottom {
+  gap: 14px;
   padding: 12px 20px;
   font-size: 0.83rem;
   background: var(--box);
@@ -296,7 +308,7 @@
 }
 @media (max-width: 620px) {
   .play-title span,
-  .play-bottom span + span {
+  .play-bottom .run-key {
     display: none;
   }
   .play-title {

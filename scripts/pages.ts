@@ -1,6 +1,7 @@
 import { Marked } from 'marked'
 import { codeHtml, escapeText } from '../src/lib/code'
 import { sourceUrl } from './release'
+import { topics } from '../src/lib/topics'
 
 export type Heading = { id: string; label: string }
 export type Page = { html: string; headings: Heading[] }
@@ -8,7 +9,6 @@ export type Page = { html: string; headings: Heading[] }
 // The files of the release's docs folder that have a page or a copy on the site.
 export const published: Record<string, string> = {
   language: 'language',
-  reference: 'reference',
   errors: 'errors',
   memory: 'memory',
   architecture: 'architecture',
@@ -28,6 +28,11 @@ export function relink(markdown: string, html: boolean) {
     if (/^(https?:|mailto:|\/)/.test(target)) return all
     const path = new URL(target, 'file:///docs/').pathname.slice(1)
     const [, folder, name] = /^(docs|examples|src)\/([\w-]+)\.(?:md|duo)$/.exec(path) ?? []
+    if (folder === 'docs' && name === 'reference') {
+      if (!html) return '](/docs/reference.md)'
+      const topic = topics.find(({ from }) => from && '#' + slug(from) === anchor)
+      return `](/docs/functions${topic ? '/' + topic.key : ''})`
+    }
     if (folder === 'docs' && name && published[name]) {
       const key = published[name]
       if (!html) return `](/docs/${key}.md)`
