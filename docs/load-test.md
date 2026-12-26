@@ -2,24 +2,27 @@
 
 Two servers with eight workers each get valid, damaged, slow and aborted requests, uploads, streams and WebSocket messages for 24 hours. Every answer is compared with the expected one. In the second server workers are killed at random moments. A client may then lose its request, but no confirmed write may be lost and nobody may wait for nothing. A third program kills servers that work on background jobs and checks that every job is done exactly once.
 
-**The server of 0.5.1 with killed workers passed the whole day.** It answered 113 million requests and lost 492,776 workers, without a wrong answer or a lost write. The background jobs passed too: their programs were killed 1.6 million times, and no job was lost or done in a wrong way.
+**0.6.0 passed the whole day, with both servers.** Together they answered 195 million requests, and 506,002 workers were killed. There was no wrong answer, no confirmed write was lost, and nobody waited for nothing. The test ended on 26 December 2026.
 
-**The server where nobody is killed stopped after 5 hours and 33 minutes.** One slow WebSocket client lost its connection without a close frame, and the test allows no such case. Every answer was right and no confirmed write was lost. Version 0.6.0 repairs this.
-
-**0.6.0 is in the same test now.** Its two servers started on 25 December 2026. In the first 19 hours they answered 158 million requests, and 400,777 workers were killed, without a problem. The calm server has passed the point where 0.5.1 stopped. The test goes on until both have run for 24 hours.
-
-**0.7.0 runs beside it,** on a local socket, and loses workers all the time. In the first 11 hours it answered 49 million requests without a problem. Two other servers of 0.7.0, in which nobody is killed, were stopped by mistakes of the tester: it threw away an answer that it had received, and on the busy machine it stood still for up to 3.3 seconds and then missed answers. The second one, with TLS, had run for 5 hours and 54 minutes until then. We count neither of them as passed. The tester is repaired since 0.9.0.
-
-**0.8.0 joined them** on 25 December 2026 at 21:05 UTC. In one server nobody is killed, and the other one speaks TLS and loses workers all the time. In the first 6 hours they answered 27 million requests without a problem.
-
-**0.9.0 started on 26 December 2026,** in the same two forms as 0.8.0. In the first hour and a half its servers answered 7 million requests and lost 31,055 workers without a problem.
-
-| 0.5.1 | Nobody killed, 5:33 hours | Workers killed, 24 hours |
+| 0.6.0 | Nobody killed, 24 hours | Workers killed, 24 hours |
 | --- | ---: | ---: |
-| Requests answered | 24,208,369 | 113,379,106 |
-| Workers killed on purpose | 0 | 492,776 |
-| Confirmed writes to the store | 676,514 | 3,146,109 |
+| Requests answered | 97,616,453 | 97,444,811 |
+| WebSocket messages | 48,710,265 | 48,570,852 |
+| Workers killed on purpose | 0 | 506,002 |
+| Confirmed writes to the store | 2,739,980 | 2,704,612 |
 | Wrong answers and lost writes | 0 | 0 |
+
+**Three newer versions are in the same test now.** The numbers are from 26 December 2026 at 08:44 UTC, and none of these servers has had a problem:
+
+| Version | Servers | Time so far | Requests answered | Workers killed |
+| --- | --- | ---: | ---: | ---: |
+| 0.7.0 | One on a local socket, with killed workers | 16 hours | 72.5 million | 332,751 |
+| 0.8.0 | One where nobody is killed, one with TLS and killed workers | 11 hours | 49.0 million | 229,736 |
+| 0.9.0 | One where nobody is killed, one with TLS and killed workers | 6 hours | 33.3 million | 134,331 |
+
+Two other servers of 0.7.0, in which nobody is killed, were stopped by mistakes of the tester: it threw away an answer that it had received, and on the busy machine it stood still for up to 3.3 seconds and then missed answers. The second one, with TLS, had run for 5 hours and 54 minutes until then. We count neither of them as passed. The tester is repaired since 0.9.0.
+
+**In 0.5.1 only the server with killed workers passed the whole day.** It answered 113 million requests and lost 492,776 workers, without a wrong answer or a lost write. The background jobs passed too: their programs were killed 1.6 million times, and no job was lost or done in a wrong way. The server where nobody is killed stopped after 5 hours and 33 minutes. One slow WebSocket client lost its connection without a close frame, and the test allows no such case. Every answer was right and no confirmed write was lost. Version 0.6.0 repairs this.
 
 0.5.2 repairs faults of memory and ran under the same load for minutes, not for a day.
 
