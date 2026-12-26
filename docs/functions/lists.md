@@ -902,7 +902,7 @@ x E205  wrong arguments to join: got (Text, List<Text>), write texts.join(separa
 Put numbers or texts into order.
 Words: sort, order, ascending, alphabetical, qsort, std::sort, smallest, largest, minimum of a list, maximum of a list
 
-It gives a new list, so use the result. Capital letters come before small ones. For the order from large to small add `.reversed()`.
+It gives a new list, so use the result. Decimals work too. Capital letters come before small ones. For the order from large to small add `.reversed()`.
 
 ```duoryn
 fn main() {
@@ -957,7 +957,7 @@ x E206  sorted() needs a list of Int, Float or Text, write sortedBy(item => item
 Sort records or other items by one of their values.
 Words: sort by field, order by, comparator, compare function, key, sort records, descending, sort objects
 
-A minus sign turns numbers around: `-player.points` puts the highest first. Items with the same value keep their order, so sort by the less important value first when you need two.
+The value is an Int, Float, Text, Decimal or Bool. A minus sign turns numbers around: `-player.points` puts the highest first. Items with the same value keep their order, so sort by the less important value first when you need two.
 
 ```duoryn
 record Player { name: Text, points: Int }

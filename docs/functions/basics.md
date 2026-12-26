@@ -49,7 +49,7 @@ This is the second line.
 > return
   1
 # Nothing behind `return` can run.
-x E204  unreachable statement
+x E204  this code never runs, the return in line 2 leaves before it
 > return 5
   1
 x E206  main gives no result, exitProgram(code) ends the program with a number
@@ -1410,11 +1410,11 @@ x E205  break stands only in a loop
 x E205  break stands only in a loop
 > for _ in 0..3 { break print("never") }
   1
-x E204  unreachable statement
+x E204  this code never runs, the break in line 2 leaves before it
 > for _ in 0..3 { for _ in 0..3 { break 2 } }
   1
 # `break` takes no number. Leave both loops with `return` in a function.
-x E204  unreachable statement
+x E204  this code never runs, break takes no number and means the innermost loop
 ```
 
 ### continue
@@ -1458,7 +1458,7 @@ milk
 x E205  continue stands only in a loop
 > for n in 0..3 { continue print(n) }
   1
-x E204  unreachable statement
+x E204  this code never runs, the continue in line 2 leaves before it
 ```
 
 ### _

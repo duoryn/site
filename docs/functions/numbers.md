@@ -450,7 +450,7 @@ fn main() {
 Get the smaller or the larger of two numbers.
 Words: minimum, maximum, smallest, largest, limit, clamp, fmin, fmax, at most, at least
 
-For the smallest number of a list, sort it or go through it with a loop.
+For the smallest number of a list, sort it or go through it with a loop. Decimals work too: `max(price - discount, 0)`.
 
 ```duoryn
 fn main() {
@@ -693,7 +693,7 @@ true
 > bitAnd(6, 3) == 2
 = true
 > 6 & 3
-x E100  expected a comma or ) behind an argument, found &
+x E100  expected a comma or ) behind an argument, found &, bits are combined with bitAnd, bitOr, bitXor, shiftLeft and shiftRight
 ```
 
 ### shiftLeft, shiftRight

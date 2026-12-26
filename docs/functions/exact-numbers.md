@@ -136,7 +136,7 @@ x E206  type mismatch: expected Decimal, got Result<Decimal>, a in line 3 is a R
 > let count = 5
   decimal(count).getOr(0)
 # There is no Result, so there is nothing to take apart.
-x E205  wrong arguments to getOr: got (Decimal, Int), write m.getOr(key: K, other: V) -> V or option.getOr(other: T) -> T or result.getOr(other: T) -> T
+x E205  this is a Decimal already and no Result, so leave .getOr(...) out
 > decimal(true)
 x E206  wrong arguments to decimal: got (Bool), it is declared as fn decimal(text: Text) -> Result<Decimal>, decimal takes a Text, an Int or a Float
 ```
@@ -186,8 +186,8 @@ x E206  this / drops the fraction before the Decimal behind it comes, so put the
 > let price: Decimal = 2
   let count = 3
   count * 0.5 * price
-# Put the Decimal first: `price * count * 0.5`.
-x E206  type mismatch: expected Int, got Float, toFloat(n) turns the Int into a Float, x.toInt() drops the decimals of the Float, or put a Decimal in front, such as price * n * 0.5
+# The number is exact, because a Decimal follows it.
+= 3
 > decimalOf(2.5)
 # Write `let x: Decimal = 2.5`.
 x E206  wrong arguments to decimalOf: got (Float), it is declared as fn decimalOf(n: Int) -> Decimal, toFloat(n) turns the Int into a Float, x.toInt() drops the decimals of the Float
@@ -530,7 +530,7 @@ fn main() {
 > decimal(2).squareRoot()
 x E206  wrong arguments to squareRoot: got (Decimal), it is declared as fn squareRoot(a: Decimal, places: Int, rounding: Rounding) -> Decimal
 > decimal(9).sqrt()
-x E205  wrong arguments to sqrt: got (Decimal), write sqrt(x: Float) -> Float, parseFloat(a.decimalText())? makes a Float
+x E205  sqrt takes a Float, for this Decimal write a.squareRoot(10, Rounding.HalfEven) with the digits behind the point
 > decimal(-1).squareRoot(5, Rounding.HalfEven)
 ! a negative number has no square root
 ```
@@ -666,7 +666,7 @@ fn main() {
 > decimal(2.675).rounded(2)
 x E206  wrong arguments to rounded: got (Decimal, Int), it is declared as fn rounded(a: Decimal, places: Int, rounding: Rounding) -> Decimal
 > decimal(2.675).round()
-x E205  wrong arguments to round: got (Decimal), write round(x: Float) -> Float, parseFloat(a.decimalText())? makes a Float
+x E205  round takes a Float, for this Decimal write a.rounded(0, Rounding.HalfUp)
 > decimal(1).rounded(100001, Rounding.HalfUp)
 ! expected up to 100000 places, found 100001
 ```
@@ -708,7 +708,7 @@ let price: Decimal = 12.5
 > "total: " + price
 x E206  type mismatch: expected Text, got Decimal, a.decimalText() makes a Text
 > intText(price)
-x E205  wrong arguments to intText: got (Decimal), write intText(n: Int) -> Text, a.decimalInt()? makes an Int of a Decimal without a fraction
+x E205  intText takes an Int, for this Decimal write price.decimalText()
 ```
 
 ### decimalFixed
@@ -747,7 +747,7 @@ let price: Decimal = 12.345
 > price.decimalFixed(2)
 x E206  wrong arguments to decimalFixed: got (Decimal, Int), it is declared as fn decimalFixed(a: Decimal, places: Int, rounding: Rounding) -> Text
 > price.fixed(2)
-x E205  wrong arguments to fixed: got (Decimal, Int), write x.fixed(decimals: Int) -> Text, parseFloat(a.decimalText())? makes a Float
+x E205  fixed takes a Float, for this Decimal write price.decimalFixed(2, Rounding.HalfUp)
 > price.decimalFixed(-1, Rounding.HalfUp)
 ! expected 0 or more digits behind the point
 ```
@@ -784,7 +784,7 @@ fn main() {
 > decimal("9223372036854775808")?.decimalInt()
 = Err("the number 9223372036854775808 does not fit an Int of 64 bits")
 > decimal(5).toInt()
-x E205  wrong arguments to toInt: got (Decimal), write x.toInt() -> Int, parseFloat(a.decimalText())? makes a Float
+x E205  toInt takes a Float, for this Decimal write a.decimalInt()?, which refuses a fraction
 > let n: Int = decimal(5)
   n
 x E206  type mismatch: expected Int, got Decimal, a.decimalInt()? makes an Int of a Decimal without a fraction
@@ -794,9 +794,9 @@ x E206  type mismatch: expected Int, got Decimal, a.decimalInt()? makes an Int o
 
 ### compared
 Find out which of two exact numbers is larger.
-Words: less than, greater than, order, <, >, max, min
+Words: less than, greater than, order, <, >, max, min, at least zero, sort prices
 
-`<`, `<=`, `>`, `>=`, `==` and `!=` work. `compared` gives -1, 0 or 1 when you need all three answers at once.
+`<`, `<=`, `>`, `>=`, `==` and `!=` work, and so do `min`, `max`, `abs`, `sorted()` and `sortedBy`. `compared` gives -1, 0 or 1 when you need all three answers at once.
 
 ```duoryn
 use decimal
@@ -806,12 +806,14 @@ fn main() {
     let price: Decimal = 99.99
     if price < limit { print("within the limit") }
     print(price == 99.990, price.compared(limit))
+    print("to pay:", max(price - 120, 0))
 }
 ```
 
 ```output
 within the limit
 true -1
+to pay: 0
 ```
 
 ```edges
@@ -830,27 +832,40 @@ let a: Decimal = 1.5
   a < count
 = true
 > max(a, 2)
-# Write `if a > 2 { a } else { 2 }`.
-x E205  wrong arguments to max: got (Decimal, Int), write max(a: Int, b: Int) -> Int or max(a: Float, b: Float) -> Float, a.decimalInt()? makes an Int of a Decimal without a fraction
+= 2
+> max(a - 5, 0)
+# Never below zero.
+= 0
+> min(a, 0.5)
+= 0.5
+> abs(a - 5)
+= 3.5
+> let prices: List<Decimal> = [9.5, 12, -3]
+  prices.sorted()
+= [-3,9.5,12]
+> max(7 / 2, a)
+# Next to a Decimal these numbers are exact, and an exact quotient has to say how it is rounded.
+x E206  a Decimal has no /, because a quotient has to be rounded, write a.dividedBy(b, 2, Rounding.HalfUp) with the digits behind the point and the way to round
 ```
 
 ### decimalOrder
-Sort a list by an exact number.
-Words: sort prices, order by, sortedBy
+Get a text that stands in the same order as the number.
+Words: sort key, key of a store, order by, sortedBy
+
+A list needs none of this: write `items.sortedBy(item => item.price)`. The text is for places that only sort texts, such as the keys of a store.
 
 ```duoryn
 use decimal
 
-record Item { name: Text, price: Decimal }
-
 fn main() {
-    let items = [Item { name: "tea", price: 9.50 }, Item { name: "cup", price: 12 }, Item { name: "pen", price: 1.20 }]
-    print(items.sortedBy(item => item.price.decimalOrder()).map(item => item.name).join(", "))
+    let small: Decimal = 9.50
+    let large: Decimal = 12
+    print(small.decimalText() < large.decimalText(), small.decimalOrder() < large.decimalOrder())
 }
 ```
 
 ```output
-pen, tea, cup
+false true
 ```
 
 ```edges
@@ -860,11 +875,9 @@ let prices: List<Decimal> = [9.5, 12, -3, 0]
 > prices.sortedBy(price => price.decimalText()).map(price => price.decimalText())
 # As texts, "12" stands before "9.5".
 = ["-3","0","12","9.5"]
-> prices.sortedBy(price => price.negated().decimalOrder()).map(price => price.decimalText())
-# The largest one first.
-= ["12","9.5","0","-3"]
-> prices.sortedBy(price => price).map(price => price.decimalText())
-x E206  sortedBy needs Int, Float or Text values, got Decimal, write .decimalOrder() behind it
+> prices.sortedBy(price => -price)
+# The largest one first, without `decimalOrder`.
+= [12,9.5,0,-3]
 > decimal(1.5).decimalOrder() == decimal(1.50).decimalOrder()
 = true
 ```

@@ -419,8 +419,8 @@ let found = firstMatch(PRICE, "12 euro").getOr(PatternMatch { start: 0, end: 0, 
 # This group took no part.
 = ""
 > namedGroup(PRICE, found, "Amount")
-# A name that does not exist gives an empty text as well, without an error.
-= ""
+# A name that does not exist is a mistake in the program, so it stops.
+! the pattern has no group "Amount", its names are amount, cents, unit
 > namedGroup(PRICE, found, "amount") == found.groups[1]
 = true
 > allMatches(PRICE, "3 cups, 4 pots").map(one => namedGroup(PRICE, one, "unit"))
