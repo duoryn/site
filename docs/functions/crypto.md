@@ -43,6 +43,25 @@ true
 false
 ```
 
+```edges
+uses random
+> passwordHash("tea")?.len
+= 90
+> passwordHash("")?.len
+# An empty password works as well, so ask for a length first.
+= 90
+> passwordHash("tea")? == passwordHash("tea")?
+# The random salt makes every text different. Compare with `passwordMatches`.
+= false
+> passwordMatches("ä 😀", passwordHash("ä 😀")?)
+= true
+> passwordHash("x".repeat(1000))?.len
+# The stored text always has the same length.
+= 90
+> passwordHash(1234)
+x E206  wrong arguments to passwordHash: got (Int), it is declared as fn passwordHash(password: Text) -> Result<Text>, intText(n) makes a Text
+```
+
 ### passwordMatches
 Check a password at the login against the stored text.
 Words: verify password, check password, compare password, login, bcrypt compare
@@ -68,6 +87,26 @@ false
 
 Count the failed logins for each name and stop after some of them. Otherwise somebody can go on guessing, and keep your server busy with it.
 
+```edges
+uses random
+> passwordMatches("Tea", passwordHash("tea")?)
+= false
+> passwordMatches("tea ", passwordHash("tea")?)
+# A blank at the end counts.
+= false
+> passwordMatches(passwordHash("tea")?, "tea")
+# First the typed password, then the stored text.
+= false
+> passwordMatches("", "")
+= false
+> passwordMatches("tea", "tea")
+# A text that is not from `passwordHash` never matches.
+= false
+> let stored = passwordHash("tea")?
+  passwordMatches("tea", stored.slice(0, stored.len - 1))
+= false
+```
+
 ### loginCode
 Get the six digits that an authenticator app shows at a moment.
 Words: totp, 2fa, two-factor, one-time password, otp, authenticator, mfa
@@ -90,6 +129,26 @@ fn main() {
 ```
 
 The secret here is the one from the published examples. Yours is `randomBytes(20)?`, another one for each person.
+
+```edges
+let secret = "12345678901234567890"
+> loginCode(secret, 30) == loginCode(secret, 59)
+# A code holds for half a minute.
+= true
+> loginCode(secret, 1111111109)
+# Zeros in front belong to the code, so it is a text.
+= "081804"
+> loginCode(secret, 1798102800000) == loginCode(secret, 1798102800)
+# The time is in seconds, not in milliseconds.
+= false
+> loginCode("", 59).len
+= 6
+> loginCode(secret, -60)
+# The time counts from 1970, so it is never negative.
+! expected a byte from 0 to 255, found -2
+> loginCode(secret, "59")
+x E206  wrong arguments to loginCode: got (Bytes, Text), it is declared as fn loginCode(secret: Bytes, seconds: Int) -> Text, parseInt(text) reads a number
+```
 
 ### loginCodeStep
 Check the six digits from an authenticator app as a second step of the login.
@@ -118,6 +177,30 @@ welcome
 true
 ```
 
+```edges
+let secret = "12345678901234567890"
+> loginCodeStep(secret, "287082", 59, 0)
+= Some(1)
+> loginCodeStep(secret, "287082", 89, 0)
+# The code of the half minute before still counts.
+= Some(1)
+> loginCodeStep(secret, "287082", 90, 0)
+= None
+> loginCodeStep(secret, "287082", 59, 1)
+# This step has been used already.
+= None
+> loginCodeStep(secret, "287 082", 59, 0)
+# Remove blanks with `replace(" ", "")` first.
+= None
+> loginCodeStep(secret, "", 59, 0)
+= None
+> loginCodeStep("short", loginCode("short", 59), 59, 0)
+# A secret needs 10 bytes or more.
+= None
+> loginCodeStep(secret, 287082, 59, 0)
+x E206  wrong arguments to loginCodeStep: got (Bytes, Int, Int, Int), it is declared as fn loginCodeStep(secret: Bytes, code: Text, seconds: Int, last: Int) -> Option<Int>, intText(n) makes a Text
+```
+
 ### base32
 Write a secret in the form that authenticator apps want.
 Words: base32 encode, totp secret, qr code, otpauth, authenticator setup
@@ -135,6 +218,22 @@ fn main() {
 
 ```output
 otpauth://totp/Shop:ada?secret=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA&issuer=Shop
+```
+
+```edges
+> base32("")
+= ""
+> base32("a")
+= "ME"
+> base32("hello")
+= "NBSWY3DP"
+> base32("foobar")
+# There are no signs `=` at the end.
+= "MZXW6YTBOI"
+> base32(bytes(20, 255)).len
+= 32
+> base32(7)
+x E206  wrong arguments to base32: got (Int), it is declared as fn base32(data: Bytes) -> Text
 ```
 
 ## Tokens
@@ -164,6 +263,23 @@ fn main() uses random, clock, console {
 3
 ```
 
+```edges
+> signToken("{}", "a key")
+# The payload stands between the dots, and everybody can read it.
+= "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.e30.2Y5R8zT81KBN6ka7MnSwB2-SyI6GE3745_kirBEn4e8"
+> signToken("{\"sub\":\"ada\"}", "key 1") == signToken("{\"sub\":\"ada\"}", "key 2")
+= false
+> tryText(fromBase64Url(signToken("{\"sub\":\"ada\"}", "a key").split(".")[1])?)
+# Nobody needs the key for this.
+= Ok("{\"sub\":\"ada\"}")
+> tokenPayload(signToken("{}", ""), "", 0)
+# A token with an empty key can be made, but not be read.
+= Err("the key for the tokens is empty")
+> tokenPayload(signToken("tea", "a key"), "a key", 0)
+# The payload has to be a JSON object.
+= Err("invalid JSON at byte 0: expected a value")
+```
+
 ### tokenPayload
 Check a token from `signToken` and get its payload.
 Words: verify jwt, decode jwt, HS256, validate token, expired, claims
@@ -190,6 +306,37 @@ fn main() uses random, console {
 ```output
 hello ada
 token has expired 3600 s ago
+```
+
+```edges
+let key = bytes(32, 7)
+let token = signToken("{\"sub\":\"ada\",\"exp\":1000}", key)
+> tokenPayload(token, key, 999)
+= Ok("{\"sub\":\"ada\",\"exp\":1000}")
+> tokenPayload(token, key, 1000)
+# At the time `exp` it has ended.
+= Err("token has expired 0 s ago")
+> tokenPayload(token, bytes(32, 8), 999)
+= Err("signature is wrong")
+> tokenPayload(token + "x", key, 999)
+= Err("signature is wrong")
+> tokenPayload("", key, 999)
+= Err("expected a token with three parts between dots, found 1")
+> tokenPayload("a.b.c", key, 999)
+= Err("expected base64, found the impossible length of 1 characters")
+> tokenPayload("Bearer " + token, key, 999)
+# Take the word `Bearer` off first.
+= Err("signature is wrong")
+> tokenPayload(token, "", 999)
+= Err("the key for the tokens is empty")
+> tokenPayload(token, key, 999000)
+# The time is in seconds, not in milliseconds.
+= Err("token has expired 998000 s ago")
+> tokenPayload(signToken("{\"sub\":\"ada\"}", key), key, 9999999999)
+# Without `exp` a token never ends.
+= Ok("{\"sub\":\"ada\"}")
+> tokenPayload(signToken("{\"nbf\":2000}", key), key, 1000)
+= Err("token is not valid yet, only in 1000 s")
 ```
 
 ### verifyToken
@@ -224,6 +371,43 @@ ada
 token is for another audience: "shop"
 ```
 
+```edges
+uses console
+let empty = "{\"keys\":[]}"
+let key = PrivateKey { algorithm: "EdDSA", secret: bytes(32, 7) }
+let keys = "{\"keys\":[" + publicJson(key, "key-1").getOr("") + "]}"
+let rules = TokenRules { issuer: "me", audience: "shop" }
+let claims = "{\"iss\":\"me\",\"aud\":\"shop\",\"exp\":1000}"
+let token = signTokenWith(claims, key, "key-1").getOr("")
+> verifyToken(token, keys, rules, 999)
+= Ok("{\"iss\":\"me\",\"aud\":\"shop\",\"exp\":1000}")
+> verifyToken(token, keys, rules, 1059)
+# `skew` allows 60 seconds for clocks that differ.
+= Ok("{\"iss\":\"me\",\"aud\":\"shop\",\"exp\":1000}")
+> verifyToken(token, keys, rules, 1060)
+= Err("token has expired 60 s ago")
+> verifyToken(token, keys, TokenRules { issuer: "you", audience: "shop" }, 999)
+= Err("token comes from another issuer: \"me\"")
+> verifyToken(token, keys, TokenRules { issuer: "me", audience: "" }, 999)
+= Err("name the issuer and the audience of the tokens")
+> verifyToken(token, empty, rules, 999)
+# Load the keys once more, perhaps the provider has new ones.
+= Err("unknown key: \"key-1\"")
+> verifyToken(token, "", rules, 999)
+= Err("expected a JWKS document with keys")
+> verifyToken(signToken(claims, "secret"), keys, rules, 999)
+# Tokens from `signToken` need `tokenPayload`.
+= Err("expected the algorithm RS256, ES256 or EdDSA, found \"HS256\"")
+> verifyToken(signTokenWith("{\"iss\":\"me\",\"aud\":\"shop\"}", key, "key-1")?, keys, rules, 999)
+# Here `exp` has to be there.
+= Err("missing value at /exp")
+> let other = PrivateKey { algorithm: "EdDSA", secret: bytes(32, 8) }
+  verifyToken(signTokenWith(claims, other, "key-1")?, keys, rules, 999)
+= Err("signature is wrong")
+> verifyToken("", keys, rules, 999)
+= Err("expected a token with three parts between dots, found 1")
+```
+
 ### signTokenWith
 Make a token with a private key, so that others can check it without your secret.
 Words: jwt, RS256, ES256, EdDSA, service account, cloud login, client assertion
@@ -241,6 +425,25 @@ fn main() uses files, clock, console {
     let claims = Claims { iss: "robot@shop.example", aud: "https://cloud.example/token", iat: now, exp: now + 3600 }
     print(signTokenWith(toJson(claims), key, "")?)
 }
+```
+
+```edges
+uses console
+let key = PrivateKey { algorithm: "EdDSA", secret: bytes(32, 7) }
+> signTokenWith("{}", key, "")?.split(".").len
+= 3
+> tryText(fromBase64Url(signTokenWith("{}", key, "key-1")?.split(".")[0])?)
+= Ok("{\"alg\":\"EdDSA\",\"typ\":\"JWT\",\"kid\":\"key-1\"}")
+> tryText(fromBase64Url(signTokenWith("{}", key, "")?.split(".")[0])?)
+# An empty name is left out.
+= Ok("{\"alg\":\"EdDSA\",\"typ\":\"JWT\"}")
+> signTokenWith("{}", PrivateKey { algorithm: "EdDSA", secret: "short" }, "")
+= Err("a secret for Ed25519 has 32 bytes, found 5")
+> signTokenWith("{}", PrivateKey { algorithm: "HS256", secret: bytes(32) }, "")
+# A token with a common secret comes from `signToken`.
+= Err("expected the algorithm RS256, ES256 or EdDSA, found \"HS256\"")
+> signTokenWith("{}", "my key", "")
+x E206  wrong arguments to signTokenWith: got (Text, Text, Text), it is declared as fn signTokenWith(payload: Text, key: PrivateKey, kid: Text) -> Result<Text>
 ```
 
 ## Encryption
@@ -269,6 +472,25 @@ the code of the door is 1234
 
 To keep the result in a text, such as a JSON field, use `base64(safe)`. For a key from a password, see `pbkdf2Sha256`.
 
+```edges
+uses random
+let key = bytes(32, 7)
+> encryptBytes(key, "")?.len
+# 28 bytes come on top of the data.
+= 28
+> encryptBytes(key, "tea")? == encryptBytes(key, "tea")?
+# The same data gives other bytes each time.
+= false
+> encryptBytes("my password", "tea")?.len
+# Make a key from a password with `pbkdf2Sha256`.
+! an encryption key has 32 bytes, found 11
+> encryptBytes("", "tea")?.len
+! an encryption key has 32 bytes, found 0
+> encryptBytes(hexText(key), "tea")?.len
+# These are 64 letters. Pass the bytes themselves.
+! an encryption key has 32 bytes, found 64
+```
+
 ### decryptBytes
 Read data that was encrypted with `encryptBytes`.
 Words: decrypt, decipher, open, aes, chacha20, unlock
@@ -287,6 +509,31 @@ fn main() uses random, console {
 
 ```output
 main.duo:6: the key is wrong or the data has changed
+```
+
+```edges
+uses random
+let key = bytes(32, 7)
+> tryText(decryptBytes(key, encryptBytes(key, "tea")?)?)
+= Ok("tea")
+> decryptBytes(key, encryptBytes(key, "")?)?.len
+= 0
+> decryptBytes(bytes(32, 8), encryptBytes(key, "tea")?)?.len
+! the key is wrong or the data has changed
+> var safe = encryptBytes(key, "tea")?
+  safe[20] = bitXor(safe[20], 1)
+  decryptBytes(key, safe)?.len
+# One changed bit is enough.
+! the key is wrong or the data has changed
+> decryptBytes(key, encryptBytes(key, "tea")? + "x")?.len
+! the key is wrong or the data has changed
+> decryptBytes(key, "")?.len
+! expected at least 28 bytes from encryptBytes(), found 0
+> decryptBytes("short", encryptBytes(key, "tea")?)?.len
+! an encryption key has 32 bytes, found 5
+> decryptBytes(key, base64(encryptBytes(key, "tea")?))?.len
+# Turn the text back with `fromBase64` first.
+! the key is wrong or the data has changed
 ```
 
 ### hkdfSha256
@@ -310,6 +557,27 @@ fn main() uses random, console {
 ```output
 false
 true
+```
+
+```edges
+let secret = bytes(32, 7)
+> hkdfSha256(secret, "", "cookies", 32)?.len
+= 32
+> hkdfSha256(secret, "", "", 32)?.len
+# The purpose can be empty, but then all keys are the same.
+= 32
+> hkdfSha256(secret, "", "cookies", 0)?.len
+! a derived key has 1 to 8160 bytes, asked for 0
+> hkdfSha256(secret, "", "cookies", 8160)?.len
+= 8160
+> hkdfSha256(secret, "", "cookies", 8161)?.len
+! a derived key has 1 to 8160 bytes, asked for 8161
+> hkdfSha256(secret, "", "cookies", 64)?.take(32) == hkdfSha256(secret, "", "cookies", 32)?
+# A longer key starts with the shorter one. Another purpose gives another key.
+= true
+> hkdfSha256("", "", "cookies", 32)?.len
+# Nobody checks the secret, so an empty one gives a key that everybody can make.
+= 32
 ```
 
 ### exchangeKey, sharedSecret
@@ -338,6 +606,24 @@ true
 
 For a secure connection to a server you need none of this. Use an address with `https://`.
 
+```edges
+uses console
+let ada = bytes(32, 7)
+> exchangeKey(ada)?.len
+= 32
+> exchangeKey("short")?.len
+! a secret for X25519 has 32 bytes, found 5
+> exchangeKey("")?.len
+! a secret for X25519 has 32 bytes, found 0
+> sharedSecret(ada, "short")?.len
+! the keys of X25519 have 32 bytes, found 32 and 5
+> sharedSecret(ada, bytes(32))?.len
+# A key of zeros would give everybody the same secret.
+! invalid key
+> sharedSecret(ada, exchangeKey(bytes(32, 8))?)? == sharedSecret(bytes(32, 8), exchangeKey(ada)?)?
+= true
+```
+
 ## Digests
 
 A digest is a short value from data of any size. The same data always gives the same digest, and nobody can get the data back from it.
@@ -362,6 +648,25 @@ fn main() {
 a9f74d1ec36ebdeb2da3f6e5868090cd2a2d20b3dcca7b62f60304b1d3d9ef42
 false
 64
+```
+
+```edges
+> hexText(sha256(""))
+= "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+> sha256("tea").len
+= 32
+> sha256("tea") == sha256("tea\n")
+# A line end changes everything. Tools of the terminal often add one.
+= false
+> hexText(sha256("ä"))
+= "33e6d73fee82904c8d7afb78de1154d1e8dc2a0edb08120e63df5b9385c2d9cc"
+> sha512("").len
+= 64
+> sha256("tea")
+# Show it with `hexText`.
+x E206  Bytes has no JSON form, use a Text, for example base64(data) from crypto
+> sha256(7)
+x E206  wrong arguments to sha256: got (Int), it is declared as fn sha256(data: Bytes) -> Bytes
 ```
 
 ### hmacSha256, hmacSha512
@@ -389,6 +694,21 @@ false
 64
 ```
 
+```edges
+> hexText(hmacSha256("key", "tea"))
+= "300fb267ae149d11c584ef6523d9e4b45e587714d4af1b5ec882e82c4c8999df"
+> hmacSha256("key", "tea") == hmacSha256("tea", "key")
+# The key comes first.
+= false
+> hmacSha256("", "tea").len
+# An empty key is no error, but everybody can use it. Check that yours is there.
+= 32
+> hmacSha256("key", "").len
+= 32
+> hmacSha512("key", "tea").len
+= 64
+```
+
 ### sameSecret
 Compare two secrets without showing by the time how much was right.
 Words: constant time compare, timing attack, equal, memcmp, timingSafeEqual, compare tokens
@@ -408,6 +728,25 @@ fn main() uses random, console {
 ```output
 true
 false
+```
+
+```edges
+> sameSecret("tea", "tea")
+= true
+> sameSecret("tea", "Tea")
+= false
+> sameSecret("tea", "te")
+= false
+> sameSecret("", "")
+# Two empty secrets are the same. Check that yours is there.
+= true
+> sameSecret(bytes(3, 65), "AAA")
+= true
+> sameSecret(hmacSha256("key", "tea"), hexText(hmacSha256("key", "tea")))
+# Compare bytes with bytes or text with text.
+= false
+> sameSecret(7, 7)
+x E206  wrong arguments to sameSecret: got (Int, Int), it is declared as fn sameSecret(a: Bytes, b: Bytes) -> Bool
 ```
 
 ## Signatures
@@ -437,6 +776,33 @@ true
 false
 ```
 
+```edges
+uses console
+let secret = bytes(32, 7)
+> ed25519Key(secret)?.len
+= 32
+> ed25519Key("short")?.len
+! a secret for Ed25519 has 32 bytes, found 5
+> ed25519Sign(secret, "")?.len
+= 64
+> ed25519Sign("", "tea")?.len
+! a secret for Ed25519 has 32 bytes, found 0
+> ed25519Signed(ed25519Key(secret)?, "tea", ed25519Sign(secret, "tea")?)
+= true
+> ed25519Signed(ed25519Key(bytes(32, 8))?, "tea", ed25519Sign(secret, "tea")?)
+= false
+> ed25519Signed(secret, "tea", ed25519Sign(secret, "tea")?)
+# This is the secret. The check needs the public key.
+= false
+> ed25519Signed(ed25519Key(secret)?, "tea", "")
+# A wrong length is `false` and no error.
+= false
+> ed25519Signed("", "tea", ed25519Sign(secret, "tea")?)
+= false
+> ed25519Sign(secret, "tea")? == ed25519Sign(secret, "tea")?
+= true
+```
+
 ### p256Key, p256Sign, p256Signed
 Do the same with the curve P-256, for others who demand it.
 Words: ecdsa, secp256r1, prime256v1, ES256, sign, verify, elliptic curve
@@ -458,6 +824,29 @@ fn main() uses random, console {
 ```output
 65 and 64 bytes
 true
+```
+
+```edges
+uses console
+let secret = bytes(32, 7)
+> p256Key(secret)?.len
+= 65
+> p256Key("short")?.len
+! a secret for P-256 has 32 bytes, found 5
+> p256Key(bytes(32))?.len
+# A few numbers are no secrets here. `randomBytes(32)` practically never gives one.
+! invalid key
+> p256Key(bytes(32, 255))?.len
+! invalid key
+> p256Signed(p256Key(secret)?, "", p256Sign(secret, "")?)
+= true
+> p256Signed(p256Key(secret)?, "Tea", p256Sign(secret, "tea")?)
+= false
+> p256Signed(p256Key(secret)?, "tea", "")
+= false
+> p256Signed(ed25519Key(secret)?, "tea", p256Sign(secret, "tea")?)
+# A key of the other kind never fits.
+= false
 ```
 
 ### privateKey
@@ -490,6 +879,22 @@ fn main() {
 main.duo:4: expected a private key that starts with -----BEGIN PRIVATE KEY-----
 ```
 
+```edges
+uses console
+> privateKey("")?.algorithm
+! expected a private key that starts with -----BEGIN PRIVATE KEY-----
+> privateKey("service-key.pem")?.algorithm
+# Pass the text of the file: `readText("service-key.pem")?`.
+! expected a private key that starts with -----BEGIN PRIVATE KEY-----
+> privateKey("-----BEGIN PRIVATE KEY-----\nAAAA\n-----END PRIVATE KEY-----\n")?.algorithm
+! the private key is damaged
+> privateKey("-----BEGIN ENCRYPTED PRIVATE KEY-----\nAAAA\n-----END ENCRYPTED PRIVATE KEY-----\n")?.algorithm
+! this private key is encrypted, decrypt it first with openssl pkey
+> privateKey("-----BEGIN PUBLIC KEY-----\nAAAA\n-----END PUBLIC KEY-----\n")?.algorithm
+# This is the public half.
+! expected a private key that starts with -----BEGIN PRIVATE KEY-----
+```
+
 ### signWith
 Sign a message with a key of any kind that `privateKey` reads.
 Words: sign, rsa, RS256, ES256, EdDSA, pem, signature
@@ -508,6 +913,24 @@ fn main() uses random, console {
 
 ```output
 true
+```
+
+```edges
+uses console
+> signWith(PrivateKey { algorithm: "EdDSA", secret: bytes(32, 7) }, "")?.len
+= 64
+> signWith(PrivateKey { algorithm: "ES256", secret: bytes(32, 7) }, "tea")?.len
+= 64
+> signWith(PrivateKey { algorithm: "EdDSA", secret: "" }, "tea")?.len
+! a secret for Ed25519 has 32 bytes, found 0
+> signWith(PrivateKey { algorithm: "eddsa", secret: bytes(32, 7) }, "tea")?.len
+# Upper and lower case count.
+! expected the algorithm RS256, ES256 or EdDSA, found "eddsa"
+> signWith(PrivateKey { algorithm: "RS256", secret: bytes(32, 7) }, "tea")?.len
+# An RSA key comes from `privateKey`, it has more parts.
+! invalid key
+> signWith(bytes(32, 7), "tea")
+x E206  wrong arguments to signWith: got (Bytes, Bytes), it is declared as fn signWith(key: PrivateKey, message: Bytes) -> Result<Bytes>
 ```
 
 ### publicJson
@@ -530,6 +953,19 @@ fn main() uses random, console {
 key-1, EdDSA
 ```
 
+```edges
+uses console
+let key = PrivateKey { algorithm: "EdDSA", secret: bytes(32, 7) }
+> publicJson(key, "key-1")
+= Ok("{\"kid\":\"key-1\",\"use\":\"sig\",\"alg\":\"EdDSA\",\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"6kpsY-KcUgq-9VB7Ey7F-ZVHdq6-vnuSQh7qaRRG0iw\"}")
+> publicJson(key, "")
+= Ok("{\"kid\":\"\",\"use\":\"sig\",\"alg\":\"EdDSA\",\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"6kpsY-KcUgq-9VB7Ey7F-ZVHdq6-vnuSQh7qaRRG0iw\"}")
+> publicJson(PrivateKey { algorithm: "EdDSA", secret: "short" }, "mine")
+= Err("a secret for Ed25519 has 32 bytes, found 5")
+> publicJson(key, "a \"b\"")?.contains("a \\\"b\\\"")
+= true
+```
+
 ## Bytes as text
 
 These forms hide nothing. Everybody can turn them back.
@@ -550,6 +986,20 @@ fn main() {
 ```output
 746561
 ffffffff
+```
+
+```edges
+> hexText("")
+= ""
+> hexText(bytes(1))
+# Each byte has two digits, also a small one.
+= "00"
+> hexText("ä")
+= "c3a4"
+> hexText("ä").upper()
+= "C3A4"
+> hexText(255)
+x E206  wrong arguments to hexText: got (Int), it is declared as fn hexText(data: Bytes) -> Text
 ```
 
 ### base64, fromBase64
@@ -578,6 +1028,30 @@ tea & cake?
 expected base64, found another character at position 3
 ```
 
+```edges
+> base64("")
+= ""
+> base64("a")
+= "YQ=="
+> tryText(fromBase64("YQ")?)
+# The signs `=` at the end can be left out.
+= Ok("a")
+> fromBase64("")?.len
+= 0
+> fromBase64("YQ=")?.len
+! expected base64, found the impossible length of 3 characters
+> fromBase64("YWJj\nZGVm")?.len
+# Remove line ends first.
+! expected base64, found the impossible length of 9 characters
+> fromBase64("Y!==")?.len
+! expected base64, found another character at position 1
+> tryText(fromBase64("_w==")?)
+# Bytes are not always a text.
+= Err("invalid UTF-8 at byte 0")
+> base64(7)
+x E206  wrong arguments to base64: got (Int), it is declared as fn base64(data: Bytes) -> Text
+```
+
 ### base64Url, fromBase64Url
 Do the same with characters that can stand in an address or a cookie.
 Words: url safe base64, token text, random token, session id, base64 url encode
@@ -599,6 +1073,25 @@ fn main() uses random, console {
 /////w== or _____w
 43
 32
+```
+
+```edges
+> base64Url("")
+= ""
+> base64Url("a")
+= "YQ"
+> base64Url(bytes(3, 255)) == base64(bytes(3, 255))
+= false
+> fromBase64Url("YQ==")?.len
+! expected base64 with - and _ and without =, found its other form
+> fromBase64Url("____")?.len
+= 3
+> fromBase64Url("////")?.len
+! expected base64 with - and _ and without =, found its other form
+> fromBase64Url("Y")?.len
+! expected base64, found the impossible length of 1 characters
+> fromBase64Url("a b")?.len
+! expected base64, found another character at position 1
 ```
 
 ## Unique names
@@ -627,6 +1120,18 @@ false
 true
 ```
 
+```edges
+uses random, clock
+> uuid().split("-").map(part => part.len)
+= [8,4,4,4,12]
+> uuid().slice(14, 15)
+# This digit tells the kind: 4 is random.
+= "4"
+> timeUuid().slice(14, 15)
+# 7 starts with the time.
+= "7"
+```
+
 ## Only for other systems
 
 Use these when an existing file, protocol or service demands them, and never for something new.
@@ -647,6 +1152,18 @@ fn main() {
 
 ```output
 75490f32c06a50051804339453d3fe2f0cd5564b
+```
+
+```edges
+> hexText(sha1(""))
+= "da39a3ee5e6b4b0d3255bfef95601890afd80709"
+> sha1("tea").len
+= 20
+> sha1("tea") == sha256("tea")
+# The two digests have different lengths.
+= false
+> sha1("tea")
+x E206  Bytes has no JSON form, use a Text, for example base64(data) from crypto
 ```
 
 ### pbkdf2Sha256
@@ -671,6 +1188,23 @@ fn main() uses random, console {
 my diary
 ```
 
+```edges
+let salt = bytes(16, 7)
+> pbkdf2Sha256("tea", salt, 1).len
+= 32
+> pbkdf2Sha256("tea", salt, 0) == pbkdf2Sha256("tea", salt, 1)
+# Less than one round counts as one.
+= true
+> pbkdf2Sha256("tea", salt, 1000) == pbkdf2Sha256("tea", salt, 1001)
+# Store the number of rounds, another one gives another key.
+= false
+> pbkdf2Sha256("tea", salt, 1000) == pbkdf2Sha256("tea", bytes(16, 8), 1000)
+= false
+> pbkdf2Sha256("", "", 1).len
+# Nobody checks the password and the salt.
+= 32
+```
+
 ### rsaSigned
 Check an RSA signature when you only have the two numbers of the public key.
 Words: rsa, verify, RS256, pkcs1, modulus, exponent, public key
@@ -688,6 +1222,22 @@ fn main() uses files, console {
     let hash = sha256(readFile("order.json")?)
     print(rsaStrong(modulus) && rsaSigned(modulus, fromBase64Url(key.e)?, hash, readFile("order.sig")?))
 }
+```
+
+```edges
+uses console
+let modulus = bytes(256, 255)
+let exponent = fromBase64("AQAB").getOr("")
+> rsaSigned(modulus, exponent, sha256("tea"), bytes(256))
+# A wrong signature is `false` and no error.
+= false
+> rsaSigned(modulus, exponent, sha256("tea"), "")
+= false
+> rsaSigned("", "", sha256("tea"), "")
+= false
+> rsaSigned(modulus, exponent, "tea", bytes(256))
+# It wants the digest, here `sha256("tea")`.
+= false
 ```
 
 ### rsaStrong
@@ -708,4 +1258,18 @@ fn main() {
 ```output
 true
 false
+```
+
+```edges
+> rsaStrong("")
+= false
+> rsaStrong(bytes(255, 255))
+= false
+> rsaStrong(bytes(256, 128))
+= true
+> rsaStrong(bytes(256, 127))
+# The highest bit is missing, so this number has only 2,047 bits.
+= false
+> rsaStrong(2048)
+x E206  wrong arguments to rsaStrong: got (Int), it is declared as fn rsaStrong(modulus: Bytes) -> Bool
 ```

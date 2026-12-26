@@ -38,6 +38,34 @@ HTTP/1.1 200 OK
 
 The result is a digest of the certificate, 32 bytes or more. Some protocols want it for their login, and all others ignore it.
 
+```edges
+use client
+uses net, connect, files, clock, random
+let door = openListener("127.0.0.1", 0)?
+let end = monotonicNanos() + 200000000
+let id = dial("127.0.0.1", listenerPort(door), "", end)?
+> tlsStart(id, "shop.example", "", "", end)?.len
+# This server takes the connection and never answers.
+! timed out
+> sendData(acceptConnection(door)?.getOr(id), "220 mail.shop.example ready\r\n", 1000)?
+  tlsStart(id, "shop.example", "", "", end)?.len
+# This server speaks plain text, as many do on another port.
+! TLS: the server answers without TLS
+> closeConnection(acceptConnection(door)?.getOr(id))
+  tlsStart(id, "shop.example", "", "", end)?.len
+! connection lost
+> tlsStart(0, "shop.example", "", "", end)?.len
+! TLS: connection is not open
+> closeConnection(id)
+  tlsStart(id, "shop.example", "", "", end)?.len
+! TLS: connection is not open
+> tlsStart(id, "shop.example", end)?.len
+# The protocol and the file with the authorities stay, `""` for none.
+x E206  wrong arguments to tlsStart: got (Int, Text, Int), it is declared as fn tlsStart(id: Int, host: Text, protocol: Text, roots: Text, end: Int) -> Result<Bytes>
+> tlsStart("shop.example", id, "", "", end)?.len
+x E206  wrong arguments to tlsStart: got (Text, Int, Text, Text, Int), it is declared as fn tlsStart(id: Int, host: Text, protocol: Text, roots: Text, end: Int) -> Result<Bytes>, parseInt(text) reads a number
+```
+
 ### tlsStartUnnamed
 Encrypt an open connection without a check of the name.
 Words: verify-ca, skip hostname, private certificate, internal, self-signed
@@ -56,4 +84,22 @@ fn main() uses connect, files, clock, random, console {
     print(receiveData(id, 1000, 5000)?.asText())
     closeConnection(id)
 }
+```
+
+```edges
+use client
+uses net, connect, files, clock, random
+let door = openListener("127.0.0.1", 0)?
+let end = monotonicNanos() + 200000000
+let id = dial("127.0.0.1", listenerPort(door), "", end)?
+> tlsStartUnnamed(id, "10.0.0.7", "", "authority.pem", end)?.len
+# This server never answers. The file is read only after its certificate has come, so a missing one shows late.
+! timed out
+> tlsStartUnnamed(0, "10.0.0.7", "", "authority.pem", end)?.len
+! TLS: connection is not open
+> tlsStartUnnamed(id, "", "", "authority.pem", 0)?.len
+# The time is over already.
+! timed out
+> tlsStartUnnamed(id, "10.0.0.7", "authority.pem", end)?.len
+x E206  wrong arguments to tlsStartUnnamed: got (Int, Text, Text, Int), it is declared as fn tlsStartUnnamed(id: Int, host: Text, protocol: Text, roots: Text, end: Int) -> Result<Bytes>
 ```

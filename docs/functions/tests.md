@@ -65,6 +65,48 @@ main.duo:2: assertion failed: average needs at least one number (0 > 0)
 
 Do not use it to check what a user types or what a file holds. Return an `Err` for that, so that the program can go on.
 
+```edges
+let count = 0
+> assert(count == 0)
+  "goes on"
+# When it is true, nothing happens.
+= "goes on"
+> assert(count > 0)
+  1
+! assertion failed: 0 > 0
+> assert(count > 0, "nothing to share")
+  1
+! assertion failed: nothing to share (0 > 0)
+> assert("tea" == "Tea")
+  1
+! assertion failed: "tea" == "Tea"
+> assert([1, 2] == [1, 3])
+  1
+! assertion failed: [1,2] == [1,3]
+> assert(count == 0 && count > 5)
+  1
+# Two conditions show no values. Write two lines with `assert`.
+! assertion failed
+> assert(parseInt("x").isOk())
+  1
+! assertion failed
+> assert(parseInt("x") == Ok(5))
+  1
+# This way the message shows the reason as well.
+! assertion failed: Err("expected an Int, found \"x\"") == Ok(5)
+> assert(0.1 + 0.2 == 0.3)
+  1
+# Compare the distance for a Float: `abs(a - b) < 0.001`.
+! assertion failed: 0.30000000000000004 == 0.3
+> assert(count)
+  1
+x E206  type mismatch: expected Bool, got Int, a condition compares, such as n != 0
+> assertEquals(count, 0)
+  1
+# Write `assert(count == 0)`.
+x E205  unknown function: assertEquals
+```
+
 ## Replace what changes
 
 A test should give the same result every day. These functions put something fixed in the place of the clock, chance, the arguments and the environment. They work only inside of a test and hold for everything that the test calls. The next test starts with the real ones again.
@@ -73,7 +115,7 @@ A test should give the same result every day. These functions put something fixe
 Get a new empty folder for the files of a test.
 Words: temp dir, temporary folder, mkdtemp, tmp, test files, clean up
 
-It disappears with everything in it when the test ends, also when the test fails.
+It disappears with everything in it when the test ends, also when the test fails. Each call gives another folder.
 
 ```duoryn test
 fn save(folder: Text, note: Text) -> Result<Bool> uses files { return writeFile(folder + "/note.txt", note) }
@@ -92,11 +134,20 @@ PASS a note can be read again
 1 passed, 0 failed
 ```
 
+```edges
+uses files
+> testFolder()
+! testFolder() works only in a test
+> testFolder("notes")
+# The name is chosen for you. Make a folder inside of it with `makeDir`.
+x E205  wrong arguments to testFolder: got (Text), write testFolder() -> Text uses files
+```
+
 ### testClock
 Give the test a clock that stands still at a time of your choice.
 Words: fake time, mock clock, freeze time, sleep in tests, time travel
 
-`sleepMillis` does not wait then. It only puts this clock forward, so a test for something that takes an hour is over at once.
+`sleepMillis` does not wait then. It only puts this clock forward, so a test for something that takes an hour is over at once. A second call sets the clock again, also back to an earlier time. A time before 1970 stops the test.
 
 ```duoryn test
 fn expired(start: Int) -> Bool uses clock { return unixMillis() - start > 3600000 }
@@ -117,11 +168,21 @@ PASS a login ends after an hour
 1 passed, 0 failed
 ```
 
+```edges
+uses clock
+> testClock(0)
+  1
+! testClock() works only in a test
+> testClock("2026-12-24")
+  1
+x E205  wrong arguments to testClock: got (Text), write testClock(millis: Int) uses clock, parseInt(text) reads a number
+```
+
 ### testRandom
 Give the test the same random numbers each time.
 Words: seed, srand, fixed random, reproducible, mock random, deterministic
 
-The number that you give chooses the row of random numbers. The same number leads to the same row.
+The number that you give chooses the row of random numbers. The same number leads to the same row. Every Int is fine, also 0 or a negative one.
 
 ```duoryn test
 use math
@@ -141,6 +202,16 @@ fn main() {}
 ```output
 PASS the same seed gives the same dice
 1 passed, 0 failed
+```
+
+```edges
+uses random
+> testRandom(7)
+  1
+! testRandom() works only in a test
+> testRandom()
+  1
+x E205  wrong arguments to testRandom: got (), write testRandom(seed: Int) uses random
 ```
 
 ### testArgs
@@ -165,11 +236,22 @@ PASS the name comes from the arguments
 1 passed, 0 failed
 ```
 
+```edges
+uses args
+> testArgs(["Ada"])
+  1
+! testArgs() works only in a test
+> testArgs("Ada")
+  1
+# One argument is a list too: `testArgs(["Ada"])`.
+x E206  type mismatch: expected List<Text>, got Text
+```
+
 ### testEnvironment
 Set the environment variables for the test.
 Words: env, setenv, getenv, mock environment, configuration, settings
 
-Each text has the form `NAME=value`. Together they are the whole environment, so all other variables are gone in this test.
+Each text has the form `NAME=value`. Together they are the whole environment, so all other variables are gone in this test. `NAME=` sets an empty value, and a text without `=` stops the test.
 
 ```duoryn test
 fn port() -> Int uses env { return parseInt(environment("PORT").getOr("")).getOr(8080) }
@@ -187,6 +269,16 @@ fn main() {}
 ```output
 PASS the port can be set
 1 passed, 0 failed
+```
+
+```edges
+uses env
+> testEnvironment(["PORT=9000"])
+  1
+! testEnvironment() works only in a test
+> testEnvironment("PORT=9000")
+  1
+x E206  type mismatch: expected List<Text>, got Text
 ```
 
 ## Test a server
@@ -221,3 +313,17 @@ PASS the server is well
 ```
 
 Often you can do without a server and call the handler like any other function: `assert(answer(Request { path: "/health" }).status == 200)`. The second argument of `testServer` is the function for the messages of WebSocket connections, as for `serveHttp`.
+
+```edges
+use http
+fn answer(_request: Request) -> Response { return Response { body: "well" } }
+fn wrong(n: Int) -> Int { return n }
+uses net
+> testServer(answer)
+! testServer() works only in a test
+> testServer(wrong)
+x E206  testServer needs a function from Request to Response, got fn wrong(n: Int) -> Int
+> testServer("answer")
+# Write the name of the function without quotes.
+x E206  testServer needs a function from Request to Response by its name here
+```

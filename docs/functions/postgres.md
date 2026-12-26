@@ -82,6 +82,38 @@ fn main() uses net, env, connect, files, clock, random, console {
 }
 ```
 
+```edges
+> postgresAt("postgres://ada@localhost")?.port
+# Without a port it is 5432.
+= 5432
+> postgresAt("postgres://ada@localhost")?.database
+# Without a database it has the name of the user.
+= "ada"
+> postgresAt("postgres://ada:tea%2Fcake@localhost/shop")?.password
+= "tea/cake"
+> postgresAt("postgres://ada@/shop?host=/run/postgresql")?.host
+# A local socket.
+= "unix:/run/postgresql/.s.PGSQL.5432"
+> postgresAt("postgres://ada@localhost/shop?sslmode=require")?.sslmode
+# `require` checks the name of the server as well.
+= "verify-full"
+> postgresAt("")
+= Err("expected a URL that starts with postgres:// or postgresql://, found something else")
+> postgresAt("mysql://ada@localhost/shop")
+= Err("expected a URL that starts with postgres:// or postgresql://, found \"mysql:\"")
+> postgresAt("postgres://localhost/shop")
+= Err("the postgres URL names no user, expected postgres://user:password@host:5432/database")
+> postgresAt("postgres://ada@localhost:99999/shop")
+= Err("expected a host, or a host with a port from 1 to 65535 such as \"127.0.0.1:8080\", found \"localhost:99999\"")
+> postgresAt("postgres://ada:50%@localhost/shop")
+= Err("a % in the postgres URL stands in front of two hexadecimal digits, write %25 for the character itself")
+> postgresAt("postgres://ada@localhost/shop?sslmode=prefer")
+= Err("sslmode=prefer does not protect anything, use verify-full or disable")
+> postgresAt("postgres://ada@localhost/shop?timeout=5")
+# Change the field `timeoutMillis` of the record for this.
+= Err("unknown option \"timeout\" in the postgres URL, there are host, port, sslmode, sslrootcert, channel_binding and prepare")
+```
+
 ## Read rows
 
 Values never belong into the text of a statement. Write `$1`, `$2` and so on, and give the values in the list behind it. A value is `Some(text)`, also for a number, or `None` for NULL. So nobody can change your statement with a name such as `'; drop table customers`.
@@ -128,6 +160,33 @@ fn main() uses env, connect, files, clock, random, console {
 }
 ```
 
+```edges
+uses connect, files, clock, random
+record Customer { id: Int, name: Text }
+var db = postgresAt("postgres://ada@127.0.0.1:1/shop")?
+> pgSelect<Customer>(db, "select id, name from customers", [])
+# No server answers at this address.
+= Err("connection refused: 127.0.0.1:1")
+> pgSelect(db, "select id, name from customers", [])
+# Name the record between `<` and `>`.
+x E212  nothing tells the type T of pgSelect, write pgSelect<Type>(...)
+> pgSelect<Customer>(db, "select id, name from customers where id = $1", ["17"])
+# Each value is `Some(text)` or `None`.
+x E206  wrong arguments to pgSelect: got (Postgres, Text, List<Text>), it is declared as fn pgSelect<T>(db: Postgres, sql: Text, values: List<Option<Text>>) -> Result<List<T>>
+> pgSelect<Customer>(db, "select id, name from customers where id = $1", [Some(17)])
+# A number becomes a text first, as in `Some(intText(17))`.
+x E206  wrong arguments to pgSelect: got (Postgres, Text, List<Option<Int>>), it is declared as fn pgSelect<T>(db: Postgres, sql: Text, values: List<Option<Text>>) -> Result<List<T>>
+> db.timeoutMillis = 0
+  pgSelect<Customer>(db, "select id, name from customers", [])
+= Err("expected timeoutMillis from 1 to 3600000, found 0")
+> db.connections = 0
+  pgSelect<Customer>(db, "select id, name from customers", [])
+= Err("expected at least 1 in connections, found 0")
+> db.sslmode = "on"
+  pgSelect<Customer>(db, "select id, name from customers", [])
+= Err("expected the sslmode disable, verify-ca or verify-full, found \"on\"")
+```
+
 ### pgValue
 Get one value of an answer by its row and the name of its column.
 Words: cell, field, column, scalar, single value, count
@@ -143,6 +202,30 @@ fn main() uses env, connect, files, clock, random, console {
     print(pgValue(answer, 0, "orders").getOr("0") + " orders")
     print("highest: " + pgValue(answer, 0, "highest").getOr("none"))
 }
+```
+
+```edges
+let answer = Rows { columns: ["name", "phone"], rows: [[Some("Ada"), None], [Some("Bo"), Some("")]] }
+> pgValue(answer, 0, "name")
+= Some("Ada")
+> pgValue(answer, 0, "phone")
+# NULL
+= None
+> pgValue(answer, 1, "phone")
+# An empty text is not NULL.
+= Some("")
+> pgValue(answer, 2, "name")
+# There are two rows, 0 and 1.
+= None
+> pgValue(answer, -1, "name")
+= None
+> pgValue(answer, 0, "Name")
+# A misspelled column gives `None` as well. The server writes names in small letters.
+= None
+> pgValue(Rows {}, 0, "name")
+= None
+> pgValue(answer, 0, 0)
+x E206  wrong arguments to pgValue: got (Rows, Int, Int), it is declared as fn pgValue(r: Rows, row: Int, column: Text) -> Option<Text>, intText(n) makes a Text
 ```
 
 ### pgRecords
@@ -181,6 +264,36 @@ fn main() {
 [{"id":7,"product":"tea"}]
 ```
 
+```edges
+record Order { id: Int, product: Text }
+record Note { id: Int, product: Option<Text> }
+let one = Rows { columns: ["id", "product"], types: [20, 25], rows: [[Some("7"), Some("tea")]] }
+let empty = Rows { columns: ["id", "product"], types: [20, 25], rows: [[Some("7"), None]] }
+> pgRecords<Order>(Ok(one))
+= Ok([{"id":7,"product":"tea"}])
+> pgRecords<Order>(Ok(Rows { columns: ["id", "product"], types: [20, 25] }))
+# No row is an empty list and no error.
+= Ok([])
+> pgRecords<Order>(Ok(empty))
+= Err("column product is NULL in row 1, so its field has to be an Option")
+> pgRecords<Note>(Ok(empty))
+= Ok([{"id":7,"product":null}])
+> pgRecords<Order>(Ok(Rows { columns: ["id"], types: [20], rows: [[Some("7")]] }))
+= Err("the result has no column product")
+> pgRecords<Order>(Ok(Rows { columns: ["id", "product"], types: [1700, 25], rows: [[Some("7.5"), Some("tea")]] }))
+# The type 1700 is numeric.
+= Err("column id: expected Int, found numeric in row 1, cast it with ::int8")
+> pgRecords<Order>(Ok(Rows { columns: ["id", "id"], types: [20, 20], rows: [[Some("7"), Some("8")]] }))
+# After a join, two columns can have the same name. Rename one with `as`.
+= Err("the result has two columns id")
+> pgRecords<Order>(Err("23505 duplicate key value"))
+# The error of the statement stays what it is.
+= Err("23505 duplicate key value")
+> pgRecords<Order>(one)
+# It takes the whole `Result`, so leave out the `?` behind `pgQuery`.
+x E206  wrong arguments to pgRecords: got (Rows), it is declared as fn pgRecords<T>(answer: Result<Rows>) -> Result<List<T>>, wrap the value in Ok(...)
+```
+
 ## Change rows
 
 ### pgQuery
@@ -205,6 +318,33 @@ fn main() uses env, connect, files, clock, random, console {
 
 It runs a single statement. A `begin` here is an error, because the next `pgQuery` can use another connection. Use `pgBegin` instead.
 
+```edges
+uses net, connect, files, clock, random
+var db = postgresAt("postgres://ada@127.0.0.1:1/shop")?
+> pgQuery(db, "delete from carts", [])
+= Err("connection refused: 127.0.0.1:1")
+> pgQuery(db, "delete from carts", [])?.affected
+# The `?` in `main` stops the program with the message.
+! connection refused: 127.0.0.1:1
+> pgQuery(db, "delete from carts")
+# The list of the values stays, also when it is empty.
+x E206  wrong arguments to pgQuery: got (Postgres, Text), it is declared as fn pgQuery(db: Postgres, sql: Text, values: List<Option<Text>>) -> Result<Rows>
+> pgQuery(db, "update carts set count = $1", [Some(3)])
+x E206  wrong arguments to pgQuery: got (Postgres, Text, List<Option<Int>>), it is declared as fn pgQuery(db: Postgres, sql: Text, values: List<Option<Text>>) -> Result<Rows>
+> pgQuery(db, "insert into carts (name) values ($1)", [None])
+# `None` is NULL.
+= Err("connection refused: 127.0.0.1:1")
+> pgQuery("postgres://ada@127.0.0.1:1/shop", "delete from carts", [])
+# `postgresAt(...)?` reads the address first.
+x E206  wrong arguments to pgQuery: got (Text, Text, List<Option<Text>>), it is declared as fn pgQuery(db: Postgres, sql: Text, values: List<Option<Text>>) -> Result<Rows>
+> let _silent = openListener("unix:silent.sock", 0)?
+  db.host = "unix:silent.sock"
+  db.timeoutMillis = 50
+  pgQuery(db, "delete from carts", [])
+# This server takes the connection and never answers.
+= Err("timed out after 50 ms: silent.sock")
+```
+
 ### pgQueryAll, pgStatement
 Send several statements at once and save the time of the way between them.
 Words: batch, pipeline, many queries, round trip, several statements, bulk
@@ -223,6 +363,25 @@ fn main() uses env, connect, files, clock, random, console {
     print(pgValue(answers[0]?, 0, "name").getOr("unknown"))
     for bill in pgRecords<Bill>(answers[1])? { print(bill.number + " " + intText(bill.cents)) }
 }
+```
+
+```edges
+uses connect, files, clock, random
+let db = postgresAt("postgres://ada@127.0.0.1:1/shop")?
+> pgQueryAll(db, []).len
+# Without a statement it does not even connect.
+= 0
+> pgQueryAll(db, [pgStatement("select 1", []), pgStatement("select 2", [])])[1]
+# Without a connection every statement has the same error.
+= Err("connection refused: 127.0.0.1:1")
+> pgQueryAll(db, ["select 1", "select 2"])
+x E206  wrong arguments to pgQueryAll: got (Postgres, List<Text>), it is declared as fn pgQueryAll(db: Postgres, statements: List<PgStatement>) -> List<Result<Rows>>
+> pgQueryAll(db, [pgStatement("select 1", [])])?
+# The result is a list with a `Result` for each statement.
+x E209  ? stands behind a Result or an Option, got List<Result<Rows>>
+> pgStatement("select $1", [Some("tea"), None])
+# It only holds the statement and sends nothing.
+= {"sql":"select $1","values":["tea",null]}
 ```
 
 ## Transactions
@@ -263,6 +422,24 @@ fn move(id: Int, db: Postgres, from: Text, to: Text, cents: Int) -> Result<Bool>
 
 When two transactions get into each other's way, the server ends one of them with `40001` or `40P01`. Run the whole transaction again then.
 
+```edges
+uses connect, files, clock, random
+var db = postgresAt("postgres://ada@127.0.0.1:1/shop")?
+> pgBegin(db)
+= Err("connection refused: 127.0.0.1:1")
+> db.connections = 0
+  pgBegin(db)
+= Err("expected at least 1 in connections, found 0")
+> db.timeoutMillis = 0
+  pgBegin(db)
+= Err("expected timeoutMillis from 1 to 3600000, found 0")
+> pgFinish(0, db)
+# There is no such connection.
+= false
+> pgFinish(-1, db)
+= false
+```
+
 ### pgQueryOn
 Run one statement on the connection of a transaction.
 Words: execute in transaction, begin, commit, insert, update
@@ -287,6 +464,21 @@ fn clear(id: Int, db: Postgres) -> Result<Int> uses connect, files, clock, rando
     pgQueryOn(id, db, "commit", [])?
     return Ok(carts.affected)
 }
+```
+
+```edges
+uses connect, files, clock, random
+let db = postgresAt("postgres://ada@127.0.0.1:1/shop")?
+> pgQueryOn(0, db, "begin", [])
+# 0 is no connection. The number comes from `pgBegin`.
+= Err("connection is not open: 127.0.0.1:1")
+> pgQueryOn(db, "begin", [])
+# The number of the connection stands in front.
+x E206  type mismatch: expected Text, got an empty list
+> pgQueryOn(pgBegin(db), db, "begin", [])
+x E206  wrong arguments to pgQueryOn: got (Result<Int>, Postgres, Text, List<Option<Text>>), it is declared as fn pgQueryOn(id: Int, db: Postgres, sql: Text, values: List<Option<Text>>) -> Result<Rows>, a ? behind the call passes its failure on, getOr(value) replaces it and match handles it
+> pgQueryOn(pgBegin(db)?, db, "begin", [])
+! connection refused: 127.0.0.1:1
 ```
 
 ### pgSelectOn
@@ -316,4 +508,17 @@ fn sell(id: Int, db: Postgres, product: Text) -> Result<Text> uses connect, file
     pgQueryOn(id, db, "commit", [])?
     return Ok(found[0].name)
 }
+```
+
+```edges
+uses connect, files, clock, random
+record Product { name: Text, stock: Int }
+let db = postgresAt("postgres://ada@127.0.0.1:1/shop")?
+> pgSelectOn<Product>(0, db, "select name, stock from products", [])
+= Err("connection is not open: 127.0.0.1:1")
+> pgSelectOn<Product>(db, "select name, stock from products", [])
+# The number of the connection stands in front.
+x E206  an empty list needs its type here, such as emptyList<Int>()
+> pgSelectOn(0, db, "select name, stock from products", [])
+x E212  nothing tells the type T of pgSelectOn, write pgSelectOn<Type>(...)
 ```

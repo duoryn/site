@@ -74,6 +74,45 @@ fn main() uses connect, files, clock, random, console { print(price("http://loca
 
 `fetch` does not follow a redirect, see `fetchedHeader`. An answer may take 10 seconds and have 8 MiB. `timeoutMillis` and `maxBytes` change that.
 
+```edges
+uses net, connect, files, clock, random
+> fetch(FetchRequest { url: "http://127.0.0.1:1/" })?.status
+# No server answers. The `?` in `main` stops the program with the message.
+! connection refused: 127.0.0.1:1
+> fetch("http://127.0.0.1:1/")
+x E206  wrong arguments to fetch: got (Text), it is declared as fn fetch(r: FetchRequest) -> Result<FetchResponse>
+> fetch(FetchRequest { url: "" })?.status
+! expected a URL that starts with http:// or https://, found something else
+> fetch(FetchRequest { url: "shop.example/tea" })?.status
+! expected a URL that starts with http:// or https://, found something else
+> fetch(FetchRequest { url: "http://" })?.status
+! the URL names no host
+> fetch(FetchRequest { url: "http://127.0.0.1:1/green tea" })?.status
+! a URL has only ASCII characters and no blanks, write the one at position 24 with urlEncode() of the module web
+> fetch(FetchRequest { url: "http://ada:secret@127.0.0.1:1/" })?.status
+! a URL for fetch() has no user and no password in front of the host, send the header Authorization instead
+> fetch(FetchRequest { url: "http://127.0.0.1:99999/" })?.status
+! expected a host, or a host with a port from 1 to 65535 such as "127.0.0.1:8080", found "127.0.0.1:99999"
+> fetch(FetchRequest { method: "get", url: "http://127.0.0.1:1/" })?.status
+! expected a method in capital letters such as GET, found "get"
+> fetch(FetchRequest { url: "http://127.0.0.1:1/", headers: ["Accept"] })?.status
+! expected a header such as "Accept: text/plain", found a line without a name and a colon
+> fetch(FetchRequest { url: "http://127.0.0.1:1/", headers: ["X-Name: Ada\r\nCookie: a=1"] })?.status
+! the header X-Name has a line break or another control character at position 11
+> fetch(FetchRequest { url: "http://127.0.0.1:1/", headers: ["Content-Length: 5"] })?.status
+! fetch() takes care of the header Content-Length, leave it out
+> fetch(FetchRequest { url: "http://127.0.0.1:1/", timeoutMillis: 0 })?.status
+! expected timeoutMillis from 1 to 3600000, found 0
+> let _silent = openListener("unix:silent.sock", 0)?
+  fetch(FetchRequest { url: "http://shop.example/", gateway: "unix:silent.sock", timeoutMillis: 50 })?.status
+# This server takes the connection and never answers.
+! timed out after 50 ms without a response: the gateway unix:silent.sock
+> fetch(FetchRequest { url: "http://[::1]:1/" })?.status
+! connection refused: [::1]:1
+> fetch(FetchRequest { url: "http://127.0.0.1:1/" }).isErr()
+= true
+```
+
 ### fetchRequest
 Prepare a request with a method and a body, such as a POST.
 Words: POST, PUT, DELETE, send data, send json, body, payload
@@ -110,6 +149,29 @@ DELETE http://localhost:8080/orders/17
 10000
 ```
 
+```edges
+> fetchRequest("POST", "http://localhost:8080/orders", "").body.len
+= 0
+> fetchRequest("get", "no address", "").method
+# It checks nothing. `fetch` tells what is wrong.
+= "get"
+> fetchRequest("GET", "http://localhost:8080/")
+# The body stays, `""` for none.
+x E206  wrong arguments to fetchRequest: got (Text, Text), it is declared as fn fetchRequest(method: Text, url: Text, body: Bytes) -> FetchRequest
+> fetchRequest("POST", "http://localhost:8080/", 17)
+# A number becomes a text first, a record goes through `toJson`.
+x E206  wrong arguments to fetchRequest: got (Text, Text, Int), it is declared as fn fetchRequest(method: Text, url: Text, body: Bytes) -> FetchRequest
+> fetchRequest("POST", "http://localhost:8080/", "tea").headers
+# No `Content-Type` is added.
+= []
+> let first = fetchRequest("GET", "http://localhost:8080/", "")
+  var second = first
+  second.headers.push("Accept: text/plain")
+  [first.headers.len, second.headers.len]
+# A copy does not change the original.
+= [0,1]
+```
+
 ### fetchAll
 Ask several servers at the same time and wait for all of them.
 Words: parallel requests, concurrent, async, many urls, batch, join
@@ -136,6 +198,25 @@ connection refused: 127.0.0.1:1
 expected a URL that starts with http:// or https://, found "ftp:"
 ```
 
+```edges
+uses connect, files, clock, random
+let nobody = FetchRequest { url: "http://127.0.0.1:1/", timeoutMillis: 2000 }
+> fetchAll([]).len
+= 0
+> fetchAll([nobody])[0]?.status
+! connection refused: 127.0.0.1:1
+> fetchAll([nobody, FetchRequest { url: "tea" }]).map(answer => answer.isOk())
+# Every request has a result of its own.
+= [false,false]
+> fetchAll(["http://127.0.0.1:1/"]).len
+x E206  wrong arguments to fetchAll: got (List<Text>), it is declared as fn fetchAll(requests: List<FetchRequest>) -> List<Result<FetchResponse>>
+> fetchAll([nobody])?
+# The result is a list with a `Result` for each request.
+x E209  ? stands behind a Result or an Option, got List<Result<FetchResponse>>
+> fetchAll([nobody])[1].isOk()
+! list index 1 outside range, the list has 1 item
+```
+
 ### fetchedHeader
 Read a header of the answer, for example the new address after a redirect.
 Words: response header, Location, redirect, Content-Type, 301, 302, follow
@@ -158,6 +239,29 @@ true
 ```
 
 `fetch` never goes to the new address by itself. Look at it, and send a second request when you trust it.
+
+```edges
+let answer = FetchResponse { headers: ["Content-Type: text/html", "set-cookie: a=1", "Set-Cookie: b=2", "X-Empty:", "Location:  https://shop.example:8080/ "] }
+> fetchedHeader(answer, "CONTENT-TYPE")
+= "text/html"
+> fetchedHeader(answer, "ETag")
+= ""
+> fetchedHeader(answer, "X-Empty")
+# A missing header and an empty one look the same.
+= ""
+> fetchedHeader(answer, "Set-Cookie")
+# The first one counts. All of them stand in `answer.headers`.
+= "a=1"
+> fetchedHeader(answer, "Location")
+= "https://shop.example:8080/"
+> fetchedHeader(answer, "Content-Type:")
+# The colon is no part of the name.
+= ""
+> fetchedHeader(answer, "")
+= ""
+> fetchedHeader(FetchResponse {}, "Location")
+= ""
+```
 
 ## Connect with another protocol
 
@@ -187,6 +291,31 @@ true
 
 Here the program itself is the server too, so that you can try it without another one. To encrypt the connection, call `tlsStart` from [TLS connections](/docs/functions/tls) next.
 
+```edges
+uses net, connect, files, clock, random
+let end = monotonicNanos() + 2000000000
+> dial("127.0.0.1", 1, "", end)
+= Err("connection refused: 127.0.0.1:1")
+> dial("", 80, "", end)
+= Err("expected the name or the address of a host, found an empty text")
+> dial("127.0.0.1:80", 80, "", end)
+# The port stands by itself. `hostAndPort` splits such a text.
+= Err("neither a host name nor a numeric address: 127.0.0.1:80")
+> dial("http://127.0.0.1", 80, "", end)
+= Err("neither a host name nor a numeric address: http://127.0.0.1")
+> dial("127.0.0.1", 0, "", end)
+= Err("connection refused: 127.0.0.1:0")
+> dial("unix:missing.sock", 0, "", end)
+= Err("no socket at this path: missing.sock")
+> let _door = openListener("unix:app.sock", 0)?
+  dial("unix:app.sock", 0, "", end).isOk()
+= true
+> dial("::1", 1, "", end)
+= Err("connection refused: ::1:1")
+> dial("[::1]", 1, "", end)
+= Err("connection refused: [::1]:1")
+```
+
 ### addresses
 Look up the addresses of a server by its name.
 Words: dns, resolve, lookup, getaddrinfo, hostname to ip, name server
@@ -208,6 +337,26 @@ fn main() uses connect, files, clock, random, console {
 true
 ```
 
+```edges
+uses connect, files, clock, random
+let end = monotonicNanos() + 2000000000
+> addresses("127.0.0.1", 80, end)?.len
+= 1
+> addresses("::1", 80, end)?[0].len
+# An IPv6 address needs 28 bytes, IPv4 has 16.
+= 28
+> addresses("", 80, end)?.len
+! expected the name or the address of a host, found an empty text
+> addresses("green tea", 80, end)?.len
+! neither a host name nor a numeric address: green tea
+> addresses("https://127.0.0.1", 80, end)?.len
+# Only the name of the host.
+! neither a host name nor a numeric address: https://127.0.0.1
+> addresses("unix:app.sock", 0, end)?.len
+# It does not look whether somebody listens there.
+= 1
+```
+
 ### numericAddress
 Turn an address in numbers, such as 127.0.0.1, into the form that `openConnection` takes.
 Words: ip address, inet_pton, parse ip, ipv4, ipv6, valid ip
@@ -225,6 +374,31 @@ fn main() uses console { for host in ["192.168.0.10", "::1", "shop.example", "30
 ::1: yes
 shop.example: no
 300.1.1.1: no
+```
+
+```edges
+> numericAddress("127.0.0.1", 80).len
+= 16
+> numericAddress("::", 80).len
+= 28
+> numericAddress("", 80).len
+= 0
+> numericAddress("localhost", 80).len
+= 0
+> numericAddress("127.1", 80).len
+= 0
+> numericAddress("127.0.0.01", 80).len
+# A zero in front is not allowed, since some programs read it as octal.
+= 0
+> numericAddress("127.0.0.256", 80).len
+= 0
+> numericAddress(" 127.0.0.1", 80).len
+= 0
+> numericAddress("[::1]", 80).len
+# Without the brackets.
+= 0
+> numericAddress("1::2::3", 80).len
+= 0
 ```
 
 ### hostAndPort
@@ -251,4 +425,33 @@ fn main() uses console {
 cache.internal and 7000
 6379
 expected a host, or a host with a port from 1 to 65535 such as "127.0.0.1:8080", found "cache.internal:tea"
+```
+
+```edges
+> hostAndPort("localhost:8080", 80)?.port
+= 8080
+> hostAndPort("localhost", 80)?.port
+= 80
+> hostAndPort("", 80)?.host
+! expected a host, or a host with a port from 1 to 65535 such as "127.0.0.1:8080", found ""
+> hostAndPort(":8080", 80)?.host
+! expected a host, or a host with a port from 1 to 65535 such as "127.0.0.1:8080", found ":8080"
+> hostAndPort("localhost:", 80)?.port
+! expected a host, or a host with a port from 1 to 65535 such as "127.0.0.1:8080", found "localhost:"
+> hostAndPort("localhost:0", 80)?.port
+! expected a host, or a host with a port from 1 to 65535 such as "127.0.0.1:8080", found "localhost:0"
+> hostAndPort("localhost:65536", 80)?.port
+! expected a host, or a host with a port from 1 to 65535 such as "127.0.0.1:8080", found "localhost:65536"
+> hostAndPort("[::1]:8080", 80)?.host
+= "[::1]"
+> hostAndPort("::1", 80)?.host
+# An IPv6 address stands in brackets, as in `[::1]:8080`.
+! expected a host, or a host with a port from 1 to 65535 such as "127.0.0.1:8080", found "::1"
+> hostAndPort("http://localhost:8080", 80)?.port
+! expected a host, or a host with a port from 1 to 65535 such as "127.0.0.1:8080", found "http://localhost:8080"
+> hostAndPort(" localhost ", 80)?.host
+# Blanks stay. Use `trim()` first.
+= " localhost "
+> hostAndPort("unix:/run/app.sock", 80)?.host
+= "unix:/run/app.sock"
 ```

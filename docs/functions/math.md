@@ -33,6 +33,36 @@ fn main() {
 1024
 ```
 
+```edges
+> pow(2.0, -1.0)
+= 0.5
+> pow(9.0, 0.5)
+# The power 0.5 is the square root.
+= 3
+> pow(5.0, 0.0)
+= 1
+> pow(0.0, 0.0)
+= 1
+> pow(0.0, -1.0)
+# 1 divided by 0 is infinite for a Float.
+= inf
+> pow(-2.0, 3.0)
+= -8
+> pow(-8.0, 1.0 / 3.0)
+# For the cube root write `-pow(8.0, 1.0 / 3.0)`.
+= NaN
+> pow(10.0, 400.0)
+# The largest Float has 309 digits in front of the point.
+= inf
+> pow(2.0, 10.0).toInt()
+= 1024
+> pow(2, 10)
+x E206  wrong arguments to pow: got (Int, Int), it is declared as fn pow(x: Float, y: Float) -> Float noalloc, toFloat(n) makes a Float
+> let n = 2.0 ** 10.0
+  n
+x E104  expected a value, found *
+```
+
 ### exp
 Raise the number e, about 2.718, to a power.
 Words: exponential, e^x, growth, decay, euler number
@@ -48,6 +78,23 @@ fn main() {
 
 ```output
 after 30 minutes: 35.6 degrees
+```
+
+```edges
+> exp(0.0)
+= 1
+> exp(1.0)
+= 2.7182818284590455
+> exp(-1.0)
+= 0.36787944117144233
+> exp(710.0)
+# From about 709.8 on, the result is too large for a Float.
+= inf
+> exp(-746.0)
+# The result is too small and becomes 0.
+= 0
+> exp(1)
+x E206  wrong arguments to exp: got (Int), it is declared as fn exp(x: Float) -> Float noalloc, toFloat(n) makes a Float
 ```
 
 ### ln
@@ -67,6 +114,25 @@ fn main() {
 
 ```output
 the money doubles in 14.2 years
+```
+
+```edges
+> ln(1.0)
+= 0
+> ln(0.0)
+= -inf
+> ln(-1.0)
+= NaN
+> ln(1.0 / 0.0)
+= inf
+> ln(8.0) / ln(2.0)
+# This gives the logarithm to any base, here 2.
+= 3
+> log(8.0)
+# The names are `ln`, `log2` and `log10`.
+x E205  unknown function: log, Duoryn has print
+> ln(8)
+x E206  wrong arguments to ln: got (Int), it is declared as fn ln(x: Float) -> Float noalloc, toFloat(n) makes a Float
 ```
 
 ### log2, log10
@@ -89,6 +155,26 @@ fn main() {
 10
 3
 5
+```
+
+```edges
+> log2(8.0)
+= 3
+> log2(0.5)
+= -1
+> log2(10.0)
+= 3.321928094887362
+> log10(999.0)
+# One more than the part in front of the point is the number of digits.
+= 2.9995654882259823
+> log10(0.001)
+= -3
+> log2(0.0)
+= -inf
+> log10(-5.0)
+= NaN
+> log2(8)
+x E206  wrong arguments to log2: got (Int), it is declared as fn log2(x: Float) -> Float noalloc, toFloat(n) makes a Float
 ```
 
 ## Angles
@@ -116,6 +202,18 @@ area: 19.63
 around: 15.71
 ```
 
+```edges
+> pi()
+= 3.141592653589793
+> pi
+x E205  pi is a function, a call is written pi(...)
+> PI
+x E205  unknown variable: PI, did you mean pi?
+> 2 * pi()
+# Write `2.0 * pi()`.
+x E206  type mismatch: expected Int, got Float, x.toInt() makes an Int without the decimals, toFloat(n) a Float
+```
+
 ### sin, cos, tan
 Get the sine, cosine or tangent of an angle.
 Words: sine, cosine, tangent, trigonometry, triangle, circle, wave, angle, degrees
@@ -138,6 +236,30 @@ fn main() {
 height: 2.00
 distance: 3.46
 1.000
+```
+
+```edges
+> sin(0.0)
+= 0
+> sin(pi())
+# This is 0.00000000000000012. Compare with `abs(x) < 0.001` and not with 0.
+= 1.2246467991473532e-16
+> sin(90.0)
+# 90 is meant in radians here.
+= 0.8939966636005579
+> sin(90.0 * pi() / 180.0)
+= 1
+> cos(pi())
+= -1
+> tan(pi() / 4.0)
+= 0.9999999999999999
+> tan(pi() / 2.0)
+# The tangent of 90 degrees has no value, and `pi()` is rounded.
+= 1.633123935319537e16
+> cos(1.0 / 0.0)
+= NaN
+> sin(0)
+x E206  wrong arguments to sin: got (Int), it is declared as fn sin(x: Float) -> Float noalloc, toFloat(n) makes a Float
 ```
 
 ### asin, acos, atan
@@ -166,6 +288,26 @@ fn main() {
 45.0
 ```
 
+```edges
+> asin(1.0)
+= 1.5707963267948966
+> asin(1.0) * 180.0 / pi()
+= 90
+> asin(1.1)
+# No angle has a sine above 1.
+= NaN
+> acos(-1.0)
+= 3.141592653589793
+> atan(1.0 / 0.0)
+# The largest result is a quarter turn.
+= 1.5707963267948966
+> asin(sin(3.0))
+# Two angles have the same sine, and the result lies between -pi / 2 and pi / 2.
+= 0.14159265358979323
+> acos(0)
+x E206  wrong arguments to acos: got (Int), it is declared as fn acos(x: Float) -> Float noalloc, toFloat(n) makes a Float
+```
+
 ### atan2
 Get the direction of a point, seen from 0, 0.
 Words: angle between points, direction, heading, bearing, polar coordinates, arctangent
@@ -184,6 +326,24 @@ fn main() {
 
 ```output
 135.0
+```
+
+```edges
+> atan2(1.0, 1.0) * 180.0 / pi()
+= 45
+> atan2(-1.0, -1.0) * 180.0 / pi()
+# The result lies between -180 and 180 degrees.
+= -135
+> atan2(1.0, 0.0) * 180.0 / pi()
+# Straight up. `atan(y / x)` would divide by zero.
+= 90
+> atan2(0.0, -1.0) * 180.0 / pi()
+= 180
+> atan2(0.0, 0.0)
+# The point itself has no direction, the result is 0.
+= 0
+> atan2(1, 1)
+x E206  wrong arguments to atan2: got (Int, Int), it is declared as fn atan2(y: Float, x: Float) -> Float noalloc, toFloat(n) makes a Float
 ```
 
 ## Random numbers and limits
@@ -209,6 +369,28 @@ true
 
 In a test, `testRandom(7)` in front of it gives the same numbers every time.
 
+```edges
+uses random
+> randomInt(5, 5)
+= 5
+> let n = randomInt(-3, 3)
+  n >= -3 && n <= 3
+= true
+> randomInt(6, 1)
+! assertion failed: randomInt takes the lower limit first (6 <= 1)
+> let names = emptyList<Text>()
+  names[randomInt(0, names.len - 1)]
+# An empty list has no random item. Ask for `names.len > 0` first.
+! assertion failed: randomInt takes the lower limit first (0 <= -1)
+> randomInt(6)
+# Write `randomInt(1, 6)`.
+x E206  wrong arguments to randomInt: got (Int), it is declared as fn randomInt(low: Int, high: Int) -> Int
+> randomInt(0.0, 1.0)
+x E206  wrong arguments to randomInt: got (Float, Float), it is declared as fn randomInt(low: Int, high: Int) -> Int, x.toInt() makes an Int without the decimals, toFloat(n) a Float
+> random()
+x E205  unknown function: random, Duoryn has randomBytes
+```
+
 ### clamp
 Keep a number between a lower and an upper limit.
 Words: limit, restrict, bound, between, constrain, saturate, min max
@@ -232,6 +414,25 @@ fn main() {
 12
 ```
 
+```edges
+> clamp(130.0, 0.0, 100.0)
+= 100
+> clamp(100.0, 0.0, 100.0)
+= 100
+> clamp(5.0, 3.0, 3.0)
+= 3
+> clamp(5.0, 100.0, 0.0)
+! assertion failed: clamp takes the lower limit first (100 <= 0)
+> clamp(0.0 / 0.0, 0.0, 1.0)
+# NaN is no number and stays one.
+= NaN
+> clamp(5, 0, 10)
+x E206  wrong arguments to clamp: got (Int, Int, Int), it is declared as fn clamp(x: Float, low: Float, high: Float) -> Float noalloc, toFloat(n) makes a Float
+> max(0, min(12, 10))
+# The same for an Int.
+= 10
+```
+
 ### relu
 Turn every negative number into 0.
 Words: rectifier, activation function, neural network, max with zero, not below zero
@@ -248,6 +449,20 @@ fn main() {
 ```output
 2.5
 0
+```
+
+```edges
+> relu(0.0)
+= 0
+> relu(-0.001)
+= 0
+> relu(1.0 / 0.0)
+= inf
+> relu(5)
+x E206  wrong arguments to relu: got (Int), it is declared as fn relu(x: Float) -> Float noalloc, toFloat(n) makes a Float
+> [1.5, -2.0].map(relu)
+# For a whole list.
+= [1.5,0]
 ```
 
 ## Lists of numbers
@@ -276,6 +491,23 @@ fn main() {
 2.25
 ```
 
+```edges
+> mean([5.0])
+= 5
+> mean([1.0, 2.0])
+= 1.5
+> mean([])
+! assertion failed: mean needs a value (0 > 0)
+> mean([1, 2])
+x E206  wrong arguments to mean: got (List<Int>), it is declared as fn mean(values: List<Float>) -> Float noalloc
+> mean([1.0, 0.0 / 0.0])
+# One NaN makes the whole result NaN.
+= NaN
+> mean([1e308, 1e308])
+# The sum is too large for a Float.
+= inf
+```
+
 ### argmax
 Find the position of the largest number in a list.
 Words: index of maximum, largest, max of a list, best score, max_element
@@ -295,6 +527,23 @@ fn main() {
 
 ```output
 Tue: 9
+```
+
+```edges
+> argmax([5.0])
+= 0
+> argmax([6.5, 9.0, 9.0])
+# The first of two equal ones.
+= 1
+> argmax([-3.0, -1.0])
+= 1
+> argmax([])
+! assertion failed: argmax needs a value (0 > 0)
+> argmax([1, 3, 2])
+x E206  wrong arguments to argmax: got (List<Int>), it is declared as fn argmax(values: List<Float>) -> Int noalloc
+> argmax([6.5, 9.0, 7.0].map(hour => -hour))
+# The position of the smallest number.
+= 0
 ```
 
 ### dot
@@ -320,6 +569,23 @@ fn main() {
 5
 ```
 
+```edges
+> dot([1.0, 0.0], [0.0, 1.0])
+# 0 means that the two directions have a right angle.
+= 0
+> dot([], [])
+= 0
+> dot([1.0], [1.0, 2.0])
+! dot requires equal vector lengths
+> dot([1, 2], [3, 4])
+x E206  wrong arguments to dot: got (List<Int>, List<Int>), it is declared as fn dot(a: List<Float>, b: List<Float>) -> Float noalloc
+> dot([0.1, 0.2], [1.0, 1.0])
+# A Float has a small error.
+= 0.30000000000000004
+> dot([1e200], [1e200])
+= inf
+```
+
 ### packedDot
 Do the same as `dot`, without loading the module `math`.
 Words: dot product, inner product, vector product, built in
@@ -332,6 +598,15 @@ fn main() {
 
 ```output
 11
+```
+
+```edges
+> packedDot([], [])
+= 0
+> packedDot([1.0], [1.0, 2.0])
+! dot requires equal vector lengths
+> packedDot([1, 2], [3, 4])
+x E206  type mismatch: expected List<Float>, got List<Int>
 ```
 
 ## Vectors in Bytes
@@ -367,6 +642,29 @@ fn main() {
 5
 ```
 
+```edges
+fn packed(numbers: List<Int>) -> Bytes {
+    var data = bytes(numbers.len * 4)
+    for i in 0..numbers.len { data.putNumber(i * 4, 4, numbers[i]) }
+    return data
+}
+let one = packed([1065353216])
+let two = packed([1073741824])
+> dot32(one, two)
+# The bytes hold 1.0 and 2.0.
+= 2
+> dot32(bytes(0), bytes(0))
+= 0
+> dot32(one, one + two)
+! dot32 requires equal vector lengths
+> dot32(bytes(3), bytes(3))
+# Each number has four bytes, so the length is a multiple of 4.
+! invalid binary32 vector range
+> dot32([1.0], [2.0])
+# For a List use `dot`.
+x E205  wrong arguments to dot32: got (List<Float>, List<Float>), write dot32(a: Bytes, b: Bytes) -> Float
+```
+
 ### dot32At, dot32Rows
 Multiply one row of a table, or every row, with a vector of 32-bit numbers.
 Words: matrix, matrix vector product, float32, search embeddings, nearest neighbor, rows
@@ -392,4 +690,31 @@ fn main() {
 ```output
 [3,7]
 7
+```
+
+```edges
+fn packed(numbers: List<Int>) -> Bytes {
+    var data = bytes(numbers.len * 4)
+    for i in 0..numbers.len { data.putNumber(i * 4, 4, numbers[i]) }
+    return data
+}
+let table = packed([1065353216, 1073741824, 1077936128, 1082130432])
+let vector = packed([1065353216, 1065353216])
+> dot32Rows(bytes(0), vector)
+# A table without rows gives no result.
+= []
+> dot32Rows(table, bytes(0))
+! invalid binary32 matrix shape
+> dot32Rows(table, packed([1065353216, 0, 0]))
+# Four numbers make no rows of three.
+! invalid binary32 matrix shape
+> dot32At(table, 0, vector)
+= 3
+> dot32At(table, 4, vector)
+# The position counts bytes, so this starts at the second number and not in the second row.
+= 5
+> dot32At(table, 16, vector)
+! invalid binary32 vector range
+> dot32At(table, -8, vector)
+! invalid binary32 vector range
 ```

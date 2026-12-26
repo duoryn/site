@@ -65,6 +65,50 @@ true
 1 waiting, 0 due now
 ```
 
+```edges
+uses database, clock, random, console
+const MAILS = JobQueue { store: "shop.db", name: "mail" }
+> addJob(MAILS, Job { payload: "1" })?.len
+# The result is the id of the job.
+= 36
+> addJob(MAILS, Job { payload: "1" })? == addJob(MAILS, Job { payload: "1" })?
+# Without a `key` the same work is added twice.
+= false
+> addJob(MAILS, Job { payload: "1", key: "a" })? == addJob(MAILS, Job { payload: "2", key: "a" })?
+# The first job stays, with its payload 1.
+= true
+> addJob(MAILS, Job { payload: "1", key: "a" })?
+  match takeJob(MAILS)? { Some(job) { doneJob(MAILS, job)? } None {} }
+  addJob(MAILS, Job { payload: "1", key: "a" })?
+  countJobs(MAILS)?.waiting
+# After its end the key is free again.
+= 1
+> addJob(MAILS, Job { payload: "" }).isOk()
+= true
+> addJob(MAILS, Job { payload: "ada" })?
+  fromJson<Text>("ada")
+# Nobody checks the payload before the work begins. Write `toJson("ada")`.
+= Err("invalid JSON at byte 0: expected a value")
+> addJob(MAILS, Job { payload: "1", runAt: 5 })?
+  countJobs(MAILS)?.due
+# A time that has passed means now.
+= 1
+> addJob(MAILS, Job { payload: "1", runAt: -1 })
+= Err("expected runAt in Unix milliseconds of at most 13 digits, found -1")
+> addJob(JobQueue { store: "shop.db", name: "" }, Job { payload: "1" })
+= Err("a queue needs a name")
+> addJob(JobQueue { store: "no/shop.db", name: "mail" }, Job { payload: "1" })
+= Err("its folder does not exist: no/shop.db")
+> addJob(MAILS, Job { payload: "x".repeat(1048577) })
+# Keep large data in a file, and only its name in the job.
+= Err("the payload of a job has at most 1048576 bytes, found 1048577")
+> addJob(MAILS, Job { payload: "1", id: "a/b" })
+= Err("the id of a job has at most 100 bytes without a slash or a quote, found \"a/b\"")
+> addJob(MAILS, "1")
+# The payload stands in a Job: `Job { payload: "1" }`.
+x E206  wrong arguments to addJob: got (JobQueue, Text), it is declared as fn addJob(queue: JobQueue, job: Job) -> Result<Text>
+```
+
 ### addJobs
 Keep many pieces of work at once.
 Words: bulk, batch, enqueue many, list of jobs, newsletter
@@ -85,6 +129,25 @@ fn main() uses database, clock, random, console {
 
 ```output
 3
+```
+
+```edges
+uses database, clock, random, console
+const MAILS = JobQueue { store: "shop.db", name: "mail" }
+> addJobs(MAILS, [])
+= Ok([])
+> addJobs(MAILS, [Job { payload: "1" }, Job { payload: "2" }])?.len
+= 2
+> let ids = addJobs(MAILS, [Job { payload: "1", key: "a" }, Job { payload: "2", key: "a" }])?
+  ids[0] == ids[1]
+# Both have the same key, so there is only one job.
+= true
+> let _ = addJobs(MAILS, [Job { payload: "1" }, Job { payload: "2", runAt: -1 }])
+  countJobs(MAILS)?.waiting
+# One job is wrong, so none is added.
+= 0
+> addJobs(MAILS, [Job { payload: "1" }, Job { payload: "2", runAt: -1 }])
+= Err("expected runAt in Unix milliseconds of at most 13 digits, found -1")
 ```
 
 ### jobEntry, wakeJobs
@@ -110,6 +173,27 @@ fn main() uses database, clock, random, console {
 ```output
 3 x tea
 1
+```
+
+```edges
+uses database, clock, random, console
+const MAILS = JobQueue { store: "shop.db", name: "mail" }
+> let _ = jobEntry(MAILS, Job { payload: "1" })?
+  countJobs(MAILS)?.waiting
+# It stores nothing by itself.
+= 0
+> jobEntry(MAILS, Job { payload: "1", key: "a" })?.id
+! a job with a key needs addJob
+> jobEntry(JobQueue { store: "shop.db", name: "" }, Job { payload: "1" })?.id
+! a queue needs a name
+> let entry = jobEntry(MAILS, Job { payload: "1" })?
+  dbPut(MAILS.store, entry.key, entry.text)?
+  match takeJob(MAILS)? { Some(job) { job.id == entry.id } None { false } }
+= true
+> wakeJobs(MAILS)
+  true
+# It does not matter when nobody waits.
+= true
 ```
 
 ### scheduleJob
@@ -176,6 +260,26 @@ fn main() uses net, database, files, clock, random, console {
     runEvery(1000, work)
     serveHttp(handle, 8)
 }
+```
+
+```edges
+uses database, files, clock, random, console
+const REPORTS = JobQueue { store: "shop.db", name: "report" }
+let job = Job { payload: "1" }
+> scheduleJob(REPORTS, "@daily", "UTC", job)
+# The first call only notes the schedule.
+= Ok(false)
+> scheduleJob(REPORTS, "0 2 * *", "UTC", job)
+= Err("a cron expression has five fields, not 4: 0 2 * *")
+> scheduleJob(REPORTS, "0 0 30 2 *", "UTC", job)
+= Err("this schedule never comes up: 0 0 30 2 *")
+> scheduleJob(REPORTS, "@daily", "Berlin", job)
+= Err("unknown time zone: Berlin")
+> scheduleJob(JobQueue { store: "shop.db", name: "" }, "@daily", "UTC", job)
+= Err("a queue needs a name")
+> scheduleJob(REPORTS, "@daily", "UTC", Job { payload: "1", runAt: 5 })
+# The schedule decides about the time, `runAt` does not count.
+= Ok(false)
 ```
 
 ## Do the work
@@ -261,6 +365,34 @@ fn main() uses net, database, clock, random, console {
 }
 ```
 
+```edges
+uses database, clock, random, console
+const MAILS = JobQueue { store: "shop.db", name: "mail" }
+> takeJob(MAILS)?.isNone()
+# A missing store is an empty queue.
+= true
+> addJob(MAILS, Job { payload: "1" })?
+  match takeJob(MAILS)? { Some(job) { job.payload } None { "nothing" } }
+= "1"
+> addJob(MAILS, Job { payload: "1", runAt: unixMillis() + 60000 })?
+  takeJob(MAILS)?.isNone()
+= true
+> addJob(MAILS, Job { payload: "1" })?
+  let first = takeJob(MAILS)?
+  let second = takeJob(MAILS)?
+  [first.isSome(), second.isSome()]
+# Nobody else gets the job while it runs.
+= [true,false]
+> addJob(MAILS, Job { payload: "1" })?
+  takeJob(JobQueue { store: "shop.db", name: "Mail" })?.isNone()
+# Another name is another queue.
+= true
+> takeJob(JobQueue { store: "shop.db", name: "" })?.isNone()
+! a queue needs a name
+> takeJob(JobQueue { store: "shop.db", name: "mail", timeout: 0 })?.isNone()
+! expected a timeout of the queue from 1 to 86400000 ms, found 0
+```
+
 ### finishJob
 Report the result of the work, whether it went well or not.
 Words: ack, acknowledge, complete, done, retry on error, result
@@ -294,6 +426,32 @@ fn main() uses database, clock, random, console {
 2 attempts, no address: bo
 ```
 
+```edges
+uses database, clock, random, console
+const MAILS = JobQueue { store: "shop.db", name: "mail", attempts: 1 }
+fn next() -> Job uses database, clock, random {
+    let _ = addJob(MAILS, Job { payload: "1" })
+    match takeJob(MAILS) { Ok(found) { return found.getOr(Job { payload: "" }) } Err(_) { return Job { payload: "" } } }
+}
+> finishJob(MAILS, next(), Ok(true))
+= Ok(true)
+> finishJob(MAILS, next(), Ok(false))?
+  countJobs(MAILS)?.failed
+# Every `Ok` is a success, also `Ok(false)`.
+= 0
+> finishJob(MAILS, next(), parseInt("x"))?
+  failedJobs(MAILS, 1)?[0].error
+= "expected an Int, found \"x\""
+> finishJob(MAILS, next(), true)
+# It wants a Result, such as `Ok(true)`.
+x E206  wrong arguments to finishJob: got (JobQueue, Job, Bool), it is declared as fn finishJob<T>(queue: JobQueue, job: Job, outcome: Result<T>) -> Result<Bool>
+> let job = next()
+  finishJob(MAILS, job, Ok(true))?
+  finishJob(MAILS, job, Ok(true))
+# The second report comes too late.
+= Ok(false)
+```
+
 ### doneJob, failJob
 Report success or failure yourself, without a `Result`.
 Words: ack, nack, success, failure, error, retry, complete
@@ -322,6 +480,39 @@ fn main() uses database, clock, random, console {
 1 waiting, 0 due now
 ```
 
+```edges
+uses database, clock, random, console
+const MAILS = JobQueue { store: "shop.db", name: "mail", attempts: 2, delay: 0 }
+fn next() -> Job uses database, clock, random {
+    let _ = addJob(MAILS, Job { payload: "1" })
+    match takeJob(MAILS) { Ok(found) { return found.getOr(Job { payload: "" }) } Err(_) { return Job { payload: "" } } }
+}
+> doneJob(MAILS, next())
+= Ok(true)
+> let job = next()
+  doneJob(MAILS, job)?
+  doneJob(MAILS, job)
+= Ok(false)
+> doneJob(MAILS, Job { payload: "1" })
+# Only a job from `takeJob` can be reported.
+= Ok(false)
+> failJob(MAILS, next(), "no network")?
+  countJobs(MAILS)?.waiting
+# One attempt is left.
+= 1
+> failJob(MAILS, next(), "no network")?
+  match takeJob(MAILS)? { Some(job) { job.error } None { "" } }
+# The next attempt sees the last reason.
+= "no network"
+> failJob(MAILS, next(), "one")?
+  match takeJob(MAILS)? { Some(job) { failJob(MAILS, job, "two")? } None {} }
+  failedJobs(MAILS, 5)?.map(job => job.error)
+# The second failure was the last attempt.
+= ["two"]
+> failJob(MAILS, next(), "")
+= Ok(true)
+```
+
 ### retryJob
 Report a failure and choose the time of the next attempt yourself.
 Words: retry after, backoff, try again, reschedule, rate limit, 429
@@ -348,6 +539,28 @@ true
 0
 ```
 
+```edges
+uses database, clock, random, console
+const MAILS = JobQueue { store: "shop.db", name: "mail", attempts: 1 }
+fn next() -> Job uses database, clock, random {
+    let _ = addJob(MAILS, Job { payload: "1" })
+    match takeJob(MAILS) { Ok(found) { return found.getOr(Job { payload: "" }) } Err(_) { return Job { payload: "" } } }
+}
+> retryJob(MAILS, next(), "busy", 0)?
+  match takeJob(MAILS)? { Some(job) { job.attempt } None { 0 } }
+# A time that has passed means at once. `attempts: 1` does not stop it.
+= 2
+> retryJob(MAILS, next(), "busy", 60000)?
+  countJobs(MAILS)?.due
+# This is a moment in 1970. Add the pause to `unixMillis()`.
+= 1
+> retryJob(MAILS, next(), "busy", unixMillis() + 60000)?
+  countJobs(MAILS)?.due
+= 0
+> retryJob(MAILS, Job { payload: "1" }, "busy", 0)
+= Ok(false)
+```
+
 ### dropJob
 Give up on a job that can never succeed.
 Words: dead letter, abort, reject, poison message, cancel, give up
@@ -371,6 +584,30 @@ fn main() uses database, clock, random, console {
 
 ```output
 this customer is gone
+```
+
+```edges
+uses database, clock, random, console
+const MAILS = JobQueue { store: "shop.db", name: "mail" }
+fn next() -> Job uses database, clock, random {
+    let _ = addJob(MAILS, Job { payload: "1", key: "a" })
+    match takeJob(MAILS) { Ok(found) { return found.getOr(Job { payload: "" }) } Err(_) { return Job { payload: "" } } }
+}
+> let job = next()
+  dropJob(MAILS, job, "gone")?
+  dropJob(MAILS, job, "gone")
+= Ok(false)
+> dropJob(MAILS, next(), "gone")?
+  addJob(MAILS, Job { payload: "2", key: "a" })?
+  countJobs(MAILS)?.waiting
+# A dead letter gives its key free.
+= 1
+> dropJob(MAILS, next(), "x".repeat(5000))?
+  failedJobs(MAILS, 1)?[0].error.len
+# A long reason is cut off.
+= 4003
+> dropJob(MAILS, Job { payload: "1" }, "gone")
+= Ok(false)
 ```
 
 ### releaseJob
@@ -401,6 +638,27 @@ fn main() uses database, clock, random, console {
 ```output
 attempt 1
 attempt 1
+```
+
+```edges
+uses database, clock, random, console
+const MAILS = JobQueue { store: "shop.db", name: "mail" }
+fn next() -> Job uses database, clock, random {
+    let _ = addJob(MAILS, Job { payload: "1" })
+    match takeJob(MAILS) { Ok(found) { return found.getOr(Job { payload: "" }) } Err(_) { return Job { payload: "" } } }
+}
+> releaseJob(MAILS, next())?
+  countJobs(MAILS)?.due
+= 1
+> let job = next()
+  releaseJob(MAILS, job)?
+  releaseJob(MAILS, job)
+= Ok(false)
+> let job = next()
+  releaseJob(MAILS, job)?
+  doneJob(MAILS, job)
+# The job is no longer yours, so the report does not count.
+= Ok(false)
 ```
 
 ### keepJob
@@ -435,6 +693,29 @@ part 2, still ours: true
 part 3, still ours: true
 ```
 
+```edges
+uses database, clock, random, console
+const MAILS = JobQueue { store: "shop.db", name: "mail", timeout: 1000 }
+fn next() -> Job uses database, clock, random {
+    let _ = addJob(MAILS, Job { payload: "1" })
+    match takeJob(MAILS) { Ok(found) { return found.getOr(Job { payload: "" }) } Err(_) { return Job { payload: "" } } }
+}
+> let job = next()
+  for _ in 0..5 {
+      sleepMillis(250)
+      keepJob(MAILS, job)?
+  }
+  doneJob(MAILS, job)
+# Together this takes longer than the timeout of 1000 ms.
+= Ok(true)
+> let job = next()
+  doneJob(MAILS, job)?
+  keepJob(MAILS, job)
+= Ok(false)
+> keepJob(MAILS, Job { payload: "1" })
+= Ok(false)
+```
+
 ## Look after a queue
 
 These four functions are for the people who run the program. A queue with the name `""` stands for all queues of the store here.
@@ -466,6 +747,27 @@ running 1, failed 0
 true
 ```
 
+```edges
+uses database, clock, random, console
+const MAILS = JobQueue { store: "shop.db", name: "mail" }
+const ALL = JobQueue { store: "shop.db", name: "" }
+> countJobs(MAILS)
+# A queue without a store yet is empty.
+= Ok({"waiting":0,"due":0,"running":0,"failed":0,"oldest":0})
+> addJob(MAILS, Job { payload: "1" })?
+  addJob(JobQueue { store: "shop.db", name: "report" }, Job { payload: "2" })?
+  [countJobs(MAILS)?.waiting, countJobs(ALL)?.waiting]
+# The empty name stands for all queues of the store.
+= [1,2]
+> addJob(MAILS, Job { payload: "1" })?
+  match takeJob(MAILS)? { Some(job) { doneJob(MAILS, job)? } None {} }
+  countJobs(MAILS)?
+# Jobs that are done leave nothing behind.
+= {"waiting":0,"due":0,"running":0,"failed":0,"oldest":0}
+> countJobs(JobQueue { store: ".", name: "mail" })
+= Err("expected a file, found a folder: .")
+```
+
 ### failedJobs
 List the dead letters, the newest first.
 Words: dead letter queue, errors, failures, list failed, inspect
@@ -489,6 +791,32 @@ fn main() uses database, clock, random, console {
 
 ```output
 "ada@example.org": the mailbox is full
+```
+
+```edges
+uses database, clock, random, console
+const MAILS = JobQueue { store: "shop.db", name: "mail" }
+fn fail(reason: Text) uses database, clock, random {
+    let _ = addJob(MAILS, Job { payload: "1" })
+    match takeJob(MAILS) { Ok(found) { let _ = dropJob(MAILS, found.getOr(Job { payload: "" }), reason) } Err(_) {} }
+    sleepMillis(5)
+}
+> failedJobs(MAILS, 10)
+= Ok([])
+> fail("one")
+  fail("two")
+  failedJobs(MAILS, 10)?.map(job => job.error)
+= ["two","one"]
+> fail("one")
+  fail("two")
+  failedJobs(MAILS, 1)?.map(job => job.error)
+= ["two"]
+> fail("one")
+  failedJobs(MAILS, 0)?.len
+= 0
+> fail("one")
+  failedJobs(JobQueue { store: "shop.db", name: "" }, 10)?.map(job => job.name)
+= ["mail"]
 ```
 
 ### restartJob
@@ -519,6 +847,28 @@ true
 0 failed, 1 waiting
 ```
 
+```edges
+uses database, clock, random, console
+const MAILS = JobQueue { store: "shop.db", name: "mail" }
+> restartJob(MAILS, "nobody")
+= Ok(false)
+> let id = addJob(MAILS, Job { payload: "1" })?
+  restartJob(MAILS, id)
+# It still waits and has not failed.
+= Ok(false)
+> let id = addJob(MAILS, Job { payload: "1" })?
+  match takeJob(MAILS)? { Some(job) { dropJob(MAILS, job, "gone")? } None {} }
+  restartJob(MAILS, id)?
+  restartJob(MAILS, id)
+= Ok(false)
+> let id = addJob(MAILS, Job { payload: "1" })?
+  match takeJob(MAILS)? { Some(job) { dropJob(MAILS, job, "gone")? } None {} }
+  restartJob(MAILS, id)?
+  match takeJob(MAILS)? { Some(job) { job.attempt } None { 0 } }
+# The attempts count from the start again.
+= 1
+```
+
 ### removeJob
 Take out a job that waits or has failed.
 Words: delete, cancel, remove from queue, unschedule, discard
@@ -540,4 +890,28 @@ fn main() uses database, clock, random, console {
 ```output
 true
 false
+```
+
+```edges
+uses database, clock, random, console
+const MAILS = JobQueue { store: "shop.db", name: "mail" }
+> removeJob(MAILS, "nobody")
+= Ok(false)
+> let id = addJob(MAILS, Job { payload: "1" })?
+  let _ = takeJob(MAILS)?
+  removeJob(MAILS, id)
+# It runs right now.
+= Ok(false)
+> let id = addJob(MAILS, Job { payload: "1" })?
+  match takeJob(MAILS)? { Some(job) { dropJob(MAILS, job, "gone")? } None {} }
+  removeJob(MAILS, id)
+= Ok(true)
+> let id = addJob(MAILS, Job { payload: "1", key: "a" })?
+  removeJob(MAILS, id)?
+  addJob(MAILS, Job { payload: "1", key: "a" })? == id
+# The key was free again, so this is a new job.
+= false
+> let id = addJob(MAILS, Job { payload: "1" })?
+  removeJob(JobQueue { store: "shop.db", name: "report" }, id)
+= Ok(false)
 ```

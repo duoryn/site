@@ -52,6 +52,40 @@ fn main() uses connect, files, clock, random, console {
 connection refused: 127.0.0.1:1
 ```
 
+```edges
+uses net, connect, files, clock, random
+> connectSocket(SocketRequest { url: "ws://127.0.0.1:1/" })?.protocol
+# No server answers. The `?` in `main` stops the program with the message.
+! connection refused: 127.0.0.1:1
+> connectSocket("ws://127.0.0.1:1/")
+x E206  wrong arguments to connectSocket: got (Text), it is declared as fn connectSocket(r: SocketRequest) -> Result<ClientSocket>
+> connectSocket(SocketRequest { url: "http://127.0.0.1:1/" })?.protocol
+! expected a URL that starts with ws:// or wss://, found "http:"
+> connectSocket(SocketRequest { url: "" })?.protocol
+! expected a URL that starts with ws:// or wss://, found something else
+> connectSocket(SocketRequest { url: "ws://" })?.protocol
+! the URL names no host
+> connectSocket(SocketRequest { url: "ws://127.0.0.1:1/#tea" })?.protocol
+! a URL for connectSocket() has no part behind a #
+> connectSocket(SocketRequest { url: "ws://ada:secret@127.0.0.1:1/" })?.protocol
+! a URL for connectSocket() has no user and no password in front of the host, send the header Authorization instead
+> connectSocket(SocketRequest { url: "ws://127.0.0.1:1/green tea" })?.protocol
+! a URL has only ASCII characters and no blanks, write the one at position 22 with urlEncode() of the module web
+> connectSocket(SocketRequest { url: "ws://127.0.0.1:1/", headers: ["Upgrade: websocket"] })?.protocol
+! connectSocket() takes care of the header Upgrade, leave it out
+> connectSocket(SocketRequest { url: "ws://127.0.0.1:1/", protocols: ["chat, prices"] })?.protocol
+# Each protocol is an item of its own.
+! expected the name of a protocol without blanks and commas, found "chat, prices"
+> connectSocket(SocketRequest { url: "ws://127.0.0.1:1/", timeoutMillis: 0 })?.protocol
+! expected timeoutMillis from 1 to 3600000, found 0
+> connectSocket(SocketRequest { url: "ws://127.0.0.1:1/", maxBytes: 0 })?.protocol
+! expected maxBytes from 1 to 268435456, found 0
+> let _silent = openListener("127.0.0.1", 8098)?
+  connectSocket(SocketRequest { url: "ws://127.0.0.1:8098/", timeoutMillis: 50 })?.protocol
+# This server takes the connection and never answers.
+! timed out after 50 ms without an answer to the request for a WebSocket: 127.0.0.1:8098
+```
+
 ### endSocket
 Say goodbye and close the connection.
 Words: close, disconnect, 1000, goodbye
@@ -69,6 +103,34 @@ fn main() uses connect, files, clock, random, console {
 
 ```text
 true
+```
+
+```edges
+use client
+uses net, connect, files, clock, random
+let door = openListener("127.0.0.1", 0)?
+let line = dial("127.0.0.1", listenerPort(door), "", monotonicNanos() + 1000000000)?
+let closed = ClientSocket { id: 0, place: "shop.example:80", protocol: "", event: SocketEvent.Quiet, heardAt: 0, timeoutMillis: 50, maxBytes: 1000, turn: 0, raw: bytes(0), at: 0, kind: 0, whole: bytes(0), pong: bytes(0), closing: false }
+let open = ClientSocket { id: line, place: "shop.example:80", protocol: "", event: SocketEvent.Quiet, heardAt: 0, timeoutMillis: 50, maxBytes: 1000, turn: 0, raw: bytes(0), at: 0, kind: 0, whole: bytes(0), pong: bytes(0), closing: false }
+> endSocket(closed, 1000, "")
+# It has ended already.
+= Err("connection is not open: shop.example:80")
+> endSocket(open, 1005, "")
+# The connection is closed all the same.
+= Err("expected a code from 1000 to 1003, 1007 to 1014 or 3000 to 4999, found 1005")
+> endSocket(open, 0, "")
+= Err("expected a code from 1000 to 1003, 1007 to 1014 or 3000 to 4999, found 0")
+> endSocket(open, 1000, "a".repeat(124))
+= Err("expected a reason of up to 123 bytes, found 124")
+> endSocket(open, 4000, "")
+# This server never confirms the end. The codes from 4000 on are yours.
+= Err("timed out after 50 ms without an answer to the close: shop.example:80")
+> endSocket(open)
+x E206  wrong arguments to endSocket: got (ClientSocket), it is declared as fn endSocket(socket: ClientSocket, code: Int, reason: Text) -> Result<Bool>
+> let _first = endSocket(open, 0, "")
+  endSocket(open, 1000, "")
+# The second time there is nothing to close.
+= Err("connection is not open: shop.example:80")
 ```
 
 ## Exchange messages
@@ -117,6 +179,34 @@ nothing new
 
 This program stops at the first quiet second. One that follows a server for hours goes on after `Quiet`, see `pingServer`.
 
+```edges
+use client
+uses net, connect, files, clock, random
+let door = openListener("127.0.0.1", 0)?
+let line = dial("127.0.0.1", listenerPort(door), "", monotonicNanos() + 1000000000)?
+let closed = ClientSocket { id: 0, place: "shop.example:80", protocol: "", event: SocketEvent.Quiet, heardAt: 0, timeoutMillis: 50, maxBytes: 1000, turn: 0, raw: bytes(0), at: 0, kind: 0, whole: bytes(0), pong: bytes(0), closing: false }
+let open = ClientSocket { id: line, place: "shop.example:80", protocol: "", event: SocketEvent.Quiet, heardAt: 0, timeoutMillis: 50, maxBytes: 1000, turn: 0, raw: bytes(0), at: 0, kind: 0, whole: bytes(0), pong: bytes(0), closing: false }
+> nextMessage(open, 0)?.event == SocketEvent.Quiet
+# 0 only looks at what is there already.
+= true
+> nextMessage(open, 20)?.event == SocketEvent.Quiet
+# Nothing has come in 20 milliseconds, and the connection stays open.
+= true
+> nextMessage(open, -1)?.place
+! expected a time limit from 0 to 3600000 ms, found -1
+> nextMessage(open, 3600001)?.place
+# One hour at most. Call it again in a loop.
+! expected a time limit from 0 to 3600000 ms, found 3600001
+> let _next = nextMessage(open, 0)?
+  nextMessage(open, 0)?.place
+# The old value does not go on. Write `socket = nextMessage(socket, 0)?`.
+! expected the socket that the last nextMessage() returned, found an older copy: shop.example:80
+> nextMessage(closed, 0)?.place
+! connection is not open: shop.example:80
+> nextMessage(open)?.place
+x E206  wrong arguments to nextMessage: got (ClientSocket), it is declared as fn nextMessage(socket: ClientSocket, millis: Int) -> Result<ClientSocket>
+```
+
 ### sendMessage
 Send a text to the server.
 Words: send, write, text message, subscribe, json
@@ -144,6 +234,30 @@ Connected
 You said two cups of tea
 ```
 
+```edges
+use client
+uses net, connect, files, clock, random
+let door = openListener("127.0.0.1", 0)?
+let line = dial("127.0.0.1", listenerPort(door), "", monotonicNanos() + 1000000000)?
+let closed = ClientSocket { id: 0, place: "shop.example:80", protocol: "", event: SocketEvent.Quiet, heardAt: 0, timeoutMillis: 50, maxBytes: 1000, turn: 0, raw: bytes(0), at: 0, kind: 0, whole: bytes(0), pong: bytes(0), closing: false }
+let open = ClientSocket { id: line, place: "shop.example:80", protocol: "", event: SocketEvent.Quiet, heardAt: 0, timeoutMillis: 50, maxBytes: 1000, turn: 0, raw: bytes(0), at: 0, kind: 0, whole: bytes(0), pong: bytes(0), closing: false }
+> sendMessage(open, "two cups")
+# The system has taken it. Whether the server has read it is not known.
+= Ok(true)
+> sendMessage(open, "")
+# An empty message is a message as well.
+= Ok(true)
+> sendMessage(open, "Käthe 😀")
+= Ok(true)
+> sendMessage(closed, "two cups")
+= Err("connection is not open: shop.example:80")
+> sendMessage(open, 2)
+x E206  wrong arguments to sendMessage: got (ClientSocket, Int), it is declared as fn sendMessage(socket: ClientSocket, text: Text) -> Result<Bool>, intText(n) makes a Text
+> sendMessage(open, "ä".asBytes())
+# For bytes use `sendBinary`.
+x E206  wrong arguments to sendMessage: got (ClientSocket, Bytes), it is declared as fn sendMessage(socket: ClientSocket, text: Text) -> Result<Bool>, tryText(data) makes a Text, readText(path) reads a file as one
+```
+
 ### sendBinary
 Send bytes that are not a text, such as a picture or sound.
 Words: binary message, send bytes, image, audio, blob
@@ -162,6 +276,27 @@ fn main() uses connect, files, clock, random, console {
 
 ```text
 true
+```
+
+```edges
+use client
+uses net, connect, files, clock, random
+let door = openListener("127.0.0.1", 0)?
+let line = dial("127.0.0.1", listenerPort(door), "", monotonicNanos() + 1000000000)?
+let closed = ClientSocket { id: 0, place: "shop.example:80", protocol: "", event: SocketEvent.Quiet, heardAt: 0, timeoutMillis: 50, maxBytes: 1000, turn: 0, raw: bytes(0), at: 0, kind: 0, whole: bytes(0), pong: bytes(0), closing: false }
+let open = ClientSocket { id: line, place: "shop.example:80", protocol: "", event: SocketEvent.Quiet, heardAt: 0, timeoutMillis: 50, maxBytes: 1000, turn: 0, raw: bytes(0), at: 0, kind: 0, whole: bytes(0), pong: bytes(0), closing: false }
+> sendBinary(open, bytes(1000, 128))
+= Ok(true)
+> sendBinary(open, bytes(0))
+= Ok(true)
+> sendBinary(open, "tea")
+# A text fits as well, but the server gets it as bytes.
+= Ok(true)
+> sendBinary(closed, bytes(1))
+= Err("connection is not open: shop.example:80")
+> sendBinary(open, [1, 2, 3])
+# A list of numbers is not `Bytes`.
+x E206  wrong arguments to sendBinary: got (ClientSocket, List<Int>), it is declared as fn sendBinary(socket: ClientSocket, data: Bytes) -> Result<Bool>
 ```
 
 ### pingServer
@@ -185,4 +320,21 @@ fn main() uses connect, files, clock, random, console {
 
 ```text
 the server is there
+```
+
+```edges
+use client
+uses net, connect, files, clock, random
+let door = openListener("127.0.0.1", 0)?
+let line = dial("127.0.0.1", listenerPort(door), "", monotonicNanos() + 1000000000)?
+let closed = ClientSocket { id: 0, place: "shop.example:80", protocol: "", event: SocketEvent.Quiet, heardAt: 0, timeoutMillis: 50, maxBytes: 1000, turn: 0, raw: bytes(0), at: 0, kind: 0, whole: bytes(0), pong: bytes(0), closing: false }
+let open = ClientSocket { id: line, place: "shop.example:80", protocol: "", event: SocketEvent.Quiet, heardAt: 0, timeoutMillis: 50, maxBytes: 1000, turn: 0, raw: bytes(0), at: 0, kind: 0, whole: bytes(0), pong: bytes(0), closing: false }
+> pingServer(open)
+# It does not wait for the answer. A server that is gone can give `Ok(true)` once.
+= Ok(true)
+> pingServer(closed)
+= Err("connection is not open: shop.example:80")
+> pingServer(open, 1000)
+# `nextMessage` waits for the answer.
+x E206  wrong arguments to pingServer: got (ClientSocket, Int), it is declared as fn pingServer(socket: ClientSocket) -> Result<Bool>
 ```

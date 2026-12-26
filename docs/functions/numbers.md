@@ -52,6 +52,35 @@ fn main() {
 0
 ```
 
+```edges
+> parseInt("-12")
+= Ok(-12)
+> parseInt("+7")
+= Ok(7)
+> parseInt("007")
+= Ok(7)
+> parseInt("")
+= Err("expected an Int, found \"\"")
+> parseInt(" 5")
+# Remove blanks with `trim()` first.
+= Err("expected an Int, found \" 5\"")
+> parseInt("1.0")
+# A number with a point is read by `parseFloat`.
+= Err("expected an Int, found \"1.0\"")
+> parseInt("1,000")
+= Err("expected an Int, found \"1,000\"")
+> parseInt("0xff")
+= Err("expected an Int, found \"0xff\"")
+> parseInt("9223372036854775807")
+# The largest Int.
+= Ok(9223372036854775807)
+> parseInt("9223372036854775808")
+= Err("the number 9223372036854775808 does not fit an Int of 64 bits")
+> parseInt("abc")?
+# The `?` in `main` stops the program with the message.
+! expected an Int, found "abc"
+```
+
 ### parseFloat
 Read a number with a point from a text.
 Words: string to float, string to double, atof, strtod, stod, decimal number, parse
@@ -74,6 +103,32 @@ fn main() {
 expected a Float, found "1,75"
 ```
 
+```edges
+> parseFloat("1.75")
+= Ok(1.75)
+> parseFloat("3")
+# A whole number is fine as well.
+= Ok(3)
+> parseFloat("2.5e3")
+= Ok(2500)
+> parseFloat("-0.5")
+= Ok(-0.5)
+> parseFloat(".5")
+= Ok(0.5)
+> parseFloat("5.")
+= Ok(5)
+> parseFloat("1,75")
+= Err("expected a Float, found \"1,75\"")
+> parseFloat("")
+= Err("expected a Float, found \"\"")
+> parseFloat(" 1.5")
+= Err("expected a Float, found \" 1.5\"")
+> parseFloat("1e999")
+= Err("the number 1e999 does not fit a Float")
+> parseFloat("NaN")
+= Err("expected a Float, found \"NaN\"")
+```
+
 ### intText
 Turn a whole number into a text.
 Words: int to string, itoa, to_string, number to text, convert, concatenate a number
@@ -91,6 +146,23 @@ fn main() {
 ```output
 You have 3 new messages.
 007
+```
+
+```edges
+> intText(0)
+= "0"
+> intText(-7)
+= "-7"
+> intText(1000000)
+# There are no separators between thousands.
+= "1000000"
+> intText(-9223372036854775807 - 1)
+# The smallest Int.
+= "-9223372036854775808"
+> intText(2.5)
+x E205  wrong arguments to intText: got (Float), write intText(n: Int) -> Text, x.toInt() makes an Int without the decimals, toFloat(n) a Float
+> intText(5) + 1
+x E206  type mismatch: expected Text, got Int, intText(n) makes a Text
 ```
 
 ### floatText
@@ -111,6 +183,28 @@ height: 1.65 m
 sum: 0.30000000000000004
 ```
 
+```edges
+> floatText(1.0)
+# A whole number has no point.
+= "1"
+> floatText(1)
+x E205  wrong arguments to floatText: got (Int), write floatText(x: Float) -> Text, toFloat(n) makes a Float
+> floatText(0.1 + 0.2)
+= "0.30000000000000004"
+> floatText(-0.0)
+= "-0"
+> floatText(1.0 / 3.0)
+= "0.3333333333333333"
+> floatText(1e21)
+= "1e21"
+> floatText(0.0000005)
+= "5e-7"
+> floatText(1.0 / 0.0)
+= "inf"
+> floatText(0.0 / 0.0)
+= "NaN"
+```
+
 ### fixed
 Show a Float with exactly so many digits behind the point.
 Words: two decimals, format number, toFixed, printf %.2f, setprecision, round to text, decimals
@@ -128,6 +222,33 @@ fn main() {
 ```output
 3.29
 12.50 kg
+```
+
+```edges
+> (2.0).fixed(2)
+= "2.00"
+> (2.5).fixed(0)
+# A half goes away from zero.
+= "3"
+> (-2.5).fixed(0)
+= "-3"
+> (1.005).fixed(2)
+# The Float nearest to 1.005 is a little smaller. Use a Decimal for money.
+= "1.00"
+> (0.0).fixed(2)
+= "0.00"
+> (-0.001).fixed(2)
+= "-0.00"
+> (1.0 / 0.0).fixed(2)
+= "inf"
+> (1.5).fixed(-1)
+! expected 0 to 100 decimals
+> (1.5).fixed(101)
+! expected 0 to 100 decimals
+> 5.fixed(2)
+x E205  wrong arguments to fixed: got (Int, Int), write x.fixed(decimals: Int) -> Text, toFloat(n) makes a Float
+> toFloat(5).fixed(2)
+= "5.00"
 ```
 
 ## Int and Float
@@ -152,6 +273,18 @@ fn main() {
 3.4
 ```
 
+```edges
+> toFloat(3) / 2.0
+= 1.5
+> toFloat(-7)
+= -7
+> toFloat(9007199254740993)
+# From 2^53 on, a Float cannot hold every whole number.
+= 9.007199254740992e15
+> toFloat(1.5)
+x E205  wrong arguments to toFloat: got (Float), write toFloat(n: Int) -> Float, the value is a Float already
+```
+
 ### toInt
 Turn a Float into a whole number and drop the digits behind the point.
 Words: float to int, double to int, cast, truncate, cut off decimals, trunc, as i64
@@ -170,6 +303,24 @@ fn main() {
 7
 -7
 8
+```
+
+```edges
+> (2.9).toInt()
+= 2
+> (-2.9).toInt()
+# The decimals are cut off, nothing is rounded.
+= -2
+> (2.9).round().toInt()
+= 3
+> (-0.5).toInt()
+= 0
+> (1e19).toInt()
+! the Float 1e19 does not fit an Int of 64 bits
+> (0.0 / 0.0).toInt()
+! the Float NaN does not fit an Int of 64 bits
+> 3.toInt()
+x E205  wrong arguments to toInt: got (Int), write x.toInt() -> Int, the value is an Int already
 ```
 
 ### tryToInt
@@ -191,6 +342,17 @@ fn main() {
 ```output
 2500
 the Float 1e30 does not fit an Int of 64 bits
+```
+
+```edges
+> (2.9).tryToInt()
+= Ok(2)
+> (1e19).tryToInt()
+= Err("the Float 1e19 does not fit an Int of 64 bits")
+> (0.0 / 0.0).tryToInt()
+= Err("the Float NaN does not fit an Int of 64 bits")
+> (1.0 / 0.0).tryToInt().getOr(0)
+= 0
 ```
 
 ## Round
@@ -228,6 +390,24 @@ fn main() {
 45
 ```
 
+```edges
+> (2.4).round()
+= 2
+> (2.5).round()
+= 3
+> (-2.5).round()
+# A half goes away from zero.
+= -3
+> (0.49999999999999994).round()
+= 0
+> ((2.345) * 100.0).round() / 100.0
+= 2.35
+> (1.0 / 0.0).round()
+= inf
+> 5.round()
+x E205  wrong arguments to round: got (Int), write round(x: Float) -> Float, toFloat(n) makes a Float
+```
+
 ### floor, ceil
 Round down or up to a whole number.
 Words: round down, round up, ceiling, pages needed, next whole number
@@ -247,6 +427,21 @@ fn main() {
 3
 4
 -3
+```
+
+```edges
+> (2.9).floor()
+= 2
+> (-2.1).floor()
+= -3
+> (2.1).ceil()
+= 3
+> (-2.9).ceil()
+= -2
+> (3.0).ceil()
+= 3
+> (0.0 / 0.0).floor()
+= NaN
 ```
 
 ## Everyday arithmetic
@@ -273,6 +468,23 @@ we can send 8
 24
 ```
 
+```edges
+> min(3, 3)
+= 3
+> min(-1, 0)
+= -1
+> max(2.5, 2.0)
+= 2.5
+> min(1, 2.0)
+# Both numbers have the same type.
+x E205  wrong arguments to min: got (Int, Float), write min(a: Int, b: Int) -> Int or min(a: Float, b: Float) -> Float, x.toInt() makes an Int without the decimals, toFloat(n) a Float
+> max(0.0 / 0.0, 1.0)
+= NaN
+> min([3, 1, 2])
+# For a list use `sortedBy` and the first item.
+x E205  wrong arguments to min: got (List<Int>), write min(a: Int, b: Int) -> Int or min(a: Float, b: Float) -> Float
+```
+
 ### abs
 Get a number without its sign.
 Words: absolute value, fabs, distance, difference, magnitude, positive
@@ -289,6 +501,20 @@ fn main() {
 ```output
 off by 6
 2.5
+```
+
+```edges
+> abs(-5)
+= 5
+> abs(0)
+= 0
+> abs(-2.5)
+= 2.5
+> abs(-9223372036854775807)
+= 9223372036854775807
+> abs(-9223372036854775807 - 1)
+# The smallest Int has no positive counterpart.
+! integer overflow, the result needs more than 64 bits
 ```
 
 ### sqrt
@@ -309,6 +535,21 @@ fn main() {
 ```output
 5
 1.4142135623730951
+```
+
+```edges
+> sqrt(9.0)
+= 3
+> sqrt(2.0)
+= 1.4142135623730951
+> sqrt(0.0)
+= 0
+> sqrt(-1.0)
+= NaN
+> sqrt(9)
+x E205  wrong arguments to sqrt: got (Int), write sqrt(x: Float) -> Float, toFloat(n) makes a Float
+> sqrt(toFloat(9)).toInt()
+= 3
 ```
 
 ## Limits and errors
@@ -346,6 +587,23 @@ fn main() {
 main.duo:3: integer overflow, the result needs more than 64 bits
 ```
 
+```edges
+let largest = 9223372036854775807
+> tryAdd(2, 3)
+= Ok(5)
+> tryAdd(largest, 1)
+= Err("integer overflow, the result needs more than 64 bits")
+> trySub(-largest, 2)
+= Err("integer overflow, the result needs more than 64 bits")
+> tryMul(largest, 2)
+= Err("integer overflow, the result needs more than 64 bits")
+> tryMul(largest, 0)
+= Ok(0)
+> largest + 1
+# Without `try` the program stops.
+! integer overflow, the result needs more than 64 bits
+```
+
 ### tryDiv, tryRem
 Divide, or get the rest, with an error for a division by zero.
 Words: divide by zero, checked division, modulo, remainder, safe division, average of nothing
@@ -366,9 +624,30 @@ fn main() {
 division by zero
 ```
 
+```edges
+> tryDiv(7, 2)
+# The decimals are cut off.
+= Ok(3)
+> tryDiv(-7, 2)
+= Ok(-3)
+> tryDiv(7, 0)
+= Err("division by zero")
+> tryRem(7, 3)
+= Ok(1)
+> tryRem(-7, 3)
+# The rest has the sign of the first number.
+= Ok(-1)
+> tryRem(7, 0)
+= Err("division by zero")
+> tryDiv(-9223372036854775807 - 1, -1)
+= Err("integer overflow, the result needs more than 64 bits")
+> 7 / 0
+! division by zero
+```
+
 ## Bits
 
-These functions work on the 64 bits of an Int. Use them for flags, file formats, protocols and checksums. There are no signs such as `&`, `|`, `<<` or `0xff`.
+These functions work on the 64 bits of an Int. Use them for flags, file formats, protocols and checksums. There are no signs such as `&`, `|` or `<<`. A number can be written as `0xff`.
 
 ### bitAnd, bitOr, bitXor
 Combine the bits of two numbers.
@@ -397,6 +676,26 @@ true
 1
 ```
 
+```edges
+> bitAnd(6, 3)
+= 2
+> bitOr(6, 3)
+= 7
+> bitXor(6, 3)
+= 5
+> bitAnd(7, 0)
+= 0
+> bitAnd(-1, 255)
+# A negative number has all upper bits set.
+= 255
+> bitXor(5, 5)
+= 0
+> bitAnd(6, 3) == 2
+= true
+> 6 & 3
+x E100  expected a comma or ) behind an argument, found &
+```
+
 ### shiftLeft, shiftRight
 Move the bits of a number to the left or to the right.
 Words: <<, >>, bit shift, logical shift, power of two, high bits, unsigned shift
@@ -420,6 +719,24 @@ fn main() {
 128
 ```
 
+```edges
+> shiftLeft(1, 10)
+= 1024
+> shiftLeft(1, 63)
+# The upper bit is the sign.
+= -9223372036854775808
+> shiftLeft(1, 64)
+= 0
+> shiftLeft(1, -1)
+= 0
+> shiftRight(1024, 3)
+= 128
+> shiftRight(-1, 60)
+= 15
+> 1 << 4
+x E104  expected a value, found <, bits are combined with bitAnd, bitOr, bitXor, shiftLeft and shiftRight
+```
+
 ### shiftRightSigned
 Move the bits to the right and keep the sign.
 Words: >>, arithmetic shift, signed shift, sar, negative number
@@ -434,6 +751,19 @@ fn main() {
 ```output
 -10
 2305843009213693942
+```
+
+```edges
+> shiftRightSigned(-16, 2)
+= -4
+> shiftRightSigned(16, 2)
+= 4
+> shiftRightSigned(-1, 64)
+= -1
+> shiftRightSigned(5, 64)
+= 0
+> shiftRightSigned(-16, 0)
+= -16
 ```
 
 ### wrapAdd, wrapSub, wrapMul
@@ -460,6 +790,18 @@ fn main() {
 -2708226668742937543
 ```
 
+```edges
+let largest = 9223372036854775807
+> wrapAdd(largest, 1)
+= -9223372036854775808
+> wrapSub(-largest, 2)
+= 9223372036854775807
+> wrapMul(largest, 2)
+= -2
+> wrapAdd(2, 3)
+= 5
+```
+
 ### mulHigh
 Get the upper half of a product that has 128 bits.
 Words: 128 bit multiplication, __int128, high word, umulh, big numbers, unsigned
@@ -480,6 +822,18 @@ fn main() {
 0
 ```
 
+```edges
+> mulHigh(2, 3)
+# A product that fits into an Int leaves nothing above.
+= 0
+> mulHigh(-2, 3)
+= -1
+> mulHigh(9223372036854775807, 4)
+= 1
+> mulHigh(0, 5)
+= 0
+```
+
 ### swapBytes
 Turn the order of the eight bytes of a number around.
 Words: endian, big endian, little endian, bswap, htonl, ntohl, network byte order, byteswap
@@ -495,6 +849,17 @@ fn main() {
 ```output
 true
 1
+```
+
+```edges
+> swapBytes(1)
+= 72057594037927936
+> swapBytes(0)
+= 0
+> swapBytes(-1)
+= -1
+> swapBytes(swapBytes(1234))
+= 1234
 ```
 
 ### floatBits, floatFromBits
@@ -515,4 +880,19 @@ fn main() {
 ```output
 36.6
 4607182418800017408
+```
+
+```edges
+> floatBits(1.0)
+= 4607182418800017408
+> floatBits(0.0)
+= 0
+> floatBits(-0.0)
+= -9223372036854775808
+> floatFromBits(0)
+= 0
+> floatFromBits(floatBits(2.5))
+= 2.5
+> floatFromBits(9218868437227405312)
+= inf
 ```

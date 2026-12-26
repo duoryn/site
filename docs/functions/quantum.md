@@ -38,6 +38,20 @@ fn main() uses random, console {
 1184
 ```
 
+```edges
+uses console
+> mlkemKey(bytes(64, 7))?.len
+= 1184
+> mlkemKey(bytes(64, 7))? == mlkemKey(bytes(64, 7))?
+# The same secret always gives the same public key.
+= true
+> mlkemKey(bytes(32, 7))?.len
+# The secret is twice as long as for the other functions.
+! a secret for ML-KEM has 64 bytes, found 32
+> mlkemKey("")?.len
+! a secret for ML-KEM has 64 bytes, found 0
+```
+
 ### mlkemWrap
 Make a new shared secret for the owner of a public key.
 Words: encapsulate, encaps, kyber, ml-kem, send key, key exchange, post-quantum
@@ -56,6 +70,28 @@ fn main() uses random, console {
 
 ```output
 send 1088 bytes, keep 32
+```
+
+```edges
+uses console
+let publicKey = mlkemKey(bytes(64, 7)).getOr("")
+let noise = bytes(32, 8)
+> mlkemWrap(publicKey, noise)?.shared.len
+= 32
+> mlkemWrap(publicKey, noise)?.shared == mlkemWrap(publicKey, noise)?.shared
+# The same noise gives the same secret, so take new random bytes each time.
+= true
+> mlkemWrap(publicKey, "short")?.sent.len
+! the noise for ML-KEM has 32 bytes, found 5
+> mlkemWrap(publicKey, "")?.sent.len
+! the noise for ML-KEM has 32 bytes, found 0
+> mlkemWrap("", noise)?.sent.len
+! a public key of ML-KEM-768 has 1184 bytes, found 0
+> mlkemWrap(bytes(64, 7), noise)?.sent.len
+# This is the length of a secret and not of a public key.
+! a public key of ML-KEM-768 has 1184 bytes, found 64
+> mlkemWrap(bytes(1184, 255), noise)?.sent.len
+! the public key of ML-KEM is damaged
 ```
 
 ### mlkemOpen
@@ -110,6 +146,28 @@ fn main() uses random, console {
 true
 ```
 
+```edges
+uses console
+let secret = bytes(64, 7)
+let wrapped = mlkemWrap(mlkemKey(secret)?, bytes(32, 8))?
+> mlkemOpen(secret, wrapped.sent)? == wrapped.shared
+= true
+> mlkemOpen(bytes(64, 9), wrapped.sent)? == wrapped.shared
+# Another secret gives other bytes and no error.
+= false
+> var sent = wrapped.sent
+  sent[0] = bitXor(sent[0], 1)
+  mlkemOpen(secret, sent)? == wrapped.shared
+= false
+> mlkemOpen(secret, "")?.len
+! a wrapped secret of ML-KEM-768 has 1088 bytes, found 0
+> mlkemOpen(secret, wrapped.shared)?.len
+# Send `wrapped.sent`, never `wrapped.shared`.
+! a wrapped secret of ML-KEM-768 has 1088 bytes, found 32
+> mlkemOpen("short", wrapped.sent)?.len
+! a secret for ML-KEM has 64 bytes, found 5
+```
+
 ## Sign
 
 This is ML-DSA-65 of the standard FIPS 204. The owner of the secret signs, and everybody who has the public key can check. A signature has 3,309 bytes, about fifty times as many as one of Ed25519. So use it where a signature has to hold for many years, such as for software updates.
@@ -132,6 +190,18 @@ fn main() uses random, console {
 1952
 ```
 
+```edges
+uses console
+> mldsaKey(bytes(32, 7))?.len
+= 1952
+> mldsaKey(bytes(32, 7))? == mldsaKey(bytes(32, 8))?
+= false
+> mldsaKey(bytes(64, 7))?.len
+! a secret for ML-DSA has 32 bytes, found 64
+> mldsaKey("")?.len
+! a secret for ML-DSA has 32 bytes, found 0
+```
+
 ### mldsaSign
 Sign a message with the secret.
 Words: dilithium, ml-dsa, signature, sign, seal, post-quantum
@@ -150,6 +220,21 @@ fn main() uses random, console {
 
 ```output
 3309
+```
+
+```edges
+uses console
+let secret = bytes(32, 7)
+> mldsaSign(secret, "")?.len
+# The length does not depend on the message.
+= 3309
+> mldsaSign(secret, "tea")? == mldsaSign(secret, "tea")?
+= true
+> mldsaSign("", "tea")?.len
+! a secret for ML-DSA has 32 bytes, found 0
+> mldsaSign(mldsaKey(secret)?, "tea")?.len
+# Sign with the secret, not with the public key.
+! a secret for ML-DSA has 32 bytes, found 1952
 ```
 
 ### mldsaSigned
@@ -171,4 +256,29 @@ fn main() uses random, console {
 ```output
 true
 false
+```
+
+```edges
+uses console
+let secret = bytes(32, 7)
+let publicKey = mldsaKey(secret)?
+let seal = mldsaSign(secret, "tea")?
+> mldsaSigned(publicKey, "tea", seal)
+= true
+> mldsaSigned(publicKey, "Tea", seal)
+= false
+> mldsaSigned(mldsaKey(bytes(32, 8))?, "tea", seal)
+= false
+> var other = seal
+  other[100] = bitXor(other[100], 1)
+  mldsaSigned(publicKey, "tea", other)
+= false
+> mldsaSigned(publicKey, "tea", "")
+# A wrong length is `false` and no error.
+= false
+> mldsaSigned("", "tea", seal)
+= false
+> mldsaSigned(secret, "tea", seal)
+# This is the secret. The check needs the public key.
+= false
 ```

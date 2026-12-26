@@ -32,6 +32,41 @@ ada@shop.example
 
 Do not write a password into the program. Put the whole address into a variable of the environment, and read it with `environment("MAIL_URL")?`.
 
+```edges
+> mailServer("smtps://mail.shop.example")?.port
+= 465
+> mailServer("smtp://mail.shop.example")?.port
+= 587
+> mailServer("smtp://mail.shop.example?tls=none")?.port
+# Nothing is encrypted then.
+= 25
+> mailServer("smtp://ada:tea%2Fcake%40home@mail.shop.example")?.password
+= "tea/cake@home"
+> mailServer("smtps://mail.shop.example")?.user
+= ""
+> mailServer("")
+= Err("expected a URL that starts with smtps:// or smtp://, found something else")
+> mailServer("mail.shop.example")
+= Err("expected a URL that starts with smtps:// or smtp://, found something else")
+> mailServer("https://mail.shop.example")
+= Err("expected a URL that starts with smtps:// or smtp://, found \"https:\"")
+> mailServer("smtps://")
+= Err("expected a host, or a host with a port from 1 to 65535 in the mail URL, such as smtp://user:password@mail.example.org:587")
+> mailServer("smtps://ada@shop.example:secret@mail.shop.example")
+= Err("expected smtps://user:password@host:465, write an @ or a ? of a user or a password as %40 or %3F")
+> mailServer("smtps://:secret@mail.shop.example")
+= Err("the mail URL has an @ but no user in front of it")
+> mailServer("smtps://ada:50%@mail.shop.example")
+= Err("a % in the mail URL stands in front of two hexadecimal digits, write %25 for the character itself")
+> mailServer("smtps://mail.shop.example:99999")
+= Err("expected a host, or a host with a port from 1 to 65535 in the mail URL, such as smtp://user:password@mail.example.org:587")
+> mailServer("smtps://mail.shop.example?tls=none")
+= Err("the option tls of the mail URL can only be tls=none behind smtp://")
+> mailServer("smtps://mail.shop.example?timeout=5")
+# Change the field `timeoutMillis` of the record for this.
+= Err("unknown option \"timeout\" in the mail URL, there are tls, login, roots and name")
+```
+
 ### sendMail
 Send a mail, also with files.
 Words: email, smtp, send, attachment, html mail, newsletter, cc, bcc
@@ -83,6 +118,65 @@ the address in to has a line break or another control character at position 15: 
 
 In a web server, send mails from a background job of the module `jobs`. The visitor then does not have to wait for the mail server.
 
+```edges
+uses connect, files, clock, random
+var server = MailServer { host: "127.0.0.1", port: 1 }
+var mail = MailMessage { from: "hello@shop.example", to: ["ada@example.org"], subject: "Hello", text: "Good day" }
+> sendMail(server, mail)
+# No server answers at this address.
+= Err("connection refused: 127.0.0.1:1")
+> mail.to = []
+  sendMail(server, mail)
+= Err("the mail has no recipient in to, cc or bcc")
+> mail.to = ["ada"]
+  sendMail(server, mail)
+= Err("expected an address such as \"ada@example.org\" or \"Ada <ada@example.org>\" in to, found \"ada\"")
+> mail.to = ["ada@example.org, bo@example.org"]
+  sendMail(server, mail)
+# Each address is an item of its own.
+= Err("expected an address such as \"ada@example.org\" or \"Ada <ada@example.org>\" in to, found \"ada@example.org, bo@example.org\"")
+> mail.to = ["Käthe Tee <kaethe@example.org>"]
+  sendMail(server, mail)
+# The address is fine, only the server is missing.
+= Err("connection refused: 127.0.0.1:1")
+> mail.from = ""
+  sendMail(server, mail)
+= Err("expected an address such as \"ada@example.org\" or \"Ada <ada@example.org>\" in from, found \"\"")
+> mail.subject = "Hello\nBcc: bo@example.org"
+  sendMail(server, mail)
+= Err("the header Subject has a line break or another control character at position 5")
+> mail.headers = ["Subject: Hello"]
+  sendMail(server, mail)
+= Err("sendMail() writes the header Subject from the fields of the message, leave it out of headers")
+> mail.headers = ["Urgent"]
+  sendMail(server, mail)
+= Err("expected a header such as \"List-Id: news.example.org\", found a line without a colon")
+> mail.id = "order-17"
+  sendMail(server, mail)
+= Err("expected an id such as \"order-17@example.org\" for the mail, found \"order-17\"")
+> mail.files = [MailFile { name: "", data: "2 cups" }]
+  sendMail(server, mail)
+= Err("expected a file name of 1 to 255 bytes without control characters for the mail, found \"\"")
+> mail.files = [MailFile { name: "bill.pdf", contentType: "pdf", data: "2 cups" }]
+  sendMail(server, mail)
+# `mimeType` of the module `web` finds the type for a name.
+= Err("expected a contentType such as \"application/pdf\" for the file \"bill.pdf\", found \"pdf\"")
+> server.user = "ada"
+  sendMail(server, mail)
+= Err("the mail server has a user but no password and no token")
+> server.security = MailSecurity.Plain
+  server.user = "ada"
+  server.password = "secret"
+  sendMail(server, mail)
+= Err("a login without TLS shows the password to everybody on the way, use StartTls or Tls, or allow it with plainLogin")
+> server.timeoutMillis = 0
+  sendMail(server, mail)
+= Err("expected timeoutMillis from 1 to 3600000, found 0")
+> MailMessage { to: ["ada@example.org"], body: "Good day" }
+# The fields are called `text` and `html`.
+x E210  unknown field body of MailMessage, it has from, to, cc, bcc, replyTo, subject, text, html, files, headers, id
+```
+
 ### mailUnclear
 Find out from an error whether the mail may have been sent all the same.
 Words: retry, duplicate, sent twice, error, connection lost
@@ -109,4 +203,18 @@ fn main() uses connect, files, clock, random, console {
 ```output
 connection refused: 127.0.0.1:1
 send it again
+```
+
+```edges
+> mailUnclear("connection refused: 127.0.0.1:1")
+# The mail was not sent.
+= false
+> mailUnclear("unclear whether the mail was sent: timed out: mail.shop.example:587")
+# The mail can be there. Ask the reader before you send it again.
+= true
+> mailUnclear("")
+= false
+> mailUnclear("Unclear")
+# It looks for the words of `sendMail`, so give it the whole error.
+= false
 ```

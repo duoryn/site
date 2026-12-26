@@ -40,6 +40,29 @@ fn main() uses workspace, console {
 0
 ```
 
+```edges
+uses workspace, console
+> workGet(0)
+= 0
+> workSet(0, -5)
+  workGet(0)
+= -5
+> workSet(8388607, 1)
+  workGet(8388607)
+# The last cell.
+= 1
+> workGet(8388608)
+# A program with the permission `executable` has more cells.
+! workspace index 8388608 outside range, the workspace has 8388608 cells
+> workGet(-1)
+! workspace index -1 outside range, the workspace has 8388608 cells
+> workSet(0, "tea")
+  workGet(0)
+x E205  wrong arguments to workSet: got (Int, Text), write workSet(i: Int, value: Int) uses workspace, parseInt(text) reads a number
+> workSet(0, 1) == 1
+x E206  workSet gives no value
+```
+
 ### shareWork
 Make a range of cells common to this process and all that it starts later.
 Words: shared memory, shm, mmap, global counter, workers, share state between processes
@@ -66,6 +89,35 @@ fn main() uses workspace, executable, console {
 
 The second process wrote to both cells, but only cell 0 is common.
 
+```edges
+uses workspace, executable, console
+> shareWork(0, 512)
+  workGet(0)
+= 0
+> workSet(0, 7)
+  shareWork(0, 512)
+  workGet(0)
+# Sharing sets the cells back to 0, so share before you write.
+= 0
+> shareWork(0, 100)
+  workGet(0)
+! expected a multiple of 512 as the number of cells, found 100
+> shareWork(100, 512)
+  workGet(0)
+! expected a multiple of 512 as the first cell, found 100
+> shareWork(0, 0)
+  workGet(0)
+! expected a multiple of 512 as the number of cells, found 0
+> shareWork(0, 512)
+  if forkWait() == 0 { workAdd(0, 1) return }
+  workAdd(0, 1)
+= 2
+> if forkWait() == 0 { workAdd(0, 1) return }
+  workAdd(0, 1)
+# Without `shareWork` the copy has cells of its own.
+= 1
+```
+
 ### workAdd
 Add to a cell so that no change of another process gets lost.
 Words: atomic add, fetch_add, counter, atomic increment, visitors, statistics
@@ -86,6 +138,22 @@ fn main() uses workspace, console {
 0
 ```
 
+```edges
+uses workspace, console
+> workAdd(0, 0)
+# Adding 0 only reads.
+= 0
+> workAdd(0, -3)
+= -3
+> workSet(0, 9223372036854775807)
+  workAdd(0, 1)
+! integer overflow, the result needs more than 64 bits
+> workAdd(8388608, 1)
+! workspace index 8388608 outside range, the workspace has 8388608 cells
+> workAdd(0, 1.5)
+x E205  wrong arguments to workAdd: got (Int, Float), write workAdd(i: Int, n: Int) -> Int uses workspace, x.toInt() makes an Int without the decimals, toFloat(n) a Float
+```
+
 ### workSwap
 Store a number only when the cell still has the number that you expect.
 Words: compare and swap, compare_exchange, cas, atomic, claim, lock free
@@ -104,6 +172,23 @@ fn main() uses workspace, console {
 true
 false
 7
+```
+
+```edges
+uses workspace, console
+> workSwap(0, 0, 0)
+# The same number again counts as a success.
+= true
+> workSwap(0, 5, 6)
+# The cell is 0 and not 5, so it stays as it is.
+= false
+> let first = workSwap(0, 0, 1)
+  let second = workSwap(0, 0, 2)
+  [first, second]
+# Only the first one gets it.
+= [true,false]
+> workSwap(-1, 0, 1)
+! workspace index -1 outside range, the workspace has 8388608 cells
 ```
 
 ### workWait, workWake
@@ -130,6 +215,25 @@ true
 false
 ```
 
+```edges
+uses workspace, console
+> workWait(0, 5, 1000)
+# The cell is not 5, so there is nothing to wait for.
+= true
+> workWait(0, 0, 0)
+= false
+> workWait(0, 0, -1)
+! expected 0 to 86400000 milliseconds to wait, found -1
+> workWait(0, 0, 10)
+= false
+> workWait(-1, 0, 10)
+! workspace index -1 outside range, the workspace has 8388608 cells
+> workWake(0)
+  true
+# It does not matter when nobody sleeps.
+= true
+```
+
 ### workBytes, workStore
 Copy bytes into cells or out of them, eight for each cell.
 Words: memcpy, pack bytes, bytes to int, buffer
@@ -148,6 +252,38 @@ a short note
 ```
 
 A text of 12 bytes takes two cells, 100 and 101. Cell 102 is still 0.
+
+```edges
+uses workspace, console
+> workBytes(0, 0).len
+= 0
+> workBytes(0, 3)[2]
+# A new cell is 0, and so are its bytes.
+= 0
+> workStore(0, "")
+  workGet(0)
+= 0
+> workStore(0, "A")
+  workGet(0)
+# The first byte is the lowest part of the number.
+= 65
+> workStore(0, "ABCDEFGH")
+  workStore(0, "x")
+  workBytes(0, 8).asText()
+# The other bytes of the cell stay.
+= "xBCDEFGH"
+> workStore(0, "ä")
+  workBytes(0, 2).asText()
+# One letter can take several bytes.
+= "ä"
+> workBytes(0, -1).len
+! expected a number of bytes from 0, found -1
+> workBytes(8388607, 9).len
+! workspace index 8388608 outside range, the workspace has 8388608 cells
+> workStore(8388607, "nine bytes")
+  1
+! workspace index 8388608 outside range, the workspace has 8388608 cells
+```
 
 ## Shared bytes
 
@@ -173,6 +309,31 @@ fn main() uses workspace, console {
 true
 ```
 
+```edges
+uses workspace, console
+> shareMemory(1)
+= Ok(true)
+> shareMemory(0)
+! expected 1 to 1099511627776 bytes of shared memory, found 0
+> shareMemory(-1)
+! expected 1 to 1099511627776 bytes of shared memory, found -1
+> shareMemory(1099511627776)
+# 1 TiB is the most. It takes real memory only where you write.
+= Ok(true)
+> shareMemory(1099511627777)
+! expected 1 to 1099511627776 bytes of shared memory, found 1099511627777
+> shareMemory(4096)?
+  shareMemory(4096)
+= Err("this program has its shared memory already")
+> shareMemory(100)?
+  setSharedInt(96, 1)
+  sharedInt(96)
+# From 96 on, only 4 of the 8 bytes are left.
+! 8 bytes of shared memory from 96 outside range, it has 100 bytes
+> sharedInt(0)
+! call shareMemory first
+```
+
 ### sharedInt, setSharedInt
 Read or write an Int of 8 bytes at any place of the shared area.
 Words: read int64, load, store, atomic load, peek, poke
@@ -189,6 +350,32 @@ fn main() uses workspace, console {
 
 ```output
 102
+```
+
+```edges
+uses workspace, console
+> shareMemory(16)?
+  sharedInt(0)
+= 0
+> shareMemory(16)?
+  setSharedInt(8, -1)
+  sharedInt(8)
+= -1
+> shareMemory(16)?
+  sharedInt(9)
+# An Int needs 8 bytes, and only 7 are left.
+! 8 bytes of shared memory from 9 outside range, it has 16 bytes
+> shareMemory(16)?
+  sharedInt(-1)
+! 8 bytes of shared memory from -1 outside range, it has 16 bytes
+> shareMemory(16)?
+  setSharedInt(0, 256)
+  sharedInt(1)
+# Places count bytes. The next Int starts at 8, not at 1.
+= 1
+> setSharedInt(0, 1)
+  1
+! call shareMemory first
 ```
 
 ### sharedNumber, setSharedNumber
@@ -211,6 +398,37 @@ fn main() uses workspace, console {
 513
 1
 2
+```
+
+```edges
+uses workspace, console
+> shareMemory(16)?
+  setSharedNumber(0, 1, 255)
+  sharedNumber(0, 1)
+= 255
+> shareMemory(16)?
+  setSharedNumber(0, 1, 256)
+  1
+! 256 does not fit into 1 byte without a sign
+> shareMemory(16)?
+  setSharedNumber(0, 1, -1)
+  1
+# There is no sign. Use `setSharedInt` for negative numbers.
+! -1 does not fit into 1 byte without a sign
+> shareMemory(16)?
+  sharedNumber(0, 0)
+! expected 1 to 7 bytes for a number, sharedInt reads 8, found 0
+> shareMemory(16)?
+  sharedNumber(0, 8)
+# Use `sharedInt` for 8 bytes.
+! expected 1 to 7 bytes for a number, sharedInt reads 8, found 8
+> shareMemory(16)?
+  sharedNumber(15, 2)
+! 2 bytes of shared memory from 15 outside range, it has 16 bytes
+> shareMemory(16)?
+  setSharedNumber(0, 7, 72057594037927935)
+  sharedNumber(0, 7)
+= 72057594037927935
 ```
 
 ### sharedBytes, setSharedBytes
@@ -236,6 +454,50 @@ fn main() uses workspace, executable, console {
 written by the second process
 ```
 
+```edges
+uses workspace, console
+> shareMemory(16)?
+  sharedBytes(0, 0).len
+= 0
+> shareMemory(16)?
+  setSharedBytes(0, "")
+  sharedInt(0)
+= 0
+> shareMemory(16)?
+  setSharedBytes(0, "teacup")
+  setSharedBytes(0, "TEA")
+  sharedBytes(0, 6).asText()
+# The rest of the old text stays.
+= "TEAcup"
+> shareMemory(16)?
+  setSharedBytes(0, "tea")
+  sharedBytes(0, 5).len
+# You get what you ask for, here with two zeros at the end.
+= 5
+> shareMemory(16)?
+  setSharedBytes(0, "tea")
+  let copy = sharedBytes(0, 3)
+  setSharedBytes(0, "XXX")
+  copy.asText()
+# The result is a copy.
+= "tea"
+> shareMemory(16)?
+  sharedBytes(10, 7).len
+! 7 bytes of shared memory from 10 outside range, it has 16 bytes
+> shareMemory(16)?
+  sharedBytes(0, -1).len
+! expected a number of bytes from 0, found -1
+> shareMemory(16)?
+  setSharedBytes(10, "too long")
+  1
+! 8 bytes of shared memory from 10 outside range, it has 16 bytes
+> shareMemory(16)?
+  setSharedBytes(0, "ä")
+  tryText(sharedBytes(0, 1))
+# Half of a letter is no text.
+= Err("invalid UTF-8 at byte 0")
+```
+
 ### compareShared
 Compare bytes of the shared area with other bytes, without a copy.
 Words: memcmp, compare keys, binary search, sort order, index
@@ -258,6 +520,27 @@ fn main() uses workspace, console {
 1
 ```
 
+```edges
+uses workspace, console
+> shareMemory(16)?
+  setSharedBytes(0, "tea")
+  compareShared(0, 3, "teacup")
+# The shorter one sorts first when the rest is the same.
+= -1
+> shareMemory(16)?
+  setSharedBytes(0, "tea")
+  compareShared(0, 3, "TEA")
+= 1
+> shareMemory(16)?
+  setSharedBytes(0, "tea")
+  compareShared(0, 4, "tea")
+# The fourth byte is a zero.
+= 1
+> shareMemory(16)?
+  compareShared(0, 17, "tea")
+! 17 bytes of shared memory from 0 outside range, it has 16 bytes
+```
+
 ### moveShared
 Copy bytes from one place of the shared area to another.
 Words: memmove, memcpy, shift, insert, overlap
@@ -278,6 +561,29 @@ fn main() uses workspace, console {
 hot teacake
 ```
 
+```edges
+uses workspace, console
+> shareMemory(16)?
+  setSharedBytes(0, "abcdef")
+  moveShared(0, 2, 4)
+  sharedBytes(0, 6).asText()
+# The old bytes stay where nothing is written.
+= "ababcd"
+> shareMemory(16)?
+  setSharedBytes(0, "abcdef")
+  moveShared(2, 0, 4)
+  sharedBytes(0, 6).asText()
+= "cdefef"
+> shareMemory(16)?
+  moveShared(0, 10, 7)
+  1
+! 7 bytes of shared memory from 10 outside range, it has 16 bytes
+> shareMemory(16)?
+  moveShared(0, 1, -1)
+  1
+! expected a number of bytes from 0, found -1
+```
+
 ### clearShared
 Set a part of the shared area to zeros.
 Words: memset, zero, bzero, wipe, reset
@@ -296,6 +602,28 @@ fn main() uses workspace, console {
 ```output
 5
 0
+```
+
+```edges
+uses workspace, console
+> shareMemory(16)?
+  setSharedBytes(0, "abc")
+  clearShared(1, 1)
+  sharedBytes(0, 3) == "a\u0000c".asBytes()
+= true
+> shareMemory(16)?
+  setSharedInt(0, 5)
+  clearShared(0, 0)
+  sharedInt(0)
+= 5
+> shareMemory(16)?
+  clearShared(0, 17)
+  1
+! 17 bytes of shared memory from 0 outside range, it has 16 bytes
+> shareMemory(16)?
+  clearShared(0, -1)
+  1
+! expected a number of bytes from 0, found -1
 ```
 
 ### dropShared
@@ -320,6 +648,29 @@ fn main() uses workspace, console {
 0
 ```
 
+```edges
+uses workspace, console
+> shareMemory(8192)?
+  dropShared(0, 100)
+  1
+# Use `clearShared` for a part of a page.
+! expected a multiple of 4096 as the number of bytes, found 100
+> shareMemory(8192)?
+  dropShared(100, 4096)
+  1
+! expected a multiple of 4096 as the start, found 100
+> shareMemory(8192)?
+  dropShared(4096, 8192)
+  1
+! 8192 bytes of shared memory from 4096 outside range, it has 8192 bytes
+> shareMemory(8192)?
+  dropShared(0, 4096)
+  setSharedInt(0, 6)
+  sharedInt(0)
+# The page can be used again.
+= 6
+```
+
 ### sharedCrc32c
 Work out a checksum of a part of the shared area.
 Words: crc, checksum, integrity, damaged page, castagnoli
@@ -338,6 +689,28 @@ fn main() uses workspace, console {
 ```output
 true
 true
+```
+
+```edges
+uses workspace, console
+> shareMemory(16)?
+  sharedCrc32c(0, 0)
+= 0
+> shareMemory(16)?
+  sharedCrc32c(0, 4) == crc32c(bytes(4))
+= true
+> shareMemory(16)?
+  setSharedBytes(0, "tea")
+  let before = sharedCrc32c(0, 3)
+  setSharedBytes(0, "Tea")
+  sharedCrc32c(0, 3) == before
+= false
+> shareMemory(16)?
+  sharedCrc32c(0, 17)
+! 17 bytes of shared memory from 0 outside range, it has 16 bytes
+> shareMemory(16)?
+  sharedCrc32c(0, 4, -1)
+! expected a CRC-32C of 0 to 4294967295, found -1
 ```
 
 ### readShared, writeShared
@@ -362,6 +735,41 @@ fn main() uses workspace, files, console {
 first page
 ```
 
+```edges
+uses workspace, files, console
+> shareMemory(16)?
+  let file = openFile("a.data", true)?
+  readShared(file, 0, 0, 10)
+# A new file is empty.
+= Ok(0)
+> shareMemory(16)?
+  writeFile("a.data", "tea")?
+  let file = openFile("a.data", false)?
+  readShared(file, 1, 0, 10)
+= Ok(2)
+> shareMemory(16)?
+  let file = openFile("a.data", true)?
+  writeShared(file, 0, 0, 4)?
+  openSize(file)
+= Ok(4)
+> shareMemory(16)?
+  let file = openFile("a.data", true)?
+  writeShared(file, 0, 0, 17)
+! 17 bytes of shared memory from 0 outside range, it has 16 bytes
+> shareMemory(16)?
+  let file = openFile("a.data", true)?
+  readShared(file, -1, 0, 4)
+= Err("expected a place from 0")
+> shareMemory(16)?
+  writeFile("a.data", "tea")?
+  let file = openFile("a.data", false)?
+  writeShared(file, 0, 0, 4)
+= Err("this file is open for reading only, number 1")
+> shareMemory(16)?
+  readShared(7, 0, 0, 4)
+= Err("no file is open with the number 7")
+```
+
 ### sealMemory
 Take the right to write to a part of the shared area away from this process.
 Words: mprotect, read only, protect, immutable, safety
@@ -383,6 +791,34 @@ fn main() uses workspace, console {
 main.duo:6: this process can only read the shared memory at 0
 ```
 
+```edges
+uses workspace, console
+> shareMemory(8192)?
+  sealMemory(0, 4096)
+  setSharedInt(4096, 6)
+  sharedInt(4096)
+# The other pages can still change.
+= 6
+> shareMemory(8192)?
+  sealMemory(0, 4096)
+  clearShared(0, 8)
+  sharedInt(0)
+! this process can only read the shared memory at 0
+> shareMemory(8192)?
+  sealMemory(0, 100)
+  1
+! expected a multiple of 4096 as the number of bytes, found 100
+> shareMemory(8192)?
+  sealMemory(0, 12288)
+  1
+! 12288 bytes of shared memory from 0 outside range, it has 8192 bytes
+> shareMemory(8192)?
+  sealMemory(0, 4096)
+  sealMemory(0, 4096)
+  sharedInt(0)
+= 0
+```
+
 ### largePages
 Make reads at random places of a large area faster.
 Words: huge pages, hugetlb, tlb, 2 mib, madvise, performance
@@ -401,6 +837,20 @@ fn main() uses workspace, console {
 
 ```output
 77
+```
+
+```edges
+uses workspace, console
+> shareMemory(4096)?
+  largePages(0, 4096)
+# One small page is too little for a large one.
+= false
+> shareMemory(4096)?
+  largePages(0, 8192)
+! 8192 bytes of shared memory from 0 outside range, it has 4096 bytes
+> shareMemory(4096)?
+  largePages(-1, 100)
+! 100 bytes of shared memory from -1 outside range, it has 4096 bytes
 ```
 
 ## Tools for compilers and installers
@@ -428,6 +878,30 @@ in the copy
 the copy has ended
 ```
 
+```edges
+uses executable, console
+> if forkWait() == 0 { return }
+  1
+= 1
+> let result = forkWait()
+  if result == 0 { assert(false, "the copy fails") }
+  result
+# The first process goes on.
+= -1
+> let result = forkWait()
+  if result == 0 { exitProgram(3) }
+  result
+= -1
+> var n = 1
+  if forkWait() == 0 { n = 2 return }
+  n
+# The copy has changed its own `n`.
+= 1
+> if forkWait() == 0 { if forkWait() == 0 { return } return }
+  1
+= 1
+```
+
 ### writeExecutable
 Save bytes as a file that can be started as a program.
 Words: chmod, executable bit, write binary, chmod +x, linker output
@@ -445,6 +919,26 @@ fn main() uses executable, process, files, console {
 
 ```output
 hello from a new program
+```
+
+```edges
+uses executable, files, process, console
+use process
+> writeExecutable("greet", "#!/bin/sh\necho hello\n")
+= Ok(true)
+> writeExecutable("no/greet", "x")
+= Err("its folder does not exist: no/greet")
+> writeExecutable("greet", "old")?
+  writeExecutable("greet", "new")
+# It never replaces a file. Delete the old one first.
+= Err("it exists already: greet")
+> writeExecutable("greet", "tea")?
+  outputOf("./greet", [])
+= Err("cannot start ./greet: not a program for this system")
+> writeFile("greet", "#!/bin/sh\necho hello\n")?
+  outputOf("./greet", [])
+# `writeFile` does not give the right to start it.
+= Err("cannot start ./greet: permission denied")
 ```
 
 ### activateSlot
@@ -469,4 +963,27 @@ fn main() uses files, console {
 ```output
 this is v1
 this is v2
+```
+
+```edges
+uses files, console
+> createDir("app/v1")?
+  activateSlot("app", "v1")
+= Ok(true)
+> createDir("app/v1")?
+  activateSlot("app", "v1")?
+  activateSlot("app", "v1")
+= Ok(true)
+> activateSlot("missing", "v1")
+= Err("its folder does not exist: missing/current")
+> createDir("app/v1")?
+  activateSlot("app", "../v1")
+= Err("expected a name of up to 64 bytes without a slash and without a dot at its start, found \"../v1\"")
+> createDir("app/v1")?
+  activateSlot("app", "")
+= Err("expected a name of up to 64 bytes without a slash and without a dot at its start, found \"\"")
+> createDir("app/current")?
+  createDir("app/v1")?
+  activateSlot("app", "v1")
+= Err("expected the link of an installation, found something else: app/current")
 ```

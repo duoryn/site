@@ -41,6 +41,33 @@ order 18
 http_requests_total{method="GET",route="/orders/:id",status="200"} 2
 ```
 
+```edges
+uses clock, net, console
+let started = monotonicNanos()
+> observeRequest("GET", "/tea", 200, started)
+  readCounters()[0]
+= "http_requests_total{method=\"GET\",route=\"/tea\",status=\"200\"} 1"
+> observeRequest("BREW", "/tea", 200, started)
+  readCounters()[0]
+# An unknown method counts as `other`, so strangers cannot fill the memory with new names.
+= "http_requests_total{method=\"other\",route=\"/tea\",status=\"200\"} 1"
+> observeRequest("get", "/tea", 200, started)
+  readCounters()[0]
+# Methods have capital letters.
+= "http_requests_total{method=\"other\",route=\"/tea\",status=\"200\"} 1"
+> observeRequest("GET", "", 0, started)
+  readCounters()[0]
+# Nobody checks the route and the status.
+= "http_requests_total{method=\"GET\",route=\"\",status=\"0\"} 1"
+> observeRequest("GET", "/tea", 200, started)
+  observeRequest("GET", "/tea", 404, started)
+  readCounters().filter(line => line.startsWith("http_requests_total")).len
+# Every status has a line of its own.
+= 2
+> observeRequest("GET", "/tea", "200", started)
+x E206  wrong arguments to observeRequest: got (Text, Text, Text, Int), it is declared as fn observeRequest(method: Text, route: Text, status: Int, started: Int), parseInt(text) reads a number
+```
+
 ### observe
 Measure how long a part of your program takes, such as a query.
 Words: histogram, timer, measure, stopwatch, latency, duration
@@ -65,6 +92,30 @@ query_seconds_count{table="cups"} 1
 query_seconds_count{table="orders"} 2
 ```
 
+```edges
+uses clock, net, console
+let started = monotonicNanos()
+> observe("query_seconds", "", started)
+  metricsText().lines().filter(line => line.contains("_count"))
+= ["query_seconds_count 1"]
+> observe("query-seconds", "", started)
+  metricsText().lines().filter(line => line.contains("_count"))
+# Characters that a name cannot have become `_`.
+= ["query_seconds_count 1"]
+> observe("query_seconds", "", started + 9000000000)
+  metricsText().lines().filter(line => line.contains("_sum"))
+# A start in the future counts as no time at all.
+= ["query_seconds_sum 0.000000000"]
+> observe("query_seconds", "", 0)
+  metricsText().lines().filter(line => line.contains("le=\"10\""))
+# With 0 as the start, the time since the start of the computer counts.
+= ["query_seconds_bucket{le=\"10\"} 0"]
+> observe("x".repeat(300), "", started)
+  readCounters().len
+# A name that is too long is left out without an error.
+= 0
+```
+
 ### metricLabel
 Put a text between quotes, so that it can be the value of a label.
 Words: escape label, quotes, label value, tag
@@ -81,6 +132,26 @@ fn main() uses net, console {
 
 ```output
 sold_total{item="cup \"Ada\""} 3
+```
+
+```edges
+> metricLabel("tea")
+= "\"tea\""
+> metricLabel("")
+= "\"\""
+> metricLabel("a\"b")
+= "\"a\\\"b\""
+> metricLabel("a\\b")
+= "\"a\\\\b\""
+> metricLabel("a\nb")
+# A line end becomes a blank.
+= "\"a b\""
+> metricLabel("ä 😀")
+= "\"ä 😀\""
+> metricLabel(7)
+x E206  wrong arguments to metricLabel: got (Int), it is declared as fn metricLabel(value: Text) -> Text, intText(n) makes a Text
+> "size=" + metricLabel(intText(7))
+= "size=\"7\""
 ```
 
 ## Show the numbers
@@ -119,6 +190,36 @@ visits_total 1
 
 Everybody who can open this page sees your numbers, so do not make it public.
 
+```edges
+uses net, console
+> metricsText()
+# Outside of a server and without totals there is nothing to show.
+= ""
+> addCounter("visits_total", 0)
+  metricsText()
+= "# TYPE visits_total counter\nvisits_total 0\n"
+> addCounter("visits_total", 2)
+  addCounter("visits_total", -5)
+  metricsText()
+# A total can go down, but a name with `_total` should not.
+= "# TYPE visits_total counter\nvisits_total -3\n"
+> addCounter("open_tables", 3)
+  metricsText()
+# A name without `_total` at its end becomes a `gauge`.
+= "# TYPE open_tables gauge\nopen_tables 3\n"
+> addCounter("tea-sold", 3)
+  metricsText()
+= "# TYPE tea_sold gauge\ntea_sold 3\n"
+> addCounter("1st", 3)
+  metricsText()
+= "# TYPE _st gauge\n_st 3\n"
+> addCounter("", 3)
+  metricsText()
+= ""
+> metricsType()
+= "text/plain; version=0.0.4; charset=utf-8"
+```
+
 ## Write a log
 
 ### logRequest
@@ -156,3 +257,5 @@ The terminal of the server then shows a line such as this one:
 ```
 
 What stands behind the `?` of an address is left out, because it can hold secrets.
+
+With `true` and several addresses in the header, the last one counts, since your own proxy has added it. If the header is missing, the address of the connection stands in the line. Outside of a server, as in a test, the client is empty.

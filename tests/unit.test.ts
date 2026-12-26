@@ -24,7 +24,8 @@ import { compared, languages, serverKeys } from '../src/lib/results'
 import programs from '../release/mistakes.json'
 import { complete } from '../src/lib/service'
 import { prepare, search } from '../src/lib/search'
-import { examplesOf, exampleHash, readRelease, readTopic } from '../scripts/functions'
+import { edgeProgram, readEdges, writeEdges } from '../scripts/edges'
+import { edgesHash, edgesOf, examplesOf, exampleHash, readRelease, readTopic } from '../scripts/functions'
 import { topicPage } from '../scripts/render-functions'
 import { topics } from '../src/lib/topics'
 
@@ -121,6 +122,61 @@ describe('function reference', () => {
         expect(known.map((k) => section + ': ' + k.name)).toEqual([])
     const used = new Set(read.flatMap((t) => t.module))
     expect(Object.keys(release.modules).filter((name) => !used.has(name))).toEqual([])
+  })
+  test('has checked edge cases for every function', () => {
+    let count = 0
+    const without: string[] = []
+    for (const { key } of topics) {
+      const topic = readTopic(key, release)
+      const having = new Set(edgesOf(topic).map(({ entry }) => entry))
+      without.push(
+        ...topic.chapters.flatMap((c) => c.entries.filter((e) => !having.has(e)).map((e) => e.names[0]!)),
+      )
+      for (const { edges } of edgesOf(topic)) {
+        expect(release.examples).toHaveProperty(edgesHash(edges))
+        expect(edges.cases.filter(({ mark }) => !mark)).toEqual([])
+        count += edges.cases.length
+      }
+    }
+    // It writes a line for a request that somebody has sent.
+    expect(without).toEqual(['logRequest'])
+    expect(count).toBeGreaterThan(3000)
+  })
+  test('reads and writes edge cases', () => {
+    const body = `uses files
+record Item {
+    name: Text
+}
+let list = [3, 1]
+let other = 7
+> let n = list[1]
+  n + 1
+# A note.
+= 2
+> list[7]
+! list index 7 outside range, the list has 2 items
+`
+    const edges = readEdges(body, 'here')
+    expect(edges.setup.length).toBe(4)
+    expect(edges.cases[0]).toEqual({
+      code: 'let n = list[1]\nn + 1',
+      note: 'A note.',
+      mark: '=',
+      result: '2',
+    })
+    expect(writeEdges(edges)).toBe(body)
+    expect(edgeProgram(edges, edges.cases[0]!, ['math'], (value) => `print(${value})`)).toBe(`use math
+record Item {
+    name: Text
+}
+fn main() uses files, console {
+    let list = [3, 1]
+    let n = list[1]
+    print(n + 1)
+}
+`)
+    expect(() => readEdges('let a = 1\n', 'here')).toThrow('here: no edge cases')
+    expect(() => readEdges('> 1\n= 1\n= 2\n', 'here')).toThrow('unknown line')
   })
   test('finds functions with the words of beginners', async () => {
     const items = prepare(await Bun.file('public/generated/search.json').json())

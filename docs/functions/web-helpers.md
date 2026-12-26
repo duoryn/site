@@ -45,6 +45,26 @@ $ curl http://localhost:8080/search
 Page 1 for everything
 ```
 
+```edges
+use http
+uses net
+> queryValue("q")
+# No request is there, or the address has no such value.
+= None
+> queryValue("page").getOr("1")
+= "1"
+> parseInt(queryValue("page").getOr("")).getOr(1)
+= 1
+> queryValue("page").getOr(1)
+# A value is a text. Make a number of it with `parseInt`.
+x E206  type mismatch: expected Text, got Int, intText(n) makes a Text
+> formFields("q=&page=2").get("q")
+# `queryValue` reads the query the same way. A name without a value is there, but empty.
+= Some("")
+> formFields("Q=tea").get("q")
+= None
+```
+
 ### formFields
 Read the fields that a form in a page has sent.
 Words: form, POST, urlencoded, parse form, input fields, parse query
@@ -70,6 +90,42 @@ fn main() uses console {
 Ada Lovelace orders tea & cake
 ```
 
+```edges
+> formFields("name=Ada&item=tea")
+= {"name":"Ada","item":"tea"}
+> formFields("")
+= {}
+> formFields("a=1&a=2")
+# The first value counts. `formValues` gives both.
+= {"a":"1"}
+> formFields("a")
+= {"a":""}
+> formFields("=1")
+# A name can be empty.
+= {"":"1"}
+> formFields("a=b=c")
+= {"a":"b=c"}
+> formFields("full+name=Ada+Lovelace")
+= {"full name":"Ada Lovelace"}
+> formFields("a=1%2B1")
+= {"a":"1+1"}
+> formFields("a=100%")
+# A `%` without two digits behind it stays as it is.
+= {"a":"100%"}
+> formFields("a=%C3%A4%F0%9F%98%80")
+= {"a":"ä😀"}
+> formFields("&&a=1&")
+= {"a":"1"}
+> formFields("a=1;b=2")
+# Only `&` separates two fields.
+= {"a":"1;b=2"}
+> formFields("a=1")["b"]
+# Use `get` for a field that can be missing.
+! the map has no key "b"
+> formFields("a=1".asBytes())
+x E206  wrong arguments to formFields: got (Bytes), it is declared as fn formFields(source: Text) -> Map<Text, Text>, tryText(data) makes a Text, readText(path) reads a file as one
+```
+
 ### formValues
 Read all values of one name, for example of several ticked boxes.
 Words: checkbox, multiple values, repeated field, array, select multiple
@@ -89,6 +145,29 @@ fn main() uses console {
 ```output
 milk and sugar
 0
+```
+
+```edges
+let sent = "size=small&extra=milk&extra=sugar&note="
+> formValues(sent, "extra")
+= ["milk","sugar"]
+> formValues(sent, "cake")
+= []
+> formValues(sent, "note")
+# An empty field is there.
+= [""]
+> formValues(sent, "Extra")
+= []
+> formValues("", "extra")
+= []
+> formValues("extra=milk,sugar", "extra")
+# A comma separates nothing.
+= ["milk,sugar"]
+> formValues("extra[]=milk&extra[]=sugar", "extra")
+# Some pages write `extra[]`. This is a part of the name.
+= []
+> formValues("extra=1&extra=1", "extra")
+= ["1","1"]
 ```
 
 ### formParts
@@ -124,6 +203,17 @@ title: no file, 5 bytes
 list: order.txt, 7 bytes
 ```
 
+```edges
+use http
+uses net
+> match formParts(Request { method: "POST", path: "/", body: "name=Ada" }) { Ok(parts) { intText(parts.len) } Err(reason) { reason } }
+# A form without `enctype="multipart/form-data"` is read by `formFields`.
+= "expected the content type multipart/form-data, found \"\""
+> formParts("name=Ada")
+# It takes the whole request.
+x E206  wrong arguments to formParts: got (Text), it is declared as fn formParts(req: Request) -> Result<List<FormPart>>
+```
+
 ### cookie
 Read a cookie that the browser has sent back.
 Words: get cookie, session, login, remember
@@ -154,6 +244,17 @@ $ curl http://localhost:8080
 Nice to meet you
 ```
 
+```edges
+uses net
+> cookie("name")
+= None
+> cookie("")
+= None
+> cookie("name") == ""
+# The result is an `Option`.
+x E206  type mismatch: expected Option<Text>, got Text, wrap the value in Some(...)
+```
+
 ### headerList
 Read a header that may come several times as one text.
 Words: join headers, Accept, comma, repeated header, combine
@@ -173,6 +274,18 @@ fn main() uses net {
 ```text
 $ curl -H "Accept-Language: de" -H "Accept-Language: en" http://localhost:8080
 de, en
+```
+
+```edges
+uses net
+> headerList("Accept")
+# A missing header gives an empty text.
+= ""
+> headerList("Accept").split(",").len
+# One empty part, and not none.
+= 1
+> headerList("")
+= ""
 ```
 
 ### headerHas
@@ -201,6 +314,15 @@ $ curl -H "Cache-Control: max-age=0, No-Cache" http://localhost:8080
 Freshly made
 $ curl http://localhost:8080
 From the shelf
+```
+
+```edges
+uses net
+> headerHas("Cache-Control", "no-cache")
+# The header is not there.
+= false
+> headerHas("Cache-Control")
+x E206  wrong arguments to headerHas: got (Text), it is declared as fn headerHas(name: Text, word: Text) -> Bool
 ```
 
 ## Set cookies
@@ -243,6 +365,41 @@ fn main() uses net { setCookie("name", "Ada Lovelace", 3600) }
 web.duo:193: assertion failed: the value of the cookie name cannot hold the byte 32 at position 3, pass it through urlEncode
 ```
 
+```edges
+uses net
+> setCookie("name", "Ada", 0)
+  "set"
+= "set"
+> setCookie("name", "", 0)
+  "set"
+# This keeps an empty cookie. Only -1 deletes it.
+= "set"
+> setCookie("", "Ada", 0)
+  "set"
+! assertion failed: a cookie needs a name
+> setCookie("my name", "Ada", 0)
+  "set"
+! assertion failed: the name of a cookie cannot hold the byte 32 at position 2
+> setCookie("name", "Käthe", 0)
+  "set"
+! assertion failed: the value of the cookie name cannot hold the byte 195 at position 1, pass it through urlEncode
+> setCookie("name", "a;b", 0)
+  "set"
+! assertion failed: the value of the cookie name cannot hold the byte 59 at position 1, pass it through urlEncode
+> setCookie("name", urlEncode("a;b Käthe"), 0)
+  "set"
+= "set"
+> setCookie("name", "a".repeat(4092), 0)
+  "set"
+= "set"
+> setCookie("name", "a".repeat(4093), 0)
+  "set"
+! assertion failed: browsers take up to 4096 bytes as name and value of a cookie, found 4097, so store the data and send its key
+> setCookie("name", "Ada")
+  "set"
+x E206  wrong arguments to setCookie: got (Text, Text), it is declared as fn setCookie(name: Text, value: Text, seconds: Int)
+```
+
 ### sendCookie
 Set a cookie and choose its details, such as the path or whether scripts may read it.
 Words: cookie options, httpOnly, sameSite, secure, domain, path
@@ -267,6 +424,35 @@ fn main() uses net {
 ```text
 $ curl -s -i http://localhost:8080 | grep Set-Cookie
 Set-Cookie: theme=dark; Path=/shop; Secure; SameSite=Lax; Max-Age=3600
+```
+
+```edges
+uses net
+> sendCookie(Cookie { name: "theme", value: "dark" })
+  "set"
+= "set"
+> sendCookie(Cookie { value: "dark" })
+  "set"
+x E210  missing field name of Cookie
+> sendCookie(Cookie { name: "theme", sameSite: "lax" })
+  "set"
+! assertion failed: sameSite of the cookie theme is Strict, Lax or None, found "lax"
+> sendCookie(Cookie { name: "theme", sameSite: "None", secure: false })
+  "set"
+! assertion failed: browsers ignore the cookie theme unless it is secure
+> sendCookie(Cookie { name: "theme", path: "shop" })
+  "set"
+! assertion failed: the path of the cookie theme begins with a slash, found "shop"
+> sendCookie(Cookie { name: "theme", domain: "https://shop.example" })
+  "set"
+! assertion failed: the domain of the cookie theme cannot hold the byte 58 at position 5
+> sendCookie(Cookie { name: "__Host-id", value: "7", path: "/shop" })
+  "set"
+! assertion failed: browsers ignore the cookie __Host-id unless it has the path / and no domain
+> sendCookie(Cookie { name: "theme", value: "dark", maxAge: 60 })
+  "set"
+# The field is called `seconds`.
+x E210  unknown field maxAge of Cookie, it has name, value, seconds, path, domain, sameSite, secure, httpOnly
 ```
 
 ## Write safe texts
@@ -297,6 +483,31 @@ fn main() uses console {
 <h1>Hello &lt;script&gt;alert(1)&lt;/script&gt;</h1>
 ```
 
+```edges
+> escapeHtml("")
+= ""
+> escapeHtml("Tom & Jerry")
+= "Tom &amp; Jerry"
+> escapeHtml("1 < 2 > 0")
+= "1 &lt; 2 &gt; 0"
+> escapeHtml("\"tea\" and 'cake'")
+# So a value in an attribute stays inside its quotes.
+= "&quot;tea&quot; and &#39;cake&#39;"
+> escapeHtml(escapeHtml("a & b"))
+# Do it once only.
+= "a &amp;amp; b"
+> escapeHtml("Käthe 😀")
+= "Käthe 😀"
+> escapeHtml("a\nb")
+# A line end stays. HTML shows it as a blank.
+= "a\nb"
+> escapeHtml("javascript:alert(1)")
+# This does not make the address of a link safe.
+= "javascript:alert(1)"
+> escapeHtml(5)
+x E206  wrong arguments to escapeHtml: got (Int), it is declared as fn escapeHtml(text: Text) -> Text, intText(n) makes a Text
+```
+
 ### urlEncode
 Put a text into an address, also with spaces, `&` or `?` in it.
 Words: percent encoding, escape url, %20, encodeURIComponent, link
@@ -316,6 +527,32 @@ fn main() uses console {
 https://shop.example/search?q=tea%20%26%20cake%3F
 ```
 
+```edges
+> urlEncode("")
+= ""
+> urlEncode("green tea")
+= "green%20tea"
+> urlEncode("a/b?c=d&e")
+= "a%2Fb%3Fc%3Dd%26e"
+> urlEncode("ä😀")
+# One `%` for each byte.
+= "%C3%A4%F0%9F%98%80"
+> urlEncode("a+b")
+= "a%2Bb"
+> urlEncode("-_.~")
+= "-_.~"
+> urlEncode("100%")
+= "100%25"
+> urlEncode(urlEncode("a b"))
+# Do it once only.
+= "a%2520b"
+> urlEncode("https://shop.example/tea")
+# Only the values of an address, never the whole one.
+= "https%3A%2F%2Fshop.example%2Ftea"
+> urlEncode(17)
+x E206  wrong arguments to urlEncode: got (Int), it is declared as fn urlEncode(value: Text) -> Text, intText(n) makes a Text
+```
+
 ### urlDecode
 Get the original text back from a part of an address.
 Words: percent decoding, unescape, %20, decodeURIComponent, path
@@ -333,6 +570,31 @@ fn main() uses console { print(handle(Request { path: "/tags/green%20tea" }).bod
 
 ```output
 Tag: green tea
+```
+
+```edges
+> urlDecode("green%20tea")
+= "green tea"
+> urlDecode("green+tea")
+# A `+` stays. In a form it is a blank, and `formFields` knows that.
+= "green+tea"
+> urlDecode("%c3%a4")
+= "ä"
+> urlDecode("100%")
+= "100%"
+> urlDecode("%zz")
+# What is no escape stays as it is.
+= "%zz"
+> urlDecode("%2520")
+= "%20"
+> urlDecode("a%2Fb").split("/")
+# Split the path first and decode each part then.
+= ["a","b"]
+> urlDecode("%ff")
+# This byte is no letter.
+= "�"
+> urlDecode(urlEncode("ä & 😀")) == "ä & 😀"
+= true
 ```
 
 ### lossyText
@@ -355,6 +617,27 @@ fn main() uses console {
 ```output
 tea�and cake
 false
+```
+
+```edges
+> lossyText("tea".asBytes())
+= "tea"
+> lossyText(bytes(0))
+= ""
+> lossyText(bytes(2, 255))
+= "��"
+> lossyText("😀".asBytes().take(3))
+# One sign for a letter that was cut.
+= "�"
+> lossyText("ä".asBytes().take(1) + "b")
+= "�b"
+> lossyText(bytes(1))
+# The byte 0 is a letter that nobody sees.
+= "\u0000"
+> lossyText("tea")
+= "tea"
+> tryText(bytes(2, 255))
+= Err("invalid UTF-8 at byte 0")
 ```
 
 ## Send files
@@ -390,6 +673,53 @@ text/html; charset=utf-8: <h1>Tea shop</h1>
 404
 ```
 
+```edges
+use http
+uses files, net
+fn send(req: Request) -> Text uses files, net { return match staticFile("public", req) { Some(file) { intText(file.status) + " " + file.contentType + " " + file.body.asText() } None { "None" } } }
+createDir("public")?
+writeFile("public/index.html", "<h1>Tea</h1>")?
+writeFile("public/about.html", "About")?
+writeFile("public/.secret", "x")?
+writeFile("public/empty.txt", "")?
+> send(Request { path: "/" })
+= "200 text/html; charset=utf-8 <h1>Tea</h1>"
+> send(Request { path: "/about" })
+= "200 text/html; charset=utf-8 About"
+> send(Request { path: "/about.html" })
+= "200 text/html; charset=utf-8 About"
+> send(Request { path: "/About" })
+# Upper and lower case count.
+= "None"
+> send(Request { path: "/empty.txt" })
+= "200 text/plain; charset=utf-8 "
+> send(Request { path: "/missing" })
+= "None"
+> send(Request { path: "/.secret" })
+# A name that starts with a dot is never sent.
+= "None"
+> send(Request { path: "/../main.duo" })
+= "None"
+> send(Request { path: "" })
+= "None"
+> send(Request { path: "/about?x=1" })
+# The path of a real request has no query.
+= "None"
+> send(Request { method: "POST", path: "/about" })
+= "None"
+> createDir("public/tea")?
+  send(Request { path: "/tea" })
+# A folder needs the slash at its end and an `index.html`.
+= "None"
+> createDir("public/tea")?
+  writeFile("public/tea/index.html", "Tea")?
+  send(Request { path: "/tea/" })
+= "200 text/html; charset=utf-8 Tea"
+> staticFile("nowhere", Request { path: "/" }).isNone()
+# A missing folder is no error.
+= true
+```
+
 ### mimeType
 Find the content type for a file name, such as image/png.
 Words: content type, file extension, media type, png, pdf, jpg
@@ -406,6 +736,29 @@ fn main() uses console { for name in ["photo.PNG", "bill.pdf", "notes.xyz"] { pr
 photo.PNG: image/png
 bill.pdf: application/pdf
 notes.xyz: application/octet-stream
+```
+
+```edges
+> mimeType("photo.JPG")
+= "image/jpeg"
+> mimeType("archive.tar.gz")
+# The last ending counts.
+= "application/gzip"
+> mimeType("README")
+= "application/octet-stream"
+> mimeType("")
+= "application/octet-stream"
+> mimeType("png")
+# The dot belongs to the ending.
+= "application/octet-stream"
+> mimeType(".png")
+= "image/png"
+> mimeType("my.folder/file")
+= "application/octet-stream"
+> mimeType("photo.png ")
+= "application/octet-stream"
+> mimeType("photo.png?size=2")
+= "application/octet-stream"
 ```
 
 ### publicPath
@@ -428,6 +781,39 @@ fn main() uses console {
 /.secret -> refused
 ```
 
+```edges
+> publicPath("/")
+# The folder itself.
+= Some("")
+> publicPath("")
+= None
+> publicPath("photos/cat.png")
+# A path starts with a slash.
+= None
+> publicPath("/photos/")
+= Some("photos/")
+> publicPath("/photos//cat.png")
+= None
+> publicPath("/a/../b")
+= None
+> publicPath("/%2e%2e/b")
+= None
+> publicPath("/a..b")
+= Some("a..b")
+> publicPath("/a%2Fb")
+= Some("a/b")
+> publicPath("/a\\b")
+= None
+> publicPath("/100%")
+= None
+> publicPath("/K%C3%A4se 1.png")
+= Some("Käse 1.png")
+> publicPath("/a%00.png")
+= None
+> publicPath("/a%ff")
+= None
+```
+
 ### httpDate
 Write a time the way headers want it.
 Words: date header, Last-Modified, Expires, GMT, format date
@@ -445,6 +831,22 @@ fn main() uses console {
 
 ```output
 Thu, 01 Jan 2026 00:00:00 GMT
+```
+
+```edges
+> httpDate(0)
+= "Thu, 01 Jan 1970 00:00:00 GMT"
+> httpDate(-1)
+! assertion failed: httpDate takes seconds since 1970, up to the year 9999, found -1
+> httpDate(253402300799)
+= "Fri, 31 Dec 9999 23:59:59 GMT"
+> httpDate(253402300800)
+! assertion failed: httpDate takes seconds since 1970, up to the year 9999, found 253402300800
+> httpDate(1767225600000)
+# These are milliseconds. Divide by 1000.
+! assertion failed: httpDate takes seconds since 1970, up to the year 9999, found 1767225600000
+> httpDate(1.5)
+x E206  wrong arguments to httpDate: got (Float), it is declared as fn httpDate(seconds: Int) -> Text, x.toInt() makes an Int without the decimals, toFloat(n) a Float
 ```
 
 ## Make answers smaller
@@ -477,6 +879,19 @@ $ curl -s -i -H "Accept-Encoding: gzip" http://localhost:8080 | grep -a Encoding
 Content-Encoding: gzip
 ```
 
+```edges
+use http
+uses net
+> compressed(Response { body: "tea ".repeat(1000) }).body.len
+# No client is there that can read it compressed.
+= 4000
+> compressed(Response { status: 304, body: "" }).status
+= 304
+> compressed("tea")
+# It takes the whole response.
+x E206  wrong arguments to compressed: got (Text), it is declared as fn compressed(r: Response) -> Response
+```
+
 ### negotiated
 Choose the compression for an answer that you send in parts.
 Words: gzip stream, brotli, content encoding, Accept-Encoding, chunked
@@ -504,6 +919,20 @@ fn main() uses net {
 ```text
 $ curl -s -i -H "Accept-Encoding: br" http://localhost:8080 | grep -a Encoding
 Content-Encoding: br
+```
+
+```edges
+uses net
+> negotiated("text/plain")
+# Outside of a request, and for a client that takes no compression.
+= ""
+> negotiated("image/png")
+# Pictures are small already.
+= ""
+> negotiated("")
+= ""
+> negotiated()
+x E206  wrong arguments to negotiated: got (), it is declared as fn negotiated(kind: Text) -> Text
 ```
 
 ## Protect your site and open WebSockets
@@ -536,6 +965,16 @@ $ curl -d "item=tea" -H "Origin: http://localhost:8080" http://localhost:8080
 Thank you
 ```
 
+```edges
+uses net
+> sameOrigin()
+# Without a word about its origin, a request does not come from a page.
+= true
+> if sameOrigin { "own" } else { "foreign" }
+# The brackets belong to the call.
+x E205  sameOrigin is a function, a call is written sameOrigin(...)
+```
+
 ### openSocket
 Accept a WebSocket, a connection that stays open in both directions.
 Words: websocket, upgrade, chat, live updates, push, realtime
@@ -566,3 +1005,16 @@ Please come with a WebSocket
 ```
 
 In a page, `new WebSocket("ws://localhost:8080/")` opens the connection. In a Duoryn program, `connectSocket` from [WebSocket](/docs/functions/websocket) does.
+
+```edges
+use http
+uses net
+> openSocket(Request { path: "/" }, "chat")
+# A request that asks for no WebSocket.
+= false
+> openSocket(Request { path: "/" })
+# The tag belongs to every connection. It may be the same for all.
+x E206  wrong arguments to openSocket: got (Request), it is declared as fn openSocket(req: Request, tag: Text) -> Bool
+> openSocket(Request { method: "POST", path: "/" }, "")
+= false
+```

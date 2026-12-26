@@ -78,6 +78,19 @@ The line under the editor shows the line and column of the cursor. After an erro
 
 The topics are Markdown files in [docs/functions](docs/functions). The head of a file gives its title, group and summary. Every `###` is one entry: its purpose, `Words:` with other names that people search for, and programs with their output. The types come from the released compiler, so they are not written down twice.
 
+An entry ends with its edge cases, one line of Duoryn each:
+
+````text
+```edges
+let list = [3, 1]
+> list[1]
+> list[7]
+# The first item has the index 0.
+```
+````
+
+Lines in front of the first case belong to all of them. A second line of a case is indented by two spaces, and the last one is its value. `bun scripts/check-functions.ts --write TOPIC` runs each case with the released compiler and writes the result behind it: `=` for a value, `!` for the message of a program that stops, and `x` for one that the compiler does not accept. Never write a result by hand. Without `--write` the script compares them, also with what the playground does.
+
 `bun run sync:functions` runs all programs with the released compiler and compares the outputs, notes which of them run in a browser, and fails when a public function has no entry. It writes [release/functions.json](release/functions.json). Run it after each release and after each change of a topic.
 
 The search in the header opens with a click, `/` or **Ctrl+K**. It finds functions, words of other languages, headings of the guides and error codes. Its list is loaded with the first search, and nothing that somebody types leaves the browser.

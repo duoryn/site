@@ -42,6 +42,36 @@ Ada sits at table 4
 Bo has no table
 ```
 
+```edges
+> Some("")
+# An empty text is a value and not missing.
+= Some("")
+> None<Int>()
+= None
+> let age: Option<Int> = None
+  age
+= None
+> let nothing = None
+  nothing
+x E206  None needs its type here, such as None<Int>()
+> let age: Option<Int> = 5
+  age
+x E206  type mismatch: expected Option<Int>, got Int, wrap the value in Some(...)
+> let age: Int = None
+  age
+# Only an Option can be `None`. Its type is `Option<Int>`.
+x E206  type mismatch: expected Int, got None
+> Some(5) + 1
+x E206  type mismatch: expected Int, got Option<Int>, take the Option apart with match or getOr(value)
+> Some(5) == Some(5)
+= true
+> toJson([Some(5), None])
+# In JSON a missing value is `null`.
+= "[5,null]"
+> null
+x E205  unknown variable: null, Duoryn has None<T>()
+```
+
 ### isSome, isNone
 Ask whether there is a value, without taking it.
 Words: has value, has_value, is null, is empty, exists, check for null, == null
@@ -59,6 +89,30 @@ fn main() {
 ```output
 true
 true
+```
+
+```edges
+let names = ["Ada", ""]
+> names.find(name => name == "").isSome()
+# The empty text was found, so there is a value.
+= true
+> names.find(name => name == "Zoe").isSome()
+= false
+> names.find(name => name == "Ada") != None
+# The same question as `isSome()`.
+= true
+> names.find(name => name == "Ada") != null
+x E205  unknown variable: null, Duoryn has None<T>()
+> if names.find(name => name == "Ada") { print("found") }
+  1
+# Write `.isSome()` behind it.
+x E206  type mismatch: expected Bool, got Option<Text>, take the Option apart with match or getOr(value), a condition compares, such as text != ""
+> "".isNone()
+# A Text is always there. Compare with `== ""`.
+x E205  wrong arguments to isNone: got (Text), write option.isNone() -> Bool
+> parseInt("x").isNone()
+# A Result has `isErr()`.
+x E205  wrong arguments to isNone: got (Result<Int>), write option.isNone() -> Bool
 ```
 
 ## Work that can fail
@@ -94,6 +148,44 @@ expected an Int, found "old"
 
 A Result that nobody looks at is an error of the compiler. When a failure does not matter, say so with `let _ = age(text)`.
 
+```edges
+fn age(text: Text) -> Result<Int> {
+    let years = parseInt(text)?
+    if years < 0 || years > 130 { return Err("expected an age from 0 to 130, found " + text) }
+    return Ok(years)
+}
+> age("130")
+= Ok(130)
+> age("131")
+= Err("expected an age from 0 to 130, found 131")
+> age("")
+# This reason comes from `parseInt`, the `?` passed it on.
+= Err("expected an Int, found \"\"")
+> age("131")?
+# In `main` the program stops with the reason.
+! expected an age from 0 to 130, found 131
+> age("36") + 1
+x E206  type mismatch: expected Int, got Result<Int>, a ? behind the call passes its failure on, getOr(value) replaces it and match handles it
+> age("36")
+  1
+x E502  nothing looks at this Result, so a failure would go unnoticed, use match, or ? to pass it on, or let _ = to ignore it
+> let _ = age("old")
+  1
+= 1
+> age("36") == Ok(36)
+= true
+> age("131") == Err("too old")
+# Two failures are equal when their reasons are.
+= false
+> let problem = Err("too old")
+  problem
+# Write `Err<Int>("too old")`.
+x E209  use Err<T>(message) outside a Result function
+> Err<Int>(5)
+# The reason is always a text.
+x E206  type mismatch: expected Text, got Int, intText(n) makes a Text
+```
+
 ### isOk, isErr
 Ask whether something went well, without looking at the value or the reason.
 Words: success, failed, is_ok, is_err, check for error, succeeded, valid
@@ -109,6 +201,24 @@ fn main() {
 ```output
 2
 not a number
+```
+
+```edges
+> parseInt("12").isOk()
+= true
+> parseInt("").isErr()
+= true
+> let input = parseInt("12")
+  if input.isOk() { print(input + 1) }
+  1
+# Asking does not take the value out. Use `match` for both.
+x E206  type mismatch: expected Int, got Result<Int>, a ? behind the call passes its failure on, getOr(value) replaces it and match handles it
+> if parseInt("12") { print("a number") }
+  1
+x E206  type mismatch: expected Bool, got Result<Int>, a ? behind the call passes its failure on, getOr(value) replaces it and match handles it, a condition compares, such as n != 0
+> Some(5).isOk()
+# An Option has `isSome()`.
+x E205  wrong arguments to isOk: got (Option<Int>), write result.isOk() -> Bool
 ```
 
 ## For both
@@ -131,6 +241,32 @@ fn main() {
 ```output
 8080
 no city
+```
+
+```edges
+> parseInt("x").getOr(0)
+= 0
+> parseInt("7").getOr(1 / 0)
+# Nobody needs the other value, so it is not worked out.
+= 7
+> parseInt("x").getOr(1 / 0)
+! division by zero
+> parseInt("x").getOr("none")
+# The other value has the same type.
+x E206  type mismatch: expected Int, got Text, parseInt(text) reads a number
+> Some("").getOr("empty")
+# An empty text is a value.
+= ""
+> None<Text>().getOr("empty")
+= "empty"
+> parseInt("x").getOr(parseInt("8").getOr(0))
+= 8
+> (5).getOr(0)
+# An Int cannot be missing.
+x E205  wrong arguments to getOr: got (Int, Int), write m.getOr(key: K, other: V) -> V or option.getOr(other: T) -> T or result.getOr(other: T) -> T
+> let n = parseInt("x").getOr()
+  n
+x E104  expected a value, found )
 ```
 
 ## The names of an enum
@@ -156,6 +292,36 @@ fn main() {
 Medium
 ```
 
+```edges
+enum Size { Small Medium Large as "XL" }
+enum Shape { Circle(radius: Float) Empty }
+let size = Size.Medium
+> size.name
+= "Medium"
+> Size.Large.name
+# The text behind `as` counts only in JSON.
+= "Large"
+> toJson(Size.Large)
+= "\"XL\""
+> Shape.Circle(2.0).name
+# The values inside are left out.
+= "Circle"
+> size.name()
+# Leave out the parentheses.
+x E205  wrong arguments to name: got (Size), write color.name -> Text
+> print(size)
+  1
+x E206  print cannot show a value of the enum Size, value.name is its variant as a Text
+> "size: " + size
+# Write `"size: " + size.name`.
+x E206  type mismatch: expected Text, got Size
+> size.name == "medium"
+= false
+> size == Size.Medium
+# To compare, nobody needs the name.
+= true
+```
+
 ### from
 Find the case of an enum by its name.
 Words: string to enum, parse an enum, valueOf, from string, convert text to enum
@@ -179,4 +345,30 @@ fn main() {
 ```output
 found Large
 no size "large"
+```
+
+```edges
+enum Size { Small Medium Large as "XL" }
+enum Shape { Circle(radius: Float) Empty }
+> Size.from("Small")
+= Some("Small")
+> Size.from("small")
+= None
+> Size.from(" Small")
+= None
+> Size.from("")
+= None
+> Size.from("XL")
+# The text behind `as` counts only in JSON.
+= None
+> Size.from("Huge").getOr(Size.Small).name
+= "Small"
+> Size.from("Small") == Size.Small
+# Write `== Some(Size.Small)`.
+x E206  type mismatch: expected Option<Size>, got Size, wrap the value in Some(...)
+> Size.from(1)
+x E206  type mismatch: expected Text, got Int, intText(n) makes a Text
+> Shape.from("Empty")
+# One of its cases carries a value, so there is no `from`.
+x E210  unknown variant from of Shape, it has Circle, Empty
 ```

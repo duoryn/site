@@ -46,6 +46,34 @@ true
 false
 ```
 
+```edges
+> matches(pattern("\\d"), "room 7")
+= true
+> matches(pattern("\d"), "room 7")
+# Every backslash is written twice.
+x E101  a text has no escape \d, use \n, \t, \", \\ or \u0041
+> matches(pattern("[abc"), "abc")
+# For a pattern from outside use `tryPattern`, which gives an error.
+! assertion failed: wrong pattern at position 4: a set without an end
+> matches(pattern(""), "abc")
+# The empty pattern fits everywhere.
+= true
+> matches(pattern("a.c"), "a\nc")
+= false
+> matches(pattern("(?s)a.c"), "a\nc")
+# With `(?s)` the point also stands for a line end.
+= true
+> matches(pattern("^.$"), "ä")
+# The point is one character, not one byte.
+= true
+> matches(pattern("\\w"), "ä")
+# Only A to Z, digits and `_` are characters of a word.
+= false
+> matches("a+", "aaa")
+# Write `matches(pattern("a+"), "aaa")`.
+x E206  wrong arguments to matches: got (Text, Text), it is declared as fn matches(p: Pattern, text: Text) -> Bool
+```
+
 ### tryPattern
 Prepare a pattern that comes from outside, such as a search field.
 Words: regex from user, validate a regex, invalid pattern, error, safe
@@ -68,6 +96,40 @@ fn main() {
 ```output
 true
 wrong pattern at position 4: a set without an end
+```
+
+```edges
+fn finds(search: Text, text: Text) -> Result<Bool> { return Ok(matches(tryPattern(search)?, text)) }
+> finds("te+a", "teea")
+= Ok(true)
+> finds("", "tea")
+= Ok(true)
+> finds("[abc", "tea")
+= Err("wrong pattern at position 4: a set without an end")
+> finds("(a", "tea")
+= Err("wrong pattern at position 2: a group without an end")
+> finds("a)", "tea")
+= Err("wrong pattern at position 1: a closing parenthesis without an opening one")
+> finds("*a", "tea")
+= Err("wrong pattern at position 0: nothing to repeat")
+> finds("a**", "tea")
+= Err("wrong pattern at position 2: nothing to repeat")
+> finds("[z-a]", "tea")
+= Err("wrong pattern at position 4: a range from a larger to a smaller character")
+> finds("a{1001}", "tea")
+= Err("wrong pattern at position 1: a repetition has at most 1000 rounds")
+> finds("a{,3}", "tea")
+= Err("wrong pattern at position 1: a repetition needs its first number, write {0,3}")
+> finds("a\\", "tea")
+= Err("wrong pattern at position 2: a backslash at the end")
+> finds("\\q", "tea")
+= Err("wrong pattern at position 1: an unknown escape")
+> finds("(a)\\1", "aa")
+= Err("wrong pattern at position 4: a group cannot be named by its number inside a pattern")
+> finds("a(?=b)", "ab")
+= Err("wrong pattern at position 2: a look ahead or behind is not supported")
+> finds("(?<x>a)(?<x>b)", "ab")
+= Err("wrong pattern at position 10: a group name that is used twice")
 ```
 
 ### patternQuote
@@ -94,6 +156,27 @@ true
 false
 ```
 
+```edges
+> patternQuote("tea")
+= "tea"
+> patternQuote("3.5")
+# The result is shown as JSON here, so the one backslash appears twice.
+= "3\\.5"
+> patternQuote("")
+= ""
+> patternQuote("a b")
+= "a b"
+> patternQuote("é+")
+= "é\\+"
+> patternQuote("a_1-b").len
+= 6
+> matches(tryPattern(patternQuote("1+1"))?, "1+1=2")
+= true
+> matches(tryPattern("1+1")?, "1+1=2")
+# Without the function, the `+` means "at least once".
+= false
+```
+
 ## Check and search
 
 ### matches
@@ -116,6 +199,41 @@ fn main() {
 true
 false
 true
+```
+
+```edges
+> matches(pattern("b"), "abc")
+= true
+> matches(pattern("^b$"), "abc")
+= false
+> matches(pattern("a"), "")
+= false
+> matches(pattern("a*"), "")
+# No `a` at all is fine for `*`.
+= true
+> matches(pattern("tea"), "Tea")
+= false
+> matches(pattern("(?i)tea"), "Tea")
+= true
+> matches(pattern("(?i)ä"), "Ä")
+= false
+> matches(pattern("^\\d+$"), "12\n")
+# A line end at the end counts as well.
+= false
+> matches(pattern("^b"), "a\nb")
+= false
+> matches(pattern("(?m)^b"), "a\nb")
+# With `(?m)` the signs `^` and `$` stand for every line.
+= true
+> matches(pattern("^cat|dog$"), "catalog")
+# This means `^cat` or `dog$`, write `^(cat|dog)$` for the whole text.
+= true
+> matches(pattern("(a+)+$"), "a".repeat(50000) + "b")
+# This is quick, although it takes ages in many other languages.
+= false
+> matches("abc", pattern("b"))
+# The pattern stands in front.
+x E206  wrong arguments to matches: got (Text, Pattern), it is declared as fn matches(p: Pattern, text: Text) -> Bool
 ```
 
 ### firstMatch
@@ -146,11 +264,40 @@ year 2026
 at position 8
 ```
 
+```edges
+> firstMatch(pattern("\\d+"), "a12b345")
+= Some({"start":1,"end":3,"groups":["12"]})
+> firstMatch(pattern("\\d"), "tea")
+= None
+> firstMatch(pattern("x*"), "tea")
+# An empty match is a match, use `+` for at least one.
+= Some({"start":0,"end":0,"groups":[""]})
+> firstMatch(pattern("(a)|(b)"), "b")
+# A group that took no part is an empty text.
+= Some({"start":0,"end":1,"groups":["b","","b"]})
+> firstMatch(pattern("e"), "äe")
+# The positions count bytes.
+= Some({"start":2,"end":3,"groups":["e"]})
+> firstMatch(pattern("<.*>"), "<b>x</b>")
+= Some({"start":0,"end":8,"groups":["<b>x</b>"]})
+> firstMatch(pattern("<.*?>"), "<b>x</b>")
+# With `?` it takes as few characters as possible.
+= Some({"start":0,"end":3,"groups":["<b>"]})
+> firstMatch(pattern("(\\w)+"), "abc")
+# A repeated group keeps its last text.
+= Some({"start":0,"end":3,"groups":["abc","c"]})
+> firstMatch(pattern("a|ab"), "ab")
+# The first way that fits wins, not the longest.
+= Some({"start":0,"end":1,"groups":["a"]})
+> firstMatch(pattern("a"), "a") == None
+= false
+```
+
 ### matchFrom
 Find the first match from a position on.
 Words: search from, next match, offset, continue searching, start position
 
-The position counts bytes from 0. It is good for reading a text step by step. For all matches at once use `allMatches`.
+The position counts bytes from 0. One outside of the text or in the middle of a character stops the program. It is good for reading a text step by step. For all matches at once use `allMatches`.
 
 ```duoryn
 use pattern
@@ -167,6 +314,32 @@ fn main() {
 
 ```output
 22 ends at 6
+```
+
+```edges
+let digits = pattern("\\d+")
+> matchFrom(digits, "a1 b22", 0)
+= Some({"start":1,"end":2,"groups":["1"]})
+> matchFrom(digits, "a1 b22", 2)
+= Some({"start":4,"end":6,"groups":["22"]})
+> matchFrom(digits, "a1 b22", 5)
+# It starts in the middle of the number.
+= Some({"start":5,"end":6,"groups":["2"]})
+> matchFrom(digits, "a1 b22", 6)
+= None
+> matchFrom(digits, "a1 b22", 7)
+! assertion failed: matchFrom needs a place where a character starts
+> matchFrom(digits, "a1 b22", -1)
+! assertion failed: matchFrom needs a place where a character starts
+> matchFrom(digits, "ä1", 1)
+# The position 1 is in the middle of the `ä`.
+! assertion failed: matchFrom needs a place where a character starts
+> matchFrom(digits, "ä1", 2)
+# The `ä` has two bytes, so the next character starts at 2.
+= Some({"start":2,"end":3,"groups":["1"]})
+> matchFrom(pattern("^b"), "ab", 1)
+# The sign `^` stays the start of the whole text.
+= None
 ```
 
 ### allMatches
@@ -187,6 +360,27 @@ fn main() {
 
 ```output
 rome, oslo
+```
+
+```edges
+> allMatches(pattern("\\d+"), "1, 22").map(found => found.groups[0])
+= ["1","22"]
+> allMatches(pattern("\\d+"), "tea").len
+= 0
+> allMatches(pattern("\\d+"), "").len
+= 0
+> allMatches(pattern("aa"), "aaaa").len
+# Matches do not overlap.
+= 2
+> allMatches(pattern("a*"), "baa").map(found => found.groups[0])
+# The pattern also fits where no `a` stands.
+= ["","aa",""]
+> allMatches(pattern(""), "ab").map(found => found.start)
+= [0,1,2]
+> allMatches(pattern("."), "ä😀").map(found => found.groups[0])
+= ["ä","😀"]
+> allMatches(pattern("(\\w)=(\\d)?"), "a=1 b=").map(found => found.groups)
+= [["a=1","a","1"],["b=","b",""]]
 ```
 
 ### namedGroup
@@ -216,6 +410,26 @@ error
 disk full
 ```
 
+```edges
+const PRICE: Pattern = pattern("(?<amount>\\d+)(?<cents>,\\d\\d)? (?<unit>\\w+)")
+let found = firstMatch(PRICE, "12 euro").getOr(PatternMatch { start: 0, end: 0, groups: [] })
+> namedGroup(PRICE, found, "amount")
+= "12"
+> namedGroup(PRICE, found, "cents")
+# This group took no part.
+= ""
+> namedGroup(PRICE, found, "Amount")
+# A name that does not exist gives an empty text as well, without an error.
+= ""
+> namedGroup(PRICE, found, "amount") == found.groups[1]
+= true
+> allMatches(PRICE, "3 cups, 4 pots").map(one => namedGroup(PRICE, one, "unit"))
+= ["cups","pots"]
+> namedGroup(PRICE, firstMatch(PRICE, "12 euro"), "amount")
+# A search can find nothing, so take the match out with `match` first.
+x E206  wrong arguments to namedGroup: got (Pattern, Option<PatternMatch>, Text), it is declared as fn namedGroup(p: Pattern, found: PatternMatch, name: Text) -> Text, take the Option apart with match or getOr(value)
+```
+
 ## Replace and split
 
 ### replaceMatches
@@ -239,6 +453,35 @@ due 24.12.2026
 too many blanks
 ```
 
+```edges
+> replaceMatches(pattern("\\d"), "a1b2", "#")
+= "a#b#"
+> replaceMatches(pattern("\\d"), "tea", "#")
+= "tea"
+> replaceMatches(pattern("\\d"), "a1", "")
+= "a"
+> replaceMatches(pattern("\\d+"), "costs 5", "$$$&")
+= "costs $5"
+> replaceMatches(pattern("(\\w+) (\\w+)"), "Ada Bo", "$2 $1")
+= "Bo Ada"
+> replaceMatches(pattern("a"), "a", "$1")
+# There is no group 1, so the text stays as it is.
+= "$1"
+> replaceMatches(pattern("(?<x>a)"), "a", "[$<x>|$<y>]")
+# An unknown name gives nothing.
+= "[a|]"
+> replaceMatches(pattern("(a)"), "a", "$10")
+# There is only one group, so this is group 1 and a `0`.
+= "a0"
+> replaceMatches(pattern("x*"), "ab", "-")
+# An empty match counts at every place.
+= "-a-b-"
+> replaceMatches(pattern("^"), "tea", "> ")
+= "> tea"
+> replaceMatches(pattern("a"), "banana", "$")
+= "b$n$n$"
+```
+
 ### splitMatches
 Cut a text at every match of a pattern.
 Words: split by regex, tokenize, several separators, split on whitespace
@@ -256,4 +499,26 @@ fn main() {
 
 ```output
 ["tea","milk","bread","butter"]
+```
+
+```edges
+> splitMatches(pattern(","), "a,b")
+= ["a","b"]
+> splitMatches(pattern(","), "a,,b,")
+= ["a","","b",""]
+> splitMatches(pattern(",+"), "a,,b")
+= ["a","b"]
+> splitMatches(pattern(","), "")
+# As with `split`, an empty text gives one empty part.
+= [""]
+> splitMatches(pattern(","), "tea")
+= ["tea"]
+> splitMatches(pattern("\\s+"), " a b ")
+# Use `trim()` first to avoid the empty parts.
+= ["","a","b",""]
+> splitMatches(pattern(""), "abc")
+= ["a","b","c"]
+> splitMatches(pattern("(,)"), "a,b")
+# The separators are left out, also with a group.
+= ["a","b"]
 ```

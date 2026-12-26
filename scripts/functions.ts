@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { words } from '../src/lib/code'
+import { readEdges, writeEdges, type Edges } from './edges'
 import { hash } from './release'
 
 // The reference of all functions. docs/functions/KEY.md holds the text and the examples of
@@ -19,6 +20,9 @@ export type Example = {
   output?: string
   kind: 'run' | 'check' | 'stops' | 'test'
 }
+export type Part = string | Example | Edges
+export const isExample = (part: Part): part is Example => typeof part === 'object' && 'code' in part
+export const isEdges = (part: Part): part is Edges => typeof part === 'object' && 'cases' in part
 export type Entry = {
   names: string[]
   purpose: string
@@ -26,7 +30,7 @@ export type Entry = {
   form: string
   known: Known[]
   // Markdown and examples in their order.
-  parts: (string | Example)[]
+  parts: Part[]
 }
 export type Topic = {
   key: string
@@ -48,11 +52,11 @@ export const topicFiles = () =>
 export const exampleHash = (e: Example) =>
   hash(new TextEncoder().encode([e.kind, e.code, e.input ?? '', e.output ?? ''].join('\0'))).slice(0, 24)
 
-const fence = /^```(duoryn(?: check| stops| test)?|input|output|text)\n([\s\S]*?)^```$/gm
+const fence = /^```(duoryn(?: check| stops| test)?|input|output|text|edges)\n([\s\S]*?)^```$/gm
 
 // Splits a text at its fences. An input stands before its program and an output behind it.
 function partsOf(text: string, place: string) {
-  const parts: (string | Example)[] = []
+  const parts: Part[] = []
   let at = 0
   let input: string | undefined
   const words = (part: string) => {
@@ -65,13 +69,14 @@ function partsOf(text: string, place: string) {
     words(text.slice(at, match.index))
     at = match.index + all.length
     if (kind === 'input') input = body
+    else if (kind === 'edges') parts.push(readEdges(body!, place))
     else if (kind!.startsWith('duoryn')) {
       const mode = kind!.slice(7) as 'check' | 'stops' | 'test' | ''
       parts.push({ code: body!, kind: mode || 'run', ...(input === undefined ? {} : { input }) })
       input = undefined
     } else if (kind === 'output') {
       const example = parts.at(-1)
-      if (typeof example !== 'object' || example !== last || example.output !== undefined)
+      if (!example || !isExample(example) || example !== last || example.output !== undefined)
         throw Error(place + ': an output stands directly behind its program')
       example.output = body!
     } else parts.push(all)
@@ -148,7 +153,7 @@ export function readTopic(key: string, release: Release): Topic {
         const matching = known.filter((k) => names.includes(k.name) && k.signature)
         if (!matching.length && !form) throw Error(place + ': the release has no such function')
         const parts = partsOf(lines.join('\n'), place)
-        if (!parts.some((part) => typeof part === 'object')) throw Error(place + ': has no example')
+        if (!parts.some(isExample)) throw Error(place + ': has no example')
         return { names, purpose: purpose.trim(), words, form, known: matching, parts }
       }),
     }
@@ -159,10 +164,12 @@ export function readTopic(key: string, release: Release): Topic {
 
 export const examplesOf = (topic: Topic) =>
   topic.chapters.flatMap((c) =>
-    c.entries.flatMap((entry) =>
-      entry.parts
-        .filter((part): part is Example => typeof part === 'object')
-        .map((example) => ({ entry, example })),
-    ),
+    c.entries.flatMap((entry) => entry.parts.filter(isExample).map((example) => ({ entry, example }))),
   )
+export const edgesOf = (topic: Topic) =>
+  topic.chapters.flatMap((c) =>
+    c.entries.flatMap((entry) => entry.parts.filter(isEdges).map((edges) => ({ entry, edges }))),
+  )
+export const edgesHash = (edges: Edges) =>
+  hash(new TextEncoder().encode('edges\0' + writeEdges(edges))).slice(0, 24)
 export const readRelease = (): Release => JSON.parse(readFileSync('release/functions.json', 'utf8'))

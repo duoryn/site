@@ -23,7 +23,7 @@ export default function Functions() {
         <Intro
           kicker={`Docs · Duoryn ${release.version}`}
           title="Functions"
-          intro="Everything that you can call, by topic. Each function has its types, a complete example and the output of that example."
+          intro="Everything that you can call, by topic. Each function has its types, a complete example with its output, and its edge cases: what you get for empty, wrong and extreme values."
         />
         <SearchLink large />
         <For each={groups}>

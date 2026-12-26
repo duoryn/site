@@ -55,6 +55,44 @@ color=green
 
 A file that is no text, such as a picture, is an error too. Use `readFile` for it. A second argument sets the largest size in bytes that you accept, which is wise for files from strangers.
 
+```edges
+uses files, console
+> readText("missing.txt")
+= Err("no such file or folder: missing.txt")
+> writeFile("a.txt", "")?
+  readText("a.txt")
+# An empty file is fine.
+= Ok("")
+> writeFile("a.txt", "tea\r\nmilk\n")?
+  readText("a.txt")
+# Nothing is changed, also not the line ends of Windows.
+= Ok("tea\r\nmilk\n")
+> writeFile("a.txt", bytes(3, 200))?
+  readText("a.txt")
+= Err("invalid UTF-8 at byte 0: a.txt")
+> writeFile("a.txt", "12345")?
+  readText("a.txt", 5)
+= Ok("12345")
+> writeFile("a.txt", "12345")?
+  readText("a.txt", 4)
+= Err("longer than the limit of 4 bytes: a.txt")
+> createDir("photos")?
+  readText("photos")
+= Err("expected a file, found a folder: photos")
+> readText("")
+= Err("invalid file name: ")
+> readText("~/notes.txt")
+# The sign `~` has no special meaning.
+= Err("no such file or folder: ~/notes.txt")
+> writeFile("a.txt", "7\n")?
+  parseInt(readText("a.txt")?)
+# The line end belongs to the text. Use `trim()` first.
+= Err("expected an Int, found \"7\\n\"")
+> writeFile("a.txt", "x")?
+  readText("a.txt") + "y"
+x E206  type mismatch: expected Text, got Result<Text>, a ? behind the call passes its failure on, getOr(value) replaces it and match handles it
+```
+
 ### readFile
 Read a whole file as Bytes, for pictures and other data.
 Words: read binary, load image, read bytes, fopen, fread, open file
@@ -77,6 +115,31 @@ fn main() uses files, console {
 true
 ```
 
+```edges
+uses files, console
+> readFile("missing.bin")?.len
+! no such file or folder: missing.bin
+> writeFile("a.bin", "")?
+  readFile("a.bin")?.len
+= 0
+> writeFile("a.txt", "ä")?
+  readFile("a.txt")?.len
+# One letter can have several bytes.
+= 2
+> writeFile("a.txt", "tea")?
+  readFile("a.txt", 3)?.asText()
+= "tea"
+> writeFile("a.txt", "tea")?
+  readFile("a.txt", 2)?.len
+! longer than the limit of 2 bytes: a.txt
+> writeFile("a.txt", "tea")?
+  readFile("a.txt", 0)?.len
+! longer than the limit of 0 bytes: a.txt
+> createDir("photos")?
+  readFile("photos")?.len
+! expected a file, found a folder: photos
+```
+
 ### readRange
 Read only a part of a file, from a position and so many bytes.
 Words: seek, fseek, partial read, offset, read chunk, header of a file, large file
@@ -94,6 +157,34 @@ fn main() uses files, console {
 ```output
 cde
 yz
+```
+
+```edges
+uses files, console
+> writeFile("a.txt", "abcdef")?
+  readRange("a.txt", 0, 1)?.asText()
+= "a"
+> writeFile("a.txt", "abcdef")?
+  readRange("a.txt", 4, 10)?.asText()
+= "ef"
+> writeFile("a.txt", "abcdef")?
+  readRange("a.txt", 6, 1)?.len
+# Behind the end there is nothing, and that is no error.
+= 0
+> writeFile("a.txt", "abcdef")?
+  readRange("a.txt", 100, 1)?.len
+= 0
+> writeFile("a.txt", "abcdef")?
+  readRange("a.txt", 0, 0)?.len
+= 0
+> writeFile("a.txt", "abcdef")?
+  readRange("a.txt", -1, 1)?.len
+! expected a start from 0 and a length of 0 to 1 GiB for a.txt
+> writeFile("a.txt", "abcdef")?
+  readRange("a.txt", 0, -1)?.len
+! expected a start from 0 and a length of 0 to 1 GiB for a.txt
+> readRange("missing.txt", 0, 1)?.len
+! no such file or folder: missing.txt
 ```
 
 ### readRangeInto
@@ -121,6 +212,34 @@ ree four f
 ive
 ```
 
+```edges
+uses files, console
+> writeFile("a.txt", "abcdef")?
+  readRangeInto("a.txt", 0, bytes(4))?.asText()
+= "abcd"
+> writeFile("a.txt", "abcdef")?
+  readRangeInto("a.txt", 4, bytes(4))?.len
+= 2
+> writeFile("a.txt", "abcdef")?
+  readRangeInto("a.txt", 6, bytes(4))?.len
+= 0
+> writeFile("a.txt", "abcdef")?
+  readRangeInto("a.txt", 0, bytes(0))?.len
+# An empty buffer reads nothing, so a loop with it never ends.
+= 0
+> writeFile("a.txt", "abcdef")?
+  var buffer = bytes(4)
+  let _ = readRangeInto("a.txt", 0, buffer)?
+  buffer[0]
+# Only the result has the new bytes.
+= 0
+> readRangeInto("missing.txt", 0, bytes(4))?.len
+! no such file or folder: missing.txt
+> writeFile("a.txt", "abcdef")?
+  readRangeInto("a.txt", -1, bytes(4))?.len
+! expected a start from 0 and a length of 0 to 1 GiB for a.txt
+```
+
 ### fileBytes
 Get the bytes of a file without loading them yet.
 Words: mmap, sendfile, download, serve file, stream file, large file, lazy
@@ -139,6 +258,46 @@ fn main() uses files, console {
 ```output
 5000000
 50
+```
+
+```edges
+uses files, console
+> fileBytes("missing.bin")?.len
+! no such file or folder: missing.bin
+> writeFile("a.txt", "")?
+  fileBytes("a.txt")?.len
+= 0
+> writeFile("a.txt", "abcdef")?
+  fileBytes("a.txt", 2, 3)?.asText()
+= "cde"
+> writeFile("a.txt", "abcdef")?
+  fileBytes("a.txt", 4, 10)?.len
+= 2
+> writeFile("a.txt", "abcdef")?
+  fileBytes("a.txt", 6, 1)?.len
+= 0
+> writeFile("a.txt", "abcdef")?
+  fileBytes("a.txt", -1, 1)?.len
+! expected a start and a length from 0 for a.txt
+> writeFile("a.txt", "old")?
+  let data = fileBytes("a.txt")?
+  writeFile("a.txt", "new")?
+  data.asText()
+# `writeFile` puts a new file in the place of the old one.
+= "old"
+> writeFile("a.txt", bytes(100000, 65))?
+  let data = fileBytes("a.txt")?
+  let file = openFile("a.txt", true)?
+  resizeFile(file, 0)?
+  data[50000]
+! the file became shorter while it was read: a.txt
+> writeFile("a.txt", "old")?
+  let data = fileBytes("a.txt")?
+  let file = openFile("a.txt", true)?
+  writeAt(file, 0, "NEW")?
+  data.asText()
+# The bytes are still on the disk, so a change inside of the file shows.
+= "NEW"
 ```
 
 ## Write a file
@@ -173,6 +332,39 @@ fn main() uses files {
 main.duo:2: its folder does not exist: letters/ada.txt
 ```
 
+```edges
+uses files, console
+> writeFile("a.txt", "tea")
+= Ok(true)
+> writeFile("no/such/folder/a.txt", "x")
+# Make the folder with `createDir` first.
+= Err("its folder does not exist: no/such/folder/a.txt")
+> createDir("photos")?
+  writeFile("photos", "x")
+= Err("expected a file, found a folder: photos")
+> writeFile("", "x")
+= Err("invalid file name: ")
+> writeFile("a\u0000b", "x")
+= Err("invalid file name: a\u0000b")
+> writeFile("a.txt", "a longer text")?
+  writeFile("a.txt", "x")?
+  readText("a.txt")
+= Ok("x")
+> writeFile("a.txt", 7)
+# Use `intText(7)`.
+x E205  wrong arguments to writeFile: got (Text, Int), write writeFile(path: Text, data: Bytes) -> Result<Bool> uses files
+> writeFile("a.txt", ["tea", "milk"])
+# Join the items with `join("\n")` first.
+x E205  wrong arguments to writeFile: got (Text, List<Text>), write writeFile(path: Text, data: Bytes) -> Result<Bool> uses files
+> writeFile("a.txt", "x")
+  readText("a.txt")
+# The first line needs a `?`.
+x E502  nothing looks at this Result, so a failure would go unnoticed, use match, or ? to pass it on, or let _ = to ignore it
+> writeFile("ä 😀.txt", "x")?
+  listDir(".")
+= Ok(["ä 😀.txt","main.duo"])
+```
+
 ### appendFile
 Add something to the end of a file.
 Words: append, log file, add line, open for append, write line, a+
@@ -191,6 +383,27 @@ fn main() uses files, console {
 2
 ```
 
+```edges
+uses files, console
+> appendFile("log.txt", "a")?
+  appendFile("log.txt", "b")?
+  readText("log.txt")
+# There is no line end between them. Write `"a\n"`.
+= Ok("ab")
+> appendFile("log.txt", "")?
+  fileInfo("log.txt")?[0]
+# An empty text creates the file as well.
+= 0
+> appendFile("no/log.txt", "a")
+= Err("its folder does not exist: no/log.txt")
+> createDir("logs")?
+  appendFile("logs", "a")
+= Err("expected a file, found a folder: logs")
+> appendFile("log.txt", bytes(2, 65))?
+  readText("log.txt")
+= Ok("AA")
+```
+
 ### createFile
 Create a file, but never replace one that exists.
 Words: new file, exclusive create, O_EXCL, do not overwrite, touch
@@ -207,6 +420,25 @@ fn main() uses files, console {
 true
 false
 12.50 EUR
+```
+
+```edges
+uses files, console
+> createFile("a.txt", "tea")
+= Ok(true)
+> createFile("a.txt", "tea")?
+  createFile("a.txt", "milk")
+= Err("it exists already: a.txt")
+> createDir("a")?
+  createFile("a", "tea")
+= Err("it exists already: a")
+> createFile("no/a.txt", "tea")
+= Err("its folder does not exist: no/a.txt")
+> createFile("a.txt", "")?
+  readText("a.txt")
+= Ok("")
+> createFile("a.txt")
+x E205  wrong arguments to createFile: got (Text), write createFile(path: Text, data: Bytes) -> Result<Bool> uses files
 ```
 
 ## Look, rename and delete
@@ -233,6 +465,30 @@ is a folder: no
 false
 ```
 
+```edges
+uses files, console
+> fileInfo("missing.txt")
+= Err("no such file or folder: missing.txt")
+> writeFile("a.txt", "ä")?
+  fileInfo("a.txt")?[0]
+# The size counts bytes, not letters.
+= 2
+> fileInfo(".")?[2]
+= 1
+> fileInfo("/dev/null")?[2]
+= 2
+> writeFile("a.txt", "x")?
+  fileInfo("a.txt/")
+# Only a folder can have a slash at its end.
+= Err("a file stands where a folder should be: a.txt/")
+> writeFile("a.txt", "x")?
+  fileInfo("A.txt").isOk()
+# Upper and lower case count.
+= false
+> fileInfo("")
+= Err("invalid file name: ")
+```
+
 ### renameFile
 Give a file or a folder another name, or move it to another folder.
 Words: move file, mv, rename folder, change name
@@ -254,6 +510,29 @@ Dear Ada
 false
 ```
 
+```edges
+uses files, console
+> renameFile("missing.txt", "b.txt")
+= Err("no such file or folder: missing.txt")
+> writeFile("a.txt", "new")?
+  writeFile("b.txt", "old")?
+  renameFile("a.txt", "b.txt")?
+  readText("b.txt")
+# The old file with this name is lost.
+= Ok("new")
+> writeFile("a.txt", "x")?
+  createDir("sent")?
+  renameFile("a.txt", "sent")
+# Name the file as well: `sent/a.txt`.
+= Err("expected a file, found a folder: a.txt to sent")
+> writeFile("a.txt", "x")?
+  renameFile("a.txt", "no/a.txt")
+= Err("its folder does not exist: a.txt to no/a.txt")
+> createDir("a/b")?
+  renameFile("a", "a/b/c")
+= Err("a cannot move into itself: a/b/c")
+```
+
 ### deleteFile
 Delete a file.
 Words: remove file, rm, unlink, erase, clean up
@@ -271,6 +550,25 @@ fn main() uses files, console {
 
 ```output
 false
+```
+
+```edges
+uses files, console
+> deleteFile("missing.txt")
+= Err("no such file or folder: missing.txt")
+> writeFile("a.txt", "x")?
+  deleteFile("a.txt")
+= Ok(true)
+> createDir("photos")?
+  deleteFile("photos")
+# Folders need `deleteDir`.
+= Err("expected a file, found a folder: photos")
+> writeFile("a.txt", "x")?
+  deleteFile("*.txt")
+# The sign `*` has no special meaning.
+= Err("no such file or folder: *.txt")
+> deleteFile("")
+= Err("invalid file name: ")
 ```
 
 ## Folders
@@ -299,6 +597,35 @@ cat.jpg
 summer (folder)
 ```
 
+```edges
+uses files, console
+> createDir("empty")?
+  listDir("empty")
+= Ok([])
+> listDir("missing")
+= Err("no such file or folder: missing")
+> writeFile("a.txt", "x")?
+  listDir("a.txt")
+= Err("a file stands where a folder should be: a.txt")
+> createDir("a/b")?
+  writeFile("a/b/c.txt", "x")?
+  listDir("a")
+# What lies in the folders below is not in the list.
+= Ok(["b"])
+> createDir("a")?
+  writeFile("a/.hidden", "x")?
+  listDir("a")
+= Ok([".hidden"])
+> createDir("a")?
+  listDir("a/*.txt")
+= Err("no such file or folder: a/*.txt")
+> createDir("a")?
+  for name in ["b", "B", "10", "9", "ä"] { writeFile("a/" + name, "")? }
+  listDir("a")?.sorted()
+# Upper case stands before lower case, and 10 before 9.
+= ["10","9","B","b","ä"]
+```
+
 ### createDir
 Create a folder, together with the folders above it.
 Words: mkdir, new folder, make directory, mkdir -p, create folder
@@ -316,6 +643,29 @@ fn main() uses files, console {
 ```output
 true
 false
+```
+
+```edges
+uses files, console
+> createDir("a")
+= Ok(true)
+> createDir("a")?
+  createDir("a")
+# It is there already.
+= Ok(false)
+> createDir("a/b/c")?
+  fileInfo("a/b")?[2]
+= 1
+> writeFile("a", "x")?
+  createDir("a")
+= Err("it exists already: a")
+> writeFile("a", "x")?
+  createDir("a/b")
+= Err("a file stands where a folder should be: a/b")
+> createDir("a/")
+= Ok(true)
+> createDir("")
+= Err("invalid file name: ")
 ```
 
 ### deleteDir
@@ -339,6 +689,27 @@ false
 true
 ```
 
+```edges
+uses files, console
+> createDir("a")?
+  deleteDir("a")
+= Ok(true)
+> deleteDir("missing")
+= Err("no such file or folder: missing")
+> createDir("a/b")?
+  deleteDir("a")
+# Delete what is in it first.
+= Err("the folder is not empty: a")
+> writeFile("a.txt", "x")?
+  deleteDir("a.txt")
+= Err("a file stands where a folder should be: a.txt")
+> createDir("a/b")?
+  deleteDir("a/b")?
+  listDir("a")
+# The folder above it stays.
+= Ok([])
+```
+
 ### workingDirectory
 Get the folder in which the program was started.
 Words: current directory, cwd, pwd, getcwd, where am i, absolute path
@@ -359,6 +730,20 @@ true
 hello
 ```
 
+```edges
+uses files, console
+> workingDirectory().startsWith("/")
+= true
+> workingDirectory().endsWith("/")
+= true
+> workingDirectory() == appDirectory()
+# The program lies in another folder here than the one in which it was started.
+= false
+> writeFile("a.txt", "x")?
+  fileInfo(workingDirectory() + "a.txt")?[0]
+= 1
+```
+
 ### appDirectory
 Get the folder in which the program itself lies.
 Words: executable path, program folder, argv 0, own location, resources
@@ -374,6 +759,17 @@ fn main() uses files, console {
 
 ```output
 true
+```
+
+```edges
+uses files, console
+> appDirectory().startsWith("/")
+= true
+> appDirectory().endsWith("/")
+# Put only the name behind it, without a slash.
+= true
+> readText(appDirectory() + "missing.txt").isErr()
+= true
 ```
 
 ## Share a file with other programs
@@ -401,6 +797,38 @@ fn main() uses files, console {
 42
 ```
 
+```edges
+uses files, console
+> lockFile("missing.txt", true)
+= Ok(true)
+> writeFile("a.txt", "x")?
+  lockFile("a.txt", true)?
+  lockFile("a.txt", true)
+= Err("this process holds a lock already, so it cannot lock a.txt")
+> writeFile("a.txt", "x")?
+  writeFile("b.txt", "x")?
+  lockFile("a.txt", true)?
+  lockFile("b.txt", true)
+= Err("this process holds a lock already, so it cannot lock b.txt")
+> unlockFile()
+  true
+# Without a lock nothing happens.
+= true
+> writeFile("a.txt", "x")?
+  lockFile("a.txt", true)?
+  unlockFile()
+  unlockFile()
+  tryLockFile("a.txt", true)
+= Ok(true)
+> writeFile("a.txt", "x")?
+  lockFile("a.txt", true)?
+  writeFile("a.txt", "y")?
+  readText("a.txt")
+= Ok("y")
+> lockFile("no/a.txt", true)
+= Err("its folder does not exist: no/a.txt")
+```
+
 ### tryLockFile
 Ask for a lock without waiting.
 Words: already running, single instance, file in use, flock nonblocking, only one copy
@@ -419,6 +847,25 @@ fn main() uses files, console {
 
 ```output
 started
+```
+
+```edges
+uses files, console
+> tryLockFile("app.lock", true)
+# It creates a missing file.
+= Ok(true)
+> tryLockFile("app.lock", false)
+= Ok(true)
+> tryLockFile("app.lock", true)?
+  tryLockFile("app.lock", true)
+= Err("this process holds a lock already, so it cannot lock app.lock")
+> tryLockFile("a.lock", true)?
+  tryLockFile("b.lock", true)
+= Err("this process holds a lock already, so it cannot lock b.lock")
+> tryLockFile("no/app.lock", true)
+= Err("its folder does not exist: no/app.lock")
+> tryLockFile(".", true)
+= Err("expected a file, found a folder: .")
 ```
 
 ## Keep a file open
@@ -444,6 +891,26 @@ fn main() uses files, console {
 12
 ```
 
+```edges
+uses files, console
+> openFile("missing.data", false)
+= Err("no such file or folder: missing.data")
+> openFile("a.data", true)? >= 0
+= true
+> openFile("a.data", true)? == openFile("a.data", true)?
+# Every call opens it once more, with a number of its own.
+= false
+> openFile("no/a.data", true)
+= Err("its folder does not exist: no/a.data")
+> openFile(".", true)
+= Err("expected a file, found a folder: .")
+> openFile("/etc/passwd", true)
+= Err("permission denied: /etc/passwd")
+> for _ in 0..32 { let _ = openFile("a.data", true)? }
+  openFile("a.data", true)
+= Err("32 files are open already, close one before a.data")
+```
+
 ### closeFile
 Close a file that openFile has opened.
 Words: fclose, close, close handle, release file
@@ -460,6 +927,25 @@ fn main() uses files, console {
 
 ```output
 false
+```
+
+```edges
+uses files, console
+> let file = openFile("a.data", true)?
+  closeFile(file)
+= Ok(true)
+> let file = openFile("a.data", true)?
+  closeFile(file)?
+  closeFile(file)
+= Err("no file is open with the number 1")
+> closeFile(-1)
+= Err("no file is open with the number -1")
+> closeFile(99)
+= Err("no file is open with the number 99")
+> let file = openFile("a.data", true)?
+  closeFile(file)?
+  readAt(file, 0, 1)?.len
+! no file is open with the number 1
 ```
 
 ### readAt, writeAt
@@ -484,6 +970,42 @@ Bea
 Cy
 ```
 
+```edges
+uses files, console
+> let file = openFile("a.data", true)?
+  readAt(file, 0, 10)?.len
+# A new file is empty.
+= 0
+> let file = openFile("a.data", true)?
+  writeAt(file, 0, "abc")?
+  readAt(file, 1, 10)?.asText()
+= "bc"
+> let file = openFile("a.data", true)?
+  writeAt(file, 3, "x")?
+  readAt(file, 0, 4)?[0]
+# A gap in front is filled with zeros.
+= 0
+> let file = openFile("a.data", true)?
+  writeAt(file, 0, "abc")?
+  writeAt(file, 1, "XYZ")?
+  readAt(file, 0, 10)?.asText()
+# It writes over what is there and moves nothing on.
+= "aXYZ"
+> let file = openFile("a.data", true)?
+  readAt(file, -1, 1)?.len
+! expected a start from 0 and a length of 0 to 1 GiB
+> let file = openFile("a.data", true)?
+  writeAt(file, -1, "x")
+= Err("expected a place from 0")
+> writeFile("a.data", "abc")?
+  let file = openFile("a.data", false)?
+  writeAt(file, 0, "x")
+# The second argument of `openFile` has to be `true`.
+= Err("this file is open for reading only, number 1")
+> writeAt(7, 0, "x")
+= Err("no file is open with the number 7")
+```
+
 ### syncFile
 Wait until everything that you wrote to an open file is safe on the disk.
 Words: fsync, flush, durable, power failure, save to disk
@@ -501,6 +1023,23 @@ fn main() uses files, console {
 
 ```output
 the order is safe
+```
+
+```edges
+uses files, console
+> let file = openFile("a.data", true)?
+  syncFile(file)
+= Ok(true)
+> let file = openFile("a.data", true)?
+  syncFile(file)?
+  syncFile(file)
+= Ok(true)
+> let file = openFile("a.data", true)?
+  closeFile(file)?
+  syncFile(file)
+= Err("no file is open with the number 1")
+> syncFile(-1)
+= Err("no file is open with the number -1")
 ```
 
 ### openSize, resizeFile
@@ -524,6 +1063,31 @@ fn main() uses files, console {
 keep this
 ```
 
+```edges
+uses files, console
+> let file = openFile("a.data", true)?
+  openSize(file)
+= Ok(0)
+> let file = openFile("a.data", true)?
+  resizeFile(file, 3)?
+  readAt(file, 0, 9)?.len
+= 3
+> let file = openFile("a.data", true)?
+  writeAt(file, 0, "abc")?
+  resizeFile(file, 0)?
+  openSize(file)
+= Ok(0)
+> let file = openFile("a.data", true)?
+  resizeFile(file, -1)
+= Err("expected a size from 0")
+> writeFile("a.data", "abc")?
+  let file = openFile("a.data", false)?
+  resizeFile(file, 1)
+= Err("this file is open for reading only, number 1")
+> openSize(7)
+= Err("no file is open with the number 7")
+```
+
 ### reserveFile
 Take the space for an open file on the disk before you write.
 Words: fallocate, preallocate, disk full, reserve space
@@ -540,4 +1104,31 @@ fn main() uses files, console {
 
 ```output
 1048576
+```
+
+```edges
+uses files, console
+> let file = openFile("a.data", true)?
+  reserveFile(file, 0)
+= Err("expected a size from 1")
+> let file = openFile("a.data", true)?
+  reserveFile(file, 1)?
+  openSize(file)
+= Ok(1)
+> let file = openFile("a.data", true)?
+  writeAt(file, 0, "abcdef")?
+  reserveFile(file, 3)?
+  openSize(file)
+# A file never gets smaller here.
+= Ok(6)
+> let file = openFile("a.data", true)?
+  reserveFile(file, -1)
+= Err("expected a size from 1")
+> let file = openFile("a.data", true)?
+  reserveFile(file, 9223372036854775807)
+= Err("no space left on the disk: open file 1")
+> writeFile("a.data", "abc")?
+  let file = openFile("a.data", false)?
+  reserveFile(file, 10)
+= Err("this file is open for reading only, number 1")
 ```

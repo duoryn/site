@@ -113,6 +113,31 @@
   margin-bottom: 8px;
   background: var(--raised);
 }
+.functions .fn-edges {
+  margin: 0 0 22px;
+}
+.functions .fn-edges th code {
+  white-space: pre-wrap;
+}
+/* Both columns are code, and nothing in them may need a sideways scroll. */
+.prose .fn-edges table.pm-table {
+  table-layout: fixed;
+}
+.prose .fn-edges table.pm-table thead th:first-child {
+  width: 48%;
+}
+.prose .fn-edges table.pm-table :is(td, code) {
+  overflow-wrap: anywhere;
+}
+.functions .fn-bad {
+  color: var(--gold);
+}
+.functions .fn-edges small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
 .functions .fn-actions {
   display: flex;
   align-items: center;

@@ -57,6 +57,28 @@ fn main() uses net, console {
 true
 ```
 
+```edges
+uses net
+> listen(0)? > 0
+= true
+> let _other = openListener("127.0.0.1", 8099)?
+  listen(8099)
+# A port has one owner. The same happens when the program runs twice.
+= Err("cannot listen on 127.0.0.1:8099: another program uses this port")
+> listen(0)?
+  match listen(0) { Ok(_) { "open" } Err(reason) { reason } }
+# One address for each program.
+= "this program listens already"
+> listen(-1)
+= Err("expected a port from 0 to 65535, found -1")
+> listen(65536)
+= Err("expected a port from 0 to 65535, found 65536")
+> listen("8080")
+x E205  wrong arguments to listen: got (Text), write listen(port: Int) -> Result<Int> uses net, parseInt(text) reads a number
+> listen()
+x E205  wrong arguments to listen: got (), write listen(port: Int) -> Result<Int> uses net
+```
+
 ### listenOn
 Listen on another address, so that other computers can reach the server.
 Words: bind, 0.0.0.0, public, all interfaces, unix socket, container, docker
@@ -95,6 +117,33 @@ fn main() uses net {
 ```text
 $ curl --unix-socket shop.sock http://localhost/
 Welcome to the tea shop
+```
+
+```edges
+uses net
+> listenOn("0.0.0.0", 0)? > 0
+= true
+> listenOn("localhost", 0)
+# It takes numbers and no name. `listen` stands for `"127.0.0.1"`.
+= Err("expected an IPv4 address such as 127.0.0.1 or 0.0.0.0, or unix:/path, found \"localhost\"")
+> listenOn("::1", 0)
+= Err("expected an IPv4 address such as 127.0.0.1 or 0.0.0.0, or unix:/path, found \"::1\"")
+> listenOn("", 0)
+= Err("expected an IPv4 address such as 127.0.0.1 or 0.0.0.0, or unix:/path, found \"\"")
+> listenOn("192.0.2.1", 0)
+# An address of another computer.
+= Err("cannot listen on 192.0.2.1:0: this machine does not have this address")
+> listenOn("unix:shop.sock", 0)
+= Ok(0)
+> listenOn("unix:no/such/folder/shop.sock", 0)
+= Err("cannot listen on unix:no/such/folder/shop.sock: no such file or folder")
+> listenOn("unix:shop.sock", 8080)
+= Err("a local socket has no port, expected 0, found 8080")
+> listenOn("unix:", 0)
+= Err("expected a path of 1 to 107 bytes behind unix:, found \"\"")
+> let _other = openListener("unix:shop.sock", 0)?
+  listenOn("unix:shop.sock", 0)
+= Err("cannot listen on unix:shop.sock: another program uses this socket")
 ```
 
 ### serveHttp
@@ -156,6 +205,41 @@ Each worker is a process of its own. A value that one request computes is gone i
 
 A request may take 30 seconds. `serveHttp(handle, 4, 5)` allows 5. A fourth value names the function for messages from WebSockets, see `sendSocket`.
 
+```edges
+uses net
+fn handle(_req: Request) -> Response { return Response { body: "Welcome" } }
+fn hello() -> Text { return "Welcome" }
+> serveHttp(handle, 4)
+  "never here"
+# Call `listen` first.
+! a server needs listen(port) or listenOn(host, port) before serveHttp
+> listen(0)?
+  serveHttp(handle, 0)
+  "never here"
+! expected 1 to 512 workers, found 0
+> listen(0)?
+  serveHttp(handle, 513)
+  "never here"
+! expected 1 to 512 workers, found 513
+> listen(0)?
+  serveHttp(handle, 4, 0)
+  "never here"
+! expected a time limit of 1 to 3600 seconds for each request, found 0
+> listen(0)?
+  serveHttp(hello, 4)
+  "never here"
+x E206  serveHttp needs a function from Request to Response, got fn hello() -> Text
+> listen(0)?
+  serveHttp(handle(Request { path: "/" }), 4)
+  "never here"
+# Give the name of the function and do not call it.
+x E100  expected a comma, found (
+> listen(0)?
+  serveHttp(handle)
+  "never here"
+x E100  expected a comma, found ), a parameter needs a type, such as x: Int
+```
+
 ## Write the answer
 
 `Response { body: "..." }` is a text with the status 200. The other fields are `status` and `contentType`, such as `"text/html; charset=utf-8"`.
@@ -186,6 +270,25 @@ fn main() uses console {
 ```output
 application/json
 {"name":"Green tea","cents":950}
+```
+
+```edges
+record Product { name: Text, cents: Int }
+> jsonResponse(200, toJson(Product { name: "Tea", cents: 950 })).body.asText()
+= "{\"name\":\"Tea\",\"cents\":950}"
+> jsonResponse(404, toJson("not found")).body.asText()
+# A text alone is JSON as well, with its quotes.
+= "\"not found\""
+> jsonResponse(200, "not found").body.asText()
+# It does not check the text, and this is no JSON. Write `toJson("not found")`.
+= "not found"
+> jsonResponse(200, Product { name: "Tea", cents: 950 })
+# Make the text with `toJson` first.
+x E206  wrong arguments to jsonResponse: got (Int, Product), it is declared as fn jsonResponse(status: Int, body: Text) -> Response
+> jsonResponse(toJson("not found"), 404)
+x E206  wrong arguments to jsonResponse: got (Text, Int), it is declared as fn jsonResponse(status: Int, body: Text) -> Response, parseInt(text) reads a number
+> jsonResponse(204, "").body.len
+= 0
 ```
 
 ### responseHeader
@@ -231,6 +334,35 @@ fn main() uses net {
 main.duo:5: the header X-City cannot hold the byte 13 at 6
 ```
 
+```edges
+uses net
+> responseHeader("X-City", "Berlin")
+  "added"
+= "added"
+> responseHeader("X-City", "")
+  "added"
+= "added"
+> responseHeader("X City", "Berlin")
+  "added"
+! expected the name of a header, found "X City"
+> responseHeader("", "Berlin")
+  "added"
+! expected the name of a header, found ""
+> responseHeader("X-City", "Köln")
+  "added"
+! the header X-City cannot hold the byte 195 at 1
+> responseHeader("X-City", "Köln".asBytes())
+  "added"
+# As `Bytes` the value may have such letters. Not every client reads them.
+= "added"
+> responseHeader("Content-Length", "5")
+  "added"
+! the server itself sends the header Content-Length
+> responseHeader("X-Count", 5)
+  "added"
+x E205  wrong arguments to responseHeader: got (Text, Int), write responseHeader(name: Text, value: Text) uses net or responseHeader(name: Text, value: Bytes) uses net, intText(n) makes a Text
+```
+
 ### tryResponseHeader
 Add a header whose value comes from outside, and get an error for a wrong one.
 Words: set header, check header, user input, header injection
@@ -251,6 +383,26 @@ fn main() uses net, console {
 ```output
 added
 the header X-City cannot hold the byte 13 at 6
+```
+
+```edges
+uses net
+> tryResponseHeader("X-City", "Berlin")
+= Ok(true)
+> tryResponseHeader("X-City", "")
+= Ok(true)
+> tryResponseHeader("X-City", "Berlin\n")
+# Remove line ends with `trim()` first.
+= Err("the header X-City cannot hold the byte 10 at 6")
+> tryResponseHeader("X-City", "Köln")
+# `urlEncode` of the module `web` makes a value that always fits.
+= Err("the header X-City cannot hold the byte 195 at 1")
+> tryResponseHeader("X:City", "Berlin")
+= Err("expected the name of a header, found \"X:City\"")
+> tryResponseHeader("", "Berlin")
+= Err("expected the name of a header, found \"\"")
+> tryResponseHeader("X-City", "a".repeat(100000))
+= Err("all headers of an answer together have at most 8192 bytes, there is no room for X-City")
 ```
 
 ## Look at the request
@@ -285,6 +437,20 @@ $ curl http://localhost:8080
 Good day
 ```
 
+```edges
+uses net
+> requestHeader("Accept-Language")
+# No request is there, so the text is empty.
+= ""
+> parseInt(requestHeader("Content-Length")).getOr(0)
+# A header is a text, and a missing one is no number.
+= 0
+> requestHeader("")
+= ""
+> requestHeader(["Accept", "Accept-Language"])
+x E205  wrong arguments to requestHeader: got (List<Text>), write requestHeader(name: Text) -> Text uses net
+```
+
 ### requestHeaders
 Read a header that can stand in a request several times.
 Words: all headers, repeated header, X-Forwarded-For, list of headers
@@ -311,6 +477,21 @@ $ curl -H "X-Tag: tea" -H "X-Tag: sale" http://localhost:8080
 2: tea and sale
 ```
 
+```edges
+uses net
+> requestHeaders("X-Tag").len
+# A missing header gives an empty list.
+= 0
+> requestHeaders("X-Tag")[0].len
+# So look at `len` first, or take `requestHeader`.
+! list index 0 outside range, the list has 0 items
+> requestHeaders("X-Tag").map(tag => tryText(tag).getOr("?")).join(" and ")
+= ""
+> requestHeaders("X-Tag").join(" and ")
+# The values are `Bytes`.
+x E205  wrong arguments to join: got (List<Bytes>, Text), write texts.join(separator: Text) -> Text
+```
+
 ### requestQuery
 Read everything behind the question mark of the address.
 Words: query string, parameters, ?, url parameters, GET parameters
@@ -331,6 +512,19 @@ fn main() uses net {
 ```text
 $ curl "http://localhost:8080/search?q=green+tea&page=2"
 /search and q=green+tea&page=2
+```
+
+```edges
+uses net
+> requestQuery()
+# An address without a `?` gives an empty text as well.
+= ""
+> requestQuery().split("&").len
+# One empty part, and not none.
+= 1
+> requestQuery("q")
+# For one value use `queryValue` of the module `web`.
+x E205  wrong arguments to requestQuery: got (Text), write requestQuery() -> Text uses net
 ```
 
 ### requestTarget
@@ -355,6 +549,15 @@ $ curl "http://localhost:8080/search?q=green+tea"
 /search?q=green+tea
 ```
 
+```edges
+uses net
+> requestTarget()
+# Outside of a request.
+= ""
+> requestTarget(1)
+x E205  wrong arguments to requestTarget: got (Int), write requestTarget() -> Text uses net
+```
+
 ### requestAddress
 Find out which computer has sent the request.
 Words: client ip, ip address, remote address, peer, who
@@ -375,6 +578,15 @@ fn main() uses net {
 ```text
 $ curl http://localhost:8080
 You are 127.0.0.1
+```
+
+```edges
+uses net
+> requestAddress()
+# Outside of a request.
+= ""
+> requestAddress(1)
+x E205  wrong arguments to requestAddress: got (Int), write requestAddress() -> Text uses net
 ```
 
 ## Limit what comes in
@@ -404,6 +616,27 @@ $ curl -d "a small file" http://localhost:8080
 Got 12 bytes
 ```
 
+```edges
+uses net
+> bodyLimit(0)
+  "set"
+! expected a body limit of 1 to 268435456 bytes, found 0
+> bodyLimit(268435456)
+  "set"
+# 256 MiB is the most.
+= "set"
+> bodyLimit(268435457)
+  "set"
+! expected a body limit of 1 to 268435456 bytes, found 268435457
+> bodyLimit(-1)
+  "set"
+! expected a body limit of 1 to 268435456 bytes, found -1
+> bodyLimit("20 MB")
+  "set"
+# It takes a number of bytes, here `20 * 1024 * 1024`.
+x E205  wrong arguments to bodyLimit: got (Text), write bodyLimit(bytes: Int) uses net or bodyLimit(bytes: Int, answered: Bool) uses net, parseInt(text) reads a number
+```
+
 ### bodyTooLarge
 Answer an upload that is too large in your own words.
 Words: 413, upload error, own message, file too large
@@ -430,6 +663,16 @@ $ curl -d "a small file" http://localhost:8080
 Please send up to 10 bytes
 ```
 
+```edges
+uses net
+> bodyTooLarge()
+# Outside of a request, and for every body that fits.
+= false
+> bodyTooLarge(100)
+# The limit stands in `bodyLimit`.
+x E205  wrong arguments to bodyTooLarge: got (Int), write bodyTooLarge() -> Bool uses net
+```
+
 ### bufferLimit
 Set how much memory the server keeps for slow clients.
 Words: memory limit, slow client, buffer, out of memory
@@ -451,6 +694,22 @@ fn main() uses net {
 ```text
 $ curl http://localhost:8080
 Welcome
+```
+
+```edges
+uses net
+> bufferLimit(1048576)
+  "set"
+= "set"
+> bufferLimit(0)
+  "set"
+! expected a buffer limit of at least 1048576 bytes, found 0
+> bufferLimit(-1)
+  "set"
+! expected a buffer limit of at least 1048576 bytes, found -1
+> bufferLimit(9223372036854775807)
+  "set"
+= "set"
 ```
 
 ## Send a long answer in parts
@@ -487,6 +746,21 @@ Step 3
 Done
 ```
 
+```edges
+uses net
+> startStream(200, "text/plain")
+# Nobody waits for an answer outside of a request.
+= false
+> sendPart("Step 1\n")
+= false
+> startStream(200)
+x E205  wrong arguments to startStream: got (Int), write startStream(status: Int, type: Text) -> Bool uses net
+> startStream(99, "text/plain")
+! expected the status of an answer with a body, from 200 to 599 without 204, 205 and 304, found 99
+> sendPart(1)
+x E205  wrong arguments to sendPart: got (Int), write sendPart(data: Bytes) -> Bool uses net
+```
+
 ### clientGone
 Notice that nobody waits for the answer any more, and end long work early.
 Words: disconnected, cancelled, aborted, closed connection, timeout
@@ -512,6 +786,15 @@ fn main() uses net, clock {
 ```text
 $ curl http://localhost:8080
 Worked for 3 seconds
+```
+
+```edges
+uses net
+> clientGone()
+# Outside of a request nobody waits.
+= true
+> clientGone(1)
+x E205  wrong arguments to clientGone: got (Int), write clientGone() -> Bool uses net
 ```
 
 ## Work beside the requests
@@ -543,6 +826,35 @@ Welcome
 
 For work that must not get lost when the computer restarts, use the module `jobs`.
 
+```edges
+uses net
+fn cleanUp() {}
+fn count() -> Int { return 1 }
+> runEvery(60000, cleanUp)
+  "ready"
+# It starts with `serveHttp`.
+= "ready"
+> runEvery(0, cleanUp)
+  "ready"
+! expected a pause of 1 to 86400000 ms, found 0
+> runEvery(-1, cleanUp)
+  "ready"
+! expected a pause of 1 to 86400000 ms, found -1
+> runEvery(60000, cleanUp())
+  "ready"
+# Give the name of the function and do not call it.
+x E100  expected ), found (
+> runEvery(60000, count)
+  "ready"
+x E206  runEvery needs the name of a function without parameters and result, such as runEvery(60000, cleanUp)
+> runEvery(60000, () => cleanUp())
+  "ready"
+x E104  expected a name, found (
+> runEvery(cleanUp, 60000)
+  "ready"
+x E205  cleanUp is a function, a call is written cleanUp(...)
+```
+
 ### wakeOn, wake
 Let a request start the background work at once, without the rest of the pause.
 Words: notify, signal, condition variable, trigger, wake up
@@ -572,6 +884,24 @@ fn main() uses net, clock, console {
 ```text
 $ curl http://localhost:8080
 Your mail is on its way
+```
+
+```edges
+uses clock
+> wake("mail")
+# Nobody waits for this name.
+= false
+> wake("")
+= false
+> wakeOn("mail")
+  "waiting"
+# Outside of `runEvery` it does nothing.
+= "waiting"
+> wakeOn("mail")
+  wake("mail")
+= false
+> wake("m".repeat(1000))
+= false
 ```
 
 ### stopping
@@ -605,6 +935,16 @@ fn main() uses net, clock, console {
 ```text
 $ curl http://localhost:8080
 Welcome
+```
+
+```edges
+uses clock
+> stopping()
+# Outside of a server.
+= false
+> if stopping { "stop" } else { "go on" }
+# The brackets belong to the call.
+x E205  stopping is a function, a call is written stopping(...)
 ```
 
 ## Talk to browsers with WebSocket
@@ -642,6 +982,27 @@ Please come with a WebSocket
 
 A `Text` goes out as a text message, `Bytes` go out as a binary one. `message.data` is always `Bytes`. `lossyText` makes a `Text` of it as above.
 
+```edges
+uses net
+> sockets("chat")
+# Nobody is there.
+= []
+> sockets("")
+= []
+> sockets("Chat") == sockets("chat")
+= true
+> sendSocket(1, "Hello")
+# There is no such connection, or it has ended.
+= false
+> sendSocket(-1, "Hello")
+= false
+> sendSocket("chat", "Hello")
+# It takes one id. Go through `sockets("chat")` for all.
+x E205  wrong arguments to sendSocket: got (Text, Text), write sendSocket(id: Int, data: Text) -> Bool uses net or sendSocket(id: Int, data: Bytes) -> Bool uses net, parseInt(text) reads a number
+> sendSocket(1, "a".repeat(16777217))
+! expected a message of at most 16777216 bytes, found 16777217
+```
+
 ### socketBacklog
 Skip a message for a browser that is too slow to take them all.
 Words: slow client, buffered amount, backpressure, queue, drop messages
@@ -676,11 +1037,22 @@ $ curl http://localhost:8080
 Please come with a WebSocket
 ```
 
+```edges
+uses net
+> socketBacklog(1)
+# There is no such connection.
+= 0
+> socketBacklog(-1)
+= 0
+> socketBacklog("prices")
+x E205  wrong arguments to socketBacklog: got (Text), write socketBacklog(id: Int) -> Int uses net, parseInt(text) reads a number
+```
+
 ### closeSocket
 End the connection to one browser.
 Words: close websocket, disconnect, kick, 1000, goodbye
 
-The code tells the browser why. 1000 means that everything is done, 1008 that a rule was broken.
+The code tells the browser why. 1000 means that everything is done. For reasons of your own take a code from 3000 to 4999.
 
 ```duoryn check
 use http
@@ -702,6 +1074,21 @@ fn main() uses net {
 ```text
 $ curl http://localhost:8080
 Please come with a WebSocket
+```
+
+```edges
+uses net
+> closeSocket(1, 1000)
+# There is no such connection, or it has ended.
+= false
+> closeSocket(1, 4000)
+# The codes from 4000 on are yours.
+= false
+> closeSocket(1)
+# The code belongs to it, 1000 for a normal end.
+x E205  wrong arguments to closeSocket: got (Int), write closeSocket(id: Int, code: Int) -> Bool uses net
+> closeSocket("chat", 1000)
+x E205  wrong arguments to closeSocket: got (Text, Int), write closeSocket(id: Int, code: Int) -> Bool uses net, parseInt(text) reads a number
 ```
 
 ## Count and watch
@@ -730,6 +1117,44 @@ cups 6
 
 Do not make a name from what a client sends: every new name takes a place until the server ends.
 
+```edges
+uses net
+> readCounters()
+= []
+> addCounter("orders", 0)
+= true
+> addCounter("orders", 5)
+  addCounter("orders", -2)
+  readCounters()
+# A negative number subtracts.
+= ["orders 3"]
+> addCounter("orders", 1)
+  addCounter("Orders", 1)
+  readCounters()
+= ["orders 1","Orders 1"]
+> addCounter("green tea", 1)
+  readCounters()
+# The number stands behind the last blank.
+= ["green tea 1"]
+> addCounter("", 1)
+= false
+> addCounter("a".repeat(240), 1)
+= true
+> addCounter("a".repeat(241), 1)
+= false
+> addCounter("a\nb", 1)
+# A name has one line.
+= false
+> addCounter("orders", 9223372036854775807)
+  addCounter("orders", 1)
+  readCounters()
+! integer overflow, the result needs more than 64 bits
+> addCounter("orders", 0.5)
+x E205  wrong arguments to addCounter: got (Text, Float), write addCounter(name: Text, n: Int) -> Bool uses net, x.toInt() makes an Int without the decimals, toFloat(n) a Float
+> addCounter("orders")
+x E205  wrong arguments to addCounter: got (Text), write addCounter(name: Text, n: Int) -> Bool uses net
+```
+
 ### poolState
 See how busy the server is.
 Words: workers, load, open connections, health, status
@@ -753,4 +1178,15 @@ fn main() uses net {
 ```text
 $ curl http://localhost:8080
 1 of 4 workers are busy
+```
+
+```edges
+uses net
+> poolState().len
+= 15
+> poolState()
+# No server runs, so there is nothing to count.
+= [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+> poolState()[15]
+! list index 15 outside range, the list has 15 items
 ```

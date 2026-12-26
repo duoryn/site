@@ -65,6 +65,44 @@ fn main() {
 hello
 ```
 
+```edges
+use crypto
+> hexText(compress("br", ""))
+# Also nothing at all needs a few bytes.
+= "0c03"
+> compress("gzip", "").len
+= 20
+> compress("gzip", "a").len
+# A very short text becomes longer.
+= 26
+> compress("gzip", "a".repeat(100000)).len < 1000
+= true
+> hexText(compress("gzip", "tea").take(3))
+# Every gzip file starts with `1f 8b 08`.
+= "1f8b08"
+> compress("gzip", "tea") == compress("gzip", "tea")
+# There is no date in it, so the same data gives the same bytes.
+= true
+> compress("GZIP", "tea").asText()
+# The name is not known in capital letters, so nothing is compressed.
+= "tea"
+> compress("", "tea").asText()
+= "tea"
+> compress("gzip", "tea").asText()
+! invalid UTF-8 at byte 1
+> tryText(compress("gzip", "tea"))
+= Err("invalid UTF-8 at byte 1")
+> let once = compress("gzip", "tea ".repeat(1000))
+  compress("gzip", once).len > once.len
+# A second time makes it larger.
+= true
+> compress("tea", "gzip").asText()
+# The name of the format stands in front, here the two are mixed up.
+= "gzip"
+> compress("gzip", 5)
+x E206  wrong arguments to compress: got (Text, Int), it is declared as fn compress(encoding: Text, data: Bytes) -> Bytes
+```
+
 ### encodingFor
 Choose the best format that a browser accepts.
 Words: accept-encoding, content-encoding, browser, header, negotiate, http
@@ -85,6 +123,35 @@ fn main() {
 br
 gzip
 true
+```
+
+```edges
+> encodingFor("gzip, br")
+= "br"
+> encodingFor("br;q=0.5, gzip")
+# The number behind `q=` says how much the browser likes a format.
+= "gzip"
+> encodingFor("br;q=0, gzip")
+# With 0 it does not want this one.
+= "gzip"
+> encodingFor("*")
+= "br"
+> encodingFor("*;q=0")
+= ""
+> encodingFor("identity, gzip;q=0.5")
+= ""
+> encodingFor("GZIP")
+= "gzip"
+> encodingFor("deflate, zstd")
+= ""
+> encodingFor("")
+= ""
+> encodingFor("gzip;q=x")
+# A number that is none counts as 0.
+= ""
+> compress(encodingFor("deflate"), "tea").asText()
+# No common format leaves the data as it is.
+= "tea"
 ```
 
 ## Compress in parts
@@ -118,6 +185,41 @@ true
 
 For short parts such as these the result is larger than the text. Collect at least some thousand bytes for each part.
 
+```edges
+use crypto
+> compressStart("gzip").data.len
+= 10
+> hexText(compressStart("br").data)
+= "0c"
+> compressStart("zip").data.len
+# An unknown name compresses nothing and is no error.
+= 0
+> compressPart(compressStart("zip"), "tea").data.asText()
+= "tea"
+> compressPart(compressStart("gzip"), "").data.len
+= 0
+> let start = compressStart("gzip")
+  let part = compressPart(start, "tea")
+  start.data + part.data + compressEnd(part).data == compress("gzip", "tea")
+= true
+> let start = compressStart("gzip")
+  let first = compressPart(start, "te")
+  let second = compressPart(first, "a")
+  let whole = start.data + first.data + second.data + compressEnd(second).data
+  [whole.len, compress("gzip", "tea").len]
+# Every part costs some bytes.
+= [33,28]
+> let start = compressStart("gzip")
+  start.data + compressEnd(start).data == compress("gzip", "")
+= true
+> compressEnd(compressStart("gzip")).data.len
+= 10
+> let part = compressPart(compressStart("gzip"), "tea")
+  compressPart(part, "").size
+# The state counts the bytes before the compression.
+= 3
+```
+
 ## Check data for damage
 
 ### crc32
@@ -140,4 +242,28 @@ fn main() {
 907060870
 3111268817
 true
+```
+
+```edges
+> crc32("")
+= 0
+> crc32("a")
+= 3904355907
+> crc32("A")
+= 3554254475
+> crc32("a ") == crc32("a")
+= false
+> crc32(bytes(1)) == crc32(bytes(2))
+# Zero bytes count, too.
+= false
+> crc32("123456789")
+# The usual test value of this checksum, `cbf43926` in hex.
+= 3421780262
+> crc32("tea") == crc32c("tea")
+# These are two different checksums.
+= false
+> crc32("tea".asBytes()) == crc32("tea")
+= true
+> crc32(5)
+x E206  wrong arguments to crc32: got (Int), it is declared as fn crc32(data: Bytes) -> Int
 ```

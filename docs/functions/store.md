@@ -46,6 +46,43 @@ fn main() uses database, console {
 Ada
 ```
 
+```edges
+uses database, files, console
+> dbPut("shop.db", "tea", "3")
+= Ok(true)
+> dbPut("shop.db", "tea", "")?
+  dbGet("shop.db", "tea")
+# An empty text is a text. It is not the same as no key.
+= Ok(Some(""))
+> dbPut("shop.db", "", "x")?
+  dbGet("shop.db", "")
+# An empty key works like any other.
+= Ok(Some("x"))
+> dbPut("shop.db", "tea ", "x")?
+  dbGet("shop.db", "tea")
+# The key has a blank at its end.
+= Ok(None)
+> dbPut("shop.db", "Tea", "x")?
+  dbGet("shop.db", "tea")
+= Ok(None)
+> dbPut("shop.db", "ä/😀", "ü\n")?
+  dbGet("shop.db", "ä/😀")
+= Ok(Some("ü\n"))
+> dbPut("shop.db", "tea", 3)
+# Texts only. Use `intText(3)`, or `toJson` for a record.
+x E205  wrong arguments to dbPut: got (Text, Text, Int), write dbPut(path: Text, key: Text, text: Text) -> Result<Bool> uses database, intText(n) makes a Text
+> dbPut("no/shop.db", "tea", "3")
+= Err("its folder does not exist: no/shop.db")
+> writeFile("notes.txt", "Buy milk")?
+  dbPut("notes.txt", "tea", "3")
+# A file that is something else stays as it is.
+= Err("this file is no store: notes.txt")
+> dbPut("shop.db", "tea", "3")
+  dbGet("shop.db", "tea")
+# The first line needs a `?`.
+x E502  nothing looks at this Result, so a failure would go unnoticed, use match, or ? to pass it on, or let _ = to ignore it
+```
+
 ### dbGet
 Read the text of a key.
 Words: load, find, select, get, lookup, query, read value
@@ -69,6 +106,29 @@ color is green
 size is not set
 ```
 
+```edges
+uses database, console
+> dbGet("missing.db", "tea")
+# A store that is not there yet has no keys, and that is no error.
+= Ok(None)
+> dbPut("shop.db", "tea", "3")?
+  dbGet("shop.db", "coffee")
+= Ok(None)
+> dbPut("shop.db", "tea", "3")?
+  dbGet("shop.db", "coffee")?.getOr("0")
+= "0"
+> dbPut("shop.db", "tea", "3")?
+  dbGet("shop.db", "tea")? + 1
+# First take the text out with `getOr`, then read the number with `parseInt`.
+x E206  type mismatch: expected Text, got Option<Text>, take the Option apart with match or getOr(value)
+> dbGet(".", "tea")
+= Err("expected a file, found a folder: .")
+> dbPut("shop.db", "tea", "3")?
+  dbGet("shop.db", "te")
+# Only the whole key counts.
+= Ok(None)
+```
+
 ### dbDelete
 Remove a key and its text.
 Words: remove, erase, drop, delete row, unset
@@ -86,6 +146,25 @@ fn main() uses database, console {
 ```output
 true
 false
+```
+
+```edges
+uses database, console
+> dbDelete("missing.db", "tea")
+= Ok(false)
+> dbPut("shop.db", "tea", "3")?
+  dbDelete("shop.db", "tea")?
+  dbGet("shop.db", "tea")
+= Ok(None)
+> dbBatch("shop.db", ["tea/1", "tea/2"], ["a", "b"])?
+  dbDelete("shop.db", "tea/")
+# Only the exact key counts. Find the others with `dbKeys`.
+= Ok(false)
+> dbPut("shop.db", "tea", "3")?
+  dbDelete("shop.db", "tea")?
+  dbPut("shop.db", "tea", "4")?
+  dbGet("shop.db", "tea")
+= Ok(Some("4"))
 ```
 
 ### dbKeys
@@ -120,6 +199,46 @@ fn main() uses database, console {
 task/0001, task/0002, task/0010
 ```
 
+```edges
+uses database, console
+let keys = ["b", "a/2", "a/10", "a", "B", "ä"]
+> dbKeys("missing.db", "", "", 10)
+= Ok([])
+> dbBatch("t.db", keys, keys)?
+  dbKeys("t.db", "", "", 10)
+# The order is the one of the bytes: upper case first, `ä` last.
+= Ok(["B","a","a/10","a/2","b","ä"])
+> dbBatch("t.db", keys, keys)?
+  dbKeys("t.db", "a", "", 10)
+= Ok(["a","a/10","a/2"])
+> dbBatch("t.db", keys, keys)?
+  dbKeys("t.db", "a/", "a/10", 10)
+= Ok(["a/2"])
+> dbBatch("t.db", keys, keys)?
+  dbKeys("t.db", "a/", "a/11", 10)
+# The last key of the page before may be gone by now.
+= Ok(["a/2"])
+> dbBatch("t.db", keys, keys)?
+  dbKeys("t.db", "c", "", 10)
+= Ok([])
+> dbBatch("t.db", keys, keys)?
+  dbKeys("t.db", "", "", 1)
+= Ok(["B"])
+> dbBatch("t.db", keys, keys)?
+  dbKeys("t.db", "", "", 0)
+= Err("expected a limit of 1 to 1000000 keys, found 0")
+> dbBatch("t.db", keys, keys)?
+  dbKeys("t.db", "", "", -1)
+= Err("expected a limit of 1 to 1000000 keys, found -1")
+> dbBatch("t.db", keys, keys)?
+  dbKeys("t.db", "", "", 1000001)
+= Err("expected a limit of 1 to 1000000 keys, found 1000001")
+> dbBatch("t.db", keys, keys)?
+  dbKeys("t.db", "a/*", "", 10)
+# The sign `*` has no special meaning.
+= Ok([])
+```
+
 ## Change several things safely
 
 ### dbBatch
@@ -139,6 +258,27 @@ fn main() uses database, console {
 ```output
 2 x tea
 paid
+```
+
+```edges
+uses database, console
+> dbBatch("shop.db", ["a", "b"], ["1", "2"])
+= Ok(true)
+> dbBatch("shop.db", ["a", "b"], ["1"])
+= Err("expected equal nonempty key and value lists")
+> let none: List<Text> = []
+  dbBatch("shop.db", none, none)
+# Ask for `keys.len > 0` first.
+= Err("expected equal nonempty key and value lists")
+> dbBatch("shop.db", ["a", "a"], ["1", "2"])?
+  dbGet("shop.db", "a")
+# For a key that stands there twice, the last text counts.
+= Ok(Some("2"))
+> dbBatch("shop.db", ["a", "b"], ["1", "x".repeat(251658240)])
+# The second text is too large, so the first one is not stored either.
+= Err("the store is full, its current data may take 240 MiB: shop.db")
+> dbBatch("shop.db", ["a"], [1])
+x E206  type mismatch: expected List<Text>, got List<Int>
 ```
 
 ### dbReplace
@@ -167,6 +307,31 @@ fn main() uses database, console {
 ```
 
 The key has to exist already. `dbReplace` gives `false` for a missing one as well, so this loop would never end without the `dbPut` in front. Use `dbChange` with `None` to create a key that must be new.
+
+```edges
+uses database, console
+> dbReplace("shop.db", "n", "", "1")
+# The key does not exist, and that is not an empty text.
+= Ok(false)
+> dbPut("shop.db", "n", "1")?
+  dbReplace("shop.db", "n", "1", "2")
+= Ok(true)
+> dbPut("shop.db", "n", "1")?
+  dbReplace("shop.db", "n", "5", "6")?
+  dbGet("shop.db", "n")
+= Ok(Some("1"))
+> dbPut("shop.db", "n", "1")?
+  dbReplace("shop.db", "n", "1", "1")
+= Ok(true)
+> dbPut("shop.db", "n", "1")?
+  let first = dbReplace("shop.db", "n", "1", "2")?
+  let second = dbReplace("shop.db", "n", "1", "3")?
+  [first, second]
+= [true,false]
+> dbReplace("shop.db", "n", None, "1")
+# Use `dbChange` to create a key that must be new.
+x E206  type mismatch: expected Text, got None
+```
 
 ### dbChange
 Store and delete several texts together, but only if a key still has the text that you expect.
@@ -217,6 +382,37 @@ true
 50
 ```
 
+```edges
+uses database, console
+> dbChange("shop.db", "a", None, ["a"], [Some("1")])
+= Ok(true)
+> dbPut("shop.db", "a", "1")?
+  dbChange("shop.db", "a", None, ["a"], [Some("2")])
+= Ok(false)
+> dbPut("shop.db", "a", "1")?
+  dbChange("shop.db", "a", Some("1"), ["a", "b"], [None, Some("1")])?
+  dbKeys("shop.db", "", "", 10)
+= Ok(["b"])
+> dbChange("shop.db", "a", None, ["b"], [None])
+# Deleting a key that is not there is no error.
+= Ok(true)
+> dbChange("shop.db", "a", None, ["b", "c"], [Some("1")])
+= Err("expected equal nonempty key and value lists")
+> dbChange("shop.db", ["a", "b"], [None], ["c"], [Some("1")])
+= Err("expected equal nonempty lists of known keys and their texts")
+> let none: List<Text> = []
+  dbChange("shop.db", none, [], ["c"], [Some("1")])
+= Err("expected equal nonempty lists of known keys and their texts")
+> let none: List<Text> = []
+  dbChange("shop.db", "a", None, none, [])
+= Err("expected equal nonempty key and value lists")
+> dbChange("shop.db", "a", None, ["a"], ["1"])
+# A new text stands in `Some`.
+x E206  type mismatch: expected List<Option<Text>>, got List<Text>
+> dbChange("shop.db", "a", "1", ["a"], [Some("2")])
+x E206  type mismatch: expected Option<Text>, got Text, wrap the value in Some(...)
+```
+
 ## Copies and repair
 
 ### dbBackup
@@ -235,6 +431,26 @@ fn main() uses database, files, console {
 
 ```output
 3
+```
+
+```edges
+uses database, files, console
+> dbBackup("missing.db")?.len
+! no such file or folder: missing.db
+> dbPut("shop.db", "tea", "3")?
+  writeFile("copy.db", dbBackup("shop.db")?)?
+  dbPut("shop.db", "tea", "4")?
+  dbGet("copy.db", "tea")
+# The copy keeps what was there at its time.
+= Ok(Some("3"))
+> writeFile("notes.txt", "no store")?
+  dbBackup("notes.txt")?.len
+! this file is no store: notes.txt
+> dbPut("shop.db", "tea", "3")?
+  dbDelete("shop.db", "tea")?
+  writeFile("copy.db", dbBackup("shop.db")?)?
+  dbKeys("copy.db", "", "", 10)
+= Ok([])
 ```
 
 ### dbRecover
@@ -261,4 +477,26 @@ fn main() uses database, files, console {
 ```output
 price/tea
 left out 43 damaged bytes at 8242, a key in them has its older value now or is missing
+```
+
+```edges
+uses database, files, console
+> dbPut("shop.db", "tea", "3")?
+  dbRecover("shop.db")?.len
+# The store is fine, so there is no text about something missing.
+= 1
+> dbRecover("missing.db")?.len
+! no such file or folder: missing.db
+> writeFile("notes.txt", "no store")?
+  dbRecover("notes.txt")?.len
+! nothing in this file shows that it was a store: notes.txt
+> writeFile("empty.db", "")?
+  dbRecover("empty.db")?.len
+! this file is empty and no store: empty.db
+> dbPut("shop.db", "tea", "3")?
+  let data = readFile("shop.db")?
+  writeFile("shop.db", data.take(data.len - 10))?
+  dbRecover("shop.db")?.len
+# The end of the file is missing. The two texts behind the new store tell about it.
+= 3
 ```

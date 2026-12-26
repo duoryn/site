@@ -1,7 +1,8 @@
 import { codeHtml, escapeText, highlight } from '../src/lib/code'
 import { topicPath, topics } from '../src/lib/topics'
 import { site } from '../src/lib/site'
-import { exampleHash } from './functions'
+import { writeEdges, type Edges } from './edges'
+import { edgesHash, edgesOf, exampleHash, isEdges, isExample } from './functions'
 import type { Entry, Example, Release, Topic } from './functions'
 import { relink, render, slug } from './pages'
 
@@ -42,7 +43,7 @@ const linked = (text: string) =>
     (_, word, title) => `${word}[${title}](${topicPath(topics.find((t) => t.title === title)!.key)})`,
   )
 
-const programs = (entry: Entry) => entry.parts.filter((part): part is Example => typeof part === 'object')
+const programs = (entry: Entry) => entry.parts.filter(isExample)
 // The name of an example in the address of the playground, such as text.split.
 const exampleKey = (topic: Topic, entry: Entry, i: number) =>
   `${topic.key}.${anchor(entry.names[0]!)}${i ? '.' + (i + 1) : ''}`
@@ -105,6 +106,27 @@ export function topicPage(topic: Topic, release: Release) {
       `${output}<div class="fn-actions">${open}<pm-copy-button variant="ghost" label="Copy code" value="${escapeText(item.code)}"></pm-copy-button></div></div>`
     )
   }
+  // `uses` belongs to the function around a case.
+  const edgeTable = (entry: Entry, edges: Edges) => {
+    const name = entry.names[0]!
+    if (!release.examples[edgesHash(edges)])
+      throw Error(`${topic.key}, ${name}, edge cases: run bun run sync:functions first`)
+    const setup = edges.setup.join('\n')
+    const rows = edges.cases.map(({ code, note, mark, result }) => {
+      const words = mark === '!' ? 'Stops: ' : mark === 'x' ? 'Not accepted: ' : ''
+      const value = words
+        ? `<span class="fn-bad">${words}${escapeText(result!)}</span>`
+        : `<code>${escapeText(result!)}</code>`
+      return `<tr><th scope="row"><code>${highlight(code)}</code></th><td>${value}${note ? `<small>${markdown(note).replace(/^<p>|<\/p>\s*$/g, '')}</small>` : ''}</td></tr>`
+    })
+    return (
+      `<div class="fn-edges"><p class="fn-label">Edge cases, each on its own</p>` +
+      (setup
+        ? `<pre class="fn-types" tabindex="0" role="region" aria-label="In front of the edge cases of ${escapeText(name)}"><code>${highlight(setup)}</code></pre>`
+        : '') +
+      `<div class="table-wrap pm-table-wrap" data-stack="auto"><table class="pm-table" data-hover aria-label="Edge cases of ${escapeText(name)}"><thead><tr><th scope="col">You write</th><th scope="col">You get</th></tr></thead><tbody>${rows.join('')}</tbody></table></div></div>`
+    )
+  }
   const entryHtml = (entry: Entry) => {
     const [first, ...others] = entry.names.map(anchor)
     let number = 0
@@ -120,7 +142,11 @@ export function topicPage(topic: Topic, release: Release) {
       types &&
         `<pre class="fn-types" tabindex="0" role="region" aria-label="Types of ${escapeText(entry.names[0]!)}"><code>${types}</code></pre>`,
       ...entry.parts.map((part) =>
-        typeof part === 'string' ? markdown(part, entry.names[0]) : example(entry, part, number++),
+        typeof part === 'string'
+          ? markdown(part, entry.names[0])
+          : isEdges(part)
+            ? edgeTable(entry, part)
+            : example(entry, part, number++),
       ),
       meaning.length &&
         `<div class="fn-exact"><p class="fn-label">Exactly</p>${meaning.map((m) => markdown(m)).join('')}</div>`,
@@ -174,6 +200,8 @@ export const topicCopy = (topic: Topic) =>
     topic.summary,
     topic.module.length && '```duoryn\n' + topic.module.map((m) => 'use ' + m).join('\n') + '\n```',
     topic.intro,
+    edgesOf(topic).length &&
+      'Each edge case is a program of its own. `>` is what you write and `=` its value. `!` is the message of a program that stops, `x` that of a program the compiler does not accept, and `#` a note.',
     ...topic.chapters.flatMap(({ title, text, entries }) => [
       '## ' + title,
       text,
@@ -185,13 +213,15 @@ export const topicCopy = (topic: Topic) =>
         ...entry.parts.map((part) =>
           typeof part === 'string'
             ? linked(part)
-            : [
-                part.input === undefined ? '' : 'Input\n\n```text\n' + part.input + '```',
-                '```duoryn\n' + part.code + '```',
-                part.output ? 'Output\n\n```text\n' + part.output + '```' : '',
-              ]
-                .filter(Boolean)
-                .join('\n\n'),
+            : isEdges(part)
+              ? 'Edge cases\n\n```text\n' + writeEdges(part) + '```'
+              : [
+                  part.input === undefined ? '' : 'Input\n\n```text\n' + part.input + '```',
+                  '```duoryn\n' + part.code + '```',
+                  part.output ? 'Output\n\n```text\n' + part.output + '```' : '',
+                ]
+                  .filter(Boolean)
+                  .join('\n\n'),
         ),
       ]),
     ]),

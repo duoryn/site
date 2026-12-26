@@ -40,6 +40,43 @@ fn main() {
 AAA
 ```
 
+```edges
+> bytes(3).len
+= 3
+> bytes(3)[2]
+# Every byte is 0 at the start.
+= 0
+> bytes(3, 65).asText()
+= "AAA"
+> bytes(0).len
+= 0
+> bytes(-1).len
+! expected a size of 0 to 1 GiB, found -1
+> bytes(3, 256).len
+! expected a byte from 0 to 255, found 256
+> bytes(1073741825).len
+! expected a size of 0 to 1 GiB, found 1073741825
+> var data = bytes(2)
+  data[2] = 1
+  data[0]
+! byte index 2 outside range, the buffer has 2 bytes
+> var data = bytes(2)
+  data[0] = 256
+  data[0]
+! expected a byte from 0 to 255, found 256
+> let data = bytes(2)
+  data[0] = 1
+  data[0]
+x E208  data cannot change, declare it with var in line 2
+> var data = bytes(1)
+  data += bytes(2)
+  data.len
+= 3
+> bytes("tea")
+# A text needs `"tea".asBytes()`.
+x E205  wrong arguments to bytes: got (Text), write bytes(n: Int) -> Bytes or bytes(n: Int, value: Int) -> Bytes, parseInt(text) reads a number
+```
+
 ### tryBytes
 Make a row of bytes, with an error when the size or the value is not allowed.
 Words: checked allocation, buffer size from outside, malloc failure, out of memory, limit
@@ -62,6 +99,27 @@ expected a size of 0 to 1 GiB, found 5000000000
 16
 ```
 
+```edges
+> tryBytes(3)?.len
+= 3
+> tryBytes(0)?.len
+= 0
+> tryBytes(1073741825)?.len
+# The `?` in `main` stops the program with the message.
+! expected a size of 0 to 1 GiB, found 1073741825
+> tryBytes(-1)?.len
+! expected a size of 0 to 1 GiB, found -1
+> tryBytes(2, 300)?.len
+! expected a byte from 0 to 255, found 300
+> tryBytes(2, 255)?[1]
+= 255
+> tryBytes(1073741825).getOr(bytes(0)).len
+# With `getOr` the program goes on.
+= 0
+> tryBytes(2) == Ok(bytes(2))
+= true
+```
+
 ### len
 Get the number of bytes.
 Words: length, size, count, sizeof, file size
@@ -75,6 +133,21 @@ fn main() {
 
 ```output
 8
+```
+
+```edges
+> bytes(0).len
+= 0
+> "ä".asBytes().len
+= 2
+> bytes(3).len - 1
+# The position of the last byte.
+= 2
+> (bytes(2) + "abc").len
+= 5
+> let data = bytes(1000)
+  data.slice(10, 20).len
+= 10
 ```
 
 ## Read
@@ -98,6 +171,26 @@ PNG
 19
 ```
 
+```edges
+let data = "hello".asBytes()
+> data.take(2).asText()
+= "he"
+> data.take(0).len
+= 0
+> data.take(5).len
+= 5
+> data.take(6).len
+# There is no error when there are fewer.
+= 5
+> bytes(0).take(3).len
+= 0
+> data.take(-1).len
+! slice from 0 to -1 ends before it starts
+> "hello".take(2)
+# For a text write `"hello".slice(0, 2)`.
+x E205  wrong arguments to take: got (Text, Int), write data.take(n: Int) -> Bytes
+```
+
 ### slice
 Cut out a part by its positions.
 Words: subarray, part, range, sub, memcpy, span, [2..5]
@@ -115,6 +208,35 @@ fn main() {
 ```output
 hello
 LEN
+```
+
+```edges
+let data = "hello".asBytes()
+> data.slice(1, 3).asText()
+= "el"
+> data.slice(5).len
+= 0
+> data.slice(6).len
+! slice from 6 to 5 ends before it starts
+> data.slice(0, 6).len
+# `take(6)` gives what is there.
+! slice from 0 to 6 outside range, the buffer has 5 bytes
+> data.slice(3, 1).len
+! slice from 3 to 1 ends before it starts
+> data.slice(-1).len
+! slice from -1 to 5 outside range, the buffer has 5 bytes
+> data.slice(2, 2).len
+= 0
+> let part = "ä".asBytes().slice(0, 1)
+  part[0]
+# Bytes can be cut anywhere, only `asText` minds half a character.
+= 195
+> var greeting = "hello".asBytes()
+  let part = greeting.slice(0, 2)
+  greeting[0] = 74
+  part.asText() + " " + greeting.asText()
+# A part keeps its bytes when the data changes later.
+= "he Jello"
 ```
 
 ### trySlice, tryByte
@@ -139,6 +261,32 @@ fn main() {
 slice from 1 to 9 outside range, the buffer has 3 bytes
 ```
 
+```edges
+let data = "abc".asBytes()
+> data.tryByte(0)
+= Ok(97)
+> data.tryByte(3)
+= Err("byte index 3 outside range, the buffer has 3 bytes")
+> data.tryByte(-1)
+= Err("byte index -1 outside range, the buffer has 3 bytes")
+> bytes(0).tryByte(0).getOr(0)
+= 0
+> data.trySlice(1, 3)?.asText()
+= "bc"
+> data.trySlice(1, 9)?.len
+# The `?` in `main` stops the program with the message.
+! slice from 1 to 9 outside range, the buffer has 3 bytes
+> data.trySlice(3, 3)?.len
+= 0
+> data.trySlice(2, 1)?.len
+! slice from 2 to 1 ends before it starts
+> data.trySlice(1)?.asText()
+= "bc"
+> data[3]
+# Without `try` the program stops.
+! byte index 3 outside range, the buffer has 3 bytes
+```
+
 ### indexOf
 Find the position of a byte or of several bytes.
 Words: find, search, memchr, memmem, position, separator, not found
@@ -159,6 +307,32 @@ fn main() {
 name=Ada
 13
 true
+```
+
+```edges
+let data = "banana".asBytes()
+> data.indexOf("an")
+= 1
+> data.indexOf("an", 2)
+= 3
+> data.indexOf(97)
+# 97 is the byte of the letter `a`.
+= 1
+> data.indexOf("x")
+# Not found gives the length, not -1.
+= 6
+> data.indexOf("")
+= 0
+> data.indexOf("a", 6)
+= 6
+> data.indexOf("a", 7)
+! search from 7 outside range, the text has 6 bytes
+> data.indexOf(300)
+! expected a byte from 0 to 255, found 300
+> data.indexOf(-1)
+! expected a byte from 0 to 255, found -1
+> bytes(0).indexOf(0)
+= 0
 ```
 
 ### intAt, numberAt
@@ -197,6 +371,38 @@ fn main() {
 8080
 ```
 
+```edges
+var data = bytes(8)
+> data[0] = 1
+  data[1] = 1
+  data.numberAt(0, 2)
+# The first byte counts 1, the second 256.
+= 257
+> data[7] = 1
+  data.intAt(0)
+= 72057594037927936
+> bytes(8, 255).intAt(0)
+= -1
+> bytes(8, 255).numberAt(0, 4)
+# There are no negative numbers here.
+= 4294967295
+> bytes(8, 255).numberAt(0, 7)
+= 72057594037927935
+> data.numberAt(0, 8)
+# For eight bytes use `intAt`.
+! expected 1 to 7 bytes for a number, intAt and putInt take 8, found 8
+> data.numberAt(0, 0)
+! expected 1 to 7 bytes for a number, intAt and putInt take 8, found 0
+> data.intAt(1)
+! 8 bytes from 1 outside range, the buffer has 8 bytes
+> data.numberAt(7, 2)
+! 2 bytes from 7 outside range, the buffer has 8 bytes
+> data.numberAt(-1, 1)
+! 1 bytes from -1 outside range, the buffer has 8 bytes
+> data.numberAt(7, 1)
+= 0
+```
+
 ## Change
 
 A change needs a `var`. On a line of its own, `data.put(...)` changes the bytes in place. As a value, such as in `let next = data.put(...)`, it gives a changed copy.
@@ -218,6 +424,46 @@ fn main() {
 
 ```output
 SEAT-17-SOLD
+```
+
+```edges
+var data = "hello".asBytes()
+> data.put(0, "J")
+  data.asText()
+= "Jello"
+> data.put(3, "p!")
+  data.asText()
+= "help!"
+> data.put(3, "p!!")
+  data.asText()
+! 3 bytes from 3 outside range, the buffer has 5 bytes
+> data.put(5, "")
+  data.asText()
+= "hello"
+> data.put(-1, "J")
+  data.asText()
+! 1 bytes from -1 outside range, the buffer has 5 bytes
+> let next = data.put(0, "J")
+  data.asText() + " " + next.asText()
+# As a value it leaves the data alone.
+= "hello Jello"
+> let fixed = "hello".asBytes()
+  fixed.put(0, "J")
+  fixed.asText()
+x E208  fixed cannot change, declare it with var in line 2
+> var copy = data
+  copy.put(0, "J")
+  data.asText() + " " + copy.asText()
+# A copy is independent.
+= "hello Jello"
+> data.put(0, "ä")
+  data.asText()
+# This letter takes the place of two bytes.
+= "ällo"
+> data.put(0, 74)
+  data.asText()
+# For a single number use `data[0] = 74`.
+x E206  type mismatch: expected Bytes, got Int
 ```
 
 ### putInt, putNumber
@@ -243,6 +489,37 @@ fn main() {
 1000
 ```
 
+```edges
+var data = bytes(8)
+> data.putNumber(0, 2, 258)
+  [data[0], data[1]]
+= [2,1]
+> data.putNumber(0, 1, 255)
+  data[0]
+= 255
+> data.putNumber(0, 1, 256)
+  data[0]
+! 256 does not fit into 1 byte without a sign
+> data.putNumber(0, 4, -1)
+  data[0]
+! -1 does not fit into 4 bytes without a sign
+> data.putNumber(0, 8, 1)
+  data[0]
+! expected 1 to 7 bytes for a number, intAt and putInt take 8, found 8
+> data.putInt(0, -1)
+  [data[0], data[7]]
+= [255,255]
+> data.putInt(1, 5)
+  data[1]
+! 8 bytes from 1 outside range, the buffer has 8 bytes
+> data.putNumber(7, 2, 5)
+  data[7]
+! 2 bytes from 7 outside range, the buffer has 8 bytes
+> data.putInt(0, 9223372036854775807)
+  data.intAt(0)
+= 9223372036854775807
+```
+
 ### tryPut
 Change one byte in a copy, with an error for a wrong position or value.
 Words: checked write, set byte, out of range, bounds check, safe
@@ -261,6 +538,23 @@ fn main() {
 ```output
 expected a byte from 0 to 255, found 300
 200
+```
+
+```edges
+let data = bytes(2)
+> data.tryPut(0, 255)?[0]
+= 255
+> data.tryPut(0, 256)?.len
+# The `?` in `main` stops the program with the message.
+! expected a byte from 0 to 255, found 256
+> data.tryPut(2, 1)?.len
+! byte index 2 outside range, the buffer has 2 bytes
+> data.tryPut(-1, 1)?.len
+! byte index -1 outside range, the buffer has 2 bytes
+> let next = data.tryPut(0, 7)?
+  [data[0], next[0]]
+# The original keeps its bytes.
+= [0,7]
 ```
 
 ## Bytes and text
@@ -286,6 +580,25 @@ café
 invalid UTF-8 at byte 0
 ```
 
+```edges
+> tryText("tea".asBytes())
+= Ok("tea")
+> tryText(bytes(0))
+= Ok("")
+> tryText("ä".asBytes().slice(0, 1))
+# Half a character is no text.
+= Err("invalid UTF-8 at byte 0")
+> tryText("tea".asBytes() + bytes(1, 255))
+= Err("invalid UTF-8 at byte 3")
+> tryText(bytes(1))
+# A zero byte is allowed in a text.
+= Ok("\u0000")
+> tryText(bytes(3, 195)).getOr("?")
+= "?"
+> tryText("already a text")
+= Ok("already a text")
+```
+
 ### asText
 See bytes as a text when you know that they are one.
 Words: bytes to string, decode, utf-8, from_utf8_unchecked, convert, toString
@@ -301,4 +614,19 @@ fn main() {
 
 ```output
 17
+```
+
+```edges
+> "tea".asBytes().asText()
+= "tea"
+> bytes(0).asText()
+= ""
+> bytes(2, 255).asText()
+! invalid UTF-8 at byte 0
+> "ä".asBytes().slice(1).asText()
+! invalid UTF-8 at byte 0
+> bytes(2, 65).asText() == "AA"
+= true
+> bytes(1).asText().len
+= 1
 ```

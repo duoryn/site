@@ -85,3 +85,30 @@ Location: https://shop.example/tea?size=2
 ```
 
 A real one listens on port 80, where browsers look for `http` addresses.
+
+```edges
+uses files, clock, random, net
+> useCertificate("cert.pem", "key.pem")
+= Err("cannot read the certificate: no such file or folder: cert.pem")
+> writeFile("cert.pem", "")?
+  useCertificate("cert.pem", "key.pem")
+= Err("no certificate in the file cert.pem, expected one that starts with -----BEGIN CERTIFICATE-----")
+> writeFile("cert.pem", "-----BEGIN PRIVATE KEY-----\nAAAA\n-----END PRIVATE KEY-----\n")?
+  useCertificate("cert.pem", "key.pem")
+# The certificate stands first, the key second.
+= Err("no certificate in the file cert.pem, expected one that starts with -----BEGIN CERTIFICATE-----")
+> writeFile("cert.pem", "-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----\n")?
+  useCertificate("cert.pem", "key.pem")
+# The text between the two lines is damaged.
+= Err("malformed certificate in the file cert.pem")
+> createDir("certs")?
+  useCertificate("certs", "key.pem")
+= Err("cannot read the certificate: expected a file, found a folder: certs")
+> useCertificate("", "")
+= Err("cannot read the certificate: invalid file name: ")
+> useCertificate("cert.pem")
+# The key belongs to it, also when one file holds both. Name it twice then.
+x E206  wrong arguments to useCertificate: got (Text), it is declared as fn useCertificate(chain: Text, key: Text) -> Result<Bool>
+> useCertificate("cert.pem".asBytes(), "key.pem")
+x E206  wrong arguments to useCertificate: got (Bytes, Text), it is declared as fn useCertificate(chain: Text, key: Text) -> Result<Bool>, tryText(data) makes a Text, readText(path) reads a file as one
+```

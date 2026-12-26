@@ -67,6 +67,32 @@ fn main() {
 buy milk, call Bo
 ```
 
+```edges
+> print("a" + "b", 5)
+  1
+# It takes one value. Join the parts with `+`.
+x E205  wrong arguments to print: got (Text, Int), write print(value: Text) uses console
+> print(["tea", "milk"])
+  1
+x E206  print requires Int, Bool, Float or Text, got List<Text>, join several values with + and intText(n), toJson(value) shows any other value
+> print(["tea"].find(name => name == "milk"))
+  1
+x E206  print cannot show an Option<Text>, take the Option apart with match or getOr(value)
+> print("tea".asBytes())
+  1
+x E206  print cannot show Bytes, tryText(data) makes a Text, readText(path) reads a file as one
+> print("total: " + 5)
+  1
+x E206  type mismatch: expected Text, got Int, intText(n) makes a Text
+> let line = print("tea")
+  line
+# It shows the value and gives nothing back.
+x E206  print gives no value
+> println("tea")
+  1
+x E205  unknown function: println, Duoryn has print
+```
+
 ### writeBytes
 Write a text or bytes without a line end behind it.
 Words: print without newline, no newline, stdout, fwrite, putchar, binary output, prompt
@@ -81,6 +107,23 @@ fn main() {
 
 ```output
 Loading... done
+```
+
+```edges
+> writeBytes(5)
+  1
+# Write `writeBytes(intText(5))`.
+x E205  wrong arguments to writeBytes: got (Int), write writeBytes(data: Bytes) uses console
+> writeBytes("a", "b")
+  1
+x E205  wrong arguments to writeBytes: got (Text, Text), write writeBytes(data: Bytes) uses console
+> writeBytes(["a", "b"])
+  1
+# Write `writeBytes(["a", "b"].join(""))`.
+x E205  wrong arguments to writeBytes: got (List<Text>), write writeBytes(data: Bytes) uses console
+> write("a")
+  1
+x E205  unknown function: write
 ```
 
 ### eprint
@@ -98,6 +141,18 @@ fn main() {
 
 ```output
 total: 12
+```
+
+```edges
+> eprint("careful", 5)
+  1
+x E205  wrong arguments to eprint: got (Text, Int), write eprint(value: Text) uses console
+> eprint(["a"])
+  1
+x E206  print requires Int, Bool, Float or Text, got List<Text>, join several values with + and intText(n), toJson(value) shows any other value
+> let line = eprint("careful")
+  line
+x E206  eprint gives no value
 ```
 
 ### exitProgram
@@ -119,6 +174,18 @@ fn main() {
 
 ```output
 nothing to copy
+```
+
+```edges
+> exitProgram()
+  1
+x E205  wrong arguments to exitProgram: got (), write exitProgram(status: Int) uses console
+> exitProgram("2")
+  1
+x E205  wrong arguments to exitProgram: got (Text), write exitProgram(status: Int) uses console, parseInt(text) reads a number
+> exit(2)
+  1
+x E205  unknown function: exit, Duoryn has exitProgram
 ```
 
 ## Read what the user types
@@ -192,6 +259,30 @@ fn main() uses input, console {
 50
 ```
 
+```edges
+uses input
+> readLine()
+# These programs have no input, so there is no line to read.
+= Ok(None)
+> readLine()?.getOr("nobody")
+= "nobody"
+> let _ = readLine()?
+  readLine()?
+# Asking again at the end of the input does no harm.
+= None
+> parseInt(readLine()?.getOr(""))
+= Err("expected an Int, found \"\"")
+> readLine()?.trim()
+# `?` takes away the Result, the Option is still there.
+x E205  wrong arguments to trim: got (Option<Text>), write text.trim() -> Text, take the Option apart with match or getOr(value)
+> readLine().getOr("")
+# The `?` is missing in front of `.getOr`.
+x E206  type mismatch: expected Option<Text>, got Text, wrap the value in Some(...)
+> readLine("What is your name?")
+# Show the question with `print` first.
+x E205  wrong arguments to readLine: got (Text), write readLine() -> Result<Option<Text>> uses input
+```
+
 ### readUpTo, readExact
 Read so many bytes of the input, whatever they are.
 Words: read stdin, read all input, binary input, fread, pipe, read bytes
@@ -216,6 +307,26 @@ and cake
 true
 ```
 
+```edges
+uses input
+> readUpTo(10)?.len
+# The input is empty here, and that is no error.
+= 0
+> readExact(1).isErr()
+= true
+> readExact(1)?.len
+! incomplete input
+> readExact(0)?.len
+= 0
+> readUpTo(-1)?.len
+! input length outside 0..16 MiB
+> readUpTo(16777217)?.len
+# The most is 16 MiB for each call.
+! input length outside 0..16 MiB
+> readUpTo("10")?.len
+x E205  wrong arguments to readUpTo: got (Text), write readUpTo(n: Int) -> Result<Bytes> uses input, parseInt(text) reads a number
+```
+
 ### inputWaiting
 Ask whether there is something to read, without waiting for it.
 Words: non blocking input, kbhit, poll, select, key pressed, stdin ready
@@ -235,6 +346,16 @@ fn main() uses input, clock, console {
 
 ```output
 stop
+```
+
+```edges
+uses input
+> inputWaiting()
+# The input is over, so a read returns at once.
+= true
+> inputWaiting(100)
+# It never waits. Use `sleepMillis` between two questions.
+x E205  wrong arguments to inputWaiting: got (Int), write inputWaiting() -> Bool uses input
 ```
 
 ## Arguments and settings
@@ -268,6 +389,23 @@ fn main() uses args, console {
 main.duo:2: argument index 0 outside range, the program got 0 arguments
 ```
 
+```edges
+uses args
+> tryArg(0)
+= Err("argument index 0 outside range, the program got 0 arguments")
+> tryArg(-1)
+= Err("argument index -1 outside range, the program got 0 arguments")
+> tryArg(0).getOr("world")
+= "world"
+> arg(0)
+! argument index 0 outside range, the program got 0 arguments
+> arg("name")
+# An argument has a position and no name.
+x E205  wrong arguments to arg: got (Text), write arg(i: Int) -> Text uses args, parseInt(text) reads a number
+> args[0]
+x E205  unknown variable: args, did you mean arg?
+```
+
 ### argCount
 Get the number of words on the command line.
 Words: argc, number of arguments, usage, count parameters
@@ -288,6 +426,20 @@ fn main() uses args, console {
 usage: total NUMBER...
 ```
 
+```edges
+uses args
+> argCount()
+# These programs start without arguments.
+= 0
+> argCount
+x E205  argCount is a function, a call is written argCount(...)
+> var words: List<Text> = []
+  for i in 0..argCount() { words.push(arg(i)) }
+  words
+# This puts all arguments into a list.
+= []
+```
+
 ### environment
 Read a setting from the environment, such as PATH or PORT.
 Words: getenv, env, environment variable, configuration, config, secret, api key
@@ -303,6 +455,29 @@ fn main() uses env, console {
 
 ```output
 8080
+```
+
+```edges
+uses env
+> environment("TZ")
+= Ok("UTC")
+> environment("tz")
+# Capital and small letters are different.
+= Err("the environment variable is not set: tz")
+> environment("$TZ")
+# Write the name without the `$`.
+= Err("the environment variable is not set: $TZ")
+> environment("")
+= Err("the environment variable is not set: ")
+> environment("NO_SUCH_NAME").getOr("none")
+= "none"
+> parseInt(environment("TZ")?)
+# Every value is a text, also a number such as "8080".
+= Err("expected an Int, found \"UTC\"")
+> parseInt(environment("TZ"))
+x E205  wrong arguments to parseInt: got (Result<Text>), write parseInt(text: Text) -> Result<Int>, a ? behind the call passes its failure on, getOr(value) replaces it and match handles it
+> getenv("TZ")
+x E205  unknown function: getenv, Duoryn has environment
 ```
 
 ## Time
@@ -329,6 +504,22 @@ fn main() uses clock, console {
 true
 ```
 
+```edges
+use time
+uses clock
+> unixMillis() > 1700000000000
+# It has 13 digits, for a time in this century.
+= true
+> unixMillis() / 1000 > 1700000000
+# Other programs often count in seconds.
+= true
+> isoDate(0)
+# Where the count begins.
+= "1970-01-01"
+> now()
+x E205  unknown function: now, Duoryn has unixMillis
+```
+
 ### monotonicNanos
 Measure how long something takes.
 Words: stopwatch, benchmark, timer, elapsed time, duration, performance, steady clock, chrono
@@ -346,6 +537,22 @@ fn main() uses clock, console {
 
 ```output
 true
+```
+
+```edges
+uses clock
+> let start = monotonicNanos()
+  monotonicNanos() >= start
+# It never goes back.
+= true
+> monotonicNanos() < unixMillis() * 1000000
+# It does not count from 1970, so it cannot be turned into a date.
+= true
+> let start = monotonicNanos()
+  sleepMillis(20)
+  (monotonicNanos() - start) / 1000000000
+# The time in whole seconds, the decimals are cut off.
+= 0
 ```
 
 ### sleepMillis
@@ -371,6 +578,28 @@ fn main() uses clock, console {
 go
 ```
 
+```edges
+uses clock
+> let start = monotonicNanos()
+  sleepMillis(20)
+  monotonicNanos() - start >= 20000000
+# It waits a little longer, but never shorter.
+= true
+> sleepMillis(-1)
+  1
+! expected a pause of 0 to 86400000 ms, found -1
+> sleepMillis(86400001)
+  1
+! expected a pause of 0 to 86400000 ms, found 86400001
+> sleepMillis(0.5)
+  1
+# Write 500 for half a second.
+x E205  wrong arguments to sleepMillis: got (Float), write sleepMillis(n: Int) uses clock, x.toInt() makes an Int without the decimals, toFloat(n) a Float
+> sleep(1)
+  1
+x E205  unknown function: sleep, Duoryn has sleepMillis
+```
+
 ### timeLimit
 End the program if it is not ready after some time.
 Words: timeout, deadline, watchdog, alarm, hang, kill after
@@ -389,6 +618,32 @@ fn main() uses clock, console {
 
 ```output
 499999500000
+```
+
+```edges
+uses clock
+> timeLimit(20)
+  timeLimit(0)
+  sleepMillis(50)
+  "goes on"
+# 0 takes the limit back.
+= "goes on"
+> timeLimit(20)
+  timeLimit(5000)
+  sleepMillis(50)
+  "goes on"
+# The second limit takes the place of the first.
+= "goes on"
+> timeLimit(-1)
+  1
+! expected a time limit of 0 to 86400000 ms, found -1
+> timeLimit(86400001)
+  1
+# The longest limit is a day.
+! expected a time limit of 0 to 86400000 ms, found 86400001
+> timeLimit("5s")
+  1
+x E205  wrong arguments to timeLimit: got (Text), write timeLimit(millis: Int) uses clock, parseInt(text) reads a number
 ```
 
 ## Chance
@@ -415,4 +670,25 @@ fn main() uses random, console {
 32
 false
 true
+```
+
+```edges
+uses random
+> randomBytes(16)?.len
+= 16
+> randomBytes(0)?.len
+= 0
+> randomBytes(-1)?.len
+! expected 0 to 16777216 random bytes, found -1
+> randomBytes(16777217)?.len
+# The most is 16 MiB for each call.
+! expected 0 to 16777216 random bytes, found 16777217
+> randomBytes(16)? == randomBytes(16)?
+= false
+> randomBytes(16).len
+x E210  unknown field len of Result<Bytes>, a ? behind the call passes its failure on, getOr(value) replaces it and match handles it
+> let code = randomBytes(1)?[0]
+  code >= 0 && code <= 255
+# Each byte is a number from 0 to 255.
+= true
 ```

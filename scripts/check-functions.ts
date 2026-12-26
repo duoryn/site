@@ -1,8 +1,9 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { exampleHash, examplesOf, folder, readTopic, topicFiles } from './functions'
+import { tryCase, writeEdges, type Edges } from './edges'
+import { edgesHash, edgesOf, exampleHash, examplesOf, folder, readTopic, topicFiles } from './functions'
 import type { Example, Known, Release } from './functions'
-import { releaseBytes, unpack, version } from './release'
+import { hostFiles, releaseBytes, unpack, version } from './release'
 
 // Runs every example of docs/functions with the released compiler and with the portable edition,
 // and records the functions of the release.
@@ -172,19 +173,133 @@ try {
       portable: !stops && other.code === 0 && other.out === native.out,
     }
   }
+  // Edge cases run natively. What the playground does has to agree where a program needs nothing
+  // else. Its compiler stays loaded in a few workers, because loading takes longer than a case.
+  const lanes = Math.max(4, navigator.hardwareConcurrency / 2)
+  const web = await unpack('web')
+  for (const name of [...hostFiles, 'compiler.wasm']) writeFileSync(`${temp}/${name}`, web.get(name)!)
+  writeFileSync(
+    temp + '/player.ts',
+    `import { readFileSync } from 'node:fs'
+import { execute } from './host'
+const compiler = new WebAssembly.Module(readFileSync(import.meta.dir + '/compiler.wasm'))
+self.onmessage = (event) => {
+  let done
+  try {
+    done = execute(compiler, {}, { mode: 'run', source: event.data, input: '' })
+  } catch (error) {
+    done = { exitCode: 1, stdout: '', stderr: 'main.duo:0: ' + error }
+  }
+  self.postMessage(done)
+}
+`,
+  )
+  const players = Array.from({ length: lanes }, () => new Worker(temp + '/player.ts'))
+  const free = [...players]
+  const waiting: ((player: Worker) => void)[] = []
+  async function play(program: string) {
+    const player = free.pop() ?? (await new Promise<Worker>((resolve) => waiting.push(resolve)))
+    try {
+      return await new Promise<{ code: number; out: string; err: string }>((resolve, reject) => {
+        player.onmessage = ({ data }) => resolve({ code: data.exitCode, out: data.stdout, err: data.stderr })
+        player.onerror = (event) => reject(Error('the playground failed: ' + event.message))
+        player.postMessage(program)
+      })
+    } finally {
+      const next = waiting.shift()
+      if (next) next(player)
+      else free.push(player)
+    }
+  }
+  type Cases = { key: string; name: string; modules: string[]; edges: Edges }
+  const groups: Cases[] = topics.flatMap((topic) =>
+    edgesOf(topic).map(({ entry, edges }) => ({
+      key: topic.key,
+      name: entry.names[0]!,
+      modules: topic.module,
+      edges,
+    })),
+  )
+  async function checkCases({ key, name, modules, edges }: Cases, number: number) {
+    const known = before[edgesHash(edges)]
+    if (known || (keys.length && !keys.includes(key))) {
+      if (known) release.examples[edgesHash(edges)] = known
+      return
+    }
+    const old = writeEdges(edges)
+    let portable = true
+    for (const [i, one] of edges.cases.entries()) {
+      const fail = (why: string) => {
+        wrong++
+        console.log(`== ${key}, ${name}, ${one.code.replaceAll('\n', '; ')}: ${why}`)
+      }
+      let runs = 0
+      const via = (command: string[]) => async (program: string) => {
+        const cwd = `${temp}/${number}-${i}-${runs++}`
+        mkdirSync(cwd)
+        writeFileSync(cwd + '/main.duo', program)
+        const done = await start([...command, 'run', 'main.duo'], cwd, '')
+        rmSync(cwd, { recursive: true, force: true })
+        return done
+      }
+      try {
+        const { mark, result, type } = await tryCase(edges, one, modules, via(['../duoryn']))
+        if (one.mark !== undefined && !write && (one.mark !== mark || one.result !== result))
+          fail(`gives\n${mark} ${result}\nand not\n${one.mark} ${one.result}`)
+        else if (one.mark === undefined && !write) fail('has no result yet')
+        if (write && (one.mark !== mark || one.result !== result)) {
+          one.mark = mark
+          one.result = result
+          console.log(`${key}, ${name}: ${one.code.replaceAll('\n', '; ')}  ${mark} ${result}`)
+        }
+        if (edges.setup.some((part) => part.startsWith('uses '))) portable = false
+        else {
+          const other = await tryCase(edges, one, modules, play, type)
+          if (other.mark !== mark || other.result !== result) {
+            portable = false
+            console.log(
+              `${key}, ${name}: ${one.code}: the portable edition gives ${other.mark} ${other.result}`,
+            )
+          }
+        }
+      } catch (error) {
+        fail(error instanceof Error ? error.message : String(error))
+      }
+    }
+    if (writeEdges(edges) !== old) {
+      const path = `${folder}/${key}.md`
+      const source = readFileSync(path, 'utf8')
+      if (!source.includes('```edges\n' + old + '```')) {
+        wrong++
+        console.log(
+          `== ${key}, ${name}: the edge cases cannot be found again, one empty line may be too much`,
+        )
+      } else
+        writeFileSync(
+          path,
+          source.replace('```edges\n' + old + '```', () => '```edges\n' + writeEdges(edges) + '```'),
+        )
+    }
+    release.examples[edgesHash(edges)] = { portable }
+  }
+  const jobs = [
+    ...work.map((item, i) => () => check(item, i)),
+    ...groups.map((item, i) => () => checkCases(item, work.length + i)),
+  ]
   let next = 0
   await Promise.all(
-    Array.from({ length: 4 }, async () => {
-      while (next < work.length) {
-        const number = next++
-        await check(work[number]!, number)
-      }
+    Array.from({ length: lanes }, async () => {
+      while (next < jobs.length) await jobs[next++]!()
     }),
   )
+  for (const player of players) player.terminate()
   if (!wrong && !keys.length) {
     writeFileSync('release/functions.json', JSON.stringify(release, null, 1) + '\n')
-    const portable = Object.values(release.examples).filter((e) => e.portable).length
-    console.log(`${work.length} examples are right, ${portable} of them also run in a browser`)
+    const portable = work.filter(({ example }) => release.examples[exampleHash(example)]!.portable).length
+    const cases = groups.reduce((sum, { edges }) => sum + edges.cases.length, 0)
+    console.log(
+      `${work.length} examples are right, ${portable} of them also run in a browser, and ${cases} edge cases`,
+    )
   } else console.log(`${wrong} mistakes`)
 } finally {
   rmSync(temp, { recursive: true, force: true })
