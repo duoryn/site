@@ -1,7 +1,16 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { tryCase, writeEdges, type Edges } from './edges'
-import { edgesHash, edgesOf, exampleHash, examplesOf, folder, readTopic, topicFiles } from './functions'
+import {
+  edgesHash,
+  edgesOf,
+  exampleHash,
+  examplesOf,
+  folder,
+  looseExamplesOf,
+  readTopic,
+  topicFiles,
+} from './functions'
 import type { Example, Known, Release } from './functions'
 import { hostFiles, releaseBytes, unpack, version } from './release'
 
@@ -81,9 +90,10 @@ try {
   writeFileSync(temp + '/portable.mjs', await releaseBytes(`duoryn-${version}-portable.mjs`))
   type Work = { key: string; name: string; example: Example }
   const topics = topicFiles().map((key) => readTopic(key, release))
-  const work: Work[] = topics.flatMap((topic) =>
-    examplesOf(topic).map(({ entry, example }) => ({ key: topic.key, name: entry.names[0]!, example })),
-  )
+  const work: Work[] = topics.flatMap((topic) => [
+    ...looseExamplesOf(topic).map((example) => ({ key: topic.key, name: 'introduction', example })),
+    ...examplesOf(topic).map(({ entry, example }) => ({ key: topic.key, name: entry.names[0]!, example })),
+  ])
   for (const { key, missing } of topics)
     if (missing.length && (!keys.length || keys.includes(key))) {
       wrong++

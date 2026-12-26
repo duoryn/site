@@ -24,11 +24,34 @@ fn main() {
 | You have | Write |
 | --- | --- |
 | A number in the code | `let price: Decimal = 19.99` |
+| An Int in a variable | Nothing. `price * count` and `let total: Decimal = count` just work |
 | A text, from a user, a file or a database | `decimal(text)?` |
-| An Int in a variable | `decimalOf(count)` |
-| A Float in a variable | `decimalOfFloat(x)?` |
-| Any of them from outside | `decimal(value)?` takes a Text, an Int or a Float |
+| A Float in a variable | `decimal(x)?` |
 | JSON | A field of the type `Decimal`, `fromJson` reads it exactly |
+
+The `?` stands where something can go wrong: a text can be no number, and a Float can be infinite. An Int always fits, so it needs neither a function nor a `?`.
+
+A small invoice shows all of it:
+
+```duoryn
+use decimal
+
+fn main() {
+    let price: Decimal = 19.99
+    let count = 3
+    let net = price * count
+    let tax = (net * 0.19).rounded(2, Rounding.HalfUp)
+    print("Net:", net)
+    print("Tax:", tax)
+    print("Total:", net + tax)
+}
+```
+
+```output
+Net: 59.97
+Tax: 11.39
+Total: 71.36
+```
 
 ## Make a Decimal
 
@@ -36,7 +59,7 @@ fn main() {
 Read an exact number from a Text, an Int or a Float.
 Words: int or float, unknown number, any number, parse, string to decimal, text to decimal, float to decimal, convert float, money, price, BigDecimal, 0.1 + 0.2, add floats, sum of floats
 
-Use it for everything that comes from outside. The `?` passes the error on when the value is no number.
+Use it for everything that comes from outside. The `?` passes the error on when the value is no number. An Int or a number in the code cannot fail, so `decimal(5)` needs no `?`.
 
 ```input
 0.2
@@ -61,14 +84,14 @@ You do not have to know whether a value is whole or not. `decimal` takes a Text,
 use decimal
 
 fn main() {
-    print(decimal("1")?, decimal(1)?, decimal(1.0)?)
-    print(decimal("0.2")?, decimal(0.2)?)
+    let whole = 1
+    let half = 0.5
+    print(decimal("1")?, decimal(whole), decimal(half)?)
 }
 ```
 
 ```output
-1 1 1
-0.2 0.2
+1 1 0.5
 ```
 
 ```edges
@@ -81,7 +104,7 @@ fn main() {
 = 0
 > decimal("1.5e3")?
 = 1500
-> decimal(0.1)?
+> decimal(0.1)
 # A number in the code is exact here too.
 = 0.1
 > decimal(0.1 + 0.2)?
@@ -106,6 +129,14 @@ fn main() {
   a + 0.2
 # Without the `?`, `a` is a Result that could be an error.
 x E206  type mismatch: expected Decimal, got Result<Decimal>, a in line 3 is a Result, write ? behind decimal(...) there, or take it apart with match
+> let count = 5
+  decimal(count)
+# An Int gives the Decimal itself.
+= 5
+> let count = 5
+  decimal(count).getOr(0)
+# There is no Result, so there is nothing to take apart.
+x E205  wrong arguments to getOr: got (Decimal, Int), write m.getOr(key: K, other: V) -> V or option.getOr(other: T) -> T or result.getOr(other: T) -> T
 > decimal(true)
 x E206  wrong arguments to decimal: got (Bool), it is declared as fn decimal(text: Text) -> Result<Decimal>, decimal takes a Text, an Int or a Float
 ```
@@ -114,7 +145,7 @@ x E206  wrong arguments to decimal: got (Bool), it is declared as fn decimal(tex
 Make an exact number from an Int.
 Words: int to decimal, convert, whole number
 
-A number in the code needs no function. An Int in a variable does, because Duoryn never changes a type silently. It cannot fail, so there is no `?`.
+You rarely need it: beside a Decimal, or where one is expected, an Int works by itself. `decimalOf(count)` helps when nothing around it says that the result has to be exact, as in the last line here.
 
 ```duoryn
 use decimal
@@ -122,14 +153,17 @@ use decimal
 fn main() {
     let price: Decimal = 19.99
     let count = 3
-    print(price * decimalOf(count))
-    print(price * 3)
+    print(price * count)
+    let shipping: Decimal = count
+    print(price + shipping)
+    print(decimalOf(count) * 0.1)
 }
 ```
 
 ```output
 59.97
-59.97
+22.99
+0.3
 ```
 
 ```edges
@@ -140,9 +174,20 @@ fn main() {
 = -9223372036854775808
 > let price: Decimal = 5
   let count = 2
-  price * count
-# Write `price * decimalOf(count)`.
-x E206  type mismatch: expected Decimal, got Int, write decimalOf(count), or write count: Decimal = 2 in line 4
+  count * price
+# An Int beside a Decimal needs nothing.
+= 10
+> let part = 1
+  let whole = 3
+  let price: Decimal = 90
+  part / whole * price
+# `/` between two Ints drops the fraction, so this would be 0.
+x E206  this / drops the fraction before the Decimal behind it comes, so put the Decimal in front and write .dividedBy(b, 2, Rounding.HalfUp) with the digits behind the point and the way to round, or say that the fraction may go with decimalOf(a / b)
+> let price: Decimal = 2
+  let count = 3
+  count * 0.5 * price
+# Put the Decimal first: `price * count * 0.5`.
+x E206  type mismatch: expected Int, got Float, toFloat(n) turns the Int into a Float, x.toInt() drops the decimals of the Float, or put a Decimal in front, such as price * n * 0.5
 > decimalOf(2.5)
 # Write `let x: Decimal = 2.5`.
 x E206  wrong arguments to decimalOf: got (Float), it is declared as fn decimalOf(n: Int) -> Decimal, toFloat(n) turns the Int into a Float, x.toInt() drops the decimals of the Float
@@ -183,7 +228,7 @@ fn main() {
 = Err("expected a decimal number such as 12.50, found \"inf\"")
 > let count = 5
   decimalOfFloat(count)
-# An Int has `decimalOf(count)`.
+# An Int has `decimal(count)`.
 x E206  wrong arguments to decimalOfFloat: got (Int), it is declared as fn decimalOfFloat(x: Float) -> Result<Decimal>, toFloat(n) makes a Float
 ```
 
@@ -221,21 +266,25 @@ let price: Decimal = 5
 = 0
 > 1 - price
 = -4
-> decimalOf(9223372036854775807) + 1
+> decimal(9223372036854775807) + 1
 # There is no largest number.
 = 9223372036854775808
 > price.plus(1)
   price
 # The result is new, `price` stays as it is. Write `price += 1` for a `var`.
-= 5
+x E213  nothing uses the Decimal from this line, assign it, or write let _ = in front when only the work matters
+> var total = 0
+  total += price
+  total
+# Give the type of the sum.
+x E206  type mismatch: expected Int, got Decimal, write total: Decimal = 0 in line 4, so that it is exact from the start
 > let x = 0.1
   price + x
 # `x` is a Float here. Write `let x: Decimal = 0.1`.
 x E206  type mismatch: expected Decimal, got Float, write decimalOfFloat(x)?, or write x: Decimal = 0.1 in line 4
 > let count = 2
   price + count
-# Write `price + decimalOf(count)`.
-x E206  type mismatch: expected Decimal, got Int, write decimalOf(count), or write count: Decimal = 2 in line 4
+= 7
 > "total: " + price
 x E206  type mismatch: expected Text, got Decimal, a.decimalText() makes a Text
 ```
@@ -272,15 +321,14 @@ let price: Decimal = 0.1
 = 0
 > (price + 1) * (price - 1)
 = -0.99
-> decimalOf(9223372036854775807) * decimalOf(9223372036854775807)
+> decimal(9223372036854775807) * decimal(9223372036854775807)
 = 85070591730234615847396907784232501249
 > price.times(3)
 # The same as `price * 3`.
 = 0.3
 > let count = 3
   price * count
-# Write `price * decimalOf(count)`.
-x E206  type mismatch: expected Decimal, got Int, write decimalOf(count), or write count: Decimal = 3 in line 4
+= 0.3
 ```
 
 ### dividedBy
@@ -313,15 +361,15 @@ let two: Decimal = 2
 > two.dividedBy(8, 10, Rounding.HalfUp)
 # The number of digits is the most, not a fixed one.
 = 0.25
-> decimalOf(-5).dividedBy(2, 0, Rounding.HalfUp)
+> decimal(-5).dividedBy(2, 0, Rounding.HalfUp)
 # A half goes away from zero.
 = -3
-> decimalOf(-5).dividedBy(2, 0, Rounding.HalfEven)
+> decimal(-5).dividedBy(2, 0, Rounding.HalfEven)
 = -2
-> decimalOf(1234).dividedBy(1, -2, Rounding.HalfUp)
+> decimal(1234).dividedBy(1, -2, Rounding.HalfUp)
 # Below 0, digits in front of the point go as well.
 = 1200
-> decimalOf(0).dividedBy(5, 2, Rounding.HalfUp)
+> decimal(0).dividedBy(5, 2, Rounding.HalfUp)
 = 0
 > two / 3
 x E206  a Decimal has no /, because a quotient has to be rounded, write a.dividedBy(b, 2, Rounding.HalfUp) with the digits behind the point and the way to round
@@ -356,9 +404,9 @@ fn main() {
 let a: Decimal = 7.5
 > a.remainder(2.5)
 = 0
-> decimalOf(1).remainder(5)
+> decimal(1).remainder(5)
 = 1
-> decimalOf(1).remainder(0.3)
+> decimal(1).remainder(0.3)
 = 0.1
 > (-a).remainder(2)
 # The rest has the sign of the first number.
@@ -435,11 +483,11 @@ let rate: Decimal = 1.1
 = 1.21
 > rate.raised(0)
 = 1
-> decimalOf(0).raised(0)
+> decimal(0).raised(0)
 = 1
-> decimalOf(-2).raised(3)
+> decimal(-2).raised(3)
 = -8
-> decimalOf(2).raised(100)
+> decimal(2).raised(100)
 = 1267650600228229401496703205376
 > rate.raised(0.5)
 # For a root use `squareRoot`.
@@ -469,21 +517,21 @@ fn main() {
 ```
 
 ```edges
-> decimalOf(9).squareRoot(2, Rounding.HalfEven)
+> decimal(9).squareRoot(2, Rounding.HalfEven)
 = 3
-> decimalOf(2).squareRoot(5, Rounding.HalfEven)
+> decimal(2).squareRoot(5, Rounding.HalfEven)
 = 1.41421
-> decimalOf(2).squareRoot(0, Rounding.HalfEven)
+> decimal(2).squareRoot(0, Rounding.HalfEven)
 = 1
-> decimal(0.25)?.squareRoot(5, Rounding.HalfEven)
+> decimal(0.25).squareRoot(5, Rounding.HalfEven)
 = 0.5
-> decimalOf(0).squareRoot(5, Rounding.HalfEven)
+> decimal(0).squareRoot(5, Rounding.HalfEven)
 = 0
-> decimalOf(2).squareRoot()
+> decimal(2).squareRoot()
 x E206  wrong arguments to squareRoot: got (Decimal), it is declared as fn squareRoot(a: Decimal, places: Int, rounding: Rounding) -> Decimal
-> decimalOf(9).sqrt()
+> decimal(9).sqrt()
 x E205  wrong arguments to sqrt: got (Decimal), write sqrt(x: Float) -> Float, parseFloat(a.decimalText())? makes a Float
-> decimalOf(-1).squareRoot(5, Rounding.HalfEven)
+> decimal(-1).squareRoot(5, Rounding.HalfEven)
 ! a negative number has no square root
 ```
 
@@ -598,28 +646,28 @@ fn main() {
 ```
 
 ```edges
-> decimal(2.5)?.rounded(0, Rounding.HalfEven)
+> decimal(2.5).rounded(0, Rounding.HalfEven)
 = 2
-> decimal(3.5)?.rounded(0, Rounding.HalfEven)
+> decimal(3.5).rounded(0, Rounding.HalfEven)
 # A half goes to the even number.
 = 4
-> decimal(-2.5)?.rounded(0, Rounding.HalfUp)
+> decimal(-2.5).rounded(0, Rounding.HalfUp)
 = -3
-> decimal(0.001)?.rounded(2, Rounding.Up)
+> decimal(0.001).rounded(2, Rounding.Up)
 = 0.01
-> decimal(-0.001)?.rounded(2, Rounding.HalfUp)
+> decimal(-0.001).rounded(2, Rounding.HalfUp)
 = 0
-> decimal(9.999)?.rounded(2, Rounding.HalfUp)
+> decimal(9.999).rounded(2, Rounding.HalfUp)
 # It is a number, so there are no zeros at the end. `decimalFixed` shows 10.00.
 = 10
-> decimalOf(1250).rounded(-2, Rounding.HalfUp)
+> decimal(1250).rounded(-2, Rounding.HalfUp)
 # Below 0, digits in front of the point go as well.
 = 1300
-> decimal(2.675)?.rounded(2)
+> decimal(2.675).rounded(2)
 x E206  wrong arguments to rounded: got (Decimal, Int), it is declared as fn rounded(a: Decimal, places: Int, rounding: Rounding) -> Decimal
-> decimal(2.675)?.round()
+> decimal(2.675).round()
 x E205  wrong arguments to round: got (Decimal), write round(x: Float) -> Float, parseFloat(a.decimalText())? makes a Float
-> decimalOf(1).rounded(100001, Rounding.HalfUp)
+> decimal(1).rounded(100001, Rounding.HalfUp)
 ! expected up to 100000 places, found 100001
 ```
 
@@ -646,7 +694,7 @@ Price: 12.5 EUR
 
 ```edges
 let price: Decimal = 12.5
-> decimalOf(1200).decimalText()
+> decimal(1200).decimalText()
 # Zeros in front of the point stay.
 = "1200"
 > decimal("-0.0")?.decimalText()
@@ -688,12 +736,12 @@ let price: Decimal = 12.345
 = "12.35"
 > price.decimalFixed(0, Rounding.HalfUp)
 = "12"
-> decimalOf(0).decimalFixed(2, Rounding.HalfUp)
+> decimal(0).decimalFixed(2, Rounding.HalfUp)
 = "0.00"
-> decimal(-0.001)?.decimalFixed(2, Rounding.HalfUp)
+> decimal(-0.001).decimalFixed(2, Rounding.HalfUp)
 # There is no minus zero.
 = "0.00"
-> decimal(1234567.5)?.decimalFixed(2, Rounding.HalfUp)
+> decimal(1234567.5).decimalFixed(2, Rounding.HalfUp)
 # There are no separators between thousands.
 = "1234567.50"
 > price.decimalFixed(2)
@@ -725,19 +773,19 @@ fn main() {
 ```
 
 ```edges
-> decimal(12.00)?.decimalInt()
+> decimal(12.00).decimalInt()
 = Ok(12)
-> decimal(12.5)?.decimalInt()
+> decimal(12.5).decimalInt()
 = Err("expected a whole number, found \"12.5\"")
-> decimal(12.5)?.rounded(0, Rounding.HalfUp).decimalInt()
+> decimal(12.5).rounded(0, Rounding.HalfUp).decimalInt()
 = Ok(13)
-> decimalOf(-3).decimalInt()
+> decimal(-3).decimalInt()
 = Ok(-3)
 > decimal("9223372036854775808")?.decimalInt()
 = Err("the number 9223372036854775808 does not fit an Int of 64 bits")
-> decimalOf(5).toInt()
+> decimal(5).toInt()
 x E205  wrong arguments to toInt: got (Decimal), write x.toInt() -> Int, parseFloat(a.decimalText())? makes a Float
-> let n: Int = decimalOf(5)
+> let n: Int = decimal(5)
   n
 x E206  type mismatch: expected Int, got Decimal, a.decimalInt()? makes an Int of a Decimal without a fraction
 ```
@@ -776,12 +824,11 @@ let a: Decimal = 1.5
 = 0
 > a.compared(1)
 = 1
-> [decimalOf(1), 2.5].contains(2.50)
+> [decimal(1), 2.5].contains(2.50)
 = true
 > let count = 2
   a < count
-# Write `a < decimalOf(count)`.
-x E206  type mismatch: expected Decimal, got Int, write decimalOf(count), or write count: Decimal = 2 in line 4
+= true
 > max(a, 2)
 # Write `if a > 2 { a } else { 2 }`.
 x E205  wrong arguments to max: got (Decimal, Int), write max(a: Int, b: Int) -> Int or max(a: Float, b: Float) -> Float, a.decimalInt()? makes an Int of a Decimal without a fraction
@@ -818,6 +865,6 @@ let prices: List<Decimal> = [9.5, 12, -3, 0]
 = ["12","9.5","0","-3"]
 > prices.sortedBy(price => price).map(price => price.decimalText())
 x E206  sortedBy needs Int, Float or Text values, got Decimal, write .decimalOrder() behind it
-> decimal(1.5)?.decimalOrder() == decimal(1.50)?.decimalOrder()
+> decimal(1.5).decimalOrder() == decimal(1.50).decimalOrder()
 = true
 ```

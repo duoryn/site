@@ -98,7 +98,7 @@ x E206  print cannot show an Option<Text>, write print(value.getOr("")), or take
 x E206  print cannot show Bytes, tryText(data) makes a Text, hexText(data) of the module crypto shows any bytes such as a digest, readText(path) reads a file as a Text
 > print("total: " + 5)
   1
-x E206  type mismatch: expected Text, got Int, intText(n) makes a Text
+x E206  type mismatch: expected Text, got Int, intText(n) makes a Text, or give print several values, such as print("total", n)
 > let line = print("tea")
   line
 # It shows the value and gives nothing back.

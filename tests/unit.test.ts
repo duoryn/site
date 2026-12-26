@@ -25,7 +25,15 @@ import programs from '../release/mistakes.json'
 import { complete } from '../src/lib/service'
 import { prepare, search } from '../src/lib/search'
 import { edgeProgram, readEdges, writeEdges } from '../scripts/edges'
-import { edgesHash, edgesOf, examplesOf, exampleHash, readRelease, readTopic } from '../scripts/functions'
+import {
+  edgesHash,
+  edgesOf,
+  examplesOf,
+  exampleHash,
+  looseExamplesOf,
+  readRelease,
+  readTopic,
+} from '../scripts/functions'
 import { topicPage } from '../scripts/render-functions'
 import { topics } from '../src/lib/topics'
 
@@ -110,9 +118,10 @@ describe('function reference', () => {
     expect(release.version).toBe(version)
     const read = topics.map(({ key }) => readTopic(key, release))
     expect(read.flatMap((topic) => topic.missing)).toEqual([])
-    for (const topic of read)
-      for (const { example } of examplesOf(topic))
-        expect(release.examples).toHaveProperty(exampleHash(example))
+    for (const topic of read) {
+      const examples = [...looseExamplesOf(topic), ...examplesOf(topic).map(({ example }) => example)]
+      for (const example of examples) expect(release.examples).toHaveProperty(exampleHash(example))
+    }
     const all = new Set(read.flatMap((t) => t.chapters.flatMap((c) => c.entries.flatMap((e) => e.names))))
     const text = new TextDecoder().decode(files.get('docs/reference.md'))
     // The sections of the reference that no topic names would be forgotten otherwise.

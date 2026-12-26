@@ -12,13 +12,14 @@ Two servers with eight workers each get valid, damaged, slow and aborted request
 | Confirmed writes to the store | 2,739,980 | 2,704,612 |
 | Wrong answers and lost writes | 0 | 0 |
 
-**Three newer versions are in the same test now.** The numbers are from 26 December 2026 at 08:44 UTC, and none of these servers has had a problem:
+**Four newer versions are in the same test now.** The numbers are from 26 December 2026 at 11:52 UTC, and none of these servers has had a problem:
 
 | Version | Servers | Time so far | Requests answered | Workers killed |
 | --- | --- | ---: | ---: | ---: |
-| 0.7.0 | One on a local socket, with killed workers | 16 hours | 72.5 million | 332,751 |
-| 0.8.0 | One where nobody is killed, one with TLS and killed workers | 11 hours | 49.0 million | 229,736 |
-| 0.9.0 | One where nobody is killed, one with TLS and killed workers | 6 hours | 33.3 million | 134,331 |
+| 0.7.0 | One on a local socket, with killed workers | 19 hours | 88.0 million | 397,858 |
+| 0.8.0 | One where nobody is killed, one with TLS and killed workers | 14 hours | 63.3 million | 291,811 |
+| 0.9.0 | One where nobody is killed, one with TLS and killed workers | 9 hours | 50.8 million | 199,067 |
+| 0.10.0 | One where nobody is killed, one with TLS and killed workers | 34 minutes | 3.1 million | 11,980 |
 
 Two other servers of 0.7.0, in which nobody is killed, were stopped by mistakes of the tester: it threw away an answer that it had received, and on the busy machine it stood still for up to 3.3 seconds and then missed answers. The second one, with TLS, had run for 5 hours and 54 minutes until then. We count neither of them as passed. The tester is repaired since 0.9.0.
 
@@ -26,7 +27,7 @@ Two other servers of 0.7.0, in which nobody is killed, were stopped by mistakes 
 
 0.5.2 repairs faults of memory and ran under the same load for minutes, not for a day.
 
-**The same test found two faults in 0.5.0, and 0.5.1 repairs both.** The server with killed workers was stopped after 2 hours and 34 minutes, because its processes held 5.0 MiB of memory at rest where 4.4 MiB are allowed. Answers and stored data stayed right. We recommend 0.9.0 for every server.
+**The same test found two faults in 0.5.0, and 0.5.1 repairs both.** The server with killed workers was stopped after 2 hours and 34 minutes, because its processes held 5.0 MiB of memory at rest where 4.4 MiB are allowed. Answers and stored data stayed right. We recommend 0.10.0 for every server.
 
 - **The supervisor lost memory when a worker died.** It wrote a line that says why the worker ended and did not release the text of this line. The memory of a server whose workers crash or are killed again and again grew until its next start.
 - **An idle worker could keep free memory.** If a request released large blocks as its very last step, the worker could overlook them and keep up to 64 MiB until a later request made it look again.

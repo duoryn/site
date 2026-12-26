@@ -1,5 +1,5 @@
 {
- "version": "0.9.0",
+ "version": "0.10.0",
  "sections": {
   "Numbers": [
    {
@@ -1918,7 +1918,7 @@
     {
      "name": "decimal",
      "signature": "decimal(text: Text) -> Result<Decimal>",
-     "text": "Read a number such as 12.50, -3 or 1.5e-7, with up to 10,000 digits on each\nside of the point. An Int or a Float works too: decimal(3)? and decimal(x)?,\nwhere a Float gives the digits that print shows, see decimalOfFloat."
+     "text": "Read a number such as 12.50, -3 or 1.5e-7, with up to 10,000 digits on each\nside of the point. An Int or a Float works too: decimal(n), which cannot fail\nand needs no ?, and decimal(x)?, where a Float gives the digits that print\nshows, see decimalOfFloat."
     },
     {
      "name": "decimalOf",
@@ -3771,10 +3771,10 @@
   "86180338b290a31c5d035d45": {
    "portable": true
   },
-  "6856c169f7da32139b6c0578": {
+  "3477868a1094296578ea24d1": {
    "portable": true
   },
-  "edf6c23994b9c45931d533cf": {
+  "59e5915883e803aa98e80df3": {
    "portable": true
   },
   "878e81c31b64406e3f2bc262": {
@@ -5346,34 +5346,34 @@
   "266d9f5a8124278c6e906859": {
    "portable": false
   },
-  "cfb5d6f9184dfea89e36396c": {
+  "fec0cd33268d2683ad6009f0": {
    "portable": true
   },
-  "af074a8ee582bef3e2ccbec2": {
+  "8cf0c9d0fec6fe20fba0e031": {
    "portable": true
   },
-  "b6e99194524e729bd90dc6d9": {
+  "aaf3e362b153efbd73b8cfd5": {
    "portable": true
   },
-  "b68da370a22923e48d369d70": {
+  "e5ea20a61c2bac0591e2a506": {
    "portable": true
   },
-  "80d2416217160c8f942187f0": {
+  "d92ba58610f2e05eab4bb02c": {
    "portable": true
   },
-  "6f6003bb536e8be1556ef584": {
+  "5ffd57c10fac747bf83008e8": {
    "portable": true
   },
-  "d1d70f897b58981365bfa62d": {
+  "830a03fca8f914955912e64d": {
    "portable": true
   },
   "608dcb552496e1add4cb188f": {
    "portable": true
   },
-  "5faebe3289621bc8f80aece9": {
+  "8b5457fa9a2569caa2a992ce": {
    "portable": true
   },
-  "47c8d507f71b70fe4b647c1e": {
+  "f647852f81aed4ff31523e14": {
    "portable": true
   },
   "2d05c76fe783d4a8a3ee5fb0": {
@@ -5382,22 +5382,22 @@
   "d11241c75fe9b9a7be2b728a": {
    "portable": true
   },
-  "f1383b26351b2a3a5b1efd94": {
+  "e2a8b8777df45323264578bf": {
    "portable": true
   },
-  "912d2dd484709c8a107b19c3": {
+  "babb3b3a7fa453e6bf5bdadd": {
    "portable": true
   },
-  "1355e19571287fde6f7a4f66": {
+  "a5754436c668eacf73cec93b": {
    "portable": true
   },
-  "48e80ae321bc3177e3e98f01": {
+  "921f84085c86e5e2cfa03345": {
    "portable": true
   },
-  "05bf6c2565ca1a1aa62b5cbe": {
+  "4985d9afb706589f3067414f": {
    "portable": true
   },
-  "0f6f449eabfc0d52f0a1f8f5": {
+  "dc299eb5995e73ead3d97723": {
    "portable": true
   },
   "84300aa4638b2c8f95ca7e1f": {
@@ -5424,7 +5424,7 @@
   "843810e507edc3f2f19bc6f1": {
    "portable": true
   },
-  "dbcf072e39e7d1f7e68aac87": {
+  "7b6c9ed8a6625ae3fc7db936": {
    "portable": true
   },
   "1693b272a9b10d67ae45c367": {
@@ -5494,9 +5494,6 @@
    "portable": true
   },
   "fa509646d691819a12522190": {
-   "portable": true
-  },
-  "1d524c1a85fe6ad0a93ecc22": {
    "portable": true
   },
   "a573b3298f10dfac2582cc3e": {
@@ -6261,7 +6258,7 @@
   "3f81cd8f8450624c7fa855dd": {
    "portable": true
   },
-  "51a7fd2c55091169393fa1d6": {
+  "c110abfab60a0ac7ee486a4e": {
    "portable": true
   },
   "8bc3c490845db74eb25696f2": {
@@ -6356,6 +6353,15 @@
   },
   "5a7a8fbd9570ffdd130a6717": {
    "portable": false
+  },
+  "7378fc806a592e67edc2c0e7": {
+   "portable": true
+  },
+  "4907b4a571a2c7a7657df010": {
+   "portable": true
+  },
+  "83275df10f3e12c02110a407": {
+   "portable": true
   }
  }
 }

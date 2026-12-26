@@ -166,6 +166,11 @@ export const examplesOf = (topic: Topic) =>
   topic.chapters.flatMap((c) =>
     c.entries.flatMap((entry) => entry.parts.filter(isExample).map((example) => ({ entry, example }))),
   )
+// The programs in front of the first function of a page or of a chapter.
+export const looseExamplesOf = (topic: Topic) =>
+  [topic.intro, ...topic.chapters.map((c) => c.text)].flatMap((text) =>
+    partsOf(text, topic.key).filter(isExample),
+  )
 export const edgesOf = (topic: Topic) =>
   topic.chapters.flatMap((c) =>
     c.entries.flatMap((entry) => entry.parts.filter(isEdges).map((edges) => ({ entry, edges }))),

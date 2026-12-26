@@ -99,7 +99,7 @@ tea 3 2.5
 ```edges
 > print("total: " + 5)
   1
-x E206  type mismatch: expected Text, got Int, intText(n) makes a Text
+x E206  type mismatch: expected Text, got Int, intText(n) makes a Text, or give print several values, such as print("total", n)
 > print(["tea", "milk"])
   1
 x E206  print requires Int, Bool, Float, Decimal or Text, got List<Text>, write print(toJson(["tea", "milk"]))
@@ -1557,8 +1557,8 @@ x E205  unknown variable: width, arguments have no names, write only the value
 = 1
 > area(4, 5)
   1
-# The result is lost without a message.
-= 1
+# The function only works out a value, so the line does nothing.
+x E213  nothing uses the Int from this line, assign it, or write let _ = in front when only the work matters
 > factorial(20)
 = 2432902008176640000
 > factorial(21)
