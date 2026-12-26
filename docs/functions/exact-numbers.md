@@ -12,12 +12,13 @@ module: decimal
 | A text, from a user, JSON or a database | `decimal("19.99")?` |
 | An Int | `decimalOf(3)` |
 | A Float | `decimal(floatText(x))?` |
+| A value from outside, `1` or `0.2` | Keep it as a text: `decimal(text)?` |
 
 ## Make a Decimal
 
 ### decimal
 Read an exact number from a text.
-Words: parse, string to decimal, text to decimal, float to decimal, convert float, money, price, BigDecimal, 0.1 + 0.2, add floats, sum of floats
+Words: int or float, unknown number, any number, parse, string to decimal, text to decimal, float to decimal, convert float, money, price, BigDecimal, 0.1 + 0.2, add floats, sum of floats
 
 Write the number between quotes. Without them, `0.1` would be a Float that has already lost its exact value. The `?` passes the error on when the text is no number.
 
@@ -49,6 +50,45 @@ fn main() {
 
 ```output
 0.3
+```
+
+You do not have to know whether somebody types `1` or `0.2`. Input is a text, and `decimal` reads both. Anything else, such as `abc`, stops the program with a message.
+
+```input
+1
+```
+
+```duoryn
+use decimal
+
+fn main() uses console, input {
+    let amount = decimal(readLine()?.getOr("0"))?
+    print(amount.plus(decimal("0.2")?).decimalText())
+}
+```
+
+```output
+1.2
+```
+
+A calculated value that can be whole or not is a Float, because a Float holds both. In the code, `1` is an Int and `1.0` is a Float.
+
+```duoryn
+use decimal
+
+fn exact(x: Float) -> Result<Decimal> {
+    return decimal(floatText(x))
+}
+
+fn main() {
+    print(exact(3.0 / 3.0)?.decimalText())
+    print(exact(1.0 / 5.0)?.decimalText())
+}
+```
+
+```output
+1
+0.2
 ```
 
 ### decimalOf
