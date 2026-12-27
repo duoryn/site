@@ -44,14 +44,23 @@ Two servers with eight workers each get valid, damaged, slow and aborted request
 | Confirmed writes to the store | 2,607,534 | 960,867 |
 | Wrong answers and lost writes | 0 | 0 |
 
-**Newer versions are in the same test now, each as it was published.** The numbers are from 27 December 2026 at 22:55 UTC, and none of these servers has had a wrong answer or a lost write:
+**0.11.1 passed the whole day, with both servers.** The server with killed workers spoke TLS. The two answered 112 million requests, and 492,420 workers were killed. There was no wrong answer, no confirmed write was lost, and at the end no file or connection of a killed worker was still open. The test ended on 27 December 2026 at 23:37 UTC and ran the compiler as it was published.
+
+| 0.11.1 | Nobody killed, 24 hours | Workers killed, with TLS, 24 hours |
+| --- | ---: | ---: |
+| Requests answered | 81,784,934 | 30,110,891 |
+| WebSocket messages | 40,707,045 | 15,003,732 |
+| Workers killed on purpose | 0 | 492,420 |
+| Confirmed writes to the store | 2,290,559 | 827,331 |
+| Wrong answers and lost writes | 0 | 0 |
+
+**Newer versions are in the same test now, each as it was published.** The numbers are from 27 December 2026 at 23:37 UTC, and none of these servers has had a wrong answer or a lost write:
 
 | Version | Servers | Time so far | Requests answered | Workers killed |
 | --- | --- | ---: | ---: | ---: |
-| 0.11.1 | One where nobody is killed, one with TLS and killed workers | 23 hours | 109.0 million | 477,957 |
-| 0.12.0 | One where nobody is killed, one with TLS and killed workers | 18 hours | 80.1 million | 376,491 |
-| 0.13.0 | One where nobody is killed, one with TLS and killed workers | 15 hours | 65.2 million | 316,005 |
-| 0.15.0 | One behind a second Duoryn server, one with killed workers, both with TLS | 5 hours | 11.2 million | 108,735 |
+| 0.12.0 | One where nobody is killed, one with TLS and killed workers | 19 hours | 82.9 million | 390,998 |
+| 0.13.0 | One where nobody is killed, one with TLS and killed workers | 16 hours | 68.0 million | 330,498 |
+| 0.15.0 | One behind a second Duoryn server, one with killed workers, both with TLS | 6 hours | 12.6 million | 122,369 |
 
 0.16.0 has just started, on the day of its release, with the same two servers as 0.15.0. A server behind a second one answers fewer requests, because each passes through two servers and TLS twice.
 
