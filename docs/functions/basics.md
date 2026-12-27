@@ -651,7 +651,14 @@ main.duo:3: division by zero
 > 7 % 0
 ! division by zero
 > 7.5 % 2.0
-x E206  Float has the operators +, -, * and / and the comparisons
+= 1.5
+> -7.5 % 2.0
+= -1.5
+> 0.3 % 0.1
+# 0.1 is not exact as a Float. Take a Decimal for money.
+= 0.09999999999999998
+> 7.5 % 0.0
+= NaN
 > 2 * 1.5
 # Write `2.0 * 1.5`.
 x E206  type mismatch: expected Int, got Float, toFloat(n) turns the Int into a Float, x.toInt() drops the decimals of the Float

@@ -4,8 +4,9 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 // before anything else. It does not stand in src/generated, because Bun looks into a folder only
 // once, and the next step fills that one.
 const order = [
-  ...['basics', 'numbers', 'exact-numbers', 'math', 'text', 'text-patterns', 'bytes', 'lists', 'maps'],
-  ...['options-and-results', 'json', 'csv', 'compression', 'console', 'dates-and-times', 'files'],
+  ...['basics', 'numbers', 'exact-numbers', 'math', 'text', 'text-patterns', 'utf16', 'bytes'],
+  ...['lists', 'maps', 'options-and-results'],
+  ...['json', 'json-values', 'csv', 'compression', 'console', 'dates-and-times', 'files'],
   ...[
     'other-programs',
     'tests',

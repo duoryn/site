@@ -560,7 +560,7 @@ x E205  wrong arguments to replace: got (Text, Text, Int), write text.replace(ol
 Turn all letters into small or capital ones.
 Words: lowercase, uppercase, tolower, toupper, capital letters, case insensitive, compare ignoring case, capitalize
 
-Only the letters A to Z change. `É` and `ä` stay as they are.
+This works for the letters of all scripts and gives the same as JavaScript. The length can change: `ß` becomes `SS`.
 
 ```duoryn
 fn main() {
@@ -572,7 +572,7 @@ fn main() {
 
 ```output
 true
-RéSUMé
+RÉSUMÉ
 ```
 
 ```edges
@@ -583,16 +583,54 @@ RéSUMé
 > "".upper()
 = ""
 > "Äpfel".lower()
-# Only A to Z change, `Ä` stays.
-= "Äpfel"
+= "äpfel"
 > "straße".upper()
-= "STRAßE"
+= "STRASSE"
+> "привет".upper()
+= "ПРИВЕТ"
+> "ΟΔΟΣ".lower()
+# At the end of a word the Greek sigma has a form of its own.
+= "οδος"
+> "日本".upper()
+# Many scripts have no capital letters.
+= "日本"
 > "TEA" == "tea"
 = false
 > "TEA".lower() == "tea".lower()
 = true
 > "tea".toUpperCase()
 x E205  unknown function: toUpperCase, Duoryn has upper
+```
+
+### asciiLower, asciiUpper
+Change only the letters A to Z, for names in protocols and for logins.
+Words: ascii lowercase, header names, case insensitive login, safe compare, protocol
+
+`lower()` turns the Kelvin sign `K` into an ordinary `k`, so somebody could take a name that looks like yours. `asciiLower()` leaves everything but A to Z alone.
+
+```duoryn
+fn main() {
+    print("Content-Type".asciiLower())
+    print("Zoë".asciiUpper())
+}
+```
+
+```output
+content-type
+ZOë
+```
+
+```edges
+> "ABC é".asciiLower()
+= "abc é"
+> "É".asciiLower()
+= "É"
+> "\u212a".lower()
+= "k"
+> "\u212a".asciiLower() == "k"
+= false
+> "".asciiUpper()
+= ""
 ```
 
 ### repeat
