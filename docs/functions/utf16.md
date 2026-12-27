@@ -46,7 +46,7 @@ use utf16
 ```
 
 ### utf16Slice
-Get the part between two positions, like `text.substring(from, to)` in JavaScript.
+Get the part between two positions, like `text.slice(from, to)` in JavaScript for positions from 0 on.
 Words: substring, slice, cut, part, range of an editor
 
 ```duoryn
@@ -139,7 +139,8 @@ use utf16
 > utf16Position("éa", 0)
 = 0
 > utf16Position("a", 5)
-! byte index 1 outside range, the buffer has 1 byte
+# A place behind the end counts as the end.
+= 1
 ```
 
 ## All units
@@ -180,6 +181,8 @@ use utf16
 ! expected units from 0 to 65535, found 65536
 ```
 
+## Order
+
 ### utf16Compare
 Order two texts as `<` and `sort()` do in JavaScript: -1, 0 or 1.
 Words: compare strings, sort like javascript, localeCompare, order
@@ -212,4 +215,35 @@ use utf16
 = false
 > utf16Compare("", "")
 = 0
+```
+
+### utf16Key
+Sort texts in the order that `sort()` has in JavaScript.
+Words: sort like javascript, sort strings, sort key, same order as the browser
+
+The result is only for sorting and comparing. For nearly all texts it is the text itself.
+
+```duoryn
+use utf16
+
+fn main() {
+    let names = ["tea", "Zoé", "milk"]
+    print(names.sortedBy(name => utf16Key(name)).join(", "))
+}
+```
+
+```output
+Zoé, milk, tea
+```
+
+```edges
+use utf16
+> utf16Key("tea") == "tea"
+= true
+> utf16Key("😀") < utf16Key("\uffff")
+= true
+> "😀" < "\uffff"
+= false
+> utf16Key("") == ""
+= true
 ```

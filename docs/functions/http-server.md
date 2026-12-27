@@ -880,7 +880,7 @@ Words: stream, chunked, server-sent events, progress, flush, large download
 
 `startStream` sends the status and the type, `sendPart` each piece. The response that you return at the end is the last piece. Both give `false` when the client has gone, so stop then.
 
-When you know the length of the whole answer in bytes, write `startStream(200, "application/zip", 5000000)`. Then a browser can show how much of a download is left.
+When you know the length of the whole answer in bytes, write `startStream(200, "application/zip", 5000000)`. Then a browser can show how much of a download is left. The time limit of `serveHttp` starts anew with each piece then, so a slow visitor can load a large file. When other requests wait and slow visitors hold most of the processes, those beyond the limit are cut off.
 
 ```duoryn check
 use http

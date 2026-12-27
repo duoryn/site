@@ -26,6 +26,8 @@ Form: `fromJson<Json>(text)?`
 
 A whole number that fits is an `Int`, every other number a `Float`. The fields of a `Map` keep their order.
 
+A value with all 128 levels that JSON may have does not fit into another one. `toJson` then ends the request, so refuse such input when you write it into something else.
+
 ```duoryn
 use json
 
