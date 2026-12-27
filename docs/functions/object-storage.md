@@ -75,6 +75,8 @@ fn main() uses connect, files, clock, random, env, console {
 }
 ```
 
+When the last answer of the store gets lost, the reason starts with `unclear whether the object is stored`. Then ask with `s3Head` or store the file again.
+
 When the program is killed in the middle, the parts stay in the store and cost money. Most stores have a rule for a bucket that deletes unfinished uploads after some days. Do not change the file meanwhile.
 
 ```edges
@@ -154,6 +156,8 @@ fn main() uses connect, files, clock, random, env, console {
     }
 }
 ```
+
+An object that changes while it is loaded is an error, so the file is never a mixture of two versions. The store decides how large the file gets. When you do not trust it, look at the `size` from `s3Head` first.
 
 ```edges
 uses connect, files, clock, random

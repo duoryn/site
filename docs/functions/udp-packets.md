@@ -68,7 +68,7 @@ fn main() uses net, connect, console {
     let client = openUdp("127.0.0.1", 0)?
     sendPacket(client, numericAddress("127.0.0.1", listenerPort(server)), "how long am I?")?
     match nextPacket(server, 1000)? {
-        Some(question) { sendPacket(server, question.sender, intText(question.data.len))? }
+        Some(question) { if sendPacket(server, question.sender, intText(question.data.len)).isErr() { print("no way back to this sender") } }
         None { print("no question") }
     }
     match nextPacket(client, 1000)? {
@@ -145,6 +145,9 @@ let here = numericAddress("127.0.0.1", listenerPort(door))
 > sendPacket(door, numericAddress("example.org", 80), "tea")
 # A name gives no address.
 = Err("expected the address of a packet or one from numericAddress")
+> sendPacket(door, numericAddress("127.0.0.1", 0), "tea")
+# A stranger can write such a sender on a packet, so a server handles this error instead of using `?`.
+= Err("no packet can go to port 0")
 > sendPacket(999, here, "tea")
 = Err("connection is not open")
 > sendPacket(door, "tea")

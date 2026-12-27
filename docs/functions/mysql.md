@@ -258,6 +258,8 @@ Words: begin, commit, rollback, transaction, atomic, transfer, lock
 
 `mysqlBegin` only borrows the connection. The statement `begin` starts the transaction and `commit` keeps the changes. `mysqlFinish` rolls back whatever has no `commit`. Put the steps into a function of their own, as here: then `mysqlFinish` also runs when one of them fails.
 
+A table from `create temporary table` and a lock from `get_lock` stay on the connection, and the next caller finds them there. Remove them before `mysqlFinish`.
+
 ```duoryn check
 use mysql
 
@@ -339,5 +341,6 @@ let db = mysqlAt("mysql://ada@127.0.0.1:1/shop")?
 > mysqlSelectOn<Stock>(999, db, "select 1 as `left`", [])
 = Err("connection is not open: 127.0.0.1:1")
 > mysqlQueryOn(db, "begin", [])
-x E206  type mismatch: expected Text, got an empty list
+# The number of the connection comes first.
+x E206  mysqlQueryOn takes 4 values, found 3, it is declared as fn mysqlQueryOn(id: Int, db: MySql, sql: Text, values: List<Option<Text>>) -> Result<MySqlRows>
 ```

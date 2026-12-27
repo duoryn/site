@@ -67,7 +67,7 @@ x E206  wrong arguments to passwordHash: got (Int), it is declared as fn passwor
 Check a password at the login against the stored text.
 Words: verify password, check password, compare password, login, bcrypt compare
 
-First comes what the person has typed, then the stored text. The other way round, the answer is always `false`. Do not compare two calls of `passwordHash` either, they always differ. When there is no user with this name, pass an empty text. That takes as long as a real check, so a stranger cannot find out which names exist.
+First comes what the person has typed, then the stored text. The other way round, the answer is always `false`. Do not compare two calls of `passwordHash` either, they always differ. When there is no user with this name, pass an empty text. That takes as long as a real check, so a stranger cannot find out which names exist. Texts of PBKDF2, from Duoryn up to 0.12.0, take only about as long, so renew them at the next login with `passwordOutdated`.
 
 ```duoryn
 use crypto
