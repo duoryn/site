@@ -799,10 +799,12 @@ async function audit(browser: Browser) {
         [1440, 'light'],
       ] as const) {
         await fits(p, width)
-        await p.evaluate((m) => {
+        // A color on its way from dark to light has no contrast yet, so wait for the end of all transitions.
+        await p.evaluate(async (m) => {
           document.documentElement.dataset.mode = m
+          const changes = document.getAnimations().filter((a) => a instanceof CSSTransition)
+          await Promise.allSettled(changes.map((a) => a.finished))
         }, mode)
-        await p.waitForTimeout(360)
         const violations = await p.evaluate(async () => {
           const axe = (window as unknown as { axe: { run: () => Promise<AxeResults> } }).axe
           const { violations } = await axe.run()
