@@ -44,13 +44,15 @@ Two servers with eight workers each get valid, damaged, slow and aborted request
 | Confirmed writes to the store | 2,607,534 | 960,867 |
 | Wrong answers and lost writes | 0 | 0 |
 
-**Three newer versions are in the same test now, each as it was published.** The numbers are from 27 December 2026 at 11:20 UTC, and none of these servers has had a wrong answer or a lost write:
+**Newer versions are in the same test now, each as it was published.** The numbers are from 27 December 2026 at 13:25 UTC, and none of these servers has had a wrong answer or a lost write:
 
 | Version | Servers | Time so far | Requests answered | Workers killed |
 | --- | --- | ---: | ---: | ---: |
-| 0.11.1 | One where nobody is killed, one with TLS and killed workers | 11 hours | 60.3 million | 241,846 |
-| 0.12.0 | One where nobody is killed, one with TLS and killed workers | 6 hours | 32.6 million | 141,768 |
-| 0.13.0 | One where nobody is killed, one with TLS and killed workers | 3 hours | 18.0 million | 80,661 |
+| 0.11.1 | One where nobody is killed, one with TLS and killed workers | 13 hours | 69.7 million | 284,571 |
+| 0.12.0 | One where nobody is killed, one with TLS and killed workers | 8 hours | 41.6 million | 184,010 |
+| 0.13.0 | One where nobody is killed, one with TLS and killed workers | 6 hours | 27.0 million | 122,984 |
+
+0.14.0 has just started. One of its servers stands behind a second Duoryn server that passes everything on, in the other one workers are killed, and both speak TLS.
 
 **0.11.1 repairs what these tests showed about open files.** About once in 4,000 kills, a worker died at the very moment in which it opened or closed a file or a pipe, and that stayed open until the next start of the server. The test allowed that up to now. It allows nothing of this kind any more.
 
