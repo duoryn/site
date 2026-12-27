@@ -2815,7 +2815,7 @@
     {
      "name": "PassTo",
      "signature": "record PassTo {\n    server: Text\n    headers: List<Text> = []\n    timeoutMillis: Int = 30000\n}",
-     "text": "Where passOn sends a request: \"127.0.0.1:3000\", \"app.internal:8080\" or a local\nsocket such as \"unix:/run/app.sock\". The connection has no TLS, so choose a server\non this machine or in a network of your own. Each of the `headers` is one\n\"Name: value\" line. It replaces whatever the visitor has sent under this name, so\nthe server can trust it. The answer has to begin within `timeoutMillis`."
+     "text": "Where passOn sends a request: \"127.0.0.1:3000\", \"app.internal:8080\" or a local\nsocket such as \"unix:/run/app.sock\". The connection has no TLS, so choose a server\non this machine or in a network of your own. Each of the `headers` is one\n\"Name: value\" line. It replaces whatever the visitor has sent under this name, so\nthe server can trust it. The answer has to begin within `timeoutMillis`, and one of up\nto 1 MiB may not pause for longer either."
     }
    ]
   },
@@ -3912,6 +3912,9 @@
   "ac268a2c12e42940b2cd931b": {
    "portable": true
   },
+  "cdc5a4542465198e292bc99c": {
+   "portable": true
+  },
   "b47a7443b28d701401c82b51": {
    "portable": false
   },
@@ -3928,6 +3931,9 @@
    "portable": false
   },
   "f905f8f1ce83ddc61af599f9": {
+   "portable": false
+  },
+  "bbf8f705a5ffcd7026434af2": {
    "portable": false
   },
   "a20969f97abffa770a8b3e82": {
@@ -5562,6 +5568,9 @@
   "b114eb689685acfa42509af3": {
    "portable": false
   },
+  "23710cfc0f0532a6c7e8d792": {
+   "portable": false
+  },
   "a22164e9fa7ec806f0a5f5e3": {
    "portable": false
   },
@@ -5578,6 +5587,9 @@
    "portable": false
   },
   "02eac5a8b7178885b634f844": {
+   "portable": false
+  },
+  "121d4e6a8b002129adc2a86d": {
    "portable": false
   },
   "5dfe405382be67b2316471a3": {
@@ -6669,20 +6681,8 @@
   "5a7a8fbd9570ffdd130a6717": {
    "portable": false
   },
-  "bbf8f705a5ffcd7026434af2": {
+  "ca4789488d9f57e3871ba04d": {
    "portable": false
-  },
-  "121d4e6a8b002129adc2a86d": {
-   "portable": false
-  },
-  "23710cfc0f0532a6c7e8d792": {
-   "portable": false
-  },
-  "fa26472d46bf271d115be15d": {
-   "portable": false
-  },
-  "cdc5a4542465198e292bc99c": {
-   "portable": true
   }
  }
 }

@@ -917,6 +917,8 @@ uses net
 = false
 > startStream(200, "text/plain", 12)
 = false
+> startStream(200, "text/plain", -5)
+! expected a length of at least 0 bytes, found -5
 > startStream(200)
 x E205  wrong arguments to startStream: got (Int), write startStream(status: Int, type: Text) -> Bool uses net or startStream(status: Int, type: Text, length: Int) -> Bool uses net
 > startStream(99, "text/plain")
