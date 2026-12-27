@@ -24,13 +24,22 @@ Two servers with eight workers each get valid, damaged, slow and aborted request
 | Confirmed writes to the store | 2,499,532 | 418,287 |
 | Wrong answers and lost writes | 0 | 0 |
 
-**Three newer versions are in the same test now, each as it was published.** The numbers are from 27 December 2026 at 00:52 UTC, and none of these servers has had a wrong answer or a lost write:
+**0.9.0 passed the whole day, with both servers.** The server with killed workers spoke TLS again. The two answered 129 million requests, and 496,014 workers were killed. There was no wrong answer, and no confirmed write was lost. The test ended on 27 December 2026 at 02:14 UTC and ran the compiler as it was published.
+
+| 0.9.0 | Nobody killed, 24 hours | Workers killed, with TLS, 24 hours |
+| --- | ---: | ---: |
+| Requests answered | 94,148,825 | 35,411,580 |
+| WebSocket messages | 46,908,234 | 17,644,860 |
+| Workers killed on purpose | 0 | 496,014 |
+| Confirmed writes to the store | 2,638,814 | 977,099 |
+| Wrong answers and lost writes | 0 | 0 |
+
+**Two newer versions are in the same test now, each as it was published.** The numbers are from 27 December 2026 at 02:14 UTC, and none of these servers has had a wrong answer or a lost write:
 
 | Version | Servers | Time so far | Requests answered | Workers killed |
 | --- | --- | ---: | ---: | ---: |
-| 0.9.0 | One where nobody is killed, one with TLS and killed workers | 22 hours | 122.0 million | 467,763 |
-| 0.10.0 | One where nobody is killed, one with TLS and killed workers | 13 hours | 74.5 million | 281,136 |
-| 0.11.1 | One where nobody is killed, one with TLS and killed workers | 1 hour | 7.0 million | 25,798 |
+| 0.10.0 | One where nobody is killed, one with TLS and killed workers | 14 hours | 82.0 million | 309,393 |
+| 0.11.1 | One where nobody is killed, one with TLS and killed workers | 2 hours | 14.5 million | 54,135 |
 
 **0.11.1 repairs what these tests showed about open files.** About once in 4,000 kills, a worker died at the very moment in which it opened or closed a file or a pipe, and that stayed open until the next start of the server. The test allowed that up to now. It allows nothing of this kind any more.
 
