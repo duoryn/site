@@ -44,15 +44,16 @@ Two servers with eight workers each get valid, damaged, slow and aborted request
 | Confirmed writes to the store | 2,607,534 | 960,867 |
 | Wrong answers and lost writes | 0 | 0 |
 
-**Newer versions are in the same test now, each as it was published.** The numbers are from 27 December 2026 at 16:40 UTC, and none of these servers has had a wrong answer or a lost write:
+**Newer versions are in the same test now, each as it was published.** The numbers are from 27 December 2026 at 22:55 UTC, and none of these servers has had a wrong answer or a lost write:
 
 | Version | Servers | Time so far | Requests answered | Workers killed |
 | --- | --- | ---: | ---: | ---: |
-| 0.11.1 | One where nobody is killed, one with TLS and killed workers | 17 hours | 82.7 million | 348,776 |
-| 0.12.0 | One where nobody is killed, one with TLS and killed workers | 12 hours | 54.2 million | 247,651 |
-| 0.13.0 | One where nobody is killed, one with TLS and killed workers | 9 hours | 39.5 million | 187,073 |
+| 0.11.1 | One where nobody is killed, one with TLS and killed workers | 23 hours | 109.0 million | 477,957 |
+| 0.12.0 | One where nobody is killed, one with TLS and killed workers | 18 hours | 80.1 million | 376,491 |
+| 0.13.0 | One where nobody is killed, one with TLS and killed workers | 15 hours | 65.2 million | 316,005 |
+| 0.15.0 | One behind a second Duoryn server, one with killed workers, both with TLS | 5 hours | 11.2 million | 108,735 |
 
-0.15.0 has just started, on the day of its release. One of its servers stands behind a second Duoryn server that passes everything on, in the other one workers are killed, and both speak TLS.
+0.16.0 has just started, on the day of its release, with the same two servers as 0.15.0. A server behind a second one answers fewer requests, because each passes through two servers and TLS twice.
 
 **The test of 0.14.0 does not count.** It was stopped after 23 minutes, because one client got no answer for 10 seconds and the server then ended the connection. The cause was the tester. It sent more than a megabyte of further requests while the server was still sending a large answer. Linux can then throw away the message that the client has room again, and both sides wait for ever. The same happens with plain connections without Duoryn. Browsers do not send like this. The tester now holds further requests back, and 20 repetitions of this case have passed.
 
