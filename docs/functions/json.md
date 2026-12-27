@@ -12,6 +12,7 @@ JSON is a text form for data that most programs and web services understand, suc
 | Send or save your own values | `toJson(value)` |
 | Read JSON whose fields you know | `fromJson<Item>(text)?` |
 | One value out of a large or unknown JSON text | `jsonGet(text, "/user/name")?` |
+| JSON whose fields nobody knows before | The type `Json` on the page [JSON of unknown form](/docs/functions/json-values) |
 
 ## Write
 

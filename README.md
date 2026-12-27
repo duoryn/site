@@ -58,7 +58,7 @@ Each route has a unique title, description, canonical URL, JSON-LD, Open Graph a
 | `/docs/learn` | Fifteen hands-on lessons with editable programs, expected results, exercises and hints |
 | `/docs/service` | A small web service in seven steps, from an empty folder to systemd |
 | `/docs` | Index of the lessons, the service and the nine guides, each on a page of its own under `/docs/` |
-| `/docs/functions` | Every function, word and sign of the language in 38 topics, each with its types, a complete example and the output |
+| `/docs/functions` | Every function, word and sign of the language, sorted by topic, each with its types, a complete example and the output |
 | `/examples` | Ten verified programs with source, downloads and output |
 | `/playground` | Editor, console input and output, diagnostics, memory explanations, drafts and source downloads |
 | `/compare` | When to choose Duoryn, C, C++, Rust or Zig. Mistakes, architecture, memory, toolchain and what is missing |
