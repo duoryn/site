@@ -1717,7 +1717,7 @@
     {
      "name": "passwordMatches",
      "signature": "passwordMatches(password: Text, stored: Text) -> Bool",
-     "text": "Whether a password belongs to a text from passwordHash(). Texts of other programs with\nArgon2id or PBKDF2 and SHA-256 are fine too. A damaged or empty text never matches, but\ntakes as long. So pass an empty one for an unknown user, and nobody learns from\nthe time which users exist."
+     "text": "Whether a password belongs to a text from passwordHash(). Texts of other programs with\nArgon2id or PBKDF2 and SHA-256 are fine too. A damaged or empty text never matches, but\ntakes as long as one from passwordHash(). So pass an empty one for an unknown user, and\nnobody learns from the time which users exist. Texts of other programs take their own\ntime. For those of PBKDF2 a wrong password takes about as long."
     },
     {
      "name": "passwordOutdated",
@@ -2920,12 +2920,12 @@
     {
      "name": "s3PutFile",
      "signature": "s3PutFile(bucket: S3Bucket, key: Text, path: Text, headers: List<Text>) -> Result<Text> uses connect, files, clock, random",
-     "text": "Store a file of any size and return the ETag of the object. The headers are those of\ns3Put(). Above 8 MiB the file goes in parts, four at a time, so it takes about 40 MiB of\nmemory. The time limit of the bucket then counts for each part, and a part that fails gets\nthree more tries. The object is there when all parts are, never half of it. When the\nprogram is killed in between, the parts stay in the store. A rule of the bucket can\ndelete such unfinished uploads after some days."
+     "text": "Store a file of any size and return the ETag of the object. The headers are those of\ns3Put(). Above 8 MiB the file goes in parts, four at a time, so it takes about 40 MiB of\nmemory. The time limit of the bucket then counts for each part, and a part that fails gets\nthree more tries. The object is there when all parts are, never half of it. When the last\nanswer of the store gets lost, the reason starts with \"unclear whether the object is stored\".\nThen ask with s3Head() or store the file again. When the\nprogram is killed in between, the parts stay in the store. A rule of the bucket can\ndelete such unfinished uploads after some days."
     },
     {
      "name": "s3GetFile",
      "signature": "s3GetFile(bucket: S3Bucket, key: Text, path: Text) -> Result<Option<S3Object>> uses connect, files, clock, random",
-     "text": "Read an object of any size into a file, or return None if there is none with this key.\nIt comes in parts of 8 MiB, four at a time, and takes about 40 MiB of memory. The time\nlimit counts for each part, and one that fails gets three more tries. The file is new and\nreadable for its owner only, and it appears or replaces an old one when all of it is\nthere. An object that changes meanwhile is an error. The result has no `data`."
+     "text": "Read an object of any size into a file, or return None if there is none with this key.\nIt comes in parts of 8 MiB, four at a time, and takes about 40 MiB of memory. The time\nlimit counts for each part, and one that fails gets three more tries. The file is new and\nreadable for its owner only, and it appears or replaces an old one when all of it is\nthere. An object that changes meanwhile is an error. The result has no `data`. The store\ndecides how large the file gets, so ask s3Head() before when you do not trust it. A program\nthat is killed in between leaves a file behind whose name starts with \".duoryn-\"."
     },
     {
      "name": "s3Head",
@@ -3582,9 +3582,6 @@
    "portable": false
   },
   "baaea09d16d9bfeebb6b045f": {
-   "portable": false
-  },
-  "74ba3545e314cff444a452e5": {
    "portable": false
   },
   "e66d0265746d2ae686f73032": {
@@ -4290,6 +4287,27 @@
    "portable": false
   },
   "fc0a77c1e2d4988bb3779d1f": {
+   "portable": false
+  },
+  "76322e948faea0729b3dfbd8": {
+   "portable": true
+  },
+  "b94b1949e55b045b1b95acf2": {
+   "portable": false
+  },
+  "38170d62d54f2a0d970f50ae": {
+   "portable": false
+  },
+  "1a30cf3fca20e8194d32006b": {
+   "portable": false
+  },
+  "222a6fd6826fc14bcc757262": {
+   "portable": false
+  },
+  "f39e7794f559e8f06bb5757f": {
+   "portable": false
+  },
+  "09599a81f98638f956f18856": {
    "portable": false
   },
   "81b63d5170db0c3abcec06e5": {
@@ -5261,9 +5279,6 @@
   "0b955e8843c2443c85c10988": {
    "portable": false
   },
-  "6356919b1466b9e5503f1d46": {
-   "portable": false
-  },
   "4cba808a4ff233eee04cd808": {
    "portable": true
   },
@@ -5852,22 +5867,19 @@
   "78449bc1b0498b6f48048bf3": {
    "portable": false
   },
-  "1a30cf3fca20e8194d32006b": {
+  "85ffebbbd72cadffd6d32213": {
+   "portable": true
+  },
+  "016ffad6631cab0c75946f32": {
    "portable": false
   },
-  "f39e7794f559e8f06bb5757f": {
+  "21565b3c58a441fcee91bc5e": {
+   "portable": true
+  },
+  "a514d28f1a01072dbf8e3101": {
    "portable": false
   },
-  "222a6fd6826fc14bcc757262": {
-   "portable": false
-  },
-  "09599a81f98638f956f18856": {
-   "portable": false
-  },
-  "b94b1949e55b045b1b95acf2": {
-   "portable": false
-  },
-  "38170d62d54f2a0d970f50ae": {
+  "573ba5599bc7c5f49757c4e8": {
    "portable": false
   },
   "61d49d01a206fa4af117235b": {
@@ -6581,26 +6593,14 @@
   "5a7a8fbd9570ffdd130a6717": {
    "portable": false
   },
-  "573ba5599bc7c5f49757c4e8": {
+  "46d3a10ef39382fff037ee36": {
    "portable": false
   },
-  "b071850bf27ef2fc9decf0d0": {
+  "79d3edb133400f16e6a83d2c": {
    "portable": false
   },
-  "a514d28f1a01072dbf8e3101": {
+  "9f90489776a60bbf17317fd0": {
    "portable": false
-  },
-  "016ffad6631cab0c75946f32": {
-   "portable": false
-  },
-  "76322e948faea0729b3dfbd8": {
-   "portable": true
-  },
-  "21565b3c58a441fcee91bc5e": {
-   "portable": true
-  },
-  "85ffebbbd72cadffd6d32213": {
-   "portable": true
   }
  }
 }
