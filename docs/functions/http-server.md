@@ -203,7 +203,7 @@ No page /coffee
 
 Each worker is a process of its own. A value that one request computes is gone in the next one, so keep data in the store or in a database.
 
-A request may take 30 seconds. `serveHttp(handle, 4, 5)` allows 5, and 86400, a whole day, is the most. While a request [computes for long](#waitLimit), only the time that it has a processor counts, so many of them at once do not end each other. A fourth value names the function for messages from WebSockets, see `sendSocket`.
+A request may take 30 seconds. `serveHttp(handle, 4, 5)` allows 5, and 86400, a whole day, is the most. While a request [computes for long](#waitLimit), the time in which it has to wait for a processor does not count, so many of them at once do not end each other. All other waiting counts, also for a disk. A fourth value names the function for messages from WebSockets, see `sendSocket`.
 
 ```edges
 uses net
