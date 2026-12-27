@@ -44,15 +44,17 @@ Two servers with eight workers each get valid, damaged, slow and aborted request
 | Confirmed writes to the store | 2,607,534 | 960,867 |
 | Wrong answers and lost writes | 0 | 0 |
 
-**Newer versions are in the same test now, each as it was published.** The numbers are from 27 December 2026 at 13:25 UTC, and none of these servers has had a wrong answer or a lost write:
+**Newer versions are in the same test now, each as it was published.** The numbers are from 27 December 2026 at 16:40 UTC, and none of these servers has had a wrong answer or a lost write:
 
 | Version | Servers | Time so far | Requests answered | Workers killed |
 | --- | --- | ---: | ---: | ---: |
-| 0.11.1 | One where nobody is killed, one with TLS and killed workers | 13 hours | 69.7 million | 284,571 |
-| 0.12.0 | One where nobody is killed, one with TLS and killed workers | 8 hours | 41.6 million | 184,010 |
-| 0.13.0 | One where nobody is killed, one with TLS and killed workers | 6 hours | 27.0 million | 122,984 |
+| 0.11.1 | One where nobody is killed, one with TLS and killed workers | 17 hours | 82.7 million | 348,776 |
+| 0.12.0 | One where nobody is killed, one with TLS and killed workers | 12 hours | 54.2 million | 247,651 |
+| 0.13.0 | One where nobody is killed, one with TLS and killed workers | 9 hours | 39.5 million | 187,073 |
 
-0.14.0 has just started. One of its servers stands behind a second Duoryn server that passes everything on, in the other one workers are killed, and both speak TLS.
+0.15.0 has just started, on the day of its release. One of its servers stands behind a second Duoryn server that passes everything on, in the other one workers are killed, and both speak TLS.
+
+**The test of 0.14.0 does not count.** It was stopped after 23 minutes, because one client got no answer for 10 seconds and the server then ended the connection. The cause was the tester. It sent more than a megabyte of further requests while the server was still sending a large answer. Linux can then throw away the message that the client has room again, and both sides wait for ever. The same happens with plain connections without Duoryn. Browsers do not send like this. The tester now holds further requests back, and 20 repetitions of this case have passed.
 
 **0.11.1 repairs what these tests showed about open files.** About once in 4,000 kills, a worker died at the very moment in which it opened or closed a file or a pipe, and that stayed open until the next start of the server. The test allowed that up to now. It allows nothing of this kind any more.
 
@@ -62,7 +64,7 @@ Two other servers of 0.7.0, in which nobody is killed, were stopped by mistakes 
 
 0.5.2 repairs faults of memory and ran under the same load for minutes, not for a day.
 
-**The same test found two faults in 0.5.0, and 0.5.1 repairs both.** The server with killed workers was stopped after 2 hours and 34 minutes, because its processes held 5.0 MiB of memory at rest where 4.4 MiB are allowed. Answers and stored data stayed right. We recommend 0.11.1 for every server.
+**The same test found two faults in 0.5.0, and 0.5.1 repairs both.** The server with killed workers was stopped after 2 hours and 34 minutes, because its processes held 5.0 MiB of memory at rest where 4.4 MiB are allowed. Answers and stored data stayed right. We recommend the newest version for every server.
 
 - **The supervisor lost memory when a worker died.** It wrote a line that says why the worker ended and did not release the text of this line. The memory of a server whose workers crash or are killed again and again grew until its next start.
 - **An idle worker could keep free memory.** If a request released large blocks as its very last step, the worker could overlook them and keep up to 64 MiB until a later request made it look again.
