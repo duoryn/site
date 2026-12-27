@@ -1,4 +1,5 @@
 import { mkdirSync, writeFileSync, copyFileSync, readFileSync, rmSync } from 'node:fs'
+import { dirname } from 'node:path'
 import { buildThemeCss, defineTheme } from '@prismora/elements/theme'
 import {
   compilerBytes,
@@ -49,7 +50,10 @@ for (const dir of [
   mkdirSync(dir, { recursive: true })
 }
 const decode = (name: string) => new TextDecoder().decode(files.get(name)!)
-const write = (name: string, data: string | Uint8Array) => writeFileSync(name, data)
+const write = (name: string, data: string | Uint8Array) => {
+  mkdirSync(dirname(name), { recursive: true })
+  writeFileSync(name, data)
+}
 const json = (name: string, value: unknown) => write(name, JSON.stringify(value, null, 2) + '\n')
 for (const name of hostFiles) write('src/generated/' + name, files.get(name)!)
 for (const name of ['languages', 'mistakes', 'examples'])
