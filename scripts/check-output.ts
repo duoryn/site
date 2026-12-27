@@ -300,7 +300,7 @@ assert.deepEqual(
   Object.keys(titles).sort(),
   'Modules that the start page does not know',
 )
-const start = read('/index.html').replace(/<!--.*?-->/g, '')
+const start = read('/index.html')
 for (const title of Object.values(titles))
   if (title) assert(start.includes('>' + title + '</a>'), 'The start page does not name ' + title)
 assert(start.includes((compilerBytes / 1e6).toFixed(1) + ' MB'), 'Wrong size of the compiler')
