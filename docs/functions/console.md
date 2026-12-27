@@ -619,7 +619,7 @@ x E205  unknown function: sleep, Duoryn has sleepMillis
 End the program if it is not ready after some time.
 Words: timeout, deadline, watchdog, alarm, hang, kill after
 
-When the time is over, the program ends at once and without a message. `timeLimit(0)` takes the limit back. In a server the limit holds for the current request.
+When the time is over, the program ends at once and without a message. `timeLimit(0)` takes the limit back. In a server the limit holds for the current request, and it can only shorten the time that `serveHttp` allows.
 
 ```duoryn
 fn main() uses clock, console {
