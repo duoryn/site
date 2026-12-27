@@ -26,14 +26,14 @@ These functions have passed the published test values. Nobody has reviewed them 
 Make a text that you store instead of a password.
 Words: hash password, bcrypt, argon2, scrypt, store password, register, sign up, salt
 
-Never store the password itself, and never its `sha256`: that is so quick that an attacker with your data can try billions of passwords. `passwordHash` takes about 65 ms on purpose, and each guess costs an attacker as much. It has a random salt in it, so the same password gives another text each time. Store the whole text.
+Never store the password itself, and never its `sha256`: that is so quick that an attacker with your data can try billions of passwords. `passwordHash` uses Argon2id. It takes about 80 ms and 19 MiB of memory on purpose, and each guess costs an attacker as much. The text has a random salt in it, so the same password gives another one each time. Store the whole text.
 
 ```duoryn
 use crypto
 
 fn main() uses random, console {
     let stored = passwordHash("three green teapots")?
-    print(stored.startsWith("$pbkdf2-sha256$i=600000$"))
+    print(stored.startsWith("$argon2id$v=19$m=19456,t=2,p=1$"))
     print(stored == passwordHash("three green teapots")?)
 }
 ```
@@ -46,10 +46,10 @@ false
 ```edges
 uses random
 > passwordHash("tea")?.len
-= 90
+= 97
 > passwordHash("")?.len
 # An empty password works as well, so ask for a length first.
-= 90
+= 97
 > passwordHash("tea")? == passwordHash("tea")?
 # The random salt makes every text different. Compare with `passwordMatches`.
 = false
@@ -57,7 +57,7 @@ uses random
 = true
 > passwordHash("x".repeat(1000))?.len
 # The stored text always has the same length.
-= 90
+= 97
 > passwordHash(1234)
 x E206  wrong arguments to passwordHash: got (Int), it is declared as fn passwordHash(password: Text) -> Result<Text>, intText(n) makes a Text
 ```
@@ -105,6 +105,43 @@ uses random
 > let stored = passwordHash("tea")?
   passwordMatches("tea", stored.slice(0, stored.len - 1))
 = false
+```
+
+### passwordOutdated
+Whether a stored text is older or weaker than what `passwordHash` makes today.
+Words: rehash, needs rehash, upgrade hash, migrate passwords, argon2, pbkdf2
+
+Programs with a version before 0.13.0 stored passwords with PBKDF2. `passwordMatches` still takes those texts, and those of other programs with Argon2id. Nobody can turn an old text into a new one without the password. So ask after a successful login, when the password is there, and store a new text.
+
+```duoryn
+use crypto
+
+fn main() uses random, console {
+    let salt = bytes(16, 7)
+    let stored = "$pbkdf2-sha256$i=600000$" + base64(salt).replace("=", "") + "$" + base64(pbkdf2Sha256("tea", salt, 600000)).replace("=", "")
+    if passwordMatches("tea", stored) && passwordOutdated(stored) {
+        let better = passwordHash("tea")?
+        print("store the new text:", better.startsWith("$argon2id$"))
+    }
+}
+```
+
+```output
+store the new text: true
+```
+
+```edges
+uses random
+> passwordOutdated(passwordHash("tea")?)
+= false
+> passwordOutdated("$argon2id$v=19$m=4096,t=3,p=1$c2FsdHNhbHQ$aGFzaGhhc2hoYXNoaGFzaA")
+# Less memory than today.
+= true
+> passwordOutdated("")
+= true
+> passwordOutdated("tea")
+# It only looks at the start of the text. `passwordMatches` checks the password.
+= true
 ```
 
 ### loginCode
@@ -669,6 +706,40 @@ x E206  Bytes has no JSON form, use a Text, for example base64(data) from crypto
 x E206  wrong arguments to sha256: got (Int), it is declared as fn sha256(data: Bytes) -> Bytes
 ```
 
+### blake2b
+Work out the BLAKE2b digest of data, with 1 to 64 bytes.
+Words: blake2, hash, checksum, digest, fingerprint
+
+It is as safe as `sha256`. Take it when another program or a protocol asks for it. Otherwise `sha256` is the better choice, because processors have instructions for it.
+
+```duoryn
+use crypto
+
+fn main() uses console { print(hexText(blake2b("tea", 32))) }
+```
+
+```output
+486aeb73b2f8b09bb7e5c3a37c20c8e0142dc88a5076766107141113e29c758e
+```
+
+```edges
+use crypto
+> hexText(blake2b("", 16))
+# Nothing at all has a digest as well.
+= "cae66941d9efbd404e4d88758ea67670"
+> hexText(blake2b("tea", 4))
+= "1fb8a626"
+> hexText(blake2b("tea", 5))
+# A shorter digest is not the start of a longer one.
+= "9168fb092f"
+> blake2b("tea", 0).len
+! expected a digest of 1 to 64 bytes
+> blake2b("tea", 65).len
+! expected a digest of 1 to 64 bytes
+> blake2b("tea")
+x E206  wrong arguments to blake2b: got (Bytes), it is declared as fn blake2b(data: Bytes, size: Int) -> Bytes
+```
+
 ### hmacSha256, hmacSha512
 Get a digest that only somebody with the same key can make.
 Words: hmac, mac, sign, webhook signature, message authentication, signed cookie
@@ -1164,6 +1235,52 @@ fn main() {
 = false
 > sha1("tea")
 x E206  Bytes has no JSON form, use a Text, for example base64(data) from crypto
+```
+
+### argon2id
+Turn a password into a key, with the memory and the rounds of your choice.
+Words: argon2, kdf, derive key from password, memory hard, encrypt with password, salt
+
+To store the passwords of users, take `passwordHash`, which chooses everything for you. You need this one to encrypt something with a password, or to read what another program has made. After the password and a random salt of 16 bytes come the memory in KiB, the rounds, the lanes and the length of the key. 65536, 3 and 1 are good values for a file. Store the salt and the numbers beside it.
+
+```duoryn
+use crypto
+
+fn main() uses random, console {
+    let salt = randomBytes(16)?
+    let key = argon2id("three green teapots", salt, 65536, 3, 1, 32)
+    let safe = encryptBytes(key, "my diary")?
+    let again = argon2id("three green teapots", salt, 65536, 3, 1, 32)
+    print(tryText(decryptBytes(again, safe)?)?)
+}
+```
+
+```output
+my diary
+```
+
+The lanes are worked out one after the other here, so more of them make nothing faster.
+
+```edges
+let salt = bytes(16, 7)
+> argon2id("tea", salt, 64, 1, 1, 32).len
+= 32
+> argon2id("tea", salt, 64, 1, 1, 32) == argon2id("tea", salt, 64, 2, 1, 32)
+# Every number changes the key, so store them all.
+= false
+> argon2id("", salt, 64, 1, 1, 32).len
+# Nobody checks the password.
+= 32
+> argon2id("tea", salt.slice(0, 7), 64, 1, 1, 32).len
+! expected a salt of at least 8 bytes
+> argon2id("tea", salt, 7, 1, 1, 32).len
+! expected at least 8 KiB for each lane and at most 4194304 KiB
+> argon2id("tea", salt, 64, 0, 1, 32).len
+! expected 1 to 255 lanes and 1 to 1000000 rounds
+> argon2id("tea", salt, 64, 1, 1, 3).len
+! expected a result of 4 to 1048576 bytes
+> argon2id("tea", salt)
+x E206  wrong arguments to argon2id: got (Bytes, Bytes), it is declared as fn argon2id(password: Bytes, salt: Bytes, memory: Int, rounds: Int, lanes: Int, size: Int) -> Bytes
 ```
 
 ### pbkdf2Sha256

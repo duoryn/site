@@ -8,7 +8,7 @@ const order = [
   ...['options-and-results', 'json', 'csv', 'compression', 'console', 'dates-and-times', 'files'],
   ...['other-programs', 'tests', 'memory', 'shared-memory', 'store', 'postgres', 'redis', 'object-storage'],
   ...['jobs', 'postgres-jobs', 'http-server', 'web-helpers', 'http-requests', 'https-server', 'websocket'],
-  ...['connections', 'tls', 'mail', 'metrics', 'hashes', 'crypto', 'quantum'],
+  ...['connections', 'udp-packets', 'tls', 'mail', 'metrics', 'hashes', 'crypto', 'quantum'],
 ]
 const written = readdirSync('docs/functions').map((name) => name.replace(/\.md$/, ''))
 const extra = written.filter((key) => !order.includes(key))

@@ -357,50 +357,6 @@ let end = monotonicNanos() + 2000000000
 = 1
 ```
 
-### numericAddress
-Turn an address in numbers, such as 127.0.0.1, into the form that `openConnection` takes.
-Words: ip address, inet_pton, parse ip, ipv4, ipv6, valid ip
-
-A name gives empty bytes. So it also tells whether a text is an address in numbers.
-
-```duoryn
-use client
-
-fn main() uses console { for host in ["192.168.0.10", "::1", "shop.example", "300.1.1.1"] { print(host + ": " + if numericAddress(host, 80).len > 0 { "yes" } else { "no" }) } }
-```
-
-```output
-192.168.0.10: yes
-::1: yes
-shop.example: no
-300.1.1.1: no
-```
-
-```edges
-> numericAddress("127.0.0.1", 80).len
-= 16
-> numericAddress("::", 80).len
-= 28
-> numericAddress("", 80).len
-= 0
-> numericAddress("localhost", 80).len
-= 0
-> numericAddress("127.1", 80).len
-= 0
-> numericAddress("127.0.0.01", 80).len
-# A zero in front is not allowed, since some programs read it as octal.
-= 0
-> numericAddress("127.0.0.256", 80).len
-= 0
-> numericAddress(" 127.0.0.1", 80).len
-= 0
-> numericAddress("[::1]", 80).len
-# Without the brackets.
-= 0
-> numericAddress("1::2::3", 80).len
-= 0
-```
-
 ### hostAndPort
 Split a text such as "localhost:8080" into the host and the port.
 Words: parse address, split host, port, config, settings

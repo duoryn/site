@@ -59,6 +59,43 @@ x E206  wrong arguments to s3Put: got (S3Bucket, Text, Bytes), it is declared as
 = Err("expected an endpoint such as \"https://s3.example.org\" without a path, a user and a password")
 ```
 
+### s3PutFile
+Store a file of the disk, of any size.
+Words: upload large file, multipart, backup, big file, stream upload
+
+`s3Put` holds the whole data in memory. This one reads a file above 8 MiB in parts, sends four of them at a time and takes about 40 MiB. A part that fails gets three more tries. The object appears when all parts are there, never half of it. The time limit of the bucket counts for each part.
+
+```duoryn check
+use s3
+
+fn main() uses connect, files, clock, random, env, console {
+    let copies = S3Bucket { endpoint: "https://s3.example.com", region: "eu-1", name: "copies", keyId: environment("S3_KEY_ID")?, secret: environment("S3_SECRET")? }
+    let etag = s3PutFile(copies, "monday/app.db", "/var/lib/app/copy.db", [])?
+    print("stored " + etag)
+}
+```
+
+When the program is killed in the middle, the parts stay in the store and cost money. Most stores have a rule for a bucket that deletes unfinished uploads after some days. Do not change the file meanwhile.
+
+```edges
+uses connect, files, clock, random
+var store = S3Bucket { endpoint: "http://127.0.0.1:1", name: "pictures", keyId: "id", secret: "secret" }
+> s3PutFile(store, "ada.png", "missing.png", [])
+= Err("no such file or folder: missing.png")
+> writeFile("ada.png", "data")?
+  s3PutFile(store, "ada.png", "ada.png", [])
+# No store answers at this address.
+= Err("connection refused: 127.0.0.1:1")
+> writeFile("ada.png", "data")?
+  s3PutFile(store, "", "ada.png", [])
+= Err("expected the key of an object, found an empty text")
+> s3PutFile(store, "ada.png", ".", [])
+# It takes one file and no folder.
+= Err("expected a file to store, found something else: .")
+> s3PutFile(store, "ada.png", "ada.png")
+x E206  wrong arguments to s3PutFile: got (S3Bucket, Text, Text), it is declared as fn s3PutFile(bucket: S3Bucket, key: Text, path: Text, headers: List<Text>) -> Result<Text>
+```
+
 ### s3Get
 Load a file, or `None` when there is none with this key.
 Words: download, read, get object, fetch file, load
@@ -98,6 +135,35 @@ var store = S3Bucket { endpoint: "http://127.0.0.1:1", name: "pictures", keyId: 
 > s3Get(store, "cats/ada.png")?.data
 # Look with `match` first, because the file can be missing.
 x E210  unknown field data of Option<S3Object>, take the Option apart with match or getOr(value)
+```
+
+### s3GetFile
+Load an object of any size into a file of the disk.
+Words: download large file, big file, restore backup, save to disk
+
+It loads parts of 8 MiB, four at a time, and takes about 40 MiB of memory. The file appears, or replaces an old one, when all of it is there. Only its owner can read it. `None` means that there is no object with this key, and then an old file stays as it is. The result has the size, the type and the time, but no `data`.
+
+```duoryn check
+use s3
+
+fn main() uses connect, files, clock, random, env, console {
+    let copies = S3Bucket { endpoint: "https://s3.example.com", region: "eu-1", name: "copies", keyId: environment("S3_KEY_ID")?, secret: environment("S3_SECRET")? }
+    match s3GetFile(copies, "monday/app.db", "/var/lib/app/again.db")? {
+        Some(copy) { print("loaded", copy.size, "bytes") }
+        None { print("there is no such copy") }
+    }
+}
+```
+
+```edges
+uses connect, files, clock, random
+let store = S3Bucket { endpoint: "http://127.0.0.1:1", name: "pictures", keyId: "id", secret: "secret" }
+> s3GetFile(store, "ada.png", "ada.png")?.isSome()
+! connection refused: 127.0.0.1:1
+> s3GetFile(store, "", "ada.png")?.isSome()
+! expected the key of an object, found an empty text
+> s3GetFile(store, "ada.png")?.isSome()
+x E206  wrong arguments to s3GetFile: got (S3Bucket, Text), it is declared as fn s3GetFile(bucket: S3Bucket, key: Text, path: Text) -> Result<Option<S3Object>>
 ```
 
 ### s3GetRange

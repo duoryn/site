@@ -3,6 +3,7 @@ title: Connections and own protocols
 group: Web and network
 summary: Send and receive bytes over TCP, as a client or as a server with its own protocol.
 from: Connections
+hidden: openDatagrams, receiveDatagram, sendDatagram
 ---
 
 Most programs do not need this page: use `fetch` for [requests](/docs/functions/http-requests), `serveHttp` for a [web server](/docs/functions/http-server), and the modules for databases and mail. These operations are for everything else, such as a device that speaks its own protocol. A protocol is the agreement who sends what and when.
@@ -15,7 +16,7 @@ A connection is a number, its id. Each program here is server and client at the 
 Wait for connections on a port, as a server with its own protocol.
 Words: tcp server, bind, listen, socket, port, unix socket
 
-`"127.0.0.1"` lets only this computer connect, `"0.0.0.0"` everybody. The port 0 takes a free one. For a local socket write `openListener("unix:/run/app.sock", 0)`.
+`"127.0.0.1"` lets only this computer connect, `"::"` everybody, with IPv6 and IPv4. The port 0 takes a free one. For a local socket write `openListener("unix:/run/app.sock", 0)`.
 
 ```duoryn
 use client
@@ -50,9 +51,9 @@ uses net
 = Err("expected a port from 0 to 65535, found 65536")
 > openListener("localhost", 0)
 # It takes numbers and no name.
-= Err("expected an IPv4 address such as 127.0.0.1 or 0.0.0.0, or unix:/path, found \"localhost\"")
-> openListener("::1", 0)
-= Err("expected an IPv4 address such as 127.0.0.1 or 0.0.0.0, or unix:/path, found \"::1\"")
+= Err("expected an address such as 127.0.0.1, 0.0.0.0, ::1 or ::, or unix:/path, found \"localhost\"")
+> openListener("::1", 0).isOk()
+= true
 > openListener("unix:app.sock", 0).isOk()
 = true
 > openListener("unix:no/such/folder/app.sock", 0)
@@ -143,7 +144,7 @@ let door = openListener("127.0.0.1", 0)?
 Connect to an address in numbers.
 Words: connect, tcp, udp, socket, client, datagram
 
-`numericAddress` from the module `client` makes the address. For a server with a name, use `dial` from the same module, which also looks up the name. The second value is `false` for TCP and `true` for single packets, UDP. The third one is a name for `keepConnection`, or empty.
+`numericAddress` makes the address. For a server with a name, use `dial` from the module `client`, which also looks up the name. The second value is `false` for TCP and `true` for single packets, for which the module `udp` has [easier functions](/docs/functions/udp-packets). The third one is a name for `keepConnection`, or empty.
 
 ```duoryn
 use client
@@ -182,6 +183,76 @@ uses net, connect
 = Err("invalid address, name or time limit")
 > openConnection("127.0.0.1", 80)
 x E205  wrong arguments to openConnection: got (Text, Int), write openConnection(address: Bytes, datagram: Bool, name: Text, timeoutMillis: Int) -> Result<Int> uses connect
+```
+
+### numericAddress
+Turn an address in numbers, such as 127.0.0.1, into the form that `openConnection` takes.
+Words: ip address, inet_pton, parse ip, ipv4, ipv6, valid ip
+
+A name gives empty bytes. So it also tells whether a text is an address in numbers.
+
+```duoryn
+fn main() uses console { for host in ["192.168.0.10", "::1", "shop.example", "300.1.1.1"] { print(host + ": " + if numericAddress(host, 80).len > 0 { "yes" } else { "no" }) } }
+```
+
+```output
+192.168.0.10: yes
+::1: yes
+shop.example: no
+300.1.1.1: no
+```
+
+```edges
+> numericAddress("127.0.0.1", 80).len
+= 16
+> numericAddress("::", 80).len
+= 28
+> numericAddress("", 80).len
+= 0
+> numericAddress("localhost", 80).len
+= 0
+> numericAddress("127.1", 80).len
+= 0
+> numericAddress("127.0.0.01", 80).len
+# A zero in front is not allowed, since some programs read it as octal.
+= 0
+> numericAddress("127.0.0.256", 80).len
+= 0
+> numericAddress(" 127.0.0.1", 80).len
+= 0
+> numericAddress("[::1]", 80).len
+# Without the brackets.
+= 0
+> numericAddress("1::2::3", 80).len
+= 0
+```
+
+### addressText
+Turn such an address back into text, without the port.
+Words: inet_ntop, ip to text, show address, remote ip
+
+It gives the shortest form, so two ways to write one IPv6 address become the same text. The other way round, `numericAddress` reads a text.
+
+```duoryn
+fn main() uses console { print(addressText(numericAddress("2001:0db8:0:0:0:0:0:7", 443))) }
+```
+
+```output
+2001:db8::7
+```
+
+```edges
+> addressText(numericAddress("127.0.0.1", 80))
+= "127.0.0.1"
+> addressText(numericAddress("::", 80))
+= "::"
+> addressText(numericAddress("::ffff:127.0.0.1", 80))
+= "127.0.0.1"
+> addressText(bytes(0))
+= ""
+> addressText("127.0.0.1")
+# It takes the bytes of an address and no text.
+= ""
 ```
 
 ### closeConnection

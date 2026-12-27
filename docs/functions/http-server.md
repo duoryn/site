@@ -125,11 +125,11 @@ uses net
 = true
 > listenOn("localhost", 0)
 # It takes numbers and no name. `listen` stands for `"127.0.0.1"`.
-= Err("expected an IPv4 address such as 127.0.0.1 or 0.0.0.0, or unix:/path, found \"localhost\"")
-> listenOn("::1", 0)
-= Err("expected an IPv4 address such as 127.0.0.1 or 0.0.0.0, or unix:/path, found \"::1\"")
+= Err("expected an address such as 127.0.0.1, 0.0.0.0, ::1 or ::, or unix:/path, found \"localhost\"")
+> listenOn("::1", 0).isOk()
+= true
 > listenOn("", 0)
-= Err("expected an IPv4 address such as 127.0.0.1 or 0.0.0.0, or unix:/path, found \"\"")
+= Err("expected an address such as 127.0.0.1, 0.0.0.0, ::1 or ::, or unix:/path, found \"\"")
 > listenOn("192.0.2.1", 0)
 # An address of another computer.
 = Err("cannot listen on 192.0.2.1:0: this machine does not have this address")
