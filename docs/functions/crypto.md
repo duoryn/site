@@ -657,7 +657,7 @@ let ada = bytes(32, 7)
 ! the keys of X25519 have 32 bytes, found 32 and 5
 > sharedSecret(ada, bytes(32))?.len
 # A key of zeros would give everybody the same secret.
-! invalid key
+! this public key gives everybody the same secret, so it is no real one
 > sharedSecret(ada, exchangeKey(bytes(32, 8))?)? == sharedSecret(bytes(32, 8), exchangeKey(ada)?)?
 = true
 ```
@@ -907,9 +907,9 @@ let secret = bytes(32, 7)
 ! a secret for P-256 has 32 bytes, found 5
 > p256Key(bytes(32))?.len
 # A few numbers are no secrets here. `randomBytes(32)` practically never gives one.
-! invalid key
+! this number is outside of the secrets of P-256, take 32 random bytes
 > p256Key(bytes(32, 255))?.len
-! invalid key
+! this number is outside of the secrets of P-256, take 32 random bytes
 > p256Signed(p256Key(secret)?, "", p256Sign(secret, "")?)
 = true
 > p256Signed(p256Key(secret)?, "Tea", p256Sign(secret, "tea")?)
@@ -1000,7 +1000,7 @@ uses console
 ! expected the algorithm RS256, ES256 or EdDSA, found "eddsa"
 > signWith(PrivateKey { algorithm: "RS256", secret: bytes(32, 7) }, "tea")?.len
 # An RSA key comes from `privateKey`, it has more parts.
-! invalid key
+! the numbers of this RSA key do not belong together
 > signWith(bytes(32, 7), "tea")
 x E206  wrong arguments to signWith: got (Bytes, Bytes), it is declared as fn signWith(key: PrivateKey, message: Bytes) -> Result<Bytes>
 ```

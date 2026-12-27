@@ -17,7 +17,7 @@ const order = [
     'redis',
     'object-storage',
   ],
-  ...['jobs', 'postgres-jobs', 'http-server', 'web-helpers', 'http-requests', 'https-server', 'websocket'],
+  ...['jobs', 'postgres-jobs', 'http-server', 'web-helpers', 'passing-requests-on', 'http-requests', 'https-server', 'websocket'],
   ...['connections', 'udp-packets', 'tls', 'mail', 'metrics', 'hashes', 'crypto', 'quantum'],
 ]
 const written = readdirSync('docs/functions').map((name) => name.replace(/\.md$/, ''))

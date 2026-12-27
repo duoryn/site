@@ -102,7 +102,7 @@ let here = numericAddress("127.0.0.1", listenerPort(door))
 > nextPacket(999, 10)?.isSome()
 ! connection is not open
 > nextPacket(door, -1)?.isSome()
-! expected a time limit from 0 to 3600000 milliseconds
+! expected a time limit of 0 to 3600000 ms, found -1
 > nextPacket(door)?.isSome()
 x E206  wrong arguments to nextPacket: got (Int), it is declared as fn nextPacket(id: Int, timeoutMillis: Int) -> Result<Option<Packet>>
 ```

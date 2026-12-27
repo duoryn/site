@@ -474,7 +474,7 @@ let db = postgresAt("postgres://ada@127.0.0.1:1/shop")?
 = Err("connection is not open: 127.0.0.1:1")
 > pgQueryOn(db, "begin", [])
 # The number of the connection stands in front.
-x E206  type mismatch: expected Text, got an empty list
+x E206  pgQueryOn takes 4 values, found 3, it is declared as fn pgQueryOn(id: Int, db: Postgres, sql: Text, values: List<Option<Text>>) -> Result<Rows>
 > pgQueryOn(pgBegin(db), db, "begin", [])
 x E206  wrong arguments to pgQueryOn: got (Result<Int>, Postgres, Text, List<Option<Text>>), it is declared as fn pgQueryOn(id: Int, db: Postgres, sql: Text, values: List<Option<Text>>) -> Result<Rows>, a ? behind the call passes its failure on, getOr(value) replaces it and match handles it
 > pgQueryOn(pgBegin(db)?, db, "begin", [])

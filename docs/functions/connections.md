@@ -171,16 +171,16 @@ uses net, connect
 = true
 > openConnection(numericAddress("localhost", 80), false, "", 1000)
 # A name gives no address. `dial` looks it up.
-= Err("invalid address, name or time limit")
+= Err("expected an address from numericAddress or addresses")
 > openConnection("127.0.0.1:80", false, "", 1000)
 # The address comes from `numericAddress`.
-= Err("invalid address, name or time limit")
+= Err("expected an address from numericAddress or addresses")
 > openConnection(bytes(0), false, "", 1000)
-= Err("invalid address, name or time limit")
+= Err("expected an address from numericAddress or addresses")
 > openConnection(numericAddress("127.0.0.1", 1), false, "", -1)
-= Err("invalid address, name or time limit")
+= Err("expected a time limit of 0 to 3600000 ms, found -1")
 > openConnection(numericAddress("127.0.0.1", 1), false, "a".repeat(113), 1000)
-= Err("invalid address, name or time limit")
+= Err("expected a name of at most 112 bytes, found 113")
 > openConnection("127.0.0.1", 80)
 x E205  wrong arguments to openConnection: got (Text, Int), write openConnection(address: Bytes, datagram: Bool, name: Text, timeoutMillis: Int) -> Result<Int> uses connect
 ```
@@ -347,9 +347,9 @@ let guest = openConnection(numericAddress("127.0.0.1", listenerPort(door)), fals
 # Nobody reads on the other side, so the system takes only a part.
 = Err("timed out")
 > sendData(guest, "tea", 0)
-= Err("invalid time limit")
+= Err("expected a time limit of 1 to 3600000 ms, found 0")
 > sendData(guest, "tea", -1)
-= Err("invalid time limit")
+= Err("expected a time limit of 1 to 3600000 ms, found -1")
 > sendData(0, "tea", 1000)
 = Err("connection is not open")
 > closeConnection(guest)
@@ -440,9 +440,9 @@ let guest = openConnection(numericAddress("127.0.0.1", listenerPort(door)), fals
 # 0 takes only what is there already.
 ! timed out
 > receiveData(guest, 0, 1000)?.len
-! invalid size or time limit
+! expected a size of 1 to 16777216 bytes, found 0
 > receiveData(guest, -1, 1000)?.len
-! invalid size or time limit
+! expected a size of 1 to 16777216 bytes, found -1
 > receiveData(0, 100, 1000)?.len
 ! connection is not open
 > closeConnection(guest)
@@ -556,9 +556,9 @@ let guest = openConnection(numericAddress("127.0.0.1", listenerPort(door)), fals
 # Nothing is left.
 = Ok(3)
 > sendSome(guest, "tea", 4)
-= Err("invalid position")
+= Err("expected a position from 0 to 3, found 4")
 > sendSome(guest, "tea", -1)
-= Err("invalid position")
+= Err("expected a position from 0 to 3, found -1")
 > sendSome(guest, "", 0)
 = Ok(0)
 > sendSome(guest, bytes(50000000), 0)? < 50000000
@@ -635,9 +635,9 @@ let plain = openConnection(numericAddress("127.0.0.1", listenerPort(door)), fals
 # One is open already, and nobody has given it back in time.
 = Err("no free connection")
 > keptConnection("printer", 0, 50)
-= Err("invalid name, limit or time limit")
+= Err("expected a limit of at least 1 connection, found 0")
 > keptConnection("", 4, 50)
-= Err("invalid name, limit or time limit")
+= Err("expected a name of 1 to 112 bytes, found 0")
 ```
 
 ### markConnection, connectionMark

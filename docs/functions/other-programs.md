@@ -175,7 +175,7 @@ uses process, console
 > runCommand(Command { program: "sleep", arguments: ["5"], timeoutMillis: 50 })?.status
 ! sleep took longer than 50 ms
 > runCommand(Command { program: "true", timeoutMillis: 0 })?.status
-! expected a time limit of 1..86400000 ms
+! expected a time limit of 1 to 86400000 ms, found 0
 > runCommand(Command { program: "echo", arguments: ["tea"], maxBytes: 4 })?.output.len
 = 4
 > runCommand(Command { program: "echo", arguments: ["tea"], maxBytes: 3 })?.output.len
@@ -270,9 +270,9 @@ uses process, console
 > runProgram([], [], "", "", 5000, 1000)?.len
 ! expected the name of a program
 > runProgram(["true"], [], "", "", 0, 1000)?.len
-! expected a time limit of 1..86400000 ms
+! expected a time limit of 1 to 86400000 ms, found 0
 > runProgram(["true"], [], "", "", 5000, -1)?.len
-! expected an output limit of 0..1 GiB
+! expected an output limit of 0 to 1073741824 bytes, found -1
 > runProgram(["echo", "tea"], [], "", "", 5000, 0)?.len
 ! echo wrote more than 0 bytes
 > runProgram(["true"], ["COLOR"], "", "", 5000, 1000)?.len

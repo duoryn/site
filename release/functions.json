@@ -1,5 +1,5 @@
 {
- "version": "0.13.0",
+ "version": "0.14.0",
  "sections": {
   "Numbers": [
    {
@@ -1090,6 +1090,16 @@
     "text": "All headers of this name"
    },
    {
+    "name": "requestSecure",
+    "signature": "requestSecure() -> Bool uses net",
+    "text": "Whether the current request has come with TLS, see `useCertificate`"
+   },
+   {
+    "name": "requestHeaderLines",
+    "signature": "requestHeaderLines() -> List<Bytes> uses net",
+    "text": "All headers in their order, each as `name: value` with the name in lower case"
+   },
+   {
     "name": "requestQuery",
     "signature": "requestQuery() -> Text uses net",
     "text": "The query without its question mark. The module `web` has `queryValue(name)`."
@@ -1113,6 +1123,11 @@
     "name": "responseHeader",
     "signature": "responseHeader(name: Text, value: Bytes) uses net",
     "text": "Adds a header to the response. A name or a value that HTTP does not allow stops the request with the reason. Given as Bytes, the value may also have bytes from 128 on."
+   },
+   {
+    "name": "responseHeaderLines",
+    "signature": "responseHeaderLines(lines: List<Bytes>) -> Result<Bool> uses net",
+    "text": "Adds several headers, each as `Name: value`, or none of them when one is not allowed"
    },
    {
     "name": "tryResponseHeader",
@@ -1147,7 +1162,12 @@
    {
     "name": "startStream",
     "signature": "startStream(status: Int, type: Text) -> Bool uses net",
-    "text": "Starts a response in parts. False when the client is gone."
+    "text": "Starts a response in parts. False when the client is gone. With the length of all parts together, a browser can show how much is left. An answer of another length then ends with an error."
+   },
+   {
+    "name": "startStream",
+    "signature": "startStream(status: Int, type: Text, length: Int) -> Bool uses net",
+    "text": "Starts a response in parts. False when the client is gone. With the length of all parts together, a browser can show how much is left. An answer of another length then ends with an error."
    },
    {
     "name": "sendPart",
@@ -1200,9 +1220,19 @@
     "text": "Lines of the form `name total`"
    },
    {
+    "name": "waitLimit",
+    "signature": "waitLimit(requests: Int) uses net",
+    "text": "Before `serveHttp`: how many requests may wait at the same time beside the workers, 1,024 without this call and up to 8,192. With 0 a request that waits keeps its worker. See [requests that wait](language.md#requests-that-wait)."
+   },
+   {
+    "name": "joinConnection",
+    "signature": "joinConnection(id: Int, first: Bytes) -> Bool uses connect, net",
+    "text": "Sends `first` to the visitor and then copies between the visitor and an open connection without TLS until one of them ends, without the time limit of the handler. For protocols that begin with an HTTP request, such as WebSocket. The handler returns any Response afterwards, which nobody gets. It takes back a `timeLimit`. False means that nothing has begun: the visitor or the connection has gone, or seven of eight processes that the server may have are joined already, and the rest stays for other requests. `passOn` in the module `proxy` does all of it."
+   },
+   {
     "name": "poolState",
     "signature": "poolState() -> List<Int> uses net",
-    "text": "Fifteen numbers: workers, busy workers, open connections, workers that died, what the server itself has answered with 400, 408, 413, 500, 503 and 504, clients that lost their connection because they took nothing for ten seconds, because too much waited for slow clients, or because they did not answer a WebSocket ping, and TLS handshakes that were finished and that failed"
+    "text": "Sixteen numbers: workers with those that stand in for waiting ones, workers with a request, open connections, workers that died, what the server itself has answered with 400, 408, 413, 500, 503 and 504, clients that lost their connection because they took nothing for ten seconds, because too much waited for slow clients, or because they did not answer a WebSocket ping, TLS handshakes that were finished and that failed, and requests that wait at this moment"
    }
   ],
   "Connections": [
@@ -2773,6 +2803,22 @@
     }
    ]
   },
+  "proxy": {
+   "functions": [
+    {
+     "name": "passOn",
+     "signature": "passOn(request: Request, to: PassTo) -> Result<Response> uses net, connect, files, clock, random",
+     "text": "Let another server answer this request, with all headers and the body. Long answers\nand event streams go to the visitor as they come, and a WebSocket stays connected as\nlong as both sides want. The server learns the address of the visitor in\n`X-Forwarded-For`, the name that the visitor has asked for in `Host` and\n`X-Forwarded-Host`, and http or https in `X-Forwarded-Proto`. All headers of the\nanswer together have at most 8 KiB. Return the Response from the handler. An error\nsays why there is none, usually for the status 502."
+    }
+   ],
+   "types": [
+    {
+     "name": "PassTo",
+     "signature": "record PassTo {\n    server: Text\n    headers: List<Text> = []\n    timeoutMillis: Int = 30000\n}",
+     "text": "Where passOn sends a request: \"127.0.0.1:3000\", \"app.internal:8080\" or a local\nsocket such as \"unix:/run/app.sock\". The connection has no TLS, so choose a server\non this machine or in a network of your own. Each of the `headers` is one\n\"Name: value\" line. It replaces whatever the visitor has sent under this name, so\nthe server can trust it. The answer has to begin within `timeoutMillis`."
+    }
+   ]
+  },
   "quantum": {
    "functions": [
     {
@@ -3851,6 +3897,9 @@
   "4f332bd427e4a002bf25ccec": {
    "portable": false
   },
+  "f1194b49a2d62e6b0c572fe9": {
+   "portable": false
+  },
   "de4143d702be16b55c658cf1": {
    "portable": true
   },
@@ -3867,6 +3916,9 @@
    "portable": false
   },
   "f1192db410601d4af6bf2351": {
+   "portable": false
+  },
+  "26ba3aa4d58ebf3bf59ee7ab": {
    "portable": false
   },
   "e5769fefdaa0ed8fe809a08f": {
@@ -3909,6 +3961,9 @@
    "portable": false
   },
   "dabe22b63420499805b0c4c2": {
+   "portable": false
+  },
+  "fe699aad44b280e0a0638527": {
    "portable": false
   },
   "f6ba710e11c9091d6a8bd09a": {
@@ -4338,7 +4393,7 @@
    "portable": true
   },
   "ab4a2c2bf25153e8bb35abec": {
-   "portable": true
+   "portable": false
   },
   "78a0d2c52899b15265aea461": {
    "portable": true
@@ -4705,6 +4760,9 @@
   },
   "061d1b6f969d6a3eb764ddc3": {
    "portable": true
+  },
+  "12ab102922c8ad8103fbea00": {
+   "portable": false
   },
   "839531bc7d517d01c2f4233f": {
    "portable": false
@@ -5279,7 +5337,7 @@
   "0089ba9ba08eac6504881fa3": {
    "portable": false
   },
-  "0b955e8843c2443c85c10988": {
+  "9f315e59bb000be7407af6da": {
    "portable": false
   },
   "46d3a10ef39382fff037ee36": {
@@ -5354,7 +5412,7 @@
   "6d2d64f24ec1e82f5d2edf9d": {
    "portable": false
   },
-  "94602ac8f65a9b7b5576156b": {
+  "a3bccb60d5eb623f16f37717": {
    "portable": false
   },
   "1c0746564b57321f5b025566": {
@@ -5489,7 +5547,10 @@
   "a17c173946056d189403f9db": {
    "portable": false
   },
-  "64c658ba75d1d6f3c0e451bc": {
+  "f210eacccaa6a506d54354ff": {
+   "portable": false
+  },
+  "061392cb76c24a86b286f125": {
    "portable": false
   },
   "f259c97238957f9663788296": {
@@ -5505,6 +5566,9 @@
    "portable": false
   },
   "97592f6ccf9af8af568405bf": {
+   "portable": false
+  },
+  "54ad15814640fa4833ff06b7": {
    "portable": false
   },
   "5da5c577474ff6c5c86bb7de": {
@@ -5523,9 +5587,6 @@
    "portable": false
   },
   "437b8d80297c6f1cbb8e339f": {
-   "portable": false
-  },
-  "341bac4553d2a201434a0124": {
    "portable": false
   },
   "8bda5437ae2083375785f711": {
@@ -5549,10 +5610,13 @@
   "bbb99196921bca74849c32fd": {
    "portable": false
   },
+  "864f0808229ec4def217f8fd": {
+   "portable": false
+  },
   "8e3457011c7f7a6f4d87747c": {
    "portable": false
   },
-  "266d9f5a8124278c6e906859": {
+  "86502e775120ec54bf924735": {
    "portable": false
   },
   "97b3c61287eae69eadd72226": {
@@ -5942,7 +6006,7 @@
   "ced6b3fd81cce702e391b1e1": {
    "portable": true
   },
-  "5f095c8de2a14e63eeb88c42": {
+  "e4fe2ee33c16ed04993d111e": {
    "portable": false
   },
   "b3f1d031dc92bcb767e18026": {
@@ -5960,13 +6024,13 @@
   "441033a554e8af41302ea63d": {
    "portable": false
   },
-  "318fbc85fe503199706d0b60": {
+  "db8a9206e5e43af6ff892e96": {
    "portable": false
   },
   "70b69312853fd6d5ed7899a7": {
    "portable": false
   },
-  "01115337b434c0f4a3812838": {
+  "c670c60d438a17bf285d1245": {
    "portable": false
   },
   "47ed7454c7d0d89307189594": {
@@ -6254,6 +6318,9 @@
   "617bcce75b37f95d5f6e870c": {
    "portable": true
   },
+  "2f8789f89c3985f0761bc5f6": {
+   "portable": false
+  },
   "01987c92c09f0092b8d3cf2d": {
    "portable": true
   },
@@ -6284,7 +6351,7 @@
   "348a03ca0aa4526039df5052": {
    "portable": false
   },
-  "5f1ef849b1cf023a4659204d": {
+  "99d0a704ca9920a459e2ce99": {
    "portable": false
   },
   "32573b72c3a96c49c8c1e6b8": {
@@ -6296,19 +6363,19 @@
   "faef7ceca9aa5d4a45ea5040": {
    "portable": false
   },
-  "ca827d205a66f81b808547d8": {
+  "8238949f1645400bc75897a4": {
    "portable": false
   },
-  "e2d46f09949cd702ee05d178": {
+  "a9ee557a9da624ad76a72d2e": {
    "portable": false
   },
   "9a6fa7890c0bbaec069f92c0": {
    "portable": false
   },
-  "752db54826d9ef6b759a1a2b": {
+  "1a30d127ce20752b1c0b2e58": {
    "portable": false
   },
-  "824b8071128f75159370fa72": {
+  "6175cfa85e81d6582775ceaa": {
    "portable": false
   },
   "d1431930664ff19fa3fa8147": {
@@ -6482,13 +6549,13 @@
   "2c8992a1b5a019756e1c06db": {
    "portable": false
   },
-  "28a8d166249d2de7c3ac520e": {
+  "0a0dddf10f35db76b799aab7": {
    "portable": false
   },
   "4dcdf74af8104ee1e64d0ed0": {
    "portable": false
   },
-  "ce8061df71d363e2e14f5bee": {
+  "d0bbf6319c1ec3a0be8983b6": {
    "portable": false
   },
   "57f5020c087f19b49bbb2510": {
@@ -6601,6 +6668,21 @@
   },
   "5a7a8fbd9570ffdd130a6717": {
    "portable": false
+  },
+  "bbf8f705a5ffcd7026434af2": {
+   "portable": false
+  },
+  "121d4e6a8b002129adc2a86d": {
+   "portable": false
+  },
+  "23710cfc0f0532a6c7e8d792": {
+   "portable": false
+  },
+  "fa26472d46bf271d115be15d": {
+   "portable": false
+  },
+  "cdc5a4542465198e292bc99c": {
+   "portable": true
   }
  }
 }

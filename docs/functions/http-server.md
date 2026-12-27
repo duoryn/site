@@ -150,7 +150,7 @@ uses net
 Answer requests with your handler, several at the same time.
 Words: run server, handler, router, workers, threads, route, start, web server, 404
 
-Call it after `listen`, as the last line of `main`. The number says how many workers answer at the same time. 4 to 8 are fine to begin with.
+Call it after `listen`, as the last line of `main`. The number says how many requests compute at the same time. One for each processor is right, so 4 to 8 on most computers. A request that waits for a database or another server does not count, see `waitLimit`.
 
 A handler is a function like every other, so you can call it without a server, here and in your tests:
 
@@ -203,7 +203,7 @@ No page /coffee
 
 Each worker is a process of its own. A value that one request computes is gone in the next one, so keep data in the store or in a database.
 
-A request may take 30 seconds. `serveHttp(handle, 4, 5)` allows 5. A fourth value names the function for messages from WebSockets, see `sendSocket`.
+A request may take 30 seconds. `serveHttp(handle, 4, 5)` allows 5, and 86400, a whole day, is the most. A fourth value names the function for messages from WebSockets, see `sendSocket`.
 
 ```edges
 uses net
@@ -224,7 +224,7 @@ fn hello() -> Text { return "Welcome" }
 > listen(0)?
   serveHttp(handle, 4, 0)
   "never here"
-! expected a time limit of 1 to 3600 seconds for each request, found 0
+! expected a time limit of 1 to 86400 seconds for each request, found 0
 > listen(0)?
   serveHttp(hello, 4)
   "never here"
@@ -238,6 +238,55 @@ x E100  expected a comma, found (
   serveHttp(handle)
   "never here"
 x E100  expected a comma, found ), a parameter needs a type, such as x: Int
+```
+
+### waitLimit
+Set how many requests may wait at the same time, for a database, another server or a pause.
+Words: async, await, concurrency, many requests, waiting, blocking, event loop, non-blocking, slow api
+
+There is no `async` and no `await` to write. While one request waits, another process takes its place, so the server goes on answering. Up to 1,024 requests may wait beside the workers. Call `waitLimit` before `serveHttp` for another number, up to 8192.
+
+Here a single worker serves requests that wait a second each:
+
+```duoryn check
+use http
+
+fn handle(_req: Request) -> Response uses net, clock {
+    sleepMillis(1000)
+    return Response { body: "Waited\n" }
+}
+
+fn main() uses net, clock {
+    listen(8080)?
+    waitLimit(4000)
+    serveHttp(handle, 1)
+}
+```
+
+```text
+$ time (for i in 1 2 3; do curl -s http://localhost:8080 & done; wait)
+Waited
+Waited
+Waited
+real    0m1.0s
+```
+
+Each waiting request takes about 135 KiB of memory. With `waitLimit(0)` a request that waits keeps its worker. `runProgram` and `parallelMap` need processors, so they keep it always.
+
+```edges
+uses net
+> waitLimit(4000)
+  "set"
+= "set"
+> waitLimit(0)
+  "set"
+= "set"
+> waitLimit(8193)
+  "set"
+! expected a wait limit of 0 to 8192 requests, found 8193
+> waitLimit(-1)
+  "set"
+! expected a wait limit of 0 to 8192 requests, found -1
 ```
 
 ## Write the answer
@@ -405,6 +454,48 @@ uses net
 = Err("all headers of an answer together have at most 8192 bytes, there is no room for X-City")
 ```
 
+### responseHeaderLines
+Add several headers at once, or none of them when one is wrong.
+Words: set headers, many headers, copy headers, forward headers
+
+Each line is `Name: value`. That is also how [requestHeaderLines](#requestHeaderLines) gives them.
+
+```duoryn
+use http
+
+fn main() uses net, console {
+    match responseHeaderLines(["Cache-Control: no-store", "X-City: Berlin"]) {
+        Ok(_) { print("added") }
+        Err(reason) { print(reason) }
+    }
+    match responseHeaderLines(["X-City: Berlin", "Content-Length: 5"]) {
+        Ok(_) { print("added") }
+        Err(reason) { print(reason) }
+    }
+}
+```
+
+```output
+added
+the server itself sends the header Content-Length
+```
+
+```edges
+uses net
+> responseHeaderLines([])
+= Ok(true)
+> responseHeaderLines(["X-City:"])
+# A header may be empty.
+= Ok(true)
+> responseHeaderLines(["X-City"])
+= Err("expected a header such as \"Name: value\", found \"X-City\"")
+> responseHeaderLines(["X-City: Berlin\r\nSet-Cookie: admin=1"])
+# A value from outside cannot add a header of its own.
+= Err("the header X-City cannot hold the byte 13 at 6")
+> responseHeaderLines("X-City: Berlin")
+x E206  type mismatch: expected List<Bytes>, got Text
+```
+
 ## Look at the request
 
 These operations read the request that the handler is answering just now. Outside of a request they give an empty text or list.
@@ -489,6 +580,44 @@ uses net
 = ""
 > requestHeaders("X-Tag").join(" and ")
 # The values are `Bytes`.
+x E205  wrong arguments to join: got (List<Bytes>, Text), write texts.join(separator: Text) -> Text, write items.map(item => toJson(item)).join(separator)
+```
+
+### requestHeaderLines
+Read all headers of the request, also those whose names you do not know.
+Words: all headers, every header, header names, dump headers, forward headers
+
+Each line is `name: value`, with the name in lower case, in the order in which the client has sent them.
+
+```duoryn check
+use http
+use web
+
+fn handle(_req: Request) -> Response uses net {
+    return Response { body: requestHeaderLines().map(line => lossyText(line)).join("\n") + "\n" }
+}
+
+fn main() uses net {
+    listen(8080)?
+    serveHttp(handle, 4)
+}
+```
+
+```text
+$ curl -A tea -H "X-Tag: sale" http://localhost:8080
+host: localhost:8080
+user-agent: tea
+accept: */*
+x-tag: sale
+```
+
+```edges
+uses net
+> requestHeaderLines().len
+# Outside of a request.
+= 0
+> requestHeaderLines().join("\n")
+# The lines are `Bytes`, because a client may send any bytes.
 x E205  wrong arguments to join: got (List<Bytes>, Text), write texts.join(separator: Text) -> Text, write items.map(item => toJson(item)).join(separator)
 ```
 
@@ -587,6 +716,37 @@ uses net
 = ""
 > requestAddress(1)
 x E205  wrong arguments to requestAddress: got (Int), write requestAddress() -> Text uses net
+```
+
+### requestSecure
+Find out whether the request has come to this server with `https`.
+Words: tls, https, scheme, protocol, secure cookie, x-forwarded-proto
+
+When a proxy in front of your server speaks TLS, the answer is `false`, because the connection from there has none. The proxy then usually says `https` in the header `X-Forwarded-Proto`.
+
+```duoryn check
+use http
+
+fn handle(_req: Request) -> Response uses net { return Response { body: (if requestSecure() { "https" } else { "http" }) + "\n" } }
+
+fn main() uses net {
+    listen(8080)?
+    serveHttp(handle, 4)
+}
+```
+
+```text
+$ curl http://localhost:8080
+http
+```
+
+```edges
+uses net
+> requestSecure()
+# Outside of a request.
+= false
+> requestSecure(1)
+x E205  wrong arguments to requestSecure: got (Int), write requestSecure() -> Bool uses net
 ```
 
 ## Limit what comes in
@@ -720,6 +880,8 @@ Words: stream, chunked, server-sent events, progress, flush, large download
 
 `startStream` sends the status and the type, `sendPart` each piece. The response that you return at the end is the last piece. Both give `false` when the client has gone, so stop then.
 
+When you know the length of the whole answer in bytes, write `startStream(200, "application/zip", 5000000)`. Then a browser can show how much of a download is left.
+
 ```duoryn check
 use http
 
@@ -753,8 +915,10 @@ uses net
 = false
 > sendPart("Step 1\n")
 = false
+> startStream(200, "text/plain", 12)
+= false
 > startStream(200)
-x E205  wrong arguments to startStream: got (Int), write startStream(status: Int, type: Text) -> Bool uses net
+x E205  wrong arguments to startStream: got (Int), write startStream(status: Int, type: Text) -> Bool uses net or startStream(status: Int, type: Text, length: Int) -> Bool uses net
 > startStream(99, "text/plain")
 ! expected the status of an answer with a body, from 200 to 599 without 204, 205 and 304, found 99
 > sendPart(1)
@@ -1096,6 +1260,39 @@ x E205  wrong arguments to closeSocket: got (Int), write closeSocket(id: Int, co
 x E205  wrong arguments to closeSocket: got (Text, Int), write closeSocket(id: Int, code: Int) -> Bool uses net, parseInt(text) reads a number
 ```
 
+## Connect a visitor to another server
+
+### joinConnection
+Tie the visitor to an open connection, so that each gets what the other sends.
+Words: tunnel, websocket proxy, upgrade, raw connection, pipe, splice
+
+`passOn` of [passing requests on](/docs/functions/passing-requests-on) does this for WebSockets by itself. Take `joinConnection` for another protocol that begins with an HTTP request. It sends the first bytes to the visitor and copies in both directions until one side ends. The time limit of the request does not count here. The handler returns any `Response` afterwards, and nobody gets it.
+
+```duoryn check
+use http
+
+fn handle(_req: Request) -> Response uses net, connect {
+    let echo = match openConnection(numericAddress("127.0.0.1", 7000), false, "", 1000) { Ok(id) { id } Err(reason) { return Response { status: 502, body: reason } } }
+    joinConnection(echo, "HTTP/1.1 101 Switching Protocols\r\nConnection: Upgrade\r\nUpgrade: echo\r\n\r\n")
+    closeConnection(echo)
+    return Response {}
+}
+
+fn main() uses net, connect {
+    listen(8080)?
+    serveHttp(handle, 4)
+}
+```
+
+```edges
+uses net, connect
+> joinConnection(1, "hello")
+# Outside of a request nobody is there.
+= false
+> joinConnection("127.0.0.1:7000", "hello")
+x E205  wrong arguments to joinConnection: got (Text, Text), write joinConnection(id: Int, first: Bytes) -> Bool uses connect, net, parseInt(text) reads a number
+```
+
 ## Count and watch
 
 ### addCounter, readCounters
@@ -1164,7 +1361,7 @@ x E205  wrong arguments to addCounter: got (Text), write addCounter(name: Text, 
 See how busy the server is.
 Words: workers, load, open connections, health, status
 
-The first four numbers are the workers, the busy ones, the open connections and the workers that died. `metricsText` from [logs and metrics](/docs/functions/metrics) shows all fifteen with their names.
+The first four numbers are the workers, the busy ones, the open connections and the workers that died. `metricsText` from [logs and metrics](/docs/functions/metrics) shows all sixteen with their names.
 
 ```duoryn check
 use http
@@ -1188,10 +1385,10 @@ $ curl http://localhost:8080
 ```edges
 uses net
 > poolState().len
-= 15
+= 16
 > poolState()
 # No server runs, so there is nothing to count.
-= [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
-> poolState()[15]
-! list index 15 outside range, the list has 15 items
+= [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+> poolState()[16]
+! list index 16 outside range, the list has 16 items
 ```
