@@ -21,6 +21,7 @@
 .key-figures .measured {
   grid-column: 1 / -1;
   font-weight: 400;
+  color: var(--muted);
 }
 .measured {
   margin: 20px 0 0;
