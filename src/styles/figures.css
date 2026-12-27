@@ -18,6 +18,15 @@
   margin-bottom: 54px;
   font-variant-numeric: tabular-nums;
 }
+.key-figures .measured {
+  grid-column: 1 / -1;
+  font-weight: 400;
+}
+.measured {
+  margin: 20px 0 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
 .key-figures > div {
   border-top: 1px solid var(--line);
   padding-top: 20px;

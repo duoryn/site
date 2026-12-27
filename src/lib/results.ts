@@ -42,4 +42,6 @@ export const headline = [
     others: rivals.map((l) => [l, seconds(change[`${l}: finished program`])] as const),
   },
 ]
+// Stands beside every measured number, because the measurements can be older than the release.
+export const measuredWith = `Measured with Duoryn ${languages.machine.versions.Duoryn.split(' ')[1]} on 24 December 2026`
 export const measured = `${languages.machine.processors} processors of an ${languages.machine.processor.replace(/ \d+-Core Processor$/, '')}`

@@ -5,6 +5,8 @@ import {
   archive,
   arrowRight,
   arrowUpRight,
+  route,
+  table,
   bot,
   braces,
   calendarClock,
@@ -36,7 +38,7 @@ import { Layers, Mistakes } from '../components/Differences'
 import { Motion } from '../components/Motion'
 import { Features, Reads } from '../components/Features'
 import { goesOn, mistakes, warned } from '../lib/mistakes'
-import { headline } from '../lib/results'
+import { decimal, headline, measuredWith } from '../lib/results'
 import { metadata } from '../lib/site'
 import release from '../generated/release.json'
 
@@ -84,12 +86,24 @@ const included = [
     'A library for browsers, Workers, Node.js, Bun and Deno, with types.',
     '/docs/language#calls-from-javascript',
   ],
+  [
+    table,
+    'MySQL and MariaDB',
+    'The same functions as for PostgreSQL, with records as rows and transactions.',
+    '/docs/language#mysql-and-mariadb',
+  ],
   [zap, 'Redis', 'Every command, many at once, and messages between programs.', '/docs/language#redis'],
   [
     messageCircle,
     'WebSocket',
     'Messages to one client or to all, across every worker.',
     '/docs/architecture#the-server',
+  ],
+  [
+    route,
+    'Passing requests on',
+    'Some paths answered here, the rest by another server in any language.',
+    '/docs/functions/passing-requests-on',
   ],
   [
     lock,
@@ -216,6 +230,7 @@ export default function Home() {
               </div>
             )}
           </For>
+          <p class="measured">{measuredWith}</p>
         </section>
         <Showcase />
         <Walkthrough client:load />
@@ -292,8 +307,8 @@ export default function Home() {
           <p class="eyebrow">Toolchain</p>
           <h2 id="features-title">All of it in one file.</h2>
           <p>
-            The compiler is one file of 2.8 MB. It has what everyday programs need, without packages to
-            choose, load and keep up to date.
+            The compiler is one file of {decimal(release.compilerBytes / 1e6)} MB. It has what everyday
+            programs need, without packages to choose, load and keep up to date.
           </p>
           <ul class="included">
             <For each={included}>

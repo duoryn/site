@@ -1,5 +1,5 @@
 import { For } from 'fyrqo'
-import { decimal, languages, serverKeys, servers, whole } from '../lib/results'
+import { decimal, languages, measuredWith, serverKeys, servers, whole } from '../lib/results'
 
 export type Measure = { name: string; label: string; values: number[]; text: (n: number) => string }
 
@@ -40,6 +40,7 @@ export function Chart(p: { title: string; rows: readonly string[]; measures: Mea
           </div>
         )}
       </For>
+      <p class="measured">{measuredWith}</p>
     </figure>
   )
 }
@@ -142,6 +143,7 @@ export function SpeedChart() {
           <For each={scale}>{(n) => <span style={`left:${at(n)}`}>{n === 1 ? 'C' : n + '×'}</span>}</For>
         </div>
       </div>
+      <p class="measured">{measuredWith}</p>
     </figure>
   )
 }

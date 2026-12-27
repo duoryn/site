@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync, copyFileSync, readFileSync, rmSync } from 'node:fs'
 import { buildThemeCss, defineTheme } from '@prismora/elements/theme'
 import {
+  compilerBytes,
   unpack,
   version,
   target,
@@ -73,6 +74,7 @@ json('src/generated/release.json', {
   sums: assetUrl('SHA256SUMS'),
   checksum: assetUrl(archive + '.sha256'),
   size: Number(decode('compiler.size')),
+  compilerBytes,
   staticOnly: !localRunner,
   worker: localRunner ? '' : await buildBrowser(files),
 })

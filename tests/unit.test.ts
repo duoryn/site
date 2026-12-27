@@ -11,6 +11,7 @@ import {
   unpack,
   version,
   measured,
+  compilerBytes,
   prepareRuntime,
   samples,
   hash,
@@ -76,6 +77,34 @@ describe('release', () => {
         expect(row[language].result).toBe(
           languages.mistakes[title as keyof typeof languages.mistakes][language],
         )
+  })
+  test('the compiler of this release still treats every mistake as the page says', () => {
+    const folder = mkdtempSync(resolve(tmpdir(), 'duoryn-mistakes-'))
+    const call = (...args: string[]) => {
+      const result = Bun.spawnSync(args, { cwd: folder })
+      return [result.exitCode, (result.stdout.toString() + result.stderr.toString()).trim()] as const
+    }
+    try {
+      for (const { id, arguments: words, programs: row } of programs) {
+        const { code, compiler, message, status, output } = row.Duoryn as Record<string, string | undefined>
+        if (!code) continue
+        writeFileSync(resolve(folder, id + '.duo'), code)
+        const [built, said] = call(resolve('.runtime/duoryn'), 'build', id + '.duo', '-o', id)
+        expect([id, built !== 0]).toEqual([id, compiler !== undefined])
+        if (compiler) {
+          expect(said).toContain(compiler)
+          continue
+        }
+        const [ended, printed] = call(resolve(folder, id), ...words)
+        expect([id, ended]).toEqual([id, Number(status ?? 0)])
+        expect(printed).toContain(message ?? output!)
+      }
+    } finally {
+      rmSync(folder, { recursive: true, force: true })
+    }
+  })
+  test('names the size of the compiler that people download', () => {
+    expect(files.get('duoryn')!.length).toBe(compilerBytes)
   })
   test('the four guide programs reproduce their outputs and reject an unprovable limit', async () => {
     for (const item of records.readCases) {

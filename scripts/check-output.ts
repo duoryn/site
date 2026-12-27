@@ -5,9 +5,10 @@ import { benchmarkSource, guideKeys, guidePath, repository, site, routes } from 
 import { lessons } from '../src/lib/lessons'
 import { steps } from '../src/lib/service'
 import { mistakes } from '../src/lib/mistakes'
-import { compared, serverKeys } from '../src/lib/results'
+import { compared, headline, measuredWith, serverKeys } from '../src/lib/results'
 import { assets, brandPath, sizes, surfaces } from '../src/lib/brand'
 import {
+  compilerBytes,
   digest,
   archive,
   hash,
@@ -259,6 +260,55 @@ if (!localRunner) {
   assert(headers.includes('Permissions-Policy: camera=()'))
   assert(headers.includes("'wasm-unsafe-eval'") && !headers.includes("'unsafe-eval'"))
 }
+
+// What the start page says has to fit the release. A new module of the library needs a line here,
+// with a title of the start page, or it is a helper that the page leaves out.
+const titles: Record<string, string | null> = {
+  client: 'HTTP client',
+  compress: null,
+  cron: 'Jobs and schedules',
+  crypto: 'Keys and signatures',
+  csv: null,
+  decimal: 'Exact amounts',
+  http: 'HTTP server',
+  https: 'HTTP server',
+  jobrules: 'Jobs and schedules',
+  jobs: 'Jobs and schedules',
+  json: 'JSON to records',
+  mail: 'Mail',
+  math: null,
+  metrics: 'Metrics and logs',
+  mysql: 'MySQL and MariaDB',
+  pattern: 'Patterns',
+  pgjobs: 'Jobs and schedules',
+  postgres: 'PostgreSQL',
+  process: null,
+  proxy: 'Passing requests on',
+  quantum: 'Keys and signatures',
+  redis: 'Redis',
+  s3: 'Object stores',
+  time: null,
+  tls: 'HTTP client',
+  udp: null,
+  utf16: null,
+  web: 'HTTP server',
+  websocket: 'WebSocket',
+}
+const { modules } = JSON.parse(readFileSync('release/functions.json', 'utf8')) as { modules: object }
+assert.deepEqual(
+  Object.keys(modules).sort(),
+  Object.keys(titles).sort(),
+  'Modules that the start page does not know',
+)
+const start = read('/index.html').replace(/<!--.*?-->/g, '')
+for (const title of Object.values(titles))
+  if (title) assert(start.includes('>' + title + '</a>'), 'The start page does not name ' + title)
+assert(start.includes((compilerBytes / 1e6).toFixed(1) + ' MB'), 'Wrong size of the compiler')
+for (const path of ['/index.html', '/benchmarks.html', '/compare.html'])
+  assert(read(path).includes(measuredWith), path + ' does not say with which version it was measured')
+for (const path of ['/index.html', '/ai.html'])
+  assert(read(path).includes(headline[2]!.value + ' seconds'), path + ' names another time for a build')
+
 console.log(
   `Verified ${routes.length} static pages, ${previews.size} preview cards, metadata, 404, links, AI context and release digest.`,
 )
