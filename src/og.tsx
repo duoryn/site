@@ -18,6 +18,7 @@ const headlines = {
   '/docs/architecture': ['Compiler', 'and server.', 'How Duoryn works inside'],
   '/docs/services': ['Services', 'on Linux.', 'systemd, containers, logs and metrics'],
   '/docs/production': ['Production', 'readiness.', 'What is tested and what is open'],
+  '/docs/versions': ['Versions', 'and support.', 'What may change and what gets repairs'],
   '/examples': ['Code', 'examples.', 'Tested programs to read and edit'],
   '/playground': ['Duoryn', 'playground.', 'Write and run code in your browser'],
   '/compare': ['Duoryn, C, C++,', 'Rust and Zig.', 'Mistakes, architecture and tools compared'],

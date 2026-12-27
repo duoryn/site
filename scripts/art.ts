@@ -260,6 +260,7 @@ export function previewArt(route: Route) {
     case '/docs/architecture':
     case '/docs/services':
     case '/docs/production':
+    case '/docs/versions':
     default: {
       // The glowing page moves down the stack from guide to guide.
       const pages = 3

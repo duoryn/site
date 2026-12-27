@@ -73,6 +73,13 @@ export const guides = {
     description:
       'Read what has been tested in Duoryn, how it behaved under load, power loss and damaged files, what is still open and where you should wait.',
   },
+  versions: {
+    title: 'Versions and support',
+    summary: 'What a new version may change, which one gets repairs, and what happens to your data.',
+    head: 'Duoryn versions and support — Changes, repairs and your data',
+    description:
+      'Read what may change between versions of Duoryn, which version gets security repairs, how long stores stay readable and what version 1.0 promises.',
+  },
 } as const
 export type Guide = keyof typeof guides
 export const guideKeys = Object.keys(guides) as Guide[]
@@ -93,6 +100,7 @@ const pages = [
   '/docs/architecture',
   '/docs/services',
   '/docs/production',
+  '/docs/versions',
   '/examples',
   '/playground',
   '/compare',
@@ -123,6 +131,7 @@ const imageDescriptions = {
   '/docs/architecture': stack(guides.architecture.title),
   '/docs/services': stack(guides.services.title),
   '/docs/production': stack(guides.production.title),
+  '/docs/versions': stack(guides.versions.title),
   '/examples': 'Duoryn examples. Six blocks float in a circle around a glowing one.',
   '/playground': 'The Duoryn playground. A terminal prompt floats above a circuit board.',
   '/compare': 'Duoryn, C, C++, Rust and Zig. Four towers of different heights, the smallest one glowing.',

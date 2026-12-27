@@ -11,6 +11,7 @@ import {
   graduationCap,
   layers,
   listChecks,
+  refreshCcw,
   server,
 } from '@prismora/icons'
 import { Icon, Intro } from '../../components/Common'
@@ -28,6 +29,7 @@ const icons = {
   architecture: cpu,
   services: server,
   production: listChecks,
+  versions: refreshCcw,
 } satisfies Record<Guide, unknown>
 const first = [
   [

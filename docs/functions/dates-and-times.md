@@ -507,8 +507,8 @@ let berlin = timeZone("Europe/Berlin")?
 # `parseTime` reads the text back.
 = Ok(1798102800000)
 > localTime(berlin, 253402300799999)
-# In Berlin this is the year 10000 already.
-! expected milliseconds since 1970 in the years 1 to 9999, found 253402304399999
+# In Berlin this is the year 10000 already, so the time stands in UTC.
+= "9999-12-31T23:59:59.999+00:00"
 > localTime("Europe/Berlin", 0)
 # The name becomes a zone with `timeZone`.
 x E206  wrong arguments to localTime: got (Text, Int), it is declared as fn localTime(zone: Zone, millis: Int) -> Text

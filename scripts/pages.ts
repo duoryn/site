@@ -14,6 +14,7 @@ export const published: Record<string, string> = {
   architecture: 'architecture',
   'server-trials': 'services',
   'production-readiness': 'production',
+  versions: 'versions',
   comparison: 'comparison',
   'ai-guide': 'one-page',
 }
