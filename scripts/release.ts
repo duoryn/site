@@ -106,7 +106,7 @@ export async function unpack(kind: 'native' | 'web' = 'native') {
     if (!path.startsWith(prefix)) continue
     const name = path.slice(prefix.length)
     if (
-      !/^(duoryn|(host|translate|ciphers)\.ts|compiler\.(wasm|size|sha256)|(docs|examples|src|std)\/[\w-]+\.(duo|md))$/.test(
+      !/^(duoryn|(host|translate|ciphers)\.ts|compiler\.(wasm|size|sha256)|(docs|examples|src|src\/core|std)\/[\w-]+\.(duo|md))$/.test(
         name,
       )
     )

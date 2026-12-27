@@ -49,9 +49,11 @@ Nothing runs at port 3000 here, so the second answer is your own. The visitor do
 
 The other server reads the address of the visitor in the header `X-Forwarded-For`, the name that the visitor asked for in `X-Forwarded-Host`, and `http` or `https` in `X-Forwarded-Proto`. Lines in `headers` come on top, such as `PassTo { server: "127.0.0.1:3000", headers: ["X-Gate: " + secret] }`. A visitor who sends one of these headers cannot deceive the other server, because yours replace them.
 
-Each WebSocket keeps a process of about 135 KiB while it is open. With the usual limit about 900 of them fit, and one process in eight stays free for ordinary requests. `waitLimit` allows more. An event stream holds a process in the same way, but no process stays free for others there, so choose a `waitLimit` above the number of streams that you expect.
+Each WebSocket keeps a process while it is open, about 190 KiB with everything that the system holds for it, and about 120 KiB more after a large message. With the usual limit about 900 of them fit, and one process in eight stays free for ordinary requests. `waitLimit` allows more. An event stream holds a process in the same way, but no process stays free for others there, so choose a `waitLimit` above the number of streams that you expect.
 
-An error says why there is no answer: nobody listens, it takes too long, it breaks the rules of HTTP, or it has more than 8 KiB of headers. The answer has to begin within 30 seconds, or within `timeoutMillis`, and an answer of up to 1 MiB may not pause for longer either. A stream then goes on until the time limit of the request, which `serveHttp(handle, 4, 86400)` sets to a day.
+When you stop the server, open WebSockets go on until one side closes them or nobody has sent anything for three seconds. After ten seconds the server ends in any case.
+
+An error says why there is no answer: nobody listens, it takes too long, it breaks the rules of HTTP, or it has more than 32 KiB of headers. The answer has to begin within 30 seconds, or within `timeoutMillis`, and an answer of up to 1 MiB may not pause for longer either. A stream then goes on until the time limit of the request, which `serveHttp(handle, 4, 86400)` sets to a day.
 
 When another proxy already stands in front of this server, it has written these headers itself. `PassTo { server: "127.0.0.1:3000", forwarded: false }` adds none and lets `X-Forwarded-For` and its relatives through as they came. Without a proxy in front, leave it as it is: otherwise any visitor could claim another address.
 

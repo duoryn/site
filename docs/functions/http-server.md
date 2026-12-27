@@ -203,7 +203,7 @@ No page /coffee
 
 Each worker is a process of its own. A value that one request computes is gone in the next one, so keep data in the store or in a database.
 
-A request may take 30 seconds. `serveHttp(handle, 4, 5)` allows 5, and 86400, a whole day, is the most. A fourth value names the function for messages from WebSockets, see `sendSocket`.
+A request may take 30 seconds. `serveHttp(handle, 4, 5)` allows 5, and 86400, a whole day, is the most. While a request [computes for long](#waitLimit), only the time that it has a processor counts, so many of them at once do not end each other. A fourth value names the function for messages from WebSockets, see `sendSocket`.
 
 ```edges
 uses net
@@ -271,7 +271,9 @@ Waited
 real    0m1.0s
 ```
 
-Each waiting request takes about 135 KiB of memory. With `waitLimit(0)` a request that waits keeps its worker. `runProgram` and `parallelMap` need processors, so they keep it always.
+Each waiting request takes about 135 KiB of memory. With `waitLimit(0)` a request that waits keeps its worker.
+
+A request that computes for long gives up its place in the same way, usually after half a second at most, so short requests still get through. This also holds for `parallelMap` and `runProgram`. The processors do not get more by that: many long calculations share them, and each takes longer. A job with [runEvery](#runEvery) is the better place for work of many seconds.
 
 ```edges
 uses net
@@ -451,7 +453,7 @@ uses net
 > tryResponseHeader("", "Berlin")
 = Err("expected the name of a header, found \"\"")
 > tryResponseHeader("X-City", "a".repeat(100000))
-= Err("all headers of an answer together have at most 8192 bytes, there is no room for X-City")
+= Err("all headers of an answer together have at most 32768 bytes, there is no room for X-City")
 ```
 
 ### responseHeaderLines
@@ -1268,7 +1270,7 @@ x E205  wrong arguments to closeSocket: got (Text, Int), write closeSocket(id: I
 Tie the visitor to an open connection, so that each gets what the other sends.
 Words: tunnel, websocket proxy, upgrade, raw connection, pipe, splice
 
-`passOn` of [passing requests on](/docs/functions/passing-requests-on) does this for WebSockets by itself. Take `joinConnection` for another protocol that begins with an HTTP request. It sends the first bytes to the visitor and copies in both directions until one side ends. The time limit of the request does not count here. The handler returns any `Response` afterwards, and nobody gets it.
+`passOn` of [passing requests on](/docs/functions/passing-requests-on) does this for WebSockets by itself. Take `joinConnection` for another protocol that begins with an HTTP request. It sends the first bytes to the visitor and copies in both directions until one side ends. The time limit of the request does not count here. When you stop the server, the connection goes on until nobody has sent anything for three seconds, at most ten. The handler returns any `Response` afterwards, and nobody gets it.
 
 ```duoryn check
 use http
