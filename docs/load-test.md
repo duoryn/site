@@ -34,13 +34,14 @@ Two servers with eight workers each get valid, damaged, slow and aborted request
 | Confirmed writes to the store | 2,638,814 | 977,099 |
 | Wrong answers and lost writes | 0 | 0 |
 
-**Three newer versions are in the same test now, each as it was published.** The numbers are from 27 December 2026 at 04:59 UTC, and none of these servers has had a wrong answer or a lost write:
+**Four newer versions are in the same test now, each as it was published.** The numbers are from 27 December 2026 at 08:33 UTC, and none of these servers has had a wrong answer or a lost write:
 
 | Version | Servers | Time so far | Requests answered | Workers killed |
 | --- | --- | ---: | ---: | ---: |
-| 0.10.0 | One where nobody is killed, one with TLS and killed workers | 17 hours | 97.7 million | 365,794 |
-| 0.11.1 | One where nobody is killed, one with TLS and killed workers | 5 hours | 30.3 million | 111,073 |
-| 0.12.0 | One where nobody is killed, one with TLS and killed workers | 31 minutes | 2.8 million | 10,714 |
+| 0.10.0 | One where nobody is killed, one with TLS and killed workers | 21 hours | 115.3 million | 439,679 |
+| 0.11.1 | One where nobody is killed, one with TLS and killed workers | 8 hours | 47.6 million | 184,392 |
+| 0.12.0 | One where nobody is killed, one with TLS and killed workers | 4 hours | 20.1 million | 84,198 |
+| 0.13.0 | One where nobody is killed, one with TLS and killed workers | 1 hour | 5.4 million | 23,794 |
 
 **0.11.1 repairs what these tests showed about open files.** About once in 4,000 kills, a worker died at the very moment in which it opened or closed a file or a pipe, and that stayed open until the next start of the server. The test allowed that up to now. It allows nothing of this kind any more.
 
