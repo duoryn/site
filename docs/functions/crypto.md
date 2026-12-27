@@ -3,6 +3,7 @@ title: Passwords, tokens and encryption
 group: Security
 summary: Store passwords safely, make login tokens, encrypt data, and sign it.
 module: crypto
+hidden: ed25519Proof
 ---
 
 Each function here has one purpose, and most mistakes come from taking the wrong one. Look for your purpose in this table first. A secret or a key is always made with `randomBytes`, never with a name or a word.

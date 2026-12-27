@@ -6,7 +6,17 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 const order = [
   ...['basics', 'numbers', 'exact-numbers', 'math', 'text', 'text-patterns', 'bytes', 'lists', 'maps'],
   ...['options-and-results', 'json', 'csv', 'compression', 'console', 'dates-and-times', 'files'],
-  ...['other-programs', 'tests', 'memory', 'shared-memory', 'store', 'postgres', 'redis', 'object-storage'],
+  ...[
+    'other-programs',
+    'tests',
+    'memory',
+    'shared-memory',
+    'store',
+    'postgres',
+    'mysql',
+    'redis',
+    'object-storage',
+  ],
   ...['jobs', 'postgres-jobs', 'http-server', 'web-helpers', 'http-requests', 'https-server', 'websocket'],
   ...['connections', 'udp-packets', 'tls', 'mail', 'metrics', 'hashes', 'crypto', 'quantum'],
 ]
