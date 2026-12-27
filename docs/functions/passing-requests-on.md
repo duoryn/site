@@ -53,22 +53,78 @@ Each WebSocket keeps a process of about 135 KiB while it is open. With the usual
 
 An error says why there is no answer: nobody listens, it takes too long, it breaks the rules of HTTP, or it has more than 8 KiB of headers. The answer has to begin within 30 seconds, or within `timeoutMillis`, and an answer of up to 1 MiB may not pause for longer either. A stream then goes on until the time limit of the request, which `serveHttp(handle, 4, 86400)` sets to a day.
 
+When another proxy already stands in front of this server, it has written these headers itself. `PassTo { server: "127.0.0.1:3000", forwarded: false }` adds none and lets `X-Forwarded-For` and its relatives through as they came. Without a proxy in front, leave it as it is: otherwise any visitor could claim another address.
+
 ```edges
 use http
 use proxy
 uses net, connect, files, clock, random
 > match passOn(Request { path: "/" }, PassTo { server: "127.0.0.1:1" }) { Ok(_) { "answered" } Err(reason) { reason } }
 # Nothing listens there.
-= "connection refused: 127.0.0.1:1"
+= "nothing was sent: connection refused: 127.0.0.1:1"
 > match passOn(Request { path: "/" }, PassTo { server: "127.0.0.1:1", headers: ["X-Gate"] }) { Ok(_) { "answered" } Err(reason) { reason } }
-= "expected a header such as \"Name: value\", found \"X-Gate\""
+= "nothing was sent: expected a header such as \"Name: value\", found \"X-Gate\""
 > match passOn(Request { path: "/" }, PassTo { server: "127.0.0.1:1", headers: ["X-Gate: a\r\nX-Role: admin"] }) { Ok(_) { "answered" } Err(reason) { reason } }
 # A value from outside cannot add a header of its own.
-= "expected a header such as \"Name: value\", found \"X-Gate: a\\r\\nX-Role: admin\""
+= "nothing was sent: expected a header such as \"Name: value\", found \"X-Gate: a\\r\\nX-Role: admin\""
 > match passOn(Request { path: "/" }, PassTo { server: "127.0.0.1:1", timeoutMillis: 0 }) { Ok(_) { "answered" } Err(reason) { reason } }
-= "expected timeoutMillis from 1 to 3600000, found 0"
+= "nothing was sent: expected timeoutMillis from 1 to 3600000, found 0"
 > match passOn(Request { path: "/" }, PassTo { server: "127.0.0.1:70000" }) { Ok(_) { "answered" } Err(reason) { reason } }
-= "expected a host, or a host with a port from 1 to 65535 such as \"127.0.0.1:8080\", found \"127.0.0.1:70000\""
+= "nothing was sent: expected a host, or a host with a port from 1 to 65535 such as \"127.0.0.1:8080\", found \"127.0.0.1:70000\""
 > passOn(Request { path: "/" }, "127.0.0.1:3000")
 x E206  wrong arguments to passOn: got (Request, Text), it is declared as fn passOn(request: Request, to: PassTo) -> Result<Response>
+```
+
+### notSent
+Whether the other server got nothing at all of the request, so it can go out again.
+Words: retry, try again, restart, twice, duplicate order, idempotent, 503
+
+Another server may be gone for a moment, for example while it restarts. A second try is only safe when the first one did no work, or a customer orders twice. `notSent(reason)` is true when not a single byte went out. After any other error the work may be done already, so do not send a `POST` again.
+
+```duoryn check
+use http
+use proxy
+
+/// Tries for up to two seconds while the shop restarts.
+fn handle(req: Request) -> Response uses net, connect, files, clock, random {
+    for _ in 0..20 {
+        match passOn(req, PassTo { server: "127.0.0.1:3000" }) {
+            Ok(response) { return response }
+            Err(reason) { if !notSent(reason) { return Response { status: 502, body: "Please look whether your order has arrived.\n" } } }
+        }
+        sleepMillis(100)
+    }
+    return Response { status: 503, body: "The shop is closed for a moment. Nothing was ordered.\n" }
+}
+
+fn main() uses net, connect, files, clock, random {
+    listen(8080)?
+    serveHttp(handle, 4)
+}
+```
+
+```text
+$ curl -d "cup=1" http://localhost:8080/orders
+The shop is closed for a moment. Nothing was ordered.
+```
+
+Other visitors do not wait meanwhile: a request that sleeps holds no worker. Always limit the number of tries, because `notSent` is also true for an address that can never work.
+
+```edges
+use http
+use proxy
+uses net, connect, files, clock, random
+> match passOn(Request { path: "/" }, PassTo { server: "127.0.0.1:1" }) { Ok(_) { false } Err(reason) { notSent(reason) } }
+# Nothing listens there.
+= true
+> match passOn(Request { path: "/" }, PassTo { server: "the shop" }) { Ok(_) { false } Err(reason) { notSent(reason) } }
+# Trying again never helps here.
+= true
+> notSent("the connection was closed before the answer")
+# The server may have done the work before.
+= false
+> notSent("the server has not answered in time")
+= false
+> notSent("")
+= false
 ```

@@ -9,6 +9,8 @@ import { hash } from './release'
 export type Known = { name: string; signature: string; text: string }
 export type Release = {
   version: string
+  /** The checksum of the compiler that has run the examples. */
+  compiler: string
   sections: Record<string, Known[]>
   modules: Record<string, { functions: Known[]; types: Known[] }>
   // Every example that ran, and whether the portable edition gives the same output.

@@ -12,7 +12,7 @@ import {
   topicFiles,
 } from './functions'
 import type { Example, Known, Release } from './functions'
-import { hostFiles, releaseBytes, unpack, version } from './release'
+import { compilerHash, hostFiles, releaseBytes, unpack, version } from './release'
 
 // Runs every example of docs/functions with the released compiler and with the portable edition,
 // and records the functions of the release.
@@ -80,8 +80,15 @@ function modules() {
 const recorded = existsSync('release/functions.json')
   ? (JSON.parse(readFileSync('release/functions.json', 'utf8')) as Release)
   : undefined
-const release: Release = { version, sections: reference(), modules: modules(), examples: {} }
-const before = !again && recorded?.version === version ? recorded.examples : {}
+const release: Release = {
+  version,
+  compiler: compilerHash,
+  sections: reference(),
+  modules: modules(),
+  examples: {},
+}
+// Two builds of one version can differ, so the compiler decides whether a result still counts.
+const before = !again && recorded?.compiler === compilerHash ? recorded.examples : {}
 
 const temp = mkdtempSync(tmpdir() + '/duoryn-functions-')
 let wrong = 0

@@ -178,7 +178,7 @@
     {
       "label": "A second packet arrives",
       "liveBytes": 67108866,
-      "rssKib": 65624
+      "rssKib": 65620
     },
     {
       "label": "After its scan",
