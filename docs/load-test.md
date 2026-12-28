@@ -74,12 +74,14 @@ Two servers with eight workers each get valid, damaged, slow and aborted request
 | Confirmed writes to the store | 2,129,657 | 761,454 |
 | Wrong answers and lost writes | 0 | 0 |
 
-**Newer versions are in the same test now, each as it was published.** The numbers are from 28 December 2026 at 07:23 UTC, and none of these servers has had a wrong answer or a lost write:
+**Newer versions are in the same test now, each as it was published.** The numbers are from 28 December 2026 at 14:04 UTC, and none of these servers has had a wrong answer or a lost write:
 
 | Version | Servers | Time so far | Requests answered | Workers killed |
 | --- | --- | ---: | ---: | ---: |
-| 0.15.0 | One behind a second Duoryn server, one with killed workers, both with TLS | 14 hours | 31.0 million | 277,364 |
-| 0.16.0 | The same two servers as for 0.15.0 | 8 hours | 19.4 million | 163,605 |
+| 0.15.0 | One behind a second Duoryn server, one with killed workers, both with TLS | 20 hours | 49.7 million | 410,996 |
+| 0.16.0 | The same two servers as for 0.15.0 | 14 hours | 38.3 million | 297,433 |
+
+0.17.0 started in the same test on 28 December 2026, right after its release.
 
 A server behind a second one answers fewer requests, because each passes through two servers and TLS twice.
 
