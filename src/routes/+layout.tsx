@@ -88,6 +88,10 @@ export default function Layout(props: LayoutProps) {
           <div>
             <Logo />
             <p>Duoryn {release.version} · Experimental</p>
+            <p>
+              Site built with <a href="https://www.fyrqo.com">Fyrqo</a> and{' '}
+              <a href="https://www.prismora.design">Prismora</a>
+            </p>
           </div>
           <nav aria-label="Footer">
             <For each={navigation}>
