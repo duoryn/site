@@ -127,7 +127,7 @@ Say in a few words what happens with each item of a list.
 Words: lambda, closure, arrow function, anonymous function, callback, inline function, ->
 Form: `NAME => EXPRESSION`
 
-The name in front stands for one item. It works only in operations of a list such as `map`, `filter`, `find`, `any`, `all`, `count`, `sum` and `sortedBy`. A function cannot be kept in a variable.
+The name in front stands for one item. It works in the operations of a list, such as `map`, `filter`, `find`, `any`, `all`, `count`, `sum` and `sortedBy`, and wherever a function is wanted, see [functions as values](#fn-text).
 
 ```duoryn
 fn main() {
@@ -177,12 +177,106 @@ x E206  one name without parentheses stands in front of =>, such as map(item => 
 x E206  map needs an expression such as map(item => item) or the name of a function
 > let double = n => n * 2
   double(5)
-x E205  => stands only in an argument, as in items.map(item => item.price), or in a call of an own function with a parameter such as body: fn(Int) -> Int
+x E205  nothing tells the types of this function, write them behind the name, such as let double: fn(Int) -> Int = n => ...
 > ["5", "x"].map(text => parseInt(text)?)
 # The first failure ends the whole function.
 ! expected an Int, found "x"
 > emptyList<Text>().map(name => name.len)
 = []
+```
+
+### fn(Text)
+Keep a function in a variable, a record, a list or a map, and give one back as a result.
+Words: closure, callback, function pointer, delegate, higher-order function, router, plugin, handler table, strategy, first-class function
+Form: `fn(TYPE, ...) -> TYPE`
+
+This is the type of a function. It has the types of the parameters and the type of the result, and `uses` when the function needs permissions. The value is a small function with `=>` or the name of one.
+
+```duoryn
+record Command {
+    name: Text
+    help: Text
+    run: fn(Text) -> Text
+}
+
+fn shout(text: Text) -> Text { return text.upper() + "!" }
+
+fn main() {
+    let commands = [
+        Command { name: "shout", help: "make it loud", run: shout },
+        Command { name: "count", help: "count the letters", run: text => intText(text.len) }
+    ]
+    for command in commands { print(command.name + ": " + command.run("hello")) }
+}
+```
+
+```output
+shout: HELLO!
+count: 5
+```
+
+A function can also make another one. What stands behind `=>` keeps the values that it uses, here the percent:
+
+```duoryn
+fn discount(percent: Int) -> fn(Int) -> Int {
+    return cents => cents - cents * percent / 100
+}
+
+fn main() {
+    let sale = discount(20)
+    let staff = discount(50)
+    print(sale(1000), staff(1000))
+    print(toJson([250, 1200].map(sale)))
+}
+```
+
+```output
+800 500
+[200,960]
+```
+
+It keeps them as they were at that moment, and it cannot change a variable around it. Give the new value back as the result.
+
+The type tells what the function may do. `fn(Text)` may print, `fn(Text) uses files` may also use files, and `fn(Text) uses none` nothing. Whoever calls it needs the same permissions, so a function from somebody else can never do more than its type says.
+
+```edges
+fn adder(n: Int) -> fn(Int) -> Int { return x => x + n }
+fn save(text: Text) uses files { let _ = writeFile("note.txt", text) }
+fn area(width: Int, height: Int) -> Int { return width * height }
+> adder(2)(5)
+= 7
+> let f: fn(Int, Int) -> Int = area
+  f(4, 5)
+= 20
+> let double = n => n * 2
+  double(5)
+x E205  nothing tells the types of this function, write them behind the name, such as let double: fn(Int) -> Int = n => ...
+> var rate = 2
+  let f: fn(Int) -> Int = n => n * rate
+  rate = 10
+  f(5)
+# It kept the 2.
+= 10
+> var total = 0
+  let add: fn(Int) -> Int = n => { total += n total }
+  add(5)
+x E206  a function that is kept as a value cannot change total, a variable around it, because it can run when that is gone. Give the new value back as the result, or keep it in a store
+> var steps = emptyMap<Text, fn(Int) -> Int>()
+  steps["twice"] = n => n * 2
+  steps["twice"](21)
+= 42
+> let steps: List<fn(Int) -> Int> = [adder(1), adder(10)]
+  steps.map(step => step(5))
+= [6,15]
+> let f: fn(Text) = save
+  f("tea")
+x E205  unknown function: writeText, Duoryn has writeFile
+> adder(1) == adder(1)
+# Nobody can tell whether two functions do the same.
+x E206  functions have no equality, compare a name or a number that stands beside the function
+> let f: fn(Int) -> Int = n => 10 / n
+  f(0)
+! division by zero
 ```
 
 ### fn name<T>

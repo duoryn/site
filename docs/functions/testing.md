@@ -322,8 +322,8 @@ uses net
 > testServer(answer)
 ! testServer() works only in a test
 > testServer(wrong)
-x E206  testServer needs a function from Request to Response, got fn wrong(n: Int) -> Int
+x E206  testServer needs a function from Request to Response, its name or x => ..., got fn wrong(n: Int) -> Int
 > testServer("answer")
 # Write the name of the function without quotes.
-x E206  testServer needs a function from Request to Response by its name here
+x E206  testServer needs a function from Request to Response, its name or x => ...
 ```

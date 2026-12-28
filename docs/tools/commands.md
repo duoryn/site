@@ -291,9 +291,9 @@ Words: setup, update, upgrade, path
 
 ```console
 $ duoryn install tools
-tools/current/duoryn -> 0.17.0
+tools/current/duoryn -> 0.18.0
 $ ls tools
-0.17.0
+0.18.0
 current
 ```
 
@@ -306,8 +306,8 @@ Give a version a name of its own to keep two of them.
 ```console
 $ duoryn install tools spare
 tools/current/duoryn -> spare
-$ duoryn rollback tools 0.17.0
-tools/current/duoryn -> 0.17.0
+$ duoryn rollback tools 0.18.0
+tools/current/duoryn -> 0.18.0
 ```
 
 ### verify

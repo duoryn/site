@@ -12,7 +12,7 @@ guide: Parallel work
 Run a function for every item of a list on all processors at the same time.
 Words: threads, thread pool, async, concurrent, multicore, parallel for, rayon, openmp, speed up, pthread
 
-The results stand in the order of the items. The function has one parameter, uses no permission, and may give a value of any type. It works on a copy of the data and changes nothing outside of itself, so there is nothing to lock.
+The results stand in the order of the items. The function has one parameter, uses no permission, and may give a value of any type. It works on a copy of the data and changes nothing outside of itself, so there is nothing to lock. `item => work(item, limit)` lets it use the variables around it.
 
 ```duoryn
 fn countPrimes(limit: Int) -> Int {
@@ -101,13 +101,13 @@ let none: List<Int> = []
 = Ok(["item 3","item 1","item 2"])
 > [1, 2].parallelMap(n => 2 * n)
 # Give it the name of a function.
-x E206  parallelMap needs the name of a function here, because another process calls it
+= Ok([2,4])
 > [1, 2].parallelMap(check)?.map(r => r.isOk())
 # When each item may fail alone, let the function give a Result.
 = [true,false]
 > [1, 2].parallelMap(quiet)
 # A function without a result does not fit.
-x E206  parallelMap needs a function from Int with a result, got fn quiet(n: Int)
+x E206  parallelMap needs a function from Int with a result, its name or x => ..., got fn quiet(n: Int)
 > [1, 9223372036854775807].parallelMap(double)
 # One failure is enough, and the other results are lost.
 = Err("item 1 of parallelMap failed: main.duo:1: integer overflow, the result needs more than 64 bits")
@@ -118,7 +118,7 @@ x E206  parallelMap needs a function from Int with a result, got fn quiet(n: Int
 > [1].parallelMap(double, -1)
 = Err("expected a time limit of 1 to 86400000 ms, found -1")
 > ["a"].parallelMap(double)
-x E206  parallelMap needs a function from Text with a result, got fn double(n: Int) -> Int
+x E206  parallelMap needs a function from Text with a result, its name or x => ..., got fn double(n: Int) -> Int
 > [1, 2].parallelMap(double)
   double(2)
 x E502  nothing looks at this Result, so a failure would go unnoticed, use match, or ? to pass it on, or let _ = to ignore it

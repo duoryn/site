@@ -226,6 +226,44 @@ $ curl http://localhost:8080/coffee
 No page /coffee
 ```
 
+With many pages, put them into a list. A handler is a value like any other, see [functions as values](/docs/syntax/functions#fn-text), and it can use what `main` has prepared:
+
+```duoryn
+use http
+
+record Route {
+    method: Text
+    path: Text
+    handle: fn(Request) -> Response
+}
+
+fn answer(routes: List<Route>, req: Request) -> Response {
+    for route in routes {
+        if route.method == req.method && route.path == req.path { return route.handle(req) }
+    }
+    return Response { status: 404, body: "No page " + req.path }
+}
+
+fn main() uses console {
+    let shop = "Tea and cups"
+    let routes = [
+        Route { method: "GET", path: "/", handle: _req => Response { body: "Welcome to " + shop } },
+        Route { method: "POST", path: "/orders", handle: req => Response { status: 201, body: "Ordered: " + req.body.asText() } }
+    ]
+    print(answer(routes, Request { path: "/" }).body.asText())
+    print(answer(routes, Request { method: "POST", path: "/orders", body: "2 cups" }).body.asText())
+    print(answer(routes, Request { path: "/coffee" }).status)
+}
+```
+
+```output
+Welcome to Tea and cups
+Ordered: 2 cups
+404
+```
+
+The server then starts with `serveHttp(req => answer(routes, req), 4)`.
+
 `asText()` stops the request with the status 500 when the body holds bytes that are no text. `tryText(req.body)` gives an error in place of that, so that you can answer it.
 
 Each worker is a process of its own. A value that one request computes is gone in the next one, so keep data in the store or in a database.
@@ -255,12 +293,12 @@ fn hello() -> Text { return "Welcome" }
 > listen(0)?
   serveHttp(hello, 4)
   "never here"
-x E206  serveHttp needs a function from Request to Response, got fn hello() -> Text
+x E206  serveHttp needs a function from Request to Response, its name or x => ..., got fn hello() -> Text
 > listen(0)?
   serveHttp(handle(Request { path: "/" }), 4)
   "never here"
 # Give the name of the function and do not call it.
-x E100  expected a comma, found (
+x E206  serveHttp needs a function from Request to Response, its name or x => ..., got a Response
 > listen(0)?
   serveHttp(handle)
   "never here"
@@ -1283,7 +1321,7 @@ x E205  wrong arguments to clientGone: got (Int), write clientGone() -> Bool use
 Run a function again and again beside the server, for example to clean up.
 Words: background job, timer, interval, cron, periodic, setInterval, scheduler
 
-Call it before `serveHttp`. The function has no parameters and no result. It runs at once and then after every pause, here 60 seconds.
+Call it before `serveHttp`. The function has no parameters and no result. `() => cleanUp(days)` hands it a value of `main`. It runs at once and then after every pause, here 60 seconds.
 
 ```duoryn check
 use http
@@ -1323,13 +1361,17 @@ fn count() -> Int { return 1 }
 > runEvery(60000, cleanUp())
   "ready"
 # Give the name of the function and do not call it.
-x E100  expected ), found (
+x E206  runEvery needs a function without parameters and result, such as cleanUp or () => ...
 > runEvery(60000, count)
   "ready"
-x E206  runEvery needs the name of a function without parameters and result, such as runEvery(60000, cleanUp)
+x E206  runEvery needs a function without parameters and result, such as cleanUp or () => ..., got fn count() -> Int
+> let text = "tea"
+  runEvery(60000, () => print(text))
+  "ready"
+= "ready"
 > runEvery(60000, () => cleanUp())
   "ready"
-x E104  expected a name, found (
+= "ready"
 > runEvery(cleanUp, 60000)
   "ready"
 x E205  cleanUp is a function, a call is written cleanUp(...)
