@@ -357,6 +357,17 @@ footer {
   margin-top: 14px;
   color: var(--muted);
 }
+.footer p + p {
+  margin-top: 6px;
+}
+.footer p a {
+  color: var(--sub);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.footer p a:hover {
+  color: var(--accent);
+}
 .footer nav {
   flex-wrap: wrap;
   row-gap: 14px;
