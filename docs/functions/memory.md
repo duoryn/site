@@ -65,7 +65,7 @@ x E205  memoryLive is a function, a call is written memoryLive(...)
 Get how many bytes the program copied so far, and how many it could share instead.
 Words: copy, memcpy, clone, reference, slow program, performance, copy on write, move
 
-A second variable for the same value copies nothing. Only when one of the two changes, a copy is made, so that the other one keeps its value.
+A second variable for the same value copies nothing. Only when one of the two changes, a copy is made, so that the other one keeps its value. This is called copy on write.
 
 ```duoryn
 fn main() {

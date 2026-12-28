@@ -34,7 +34,9 @@ The next packet arrives while the two bytes of the first one are still needed. W
 
 ## What happens when data changes?
 
-A second variable keeps the value it got. In [blocks.duo](/examples/blocks.duo) a slice of 32 MiB shares its storage and copies nothing. The same slice moved by one byte copies the 4 KiB at its edges. Writing one byte of the original then copies one more page of 4 KiB.
+Every variable has a value of its own, and copies share their memory until one of them changes. This is called **copy on write**. It holds for lists, maps, texts, records and Bytes. When nobody else reads a value any more, a change happens in place and copies nothing.
+
+So a second variable keeps the value it got. In [blocks.duo](/examples/blocks.duo) a slice of 32 MiB shares its storage and copies nothing. The same slice moved by one byte copies the 4 KiB at its edges. Writing one byte of the original then copies one more page of 4 KiB.
 
 {{snapshot}}
 

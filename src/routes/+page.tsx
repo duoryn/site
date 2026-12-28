@@ -45,7 +45,7 @@ import release from '../generated/release.json'
 export const head = metadata(
   '/',
   'Duoryn — A small, safe language for services and tools on Linux',
-  'Duoryn is a typed, memory-safe programming language without a garbage collector. Write fast programs that need little memory and build in 0.02 seconds.',
+  'Duoryn is a typed, memory-safe programming language with copy on write and without a garbage collector. Write fast programs that build in 0.02 seconds.',
 )
 
 // What a service finds in the one file of the toolchain.
@@ -182,8 +182,9 @@ export default function Home() {
               <span>what you need.</span>
             </h1>
             <p class="lead">
-              Duoryn is a general-purpose, memory-safe programming language. It has no garbage collector,
-              builds in 0.02 seconds and gives you one small, fast program.
+              Duoryn is a general-purpose, memory-safe programming language. Copies share their memory until
+              one of them changes. There is no garbage collector, a build takes 0.02 seconds, and you get one
+              small, fast program.
             </p>
             <div class="cta">
               <Start />
@@ -245,6 +246,50 @@ export default function Home() {
           </p>
           <Mistakes />
           <Link href="/compare/mistakes" text="See all programs and what each compiler says" />
+        </section>
+        <section class="feature two" id="copy-on-write" aria-labelledby="copy-on-write-title">
+          <div>
+            <p class="eyebrow">Memory model</p>
+            <h2 id="copy-on-write-title">Copy on write, everywhere.</h2>
+            <p>
+              Every variable has a value of its own. Give a list, a text or 64 MiB of bytes to as many
+              variables and functions as you like: they all share the same memory. Only the one that changes
+              something gets a copy. So nobody can change a value behind your back, and you write no
+              references, no lifetimes and no <code>free</code>.
+            </p>
+            <Link href="/docs/overview#what-happens-when-data-changes" text="See what a change copies" />
+          </div>
+          <div class="principles">
+            <article>
+              <Icon i={layers} />
+              <div>
+                <h3>A copy shares</h3>
+                <p>
+                  <code>let part = input.slice(0, 32 * 1024 * 1024)</code> takes 32 MiB and copies 0 bytes.
+                </p>
+              </div>
+            </article>
+            <article>
+              <Icon i={penLine} />
+              <div>
+                <h3>A change copies what it needs</h3>
+                <p>
+                  <code>input[4097] = 66</code> then copies one page of 4 KiB. <code>part</code> still has the
+                  old byte.
+                </p>
+              </div>
+            </article>
+            <article>
+              <Icon i={zap} />
+              <div>
+                <h3>One owner, no copy</h3>
+                <p>
+                  When nobody else reads the value any more, the change happens in place. The compiler finds
+                  the last use by itself.
+                </p>
+              </div>
+            </article>
+          </div>
         </section>
         <section class="feature two">
           <div>
