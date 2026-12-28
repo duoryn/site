@@ -54,15 +54,25 @@ Two servers with eight workers each get valid, damaged, slow and aborted request
 | Confirmed writes to the store | 2,290,559 | 827,331 |
 | Wrong answers and lost writes | 0 | 0 |
 
-**Newer versions are in the same test now, each as it was published.** The numbers are from 27 December 2026 at 23:37 UTC, and none of these servers has had a wrong answer or a lost write:
+**0.12.0 passed the whole day, with both servers.** The server with killed workers spoke TLS. The two answered 105 million requests, and 490,446 workers were killed. There was no wrong answer, and no confirmed write was lost. The test ended on 28 December 2026 at 04:27 UTC and ran the compiler as it was published.
+
+| 0.12.0 | Nobody killed, 24 hours | Workers killed, with TLS, 24 hours |
+| --- | ---: | ---: |
+| Requests answered | 76,849,908 | 27,994,665 |
+| WebSocket messages | 38,326,668 | 13,965,909 |
+| Workers killed on purpose | 0 | 490,446 |
+| Confirmed writes to the store | 2,154,169 | 766,418 |
+| Wrong answers and lost writes | 0 | 0 |
+
+**Newer versions are in the same test now, each as it was published.** The numbers are from 28 December 2026 at 04:27 UTC, and none of these servers has had a wrong answer or a lost write:
 
 | Version | Servers | Time so far | Requests answered | Workers killed |
 | --- | --- | ---: | ---: | ---: |
-| 0.12.0 | One where nobody is killed, one with TLS and killed workers | 19 hours | 82.9 million | 390,998 |
-| 0.13.0 | One where nobody is killed, one with TLS and killed workers | 16 hours | 68.0 million | 330,498 |
-| 0.15.0 | One behind a second Duoryn server, one with killed workers, both with TLS | 6 hours | 12.6 million | 122,369 |
+| 0.13.0 | One where nobody is killed, one with TLS and killed workers | 21 hours | 89.8 million | 429,465 |
+| 0.15.0 | One behind a second Duoryn server, one with killed workers, both with TLS | 11 hours | 23.9 million | 218,899 |
+| 0.16.0 | The same two servers as for 0.15.0 | 5 hours | 12.3 million | 105,343 |
 
-0.16.0 has just started, on the day of its release, with the same two servers as 0.15.0. A server behind a second one answers fewer requests, because each passes through two servers and TLS twice.
+A server behind a second one answers fewer requests, because each passes through two servers and TLS twice.
 
 **The test of 0.14.0 does not count.** It was stopped after 23 minutes, because one client got no answer for 10 seconds and the server then ended the connection. The cause was the tester. It sent more than a megabyte of further requests while the server was still sending a large answer. Linux can then throw away the message that the client has room again, and both sides wait for ever. The same happens with plain connections without Duoryn. Browsers do not send like this. The tester now holds further requests back, and 20 repetitions of this case have passed.
 
