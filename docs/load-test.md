@@ -74,14 +74,24 @@ Two servers with eight workers each get valid, damaged, slow and aborted request
 | Confirmed writes to the store | 2,129,657 | 761,454 |
 | Wrong answers and lost writes | 0 | 0 |
 
-**Newer versions are in the same test now, each as it was published.** The numbers are from 28 December 2026 at 14:04 UTC, and none of these servers has had a wrong answer or a lost write:
+**0.15.0 passed the whole day, with both servers.** All requests to the first server went through a second Duoryn server, and both servers spoke TLS. They answered 58 million requests, and 477,503 workers were killed. There was no wrong answer, and no confirmed write was lost. The test ended on 28 December 2026 at 17:23 UTC and ran the compiler as it was published.
+
+| 0.15.0 | Behind a second server, 24 hours | Workers killed, 24 hours |
+| --- | ---: | ---: |
+| Requests answered | 28,796,907 | 29,358,435 |
+| WebSocket messages | 14,335,841 | 14,645,116 |
+| Workers killed on purpose | 0 | 477,503 |
+| Confirmed writes to the store | 816,545 | 678,798 |
+| Wrong answers and lost writes | 0 | 0 |
+
+**Newer versions are in the same test now, each as it was published.** The numbers are from 28 December 2026 at 17:23 UTC, and none of these servers has had a wrong answer or a lost write:
 
 | Version | Servers | Time so far | Requests answered | Workers killed |
 | --- | --- | ---: | ---: | ---: |
-| 0.15.0 | One behind a second Duoryn server, one with killed workers, both with TLS | 20 hours | 49.7 million | 410,996 |
-| 0.16.0 | The same two servers as for 0.15.0 | 14 hours | 38.3 million | 297,433 |
+| 0.16.0 | One behind a second Duoryn server, one with killed workers, both with TLS | 18 hours | 46.7 million | 363,561 |
+| 0.17.0 | The same two servers as for 0.16.0 | 3 hours | 7.5 million | 59,835 |
 
-0.17.0 started in the same test on 28 December 2026, right after its release.
+0.18.0 started in the same test on 28 December 2026, right after its release.
 
 A server behind a second one answers fewer requests, because each passes through two servers and TLS twice.
 
