@@ -1,6 +1,6 @@
 ---
 title: Checksums and hashes
-group: Security
+group: Data
 summary: Short numbers and digests that show whether data has changed.
 from: Digests and keys
 ---

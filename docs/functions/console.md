@@ -501,7 +501,7 @@ x E205  unknown function: getenv, Duoryn has environment
 Get the present time, in milliseconds since the start of 1970.
 Words: now, current time, timestamp, date, time, clock, epoch, unix time
 
-The module `time` turns the number into a date, see [Dates and times](/docs/functions/dates-and-times).
+The module `time` turns the number into a date, see [Dates and times](/docs/libraries/time).
 
 ```duoryn
 use time

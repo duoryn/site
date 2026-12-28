@@ -1,6 +1,7 @@
 import type { PmDialog } from '@prismora/elements/dialog'
 import type { PmSelect } from '@prismora/elements/select'
 import { onMount } from 'fyrqo'
+import { topicPath } from '../lib/topic-path'
 import { runBrowser } from '../lib/run-browser'
 import sources from '../generated/source.json'
 import type { Result, Mode } from '../../server/runner'
@@ -85,7 +86,7 @@ export function PlayControls() {
       guide.href = learning
         ? '/docs/learn#' + key.slice('learn-'.length)
         : name
-          ? `/docs/functions/${topic}#${name}`
+          ? `${topicPath(topic!)}#${name}`
           : '/docs/learn'
       guide.textContent = learning ? 'View lesson' : name ? 'About ' + name : 'Learn Duoryn'
       if (cm) cm.set(source)

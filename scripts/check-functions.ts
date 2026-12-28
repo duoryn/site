@@ -1,20 +1,25 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
+import { dirname } from 'node:path'
 import { tryCase, writeEdges, type Edges } from './edges'
 import {
   edgesHash,
   edgesOf,
   exampleHash,
   examplesOf,
-  folder,
+  fileOf,
+  forgotten,
+  isFile,
   looseExamplesOf,
   readTopic,
-  topicFiles,
+  sessionHash,
+  sessionOf,
 } from './functions'
 import type { Example, Known, Release } from './functions'
+import { topics as pages } from '../src/lib/topics'
 import { compilerHash, hostFiles, releaseBytes, unpack, version } from './release'
 
-// Runs every example of docs/functions with the released compiler and with the portable edition,
+// Runs every example of docs/syntax, docs/functions and docs/libraries with the released compiler and with the portable edition,
 // and records the functions of the release.
 //   bun scripts/check-functions.ts [--write] [--all] [KEY...]
 // --write puts the real output into the files. Look at the difference afterwards.
@@ -41,6 +46,31 @@ function reference() {
     sections[part.slice(0, part.indexOf('\n')).trim()] = known
   }
   return sections
+}
+// The words of the compiler about its own commands. A page has to describe each of them.
+async function commands() {
+  const folder = mkdtempSync(tmpdir() + '/duoryn-help-')
+  try {
+    writeFileSync(folder + '/duoryn', files.get('duoryn')!, { mode: 0o755 })
+    const help = (words: string[]) =>
+      Bun.spawnSync([folder + '/duoryn', ...words, '--help']).stdout.toString()
+    const names = new Set(Array.from(help([]).matchAll(/^ {2}([a-z]+)\b/gm), (match) => match[1]!))
+    return [...names].flatMap((name): Known[] => {
+      const [forms = '', options = ''] = help([name]).trimEnd().split('\n\n')
+      const words = Array.from(options.matchAll(/^ {2}(\S+(?: [A-Z])?) +(.+)$/gm), ([, key, text]) => [
+        key,
+        text,
+      ])
+      const list = words.map(([key, text]) => `- \`${key}\` – ${text}`).join('\n')
+      return Array.from(forms.matchAll(/^(duoryn .+)\n {2}(.+)$/gm), ([, signature, text]) => ({
+        ...{ name, signature: signature!, text: `${text}.` },
+      })).map((known, i, all) =>
+        i === all.length - 1 && list ? { ...known, text: known.text + '\n\n' + list } : known,
+      )
+    })
+  } finally {
+    rmSync(folder, { recursive: true, force: true })
+  }
 }
 function modules() {
   const found: Release['modules'] = {}
@@ -83,7 +113,7 @@ const recorded = existsSync('release/functions.json')
 const release: Release = {
   version,
   compiler: compilerHash,
-  sections: reference(),
+  sections: { ...reference(), Commands: await commands() },
   modules: modules(),
   examples: {},
 }
@@ -96,16 +126,15 @@ try {
   writeFileSync(temp + '/duoryn', files.get('duoryn')!, { mode: 0o755 })
   writeFileSync(temp + '/portable.mjs', await releaseBytes(`duoryn-${version}-portable.mjs`))
   type Work = { key: string; name: string; example: Example }
-  const topics = topicFiles().map((key) => readTopic(key, release))
+  const topics = pages.map((page) => readTopic(page, release))
   const work: Work[] = topics.flatMap((topic) => [
-    ...looseExamplesOf(topic).map((example) => ({ key: topic.key, name: 'introduction', example })),
-    ...examplesOf(topic).map(({ entry, example }) => ({ key: topic.key, name: entry.names[0]!, example })),
+    ...looseExamplesOf(topic).map((example) => ({ key: topic.id, name: 'introduction', example })),
+    ...examplesOf(topic).map(({ entry, example }) => ({ key: topic.id, name: entry.names[0]!, example })),
   ])
-  for (const { key, missing } of topics)
-    if (missing.length && (!keys.length || keys.includes(key))) {
-      wrong++
-      console.log(`== ${key}: not described: ${missing.join(', ')}`)
-    }
+  for (const name of forgotten(topics)) {
+    wrong++
+    console.log('== not described: ' + name)
+  }
   async function start(command: string[], cwd: string, input: string) {
     const child = Bun.spawn(command, {
       cwd,
@@ -158,7 +187,7 @@ try {
         : native.out
     if (shown !== (example.output ?? '')) {
       if (!write) return fail(`prints\n${shown}\nand not\n${example.output ?? ''}`)
-      const path = `${folder}/${key}.md`
+      const path = fileOf(pages.find(({ id }) => id === key)!)
       const source = readFileSync(path, 'utf8')
       const program = '```duoryn' + (stops || tests ? ' ' + example.kind : '') + '\n' + example.code + '```'
       const old = example.output === undefined ? '' : '\n\n```output\n' + example.output + '```'
@@ -231,7 +260,7 @@ self.onmessage = (event) => {
   type Cases = { key: string; name: string; modules: string[]; edges: Edges }
   const groups: Cases[] = topics.flatMap((topic) =>
     edgesOf(topic).map(({ entry, edges }) => ({
-      key: topic.key,
+      key: topic.id,
       name: entry.names[0]!,
       modules: topic.module,
       edges,
@@ -284,7 +313,7 @@ self.onmessage = (event) => {
       }
     }
     if (writeEdges(edges) !== old) {
-      const path = `${folder}/${key}.md`
+      const path = fileOf(pages.find(({ id }) => id === key)!)
       const source = readFileSync(path, 'utf8')
       if (!source.includes('```edges\n' + old + '```')) {
         wrong++
@@ -299,7 +328,49 @@ self.onmessage = (event) => {
     }
     release.examples[edgesHash(edges)] = { portable }
   }
+  async function checkSession(topic: (typeof topics)[number], number: number) {
+    const session = sessionOf(topic)
+    if (!session.length || before[sessionHash(session)]) {
+      if (session.length) release.examples[sessionHash(session)] = { portable: false }
+      return
+    }
+    const cwd = `${temp}/${number}`
+    mkdirSync(cwd)
+    for (const part of session) {
+      if (isFile(part)) {
+        mkdirSync(dirname(cwd + '/' + part.file), { recursive: true })
+        writeFileSync(cwd + '/' + part.file, part.text)
+        continue
+      }
+      let shown = ''
+      for (const [, command] of part.shell.matchAll(/^\$ (.+)$/gm)) {
+        const child = Bun.spawn(['sh', '-c', command + ' 2>&1'], {
+          cwd,
+          env: { PATH: `${temp}:/usr/bin:/bin`, TZ: 'UTC' },
+          stdout: 'pipe',
+          timeout: 30000,
+        })
+        shown += `$ ${command}\n${await new Response(child.stdout).text()}`
+      }
+      if (shown === part.shell) continue
+      if (!write) {
+        wrong++
+        console.log(`== ${topic.path}: the terminal shows\n${shown}\nand not\n${part.shell}`)
+        continue
+      }
+      const path = fileOf(topic)
+      const source = readFileSync(path, 'utf8')
+      writeFileSync(
+        path,
+        source.replace('```console\n' + part.shell + '```', () => '```console\n' + shown + '```'),
+      )
+      console.log(`${topic.path}: wrote\n${shown}`)
+      part.shell = shown
+    }
+    release.examples[sessionHash(session)] = { portable: false }
+  }
   const jobs = [
+    ...topics.map((topic, i) => () => checkSession(topic, work.length + groups.length + i)),
     ...work.map((item, i) => () => check(item, i)),
     ...groups.map((item, i) => () => checkCases(item, work.length + i)),
   ]

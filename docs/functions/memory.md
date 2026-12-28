@@ -3,6 +3,7 @@ title: Memory
 group: Programs
 summary: Measure how much memory your values take and how much is copied.
 from: Memory
+programs: future, blocks, retention
 ---
 
 You never ask for memory and never give it back. A value takes memory when it is made, and the memory is free again after its last use. There is no `malloc`, no `free` and no `delete`.

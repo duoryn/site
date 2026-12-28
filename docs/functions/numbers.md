@@ -5,7 +5,7 @@ summary: Convert, round and compare numbers, read them from a text, and work wit
 from: Numbers
 ---
 
-A whole number is an `Int`, from about -9 to 9 quintillion (19 digits). A number with a point is a `Float`, with about 16 exact digits. `+`, `-`, `*`, `/` and `%` are on the page Basics, sine and logarithms on the page Math and vectors.
+A whole number is an `Int`, from about -9 to 9 quintillion (19 digits). A number with a point is a `Float`, with about 16 exact digits. `+`, `-`, `*`, `/` and `%` are signs of the [syntax](/docs/syntax/values), sine and logarithms are in the library [Mathematics](/docs/libraries/math).
 
 | You have | You want | Use |
 | --- | --- | --- |

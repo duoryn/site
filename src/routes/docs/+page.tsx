@@ -1,101 +1,79 @@
 import { For } from 'fyrqo'
-import {
-  alertCircle,
-  arrowRight,
-  bookOpen,
-  bookText,
-  braces,
-  cpu,
-  fileText,
-  gauge,
-  graduationCap,
-  layers,
-  listChecks,
-  refreshCcw,
-  server,
-} from '@prismora/icons'
+import { arrowRight } from '@prismora/icons'
 import { Icon, Intro } from '../../components/Common'
-import { SearchLink } from '../../components/GuideNav'
-import { guideKeys, guidePath, guides, metadata, type Guide } from '../../lib/site'
-import { lessons } from '../../lib/lessons'
+import { DocsPage, SearchLink } from '../../components/DocsPage'
+import { docSections, slugOf } from '../../lib/docs'
+import { metadata } from '../../lib/site'
 import release from '../../generated/release.json'
-
-const icons = {
-  overview: layers,
-  'one-page': fileText,
-  language: bookText,
-  errors: alertCircle,
-  memory: gauge,
-  architecture: cpu,
-  services: server,
-  production: listChecks,
-  versions: refreshCcw,
-} satisfies Record<Guide, unknown>
-const first = [
-  [
-    braces,
-    '/docs/functions',
-    'Functions by topic',
-    'Every function with its types, a complete example and its output.',
-  ],
-  [
-    graduationCap,
-    '/docs/learn',
-    'Learn Duoryn',
-    `${lessons.length} short lessons in your browser, without an installation.`,
-  ],
-  [
-    bookOpen,
-    '/docs/service',
-    'Build a small service',
-    'From an empty folder to a service under systemd in seven steps.',
-  ],
-] as const
 
 export const head = metadata(
   '/docs',
-  'Duoryn documentation — Guides and reference',
-  'Find the right guide to Duoryn. Learn the language, look up an operation, understand memory, run a service on Linux and read what is tested.',
+  'Duoryn documentation — Syntax, functions and libraries',
+  'Learn Duoryn from the first line to a finished application. The syntax, every function, all libraries with their options, the compiler and running a service.',
 )
+const steps = [
+  ['/docs/syntax', 'Syntax', 'How you write a program.'],
+  ['/docs/functions', 'Functions', 'What the language can do by itself.'],
+  ['/docs/libraries', 'Libraries', 'Servers, databases, mail and more, with one line.'],
+  ['/docs/tools/finished-app', 'Check and build', 'From the source to a finished application.'],
+] as const
+
 export default function Docs() {
   return (
-    <div class="wrap inner">
+    <DocsPage path="/docs" headings={docSections.map(({ title }) => ({ id: slugOf(title), label: title }))}>
       <Intro
         kicker={`Docs · Duoryn ${release.version}`}
         title="Documentation"
-        intro="Start with the lessons, or go straight to a guide. The same texts are in the compiler. duoryn guide prints them for the version that you use."
+        intro="Four steps lead from your first line to a finished application. The menu shows everything there is, and it stays the same on every page."
       />
       <SearchLink large />
-      <h2 class="docs-group">Start here</h2>
-      <div class="resources">
-        <For each={first}>
-          {([icon, href, title, text]) => (
-            <a class="box resource" href={href}>
-              <span>
-                {title}
-                <Icon i={arrowRight} />
-              </span>
-              <p>{text}</p>
-              <Icon i={icon} />
-            </a>
+      <ol class="docs-steps">
+        <For each={steps}>
+          {([href, title, text]) => (
+            <li>
+              <a href={href}>
+                <strong>{title}</strong>
+                <span>{text}</span>
+              </a>
+            </li>
           )}
         </For>
-      </div>
-      <h2 class="docs-group">Guides</h2>
-      <div class="resources">
-        <For each={guideKeys}>
-          {(key) => (
-            <a class="box resource" href={guidePath(key)}>
-              <span>
-                {guides[key].title}
-                <Icon i={arrowRight} />
-              </span>
-              <p>{guides[key].summary}</p>
-              <Icon i={icons[key]} />
-            </a>
-          )}
-        </For>
-      </div>
-    </div>
+      </ol>
+      <For each={docSections}>
+        {({ title, summary, path, groups }) => (
+          <section class="docs-section">
+            <h2 class="docs-group" id={slugOf(title)}>
+              {path ? (
+                <a href={path}>
+                  {title}
+                  <Icon i={arrowRight} />
+                </a>
+              ) : (
+                title
+              )}
+            </h2>
+            <p>{summary}</p>
+            <For each={groups}>
+              {(group) => (
+                <>
+                  {group.title && <h3>{group.title}</h3>}
+                  <div class="docs-grid">
+                    <For each={group.pages.filter((page) => page.path !== '/docs')}>
+                      {(page) => (
+                        <a class="box" href={page.path}>
+                          <strong>{page.title}</strong>
+                          {page.name && <code>use {page.name}</code>}
+                          <span>{page.summary}</span>
+                        </a>
+                      )}
+                    </For>
+                  </div>
+                </>
+              )}
+            </For>
+          </section>
+        )}
+      </For>
+    </DocsPage>
   )
 }

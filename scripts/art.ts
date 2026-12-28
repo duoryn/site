@@ -225,16 +225,6 @@ export function previewArt(route: Route) {
         }
       break
     }
-    case '/examples': {
-      for (let i = 0; i < 6; i++) {
-        const angle = (Math.PI * i) / 3
-        const x = X + 154 * Math.cos(angle)
-        const y = 240 + 159 * Math.sin(angle)
-        scene += cube(x, y, 45, 49)
-      }
-      scene += cube(X, 215, 64, 70, true)
-      break
-    }
     case '/docs/service': {
       // One process for each request. They share nothing.
       for (let i = 0; i < 4; i++) {
@@ -254,7 +244,8 @@ export function previewArt(route: Route) {
     case '/docs':
     case '/docs/overview':
     case '/docs/one-page':
-    case '/docs/language':
+    case '/docs/syntax':
+    case '/docs/libraries':
     case '/docs/errors':
     case '/docs/memory':
     case '/docs/architecture':

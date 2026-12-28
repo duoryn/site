@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import { preview } from '../server/preview'
 import { downloads, releasePage } from '../scripts/release'
 import { guideKeys, repository, routes, site } from '../src/lib/site'
+import { docPages } from '../src/lib/docs'
 import { lessons } from '../src/lib/lessons'
 import records from '../release/examples.json'
 import { mistakes } from '../src/lib/mistakes'
@@ -47,7 +48,8 @@ async function fits(p: Page, width: number, height = 900) {
 }
 async function checkTables(page: Page) {
   const docs = new URL(page.url()).pathname !== '/benchmarks'
-  const tables = page.locator('.pm-table-wrap > table.pm-table')
+  // The edge cases are code that may break anywhere, see functions.css.
+  const tables = page.locator('.pm-table-wrap > table.pm-table:not(.fn-edges *)')
   // Every other guide has at least one.
   if (page.url().endsWith('/docs/services')) return
   assert(await tables.count(), 'No tables on ' + page.url())
@@ -412,9 +414,16 @@ async function exercise(browser: Browser, name: string) {
   await choose('shop')
   assert.equal(await run(), records.output.shop)
   const guides = guideKeys.filter((key) => key !== 'one-page').map((key) => '/docs/' + key)
-  for (const route of ['/docs/language#contracts', ...guides, '/compare', '/benchmarks']) {
+  for (const route of [
+    '/docs/syntax/permissions#contracts',
+    ...guides,
+    '/docs/libraries/client',
+    '/compare',
+    '/benchmarks',
+  ]) {
     await page.goto(base + route)
-    if (route.includes('#')) await page.waitForSelector('.toc a[href="#contracts"][aria-current="location"]')
+    if (route.includes('#'))
+      await page.waitForSelector('.page-toc a[href="#contracts"][aria-current="location"]')
     for (const width of [1440, 1024, 768, 390, 320]) {
       await fits(page, width)
       await checkTables(page)
@@ -446,12 +455,23 @@ async function clientNavigation(browser: Browser, name: string) {
     assert.equal(await p.locator('main h1:visible').count(), 1)
     assert.equal(await p.locator('link[rel="canonical"]').count(), 1)
   }
-  for (const path of ['/docs/learn', '/docs/language']) {
+  // The menu stays the same, and only its mark moves.
+  let menu = ''
+  for (const path of ['/docs/learn', '/docs/libraries/postgres', '/docs/syntax/permissions']) {
     await p.click('header .wide a[href="/docs"]')
     await arrived('/docs')
-    await p.click('main a[href="' + path + '"]')
+    await p.click('main .docs-grid a[href="' + path + '"]')
     await arrived(path)
     assert.equal(await p.locator('.pm-docs-open:visible, .pm-docs-nav summary').count(), 0)
+    assert.equal(await p.locator('.pm-docs-nav [aria-current="page"]').getAttribute('href'), path)
+    const names = (await p.locator('.pm-docs-nav .pm-nav-link').allTextContents()).join()
+    assert.equal(names, menu || names)
+    menu = names
+    await p.waitForFunction(() => {
+      const mark = document.querySelector('.pm-docs-nav [aria-current="page"]')!.getBoundingClientRect()
+      const box = document.querySelector('.pm-docs-nav')!.getBoundingClientRect()
+      return mark.top >= box.top && mark.bottom <= box.bottom
+    })
     for (const width of [1578, 1024, 820]) {
       await fits(p, width)
       const issues = await p.locator('.pm-docs-nav').evaluate((index) => {
@@ -468,9 +488,9 @@ async function clientNavigation(browser: Browser, name: string) {
     }
     await fits(p, 1578)
   }
-  await p.click('.toc a[href="#contracts"]')
-  await p.waitForSelector('.toc a[href="#contracts"][aria-current="location"]')
-  await p.click('.toc a[href="/docs/learn"]')
+  await p.click('.page-toc a[href="#contracts"]')
+  await p.waitForSelector('.page-toc a[href="#contracts"][aria-current="location"]')
+  await p.click('.pm-docs-nav a[href="/docs/learn"]')
   await arrived('/docs/learn')
   await p.click('#input .lesson-actions a.btn')
   await arrived('/playground?example=learn-input')
@@ -484,14 +504,14 @@ async function clientNavigation(browser: Browser, name: string) {
   assert.match(await p.locator('.cm-content').innerText(), /print\(17\)/)
   await p.click('#guide')
   await arrived('/docs/learn#input')
-  await p.waitForSelector('.toc a[href="#input"][aria-current="location"]')
+  await p.waitForSelector('.page-toc a[href="#input"][aria-current="location"]')
   await p.goBack()
   await arrived('/playground?example=learn-input#main')
   await p.waitForSelector('.cm-content')
   assert.match(await p.locator('.cm-content').innerText(), /print\(17\)/)
   await p.goForward()
   await arrived('/docs/learn#input')
-  for (const path of ['/examples', '/compare', '/benchmarks', '/get-started', '/brand', '/']) {
+  for (const path of ['/docs/libraries', '/compare', '/benchmarks', '/get-started', '/brand', '/']) {
     const selector =
       path === '/brand'
         ? 'footer a[href="/brand"]'
@@ -547,7 +567,7 @@ async function functionReference(browser: Browser, name: string) {
   await p.keyboard.press('Enter')
   await p.waitForURL(base + '/docs/functions/numbers#parseInt')
   assert.equal(await dialog.count(), 0)
-  await p.waitForSelector('.toc a[href="#parseInt"][aria-current="location"]')
+  await p.waitForSelector('.page-toc a[href="#parseInt"][aria-current="location"]')
   assert(await p.locator('#parseInt h3').evaluate((el) => el.getBoundingClientRect().top < innerHeight))
   // The example runs in the playground and prints what the page says.
   const entry = p.locator('#parseInt .fn-example').first()
@@ -600,7 +620,7 @@ async function touch(browser: Browser, name: string) {
       const problems = await p.evaluate(() => {
         const issues: string[] = []
         for (const el of document.querySelectorAll(
-          'header .actions > a, .menu summary, button, .jump-links a, pm-copy-button, .pm-docs-open, .pm-check-label',
+          'header .actions > a, .menu summary, button, .page-toc summary, pm-copy-button, .pm-docs-open, .pm-check-label',
         )) {
           const rect = el.getBoundingClientRect()
           if (rect.height && (rect.width < 43.5 || rect.height < 43.5))
@@ -628,36 +648,33 @@ async function touch(browser: Browser, name: string) {
   await p.tap('.menu summary')
   assert.equal(await p.locator('.sheet a[href="' + repository + '"]').isVisible(), true)
   await p.tap('.sheet a[href="/docs"]')
-  await p.tap('main a[href="/docs/memory"]')
+  await p.tap('main .docs-grid a[href="/docs/memory"]')
   await p.waitForURL('**/docs/memory')
   await p.tap('.pm-docs-open')
-  await p.getByRole('dialog', { name: 'Docs index' }).waitFor()
+  await p.getByRole('dialog', { name: 'Documentation' }).waitFor()
   await p.waitForSelector('pm-drawer[open] .toc')
   await p.keyboard.press('Escape')
   await p.waitForSelector('pm-drawer[open]', { state: 'detached' })
-  await p.tap('.pm-docs-open')
-  const chapter = await p.locator('pm-drawer .toc a[href^="#"]').nth(2).getAttribute('href')
-  await p.tap('pm-drawer .toc a[href="' + chapter + '"]')
-  await p.waitForFunction(
-    (hash) => location.hash === hash && !document.querySelector('pm-drawer[open]'),
-    chapter,
-  )
+  // The chapters stand in a list above the text, which is closed at first.
+  assert.equal(await p.locator('.page-toc a:visible').count(), 0)
+  await p.tap('.page-toc summary')
+  const chapter = await p.locator('.page-toc a').nth(2).getAttribute('href')
+  await p.tap('.page-toc a[href="' + chapter + '"]')
+  await p.waitForFunction((hash) => location.hash === hash, chapter)
   await p.waitForFunction((hash) => {
     const top = document.querySelector(hash!)!.getBoundingClientRect().top
     return (
       top >= document.querySelector('.pm-docs-open')!.getBoundingClientRect().bottom - 1 && top < innerHeight
     )
   }, chapter)
-  // The drawer is lazy. Returning to a previously visited guide must update its title too.
   await p.tap('.pm-docs-open')
   await p.tap('pm-drawer a[href="/docs/learn"]')
   await p.waitForURL('**/learn')
   await p.tap('.pm-docs-open')
-  await p.getByRole('dialog', { name: 'Lessons' }).waitFor()
-  await p.tap('pm-drawer a[href="/docs/language"]')
-  await p.waitForURL('**/docs/language')
+  await p.tap('pm-drawer a[href="/docs/syntax/values"]')
+  await p.waitForURL('**/docs/syntax/values')
   await p.tap('.pm-docs-open')
-  await p.getByRole('dialog', { name: 'Docs index' }).waitFor()
+  await p.getByRole('dialog', { name: 'Documentation' }).waitFor()
   await p.keyboard.press('Escape')
   await p.goto(base + '/compare')
   await p.tap('[data-phase-index="1"]')
@@ -687,12 +704,10 @@ async function touch(browser: Browser, name: string) {
   await p.waitForFunction(() => localStorage.getItem('duoryn:draft:new')?.includes('Hello'))
   await fits(p, 390, 844)
   await p.tap('.learn-back')
-  await p.waitForSelector('.pm-docs-open')
-  await p.tap('.pm-docs-open')
-  await p.waitForSelector('pm-drawer[open] .toc')
-  await p.tap('.toc a[href="#input"]')
+  await p.waitForSelector('.page-toc details:not([open])', { state: 'attached' })
+  await p.tap('.page-toc summary')
+  await p.tap('.page-toc a[href="#input"]')
   await p.waitForURL('**/learn#input')
-  await p.waitForSelector('pm-drawer[open]', { state: 'detached' })
   await p.tap('#input .hint summary')
   assert(await p.locator('#input .hint p').isVisible())
   await p.tap('#input .lesson-actions .btn')
@@ -852,10 +867,9 @@ async function audit(browser: Browser) {
   await noJS.goto(base + '/docs/learn')
   assert.equal(await noJS.locator('section.lesson').count(), lessons.length)
   await fits(noJS, 1440)
-  assert.equal(await noJS.locator('.pm-docs-nav .lesson-link:visible').count(), lessons.length)
+  assert.equal(await noJS.locator('.page-toc a:visible').count(), lessons.length)
   await fits(noJS, 375)
-  await noJS.click('.pm-docs-open')
-  await noJS.click('.lesson-link[href="#input"]')
+  await noJS.click('.page-toc a[href="#input"]')
   await noJS.waitForURL('**/learn#input')
   for (const lesson of lessons) {
     const section = noJS.locator('#' + lesson.id)
@@ -866,8 +880,8 @@ async function audit(browser: Browser) {
     )
   }
   await noJS.goto(base + '/docs')
-  // The search, the functions, the lessons and the service stand in front of the guides.
-  assert.equal(await noJS.locator('main a[href^="/docs/"]:visible').count(), guideKeys.length + 4)
+  // Every page of the documentation has its card. The first page and the lists have none.
+  assert.equal(await noJS.locator('main .docs-grid a:visible').count(), docPages.length - 4)
   await fits(noJS, 1440)
   assert(await noJS.getByRole('banner').getByRole('link', { name: 'Duoryn on GitHub' }).isVisible())
   await noJS.goto(base + '/docs/overview')

@@ -1,6 +1,6 @@
 ---
 title: The built-in store
-group: Data and queues
+group: Data
 summary: Keep data in one file and find it again by a key, without a database server.
 from: The store
 ---

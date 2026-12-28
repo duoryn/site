@@ -1,8 +1,9 @@
 ---
 title: Files and folders
-group: Programs
+group: Data
 summary: Read, write, list, rename and delete files and folders.
 from: Files
+guide: Your own data files
 ---
 
 A function that works with files says so in its head with the permission `files`. A `main` that also prints writes `uses files, console`.

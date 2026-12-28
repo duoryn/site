@@ -1,20 +1,24 @@
 import type { PmDrawer } from '@prismora/elements/drawer'
 import { onMount } from 'fyrqo'
 
-export function GuideControls({ drawerId }: { drawerId: string }) {
+// Where the menu stood on the page before, so that it does not jump.
+let place = 0
+
+export function GuideControls() {
   onMount(() => {
     const events = new AbortController()
     const { signal } = events
     const sidebar = document.getElementById('guide-index')!
     const nav = sidebar.querySelector('nav')!
-    const drawer = document.getElementById(drawerId) as PmDrawer
+    const drawer = document.getElementById('docs-drawer') as PmDrawer
     const trigger = document.querySelector<HTMLElement>('.pm-docs-open')!
     const reading = document.getElementById('reading')!
     const wide = matchMedia('(width >= 50rem)')
-    const sections = Array.from(nav.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'), (link) => ({
+    const sections = Array.from(document.querySelectorAll<HTMLAnchorElement>('.page-toc a'), (link) => ({
       link,
       target: document.getElementById(link.hash.slice(1))!,
     })).reverse()
+    const index = document.querySelector<HTMLElement>('.page-toc')
     let current: HTMLAnchorElement | undefined
     let frame = 0
     function markSection() {
@@ -29,12 +33,26 @@ export function GuideControls({ drawerId }: { drawerId: string }) {
       reading.textContent = current?.querySelector('.pm-nav-label')?.textContent ?? ''
       if (!current) return
       current.setAttribute('aria-current', 'location')
-      if (!wide.matches || sidebar.matches(':focus-within, :hover')) return
-      const { top, bottom } = current.getBoundingClientRect()
-      const box = sidebar.getBoundingClientRect()
-      if (top < box.top + 6 || bottom > box.bottom - 6)
-        sidebar.scrollTop += (top + bottom - box.top - box.bottom) / 2
+      if (index && !index.matches(':focus-within, :hover')) show(index, current)
     }
+    function show(list: HTMLElement, link: HTMLElement) {
+      const { top, bottom } = link.getBoundingClientRect()
+      const box = list.getBoundingClientRect()
+      if (top < box.top + 6 || bottom > box.bottom - 6)
+        list.scrollTop += (top + bottom - box.top - box.bottom) / 2
+    }
+    const page = nav.querySelector<HTMLElement>('[aria-current="page"]')
+    sidebar.scrollTop = place
+    if (page && wide.matches) show(sidebar, page)
+    sidebar.addEventListener('scroll', () => (place = sidebar.scrollTop), { passive: true, signal })
+    // On a narrow screen the list stands above the text, closed.
+    const small = matchMedia('(width < 75rem)')
+    const details = index?.querySelector('details')
+    const fold = () => {
+      if (details) details.open = !small.matches
+    }
+    fold()
+    small.addEventListener('change', fold, { signal })
     function track() {
       if (!frame) frame = requestAnimationFrame(markSection)
     }
@@ -61,7 +79,7 @@ export function GuideControls({ drawerId }: { drawerId: string }) {
     drawer.addEventListener(
       'pm-open',
       () => {
-        current?.scrollIntoView({ block: 'nearest' })
+        page?.scrollIntoView({ block: 'center' })
       },
       { signal },
     )

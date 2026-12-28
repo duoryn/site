@@ -70,6 +70,12 @@ table.pm-table caption > span {
 .prose table.pm-table[data-operations] thead th:first-child {
   width: 46%;
 }
+.prose table.pm-table[data-fields] thead th:first-child {
+  width: 1%;
+}
+.prose table.pm-table[data-fields] :is(th, td) {
+  padding-inline: 12px;
+}
 .prose table.pm-table [data-align="end"] {
   text-align: end;
   font-variant-numeric: tabular-nums;
@@ -152,9 +158,18 @@ table.pm-table caption > span {
   .prose table.pm-table td[data-label]::before {
     text-align: left;
   }
-  .prose table.pm-table[data-columns] td[data-label]:not([data-align]) {
+  .prose table.pm-table:is([data-columns], [data-fields]) td[data-label]:not([data-align]) {
     grid-template-columns: 4.3rem minmax(0, 1fr);
     place-items: baseline start;
+    text-align: start;
+  }
+}
+/* On the narrowest screens the label stands above its value, so a whole call fits into the line. */
+@container pm-table (width < 20rem) {
+  .prose table.pm-table[aria-label] tbody td[data-label]:not([data-align]) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    justify-items: start;
     text-align: start;
   }
 }

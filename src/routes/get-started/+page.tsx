@@ -2,6 +2,7 @@ import { For } from 'fyrqo'
 import { arrowRight, download, shieldCheck } from '@prismora/icons'
 import { Icon, Link, Intro, Command, Try } from '../../components/Common'
 import release from '../../generated/release.json'
+import { DocsPage } from '../../components/DocsPage'
 import { metadata } from '../../lib/site'
 
 export const head = metadata(
@@ -26,9 +27,18 @@ const next = [
   ['/compare', 'Compare', 'When Duoryn fits, and when C, C++, Rust or Zig is the better choice.'],
 ] as const
 
+const parts = [
+  { id: 'download', label: 'Download' },
+  { id: 'linux', label: 'Install on Linux x86-64' },
+  { id: 'project', label: 'Start a project' },
+  { id: 'editor', label: 'Set up your editor' },
+  { id: 'portable', label: 'Use the portable edition' },
+  { id: 'next', label: 'What next' },
+]
+
 export default function GetStarted() {
   return (
-    <div class="wrap inner narrow">
+    <DocsPage path="/get-started" class="setup" headings={parts}>
       <Intro
         kicker="Get started"
         title="Run your first program."
@@ -171,6 +181,6 @@ export default function GetStarted() {
           </For>
         </div>
       </div>
-    </div>
+    </DocsPage>
   )
 }

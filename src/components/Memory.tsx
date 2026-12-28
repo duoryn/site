@@ -46,6 +46,8 @@ export function Illustration() {
     </figure>
   )
 }
+const programPath = (key: 'orders' | 'report') =>
+  key === 'orders' ? '/docs/syntax/records-and-enums#program-orders' : '/docs/functions/json#program-report'
 const tabs = [
   { key: 'service', icon: server, href: '/docs/service', action: 'Build it step by step' },
   { key: 'orders', icon: listChecks, href: '/playground?example=orders', action: 'Open in playground' },
@@ -136,7 +138,7 @@ function ServiceTrace() {
           )}
         </For>
       </dl>
-      <Link href="/examples#service" text="See the full example" />
+      <Link href="/docs/libraries/http#program-service" text="See the full example" />
     </div>
   )
 }
@@ -206,7 +208,7 @@ export function Showcase() {
                   </div>
                   <pre class="result">{records.output[key]}</pre>
                   <p>{explanations[key]}</p>
-                  <Link href={'/examples#' + key} text="See the full example" />
+                  <Link href={programPath(key)} text="See the full example" />
                 </div>
               )}
             </div>

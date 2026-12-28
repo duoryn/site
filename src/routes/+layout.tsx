@@ -9,9 +9,12 @@ import release from '../generated/release.json'
 // The active playground link returns to the editor without dropping its example query.
 const navHref = (route: string, path: string) => (route === '/playground' && path === route ? '#main' : route)
 
-// A guide such as /docs/memory belongs to the entry Docs.
-const current = (route: string, path: string) =>
-  path === route ? 'page' : path.startsWith(route + '/') ? 'true' : undefined
+// A page such as /docs/memory belongs to the entry Docs, and /docs/libraries/http to Libraries.
+const current = (route: string, path: string) => {
+  if (path === route) return 'page'
+  const inside = navigation.filter(([entry]) => path === entry || path.startsWith(entry + '/'))
+  return inside.at(-1)?.[0] === route ? 'true' : undefined
+}
 
 function Nav(p: { path: string }) {
   return (

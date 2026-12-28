@@ -271,7 +271,7 @@ x E104  expected a value, found )
 
 ## The names of an enum
 
-An enum is a type with a fixed set of cases, such as `enum Size { Small Medium Large }`. The page Basics shows how to make one.
+An enum is a type with a fixed set of cases, such as `enum Size { Small Medium Large }`. See [Records and enums](/docs/syntax/records-and-enums).
 
 ### name
 Get the name of the case as a text.

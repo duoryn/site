@@ -1,12 +1,28 @@
 import { codeHtml, escapeText, highlight } from '../src/lib/code'
-import { topicPath, topics } from '../src/lib/topics'
-import { site } from '../src/lib/site'
+import { explanations, site, titles, type Sample } from '../src/lib/site'
+import type { Chapter as GuideChapter } from './chapters'
 import { writeEdges, type Edges } from './edges'
-import { edgesHash, edgesOf, exampleHash, isEdges, isExample } from './functions'
-import type { Entry, Example, Release, Topic } from './functions'
+import {
+  edgesHash,
+  edgesOf,
+  exampleHash,
+  isEdges,
+  isExample,
+  isFile,
+  isShell,
+  sessionHash,
+  sessionOf,
+} from './functions'
+import type { Entry, Example, File, Part, Release, Topic, Type } from './functions'
 import { relink, render, slug } from './pages'
 
-export type Chapter = { id: string; label: string; entries: { id: string; label: string }[] }
+// The list "On this page": the headings, and what stands below them.
+export type Chapter = { id: string; label: string; entries: { id: string; label: string; plain?: boolean }[] }
+export type Extra = {
+  chapters: GuideChapter[]
+  /** The source, the output and, for a server, the requests of a complete program. */
+  program: (name: string) => { source: string; output: string }
+}
 // Signs such as && need a name for their address, and the page itself has an element called main.
 const signs: Record<string, string> = {
   '+': 'plus',
@@ -34,19 +50,10 @@ export function anchor(name: string) {
   }).join('-')
 }
 
-// "See the topic Dates and times" leads there.
-const byLength = [...topics].sort((a, b) => b.title.length - a.title.length)
-const names = new RegExp(`\\b(topic )(${byLength.map((t) => t.title).join('|')})(?![\\w])`, 'g')
-const linked = (text: string) =>
-  text.replace(
-    names,
-    (_, word, title) => `${word}[${title}](${topicPath(topics.find((t) => t.title === title)!.key)})`,
-  )
-
 const programs = (entry: Entry) => entry.parts.filter(isExample)
 // The name of an example in the address of the playground, such as text.split.
 const exampleKey = (topic: Topic, entry: Entry, i: number) =>
-  `${topic.key}.${anchor(entry.names[0]!)}${i ? '.' + (i + 1) : ''}`
+  `${topic.id}.${anchor(entry.names[0]!)}${i ? '.' + (i + 1) : ''}`
 
 // The examples that run in a browser. The playground loads the file of one topic.
 export const playable = (topic: Topic, release: Release) =>
@@ -80,13 +87,50 @@ function ownNames(html: string) {
   })
 }
 
-export function topicPage(topic: Topic, release: Release) {
+// A program in front of all functions, or the first one of the guide, shows how to begin.
+const firstProgram = /^```duoryn\n([\s\S]*?)^```$/m
+export function quickStart(
+  topic: Topic,
+  chapters: GuideChapter[],
+): { example?: Example; code?: string } | undefined {
+  if (topic.section !== 'libraries') return
+  const at = topic.intro.findIndex(isExample)
+  if (at >= 0) return { example: topic.intro[at] as Example }
+  const code = firstProgram.exec(chapters[0]?.text ?? '')?.[1]
+  if (!code) throw Error(topic.path + ': write a program for the quick start')
+  return { code }
+}
+// Which permissions a program needs for the functions of a library.
+export const permissionsOf = (topic: Topic) =>
+  [
+    ...new Set(
+      topic.chapters.flatMap(({ entries }) =>
+        entries.flatMap(({ known }) =>
+          known.flatMap(({ signature }) => (/ uses (.+)$/.exec(signature)?.[1] ?? '').split(', ')),
+        ),
+      ),
+    ),
+  ].filter((name) => name && name !== 'none')
+export const typeText = (type: Type) => type.text.replace(/^For [^.:]+: /, '')
+
+export function topicPage(topic: Topic, release: Release, extra: Extra) {
   const markdown = (text: string, label = topic.title) =>
-    render(relink(linked(text), true), label).html.replace(/<!--\/?email_off-->/g, '')
-  const example = (entry: Entry, item: Example, i: number) => {
-    const name = `${entry.names[0]} example${i ? ' ' + (i + 1) : ''}`
+    render(relink(text, true), label).html.replace(/<!--\/?email_off-->/g, '')
+  const inline = (text: string) => markdown(text).replace(/^<p>|<\/p>\s*$/g, '')
+  const session = sessionOf(topic)
+  if (session.length && !release.examples[sessionHash(session)])
+    throw Error(topic.path + ': run bun run sync:functions first')
+  const terminal = (text: string) => {
+    const commands = [...text.matchAll(/^\$ (.+)$/gm)].map((match) => match[1]).join('\n')
+    const lines = escapeText(text.trimEnd()).replace(/^\$ .+$/gm, '<b>$&</b>')
+    return `<div class="fn-example"><pre class="fn-output fn-shell" tabindex="0" role="region" aria-label="${escapeText('Terminal, ' + commands.split('\n')[0])}"><code>${lines}</code></pre><div class="fn-actions"><span></span><pm-copy-button variant="ghost" label="Copy commands" value="${escapeText(commands)}"></pm-copy-button></div></div>`
+  }
+  const fileBox = ({ file, text }: File) =>
+    `<p class="fn-label">${escapeText(file)}</p><pre class="fn-code" tabindex="0" role="region" aria-label="${escapeText('The file ' + file)}"><code>${file.endsWith('.duo') ? codeHtml(text) : escapeText(text)}</code></pre>`
+  const example = (entry: Entry | undefined, item: Example, i: number, of = 'Quick start') => {
+    const name = `${entry ? entry.names[0] : of} example${i ? ' ' + (i + 1) : ''}`
     const ran = release.examples[exampleHash(item)]
-    if (!ran) throw Error(`${topic.key}, ${name}: run bun run sync:functions first`)
+    if (!ran) throw Error(`${topic.path}, ${name}: run bun run sync:functions first`)
     const output =
       item.kind === 'check'
         ? '<p class="fn-label">Needs a server or a network, so its output is not shown here.</p>'
@@ -95,11 +139,12 @@ export function topicPage(topic: Topic, release: Release) {
             name,
             item.output ?? '',
           )
-    const open = ran.portable
-      ? `<a class="inline-link" href="/playground?example=${exampleKey(topic, entry, i)}">Try it in the playground</a>`
-      : item.kind === 'stops'
-        ? ''
-        : '<span class="fn-native">Runs with the Linux compiler</span>'
+    const open =
+      ran.portable && entry
+        ? `<a class="inline-link" href="/playground?example=${exampleKey(topic, entry, i)}">Try it in the playground</a>`
+        : item.kind === 'stops'
+          ? ''
+          : '<span class="fn-native">Runs with the Linux compiler</span>'
     return (
       `<div class="fn-example">${item.input === undefined ? '' : box('Input', name, item.input)}` +
       `<pre class="fn-code" tabindex="0" role="region" aria-label="${escapeText(name)}"><code>${codeHtml(item.code)}</code></pre>` +
@@ -110,7 +155,7 @@ export function topicPage(topic: Topic, release: Release) {
   const edgeTable = (entry: Entry, edges: Edges) => {
     const name = entry.names[0]!
     if (!release.examples[edgesHash(edges)])
-      throw Error(`${topic.key}, ${name}, edge cases: run bun run sync:functions first`)
+      throw Error(`${topic.path}, ${name}, edge cases: run bun run sync:functions first`)
     const setup = edges.setup.join('\n')
     const rows = edges.cases.map(({ code, note, mark, result }) => {
       const words = mark === '!' ? 'Stops: ' : mark === 'x' ? 'Not accepted: ' : ''
@@ -144,9 +189,13 @@ export function topicPage(topic: Topic, release: Release) {
       ...entry.parts.map((part) =>
         typeof part === 'string'
           ? markdown(part, entry.names[0])
-          : isEdges(part)
-            ? edgeTable(entry, part)
-            : example(entry, part, number++),
+          : isShell(part)
+            ? terminal(part.shell)
+            : isFile(part)
+              ? fileBox(part)
+              : isEdges(part)
+                ? edgeTable(entry, part)
+                : example(entry, part, number++),
       ),
       meaning.length &&
         `<div class="fn-exact"><p class="fn-label">Exactly</p>${meaning.map((m) => markdown(m)).join('')}</div>`,
@@ -155,108 +204,284 @@ export function topicPage(topic: Topic, release: Release) {
       .filter(Boolean)
       .join('')
   }
-  const chapters: Chapter[] = topic.chapters.map(({ title, entries }) => ({
-    id: 'about-' + slug(title),
-    label: title,
-    entries: entries.flatMap((entry) => entry.names.map((name) => ({ id: anchor(name), label: name }))),
-  }))
-  const use = topic.module.map((name) => `use ${name}`).join('\n')
+  const chapters: Chapter[] = []
+  const h2 = (id: string, label: string, entries: Chapter['entries'] = []) => {
+    chapters.push({ id, label, entries })
+    return `<h2 id="${id}"><a href="#${id}">${escapeText(label)}</a></h2>`
+  }
+  const table = (label: string, heads: string[], rows: string[][], kind = '') =>
+    `<div class="table-wrap pm-table-wrap" data-stack="auto"><table class="pm-table" data-hover${kind} aria-label="${escapeText(label)}"><thead><tr>${heads.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows
+      .map(
+        ([first, ...cells]) =>
+          `<tr><th scope="row">${first}</th>${cells.map((cell, i) => (heads.length < 3 ? `<td>${cell}</td>` : `<td data-label="${heads[i + 1]}"><span>${cell}</span></td>`)).join('')}</tr>`,
+      )
+      .join('')}</tbody></table></div>`
+  const code = (text: string) => `<code>${escapeText(text)}</code>`
+  // A long type or default may go on in the next line behind these signs.
+  const breakable = (text: string) =>
+    `<code>${text
+      .split(/(?<=[<./(,])/)
+      .map(escapeText)
+      .join('<wbr>')}</code>`
+  const types = topic.types.filter((type) => !type.hidden)
+  const typeHtml = (type: Type) => {
+    const { name, kind, fields } = type
+    const lines = type.signature.split('\n').length
+    const all = fields.length && !/^\s*\/\//m.test(type.signature) && lines - 2 === fields.length
+    const rows = fields.map((field) =>
+      kind === 'enum'
+        ? [code(field.name), field.type ? breakable(field.type) : '–', inline(field.text)]
+        : [
+            code(field.name),
+            breakable(field.type),
+            field.usual === undefined ? '<em>needed</em>' : breakable(field.usual),
+            inline(field.text),
+          ],
+    )
+    const heads = kind === 'enum' ? ['Variant', 'Values', 'Meaning'] : ['Field', 'Type', 'Default', 'Meaning']
+    return (
+      `<section class="fn" id="type-${name}"><h3><a href="#type-${name}"><code>${name}</code></a> <small>${kind}</small></h3>` +
+      (type.text ? markdown(typeText(type), name) : '') +
+      (fields.length
+        ? table(
+            `${kind === 'enum' ? 'Variants' : 'Fields'} of ${name}`,
+            heads,
+            rows,
+            ` data-fields="${kind}"`,
+          )
+        : '') +
+      (all || kind === 'enum'
+        ? ''
+        : `<p class="fn-label">${fields.length ? 'Its other fields' : 'Its fields'} belong to the library and can change.</p>`) +
+      '</section>'
+    )
+  }
+  const chapterHtml = ({ title, id, text, parts }: GuideChapter, begun: boolean) => {
+    // The first program of the guide stands at the top of the page.
+    const rest = begun
+      ? text.replace(
+          firstProgram,
+          `The program of the [quick start](${topic.path}#quick-start) shows this at work.`,
+        )
+      : text
+    const body = (part: string, label: string) => markdown(part.replaceAll('](#', '](language.md#'), label)
+    return (
+      `<h3 id="${id}"><a href="#${id}">${escapeText(title)}</a></h3>${body(rest, title)}` +
+      parts
+        .map(
+          (part) =>
+            `<h4 id="${slug(part.title)}"><a href="#${slug(part.title)}">${escapeText(part.title)}</a></h4>${body(part.text, part.title)}`,
+        )
+        .join('')
+    )
+  }
+  const start = quickStart(topic, extra.chapters)
+  const intro = topic.intro.filter((part): part is string => typeof part === 'string').join('\n\n')
+  const names = topic.chapters.flatMap(({ entries }) => entries)
+  const programsHtml = topic.programs.map((name) => {
+    const { source, output } = extra.program(name)
+    const title = titles[name as Sample | 'service']
+    return (
+      `<h3 id="program-${name}"><a href="#program-${name}">${title}</a></h3><p>${explanations[name as Sample | 'service']}</p>` +
+      `<div class="fn-example"><pre class="fn-code" tabindex="0" role="region" aria-label="${title}, complete program"><code>${codeHtml(source)}</code></pre>` +
+      box(name === 'service' ? 'Requests and answers' : 'Output', title, output) +
+      `<div class="fn-actions"><a class="inline-link" href="${name === 'service' ? '/docs/service' : '/playground?example=' + name}">${name === 'service' ? 'Build it step by step' : 'Try it in the playground'}</a><pm-copy-button variant="ghost" label="Copy code" value="${escapeText(source)}"></pm-copy-button></div></div>`
+    )
+  })
   const html = [
-    use &&
-      `<p>Put this line at the top of your file:</p><pre class="fn-types" tabindex="0" role="region" aria-label="The module"><code>${highlight(use)}</code></pre>`,
-    topic.intro && markdown(topic.intro),
-    ...topic.chapters.map(({ title, text, entries }, i) =>
+    start &&
+      h2('quick-start', 'Quick start') +
+        (start.example
+          ? example(undefined, start.example, 0)
+          : `<div class="fn-example"><pre class="fn-code" tabindex="0" role="region" aria-label="Quick start"><code>${codeHtml(start.code!)}</code></pre><div class="fn-actions"><span></span><pm-copy-button variant="ghost" label="Copy code" value="${escapeText(start.code!)}"></pm-copy-button></div></div>`),
+    intro && (topic.section === 'libraries' ? h2('overview', 'What it does') : '') + markdown(intro),
+    names.length > 3 &&
+      h2(
+        'at-a-glance',
+        topic.section === 'syntax' || topic.section === 'tools' ? 'At a glance' : 'All functions',
+      ) +
+        table(
+          'Everything on this page',
+          [
+            topic.section === 'syntax' ? 'Form' : topic.section === 'tools' ? 'Command' : 'Function',
+            'What it does',
+          ],
+          names.map((entry) => [
+            entry.names
+              .map((name) => `<a href="#${anchor(name)}">${code(name)}</a>`)
+              .join(entry.names.length > 2 ? ' ' : '<br>'),
+            inline(entry.purpose),
+          ]),
+          ' data-operations',
+        ) +
+        (types.length
+          ? `<p>Types: ${types.map(({ name }) => `<a href="#type-${name}">${code(name)}</a>`).join(', ')}.</p>`
+          : ''),
+    ...topic.chapters.map(({ title, parts, entries }) =>
       [
-        `<h2 id="${chapters[i]!.id}"><a href="#${chapters[i]!.id}">${escapeText(title)}</a></h2>`,
-        text && markdown(text),
+        h2(
+          'about-' + slug(title),
+          title,
+          entries.flatMap((entry) => entry.names.map((name) => ({ id: anchor(name), label: name }))),
+        ),
+        ...parts.map((part, i) =>
+          typeof part === 'string'
+            ? markdown(part, title)
+            : isShell(part)
+              ? terminal(part.shell)
+              : isFile(part)
+                ? fileBox(part)
+                : isExample(part)
+                  ? example(undefined, part, i, title)
+                  : '',
+        ),
         ...entries.map(entryHtml),
       ].join(''),
     ),
-    topic.types.length &&
-      `<h2 id="types"><a href="#types">Types of this module</a></h2>` +
-        topic.types
-          .map(
-            ({ name, signature, text }) =>
-              `<section class="fn" id="type-${name}"><h3><a href="#type-${name}"><code>${name}</code></a></h3>${text ? markdown(text) : ''}<pre class="fn-code" tabindex="0" role="region" aria-label="${name}"><code>${codeHtml(signature)}</code></pre></section>`,
-          )
-          .join(''),
+    types.length &&
+      h2(
+        'types',
+        'Types and their options',
+        types.map(({ name }) => ({ id: 'type-' + name, label: name })),
+      ) + types.map(typeHtml).join(''),
+    extra.chapters.length &&
+      h2(
+        'in-detail',
+        'In detail',
+        extra.chapters.flatMap(({ title, id, parts }) => [
+          { id, label: title, plain: true },
+          ...parts.map((part) => ({ id: slug(part.title), label: part.title, plain: true })),
+        ]),
+      ) + extra.chapters.map((chapter, i) => chapterHtml(chapter, !i && !!start && !start.example)).join(''),
+    programsHtml.length &&
+      h2('programs', programsHtml.length > 1 ? 'Complete programs' : 'A complete program') +
+        programsHtml.join(''),
   ]
     .filter(Boolean)
     .join('')
-  if (topic.types.length)
-    chapters.push({
-      id: 'types',
-      label: 'Types of this module',
-      entries: topic.types.map(({ name }) => ({ id: 'type-' + name, label: name })),
-    })
   // Cloudflare would replace addresses such as ada@example.org in the examples.
-  return { html: `<!--email_off-->${ownNames(html)}<!--/email_off-->`, chapters }
+  return {
+    html: `<!--email_off-->${ownNames(html)}<!--/email_off-->`,
+    chapters,
+    names: names.flatMap((entry) => entry.names.map((name) => ({ id: anchor(name), label: name }))),
+    types: types.map(({ name }) => name),
+    permissions: permissionsOf(topic),
+  }
 }
 
 // The same topic as Markdown, with the types and the meaning of the release.
-export const topicCopy = (topic: Topic) =>
-  [
-    `# ${topic.title}`,
-    topic.summary,
-    topic.module.length && '```duoryn\n' + topic.module.map((m) => 'use ' + m).join('\n') + '\n```',
-    topic.intro,
-    edgesOf(topic).length &&
-      'Each edge case is a program of its own. `>` is what you write and `=` its value. `!` is the message of a program that stops, `x` that of a program the compiler does not accept, and `#` a note.',
-    ...topic.chapters.flatMap(({ title, text, entries }) => [
-      '## ' + title,
-      text,
-      ...entries.flatMap((entry) => [
-        '### ' + entry.names.join(', '),
-        entry.purpose,
-        entry.form && '`' + entry.form + '`',
-        entry.known.map((k) => `- \`${k.signature}\` ${k.text.replaceAll('\n', ' ')}`).join('\n'),
-        ...entry.parts.map((part) =>
-          typeof part === 'string'
-            ? linked(part)
-            : isEdges(part)
-              ? 'Edge cases\n\n```text\n' + writeEdges(part) + '```'
-              : [
-                  part.input === undefined ? '' : 'Input\n\n```text\n' + part.input + '```',
-                  '```duoryn\n' + part.code + '```',
-                  part.output ? 'Output\n\n```text\n' + part.output + '```' : '',
-                ]
-                  .filter(Boolean)
-                  .join('\n\n'),
-        ),
+const copyPart = (part: Part) =>
+  typeof part === 'string'
+    ? part
+    : isShell(part)
+      ? '```text\n' + part.shell + '```'
+      : isFile(part)
+        ? part.file + '\n\n```' + (part.file.endsWith('.duo') ? 'duoryn' : 'text') + '\n' + part.text + '```'
+        : isEdges(part)
+          ? 'Edge cases\n\n```text\n' + writeEdges(part) + '```'
+          : [
+              part.input === undefined ? '' : 'Input\n\n```text\n' + part.input + '```',
+              '```duoryn\n' + part.code + '```',
+              part.output ? 'Output\n\n```text\n' + part.output + '```' : '',
+            ]
+              .filter(Boolean)
+              .join('\n\n')
+export const topicCopy = (topic: Topic, extra: Extra) => {
+  const start = quickStart(topic, extra.chapters)
+  return (
+    [
+      `# ${topic.title}`,
+      topic.summary,
+      topic.section === 'libraries' && '```duoryn\nuse ' + topic.key + '\n```',
+      start?.example && '## Quick start\n\n' + copyPart(start.example),
+      ...topic.intro.filter((part) => typeof part === 'string'),
+      edgesOf(topic).length &&
+        'Each edge case is a program of its own. `>` is what you write and `=` its value. `!` is the message of a program that stops, `x` that of a program the compiler does not accept, and `#` a note.',
+      ...topic.chapters.flatMap(({ title, parts, entries }) => [
+        '## ' + title,
+        ...parts.map(copyPart),
+        ...entries.flatMap((entry) => [
+          '### ' + entry.names.join(', '),
+          entry.purpose,
+          entry.form && '`' + entry.form + '`',
+          entry.known.map((k) => `- \`${k.signature}\` ${k.text.replaceAll('\n', ' ')}`).join('\n'),
+          ...entry.parts.map(copyPart),
+        ]),
       ]),
-    ]),
-  ]
-    .filter(Boolean)
-    .join('\n\n')
-    .replaceAll('](/', '](' + site + '/') + '\n'
+      ...topic.types
+        .filter((type) => !type.hidden)
+        .flatMap(({ name, text, fields, kind }, i) => [
+          !i && '## Types and their options',
+          `### ${name}`,
+          text,
+          fields.length &&
+            (kind === 'enum'
+              ? '| Variant | Values | Meaning |\n| --- | --- | --- |\n'
+              : '| Field | Type | Default | Meaning |\n| --- | --- | --- | --- |\n') +
+              fields
+                .map((f) =>
+                  kind === 'enum'
+                    ? `| \`${f.name}\` | ${f.type && '`' + f.type + '`'} | ${f.text} |`
+                    : `| \`${f.name}\` | \`${f.type}\` | ${f.usual === undefined ? 'needed' : '`' + f.usual + '`'} | ${f.text} |`,
+                )
+                .join('\n'),
+        ]),
+      ...extra.chapters.flatMap(({ title, text, parts }) => [
+        '## ' + title,
+        relink(text.replaceAll('](#', '](language.md#'), true),
+        ...parts.flatMap((part) => [
+          '### ' + part.title,
+          relink(part.text.replaceAll('](#', '](language.md#'), true),
+        ]),
+      ]),
+    ]
+      .filter(Boolean)
+      .join('\n\n')
+      .replaceAll('](/', '](' + site + '/')
+      .replaceAll('](#', `](${site}${topic.path}#`) + '\n'
+  )
+}
 
 // What the search looks through: kind, title, address, one sentence, further words.
 export type Found = [kind: string, title: string, url: string, text: string, words?: string]
-export const topicFinds = (topic: Topic): Found[] => [
-  ['Topic', topic.title, topicPath(topic.key), topic.summary],
+const kinds = { syntax: 'Syntax', functions: 'Functions', libraries: 'Library', tools: 'Tools' }
+export const topicFinds = (topic: Topic, chapters: GuideChapter[]): Found[] => [
+  [
+    kinds[topic.section],
+    topic.title,
+    topic.path,
+    topic.summary,
+    topic.section === 'libraries' ? `use ${topic.key},${topic.key},library,module,package` : '',
+  ],
   ...topic.chapters.flatMap(({ entries }) =>
     entries.flatMap((entry) =>
       entry.names.map(
         (name): Found => [
           topic.title,
           name,
-          topicPath(topic.key) + '#' + anchor(name),
+          topic.path + '#' + anchor(name),
           entry.purpose.replaceAll('`', ''),
           entry.words.join(','),
         ],
       ),
     ),
   ),
-  ...topic.types.map(
-    ({ name, text }): Found => [
-      topic.title,
-      name,
-      topicPath(topic.key) + '#type-' + name,
-      text
-        .split(/(?<=\.)\s/)[0]!
-        .replaceAll('`', '')
-        .replaceAll('\n', ' '),
-      'type',
-    ],
-  ),
+  ...topic.types
+    .filter((type) => !type.hidden)
+    .map(
+      (type): Found => [
+        topic.title,
+        type.name,
+        topic.path + '#type-' + type.name,
+        typeText(type)
+          .split(/(?<=\.)\s/)[0]!
+          .replaceAll('`', '')
+          .replaceAll('\n', ' '),
+        ['type', 'options', ...type.fields.map((field) => field.name)].join(','),
+      ],
+    ),
+  ...chapters.flatMap(({ title, id, parts }): Found[] => [
+    [topic.title, title, topic.path + '#' + id, ''],
+    ...parts.map((part): Found => [topic.title, part.title, topic.path + '#' + slug(part.title), '']),
+  ]),
 ]

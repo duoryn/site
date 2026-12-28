@@ -1,8 +1,10 @@
 ---
 title: JSON
-group: Data formats
+group: Data
 summary: Turn your values into JSON text, and read JSON text back into checked values.
 from: JSON
+guide: JSON
+programs: report
 ---
 
 JSON is a text form for data that most programs and web services understand, such as `{"name":"tea","price":3}`. In Duoryn you describe the data with a `record`. Reading then checks every field for you.
@@ -12,7 +14,7 @@ JSON is a text form for data that most programs and web services understand, suc
 | Send or save your own values | `toJson(value)` |
 | Read JSON whose fields you know | `fromJson<Item>(text)?` |
 | One value out of a large or unknown JSON text | `jsonGet(text, "/user/name")?` |
-| JSON whose fields nobody knows before | The type `Json` on the page [JSON of unknown form](/docs/functions/json-values) |
+| JSON whose fields nobody knows before | The type `Json` in the library [JSON of unknown form](/docs/libraries/json) |
 
 ## Write
 
@@ -66,7 +68,7 @@ fn main() {
 {"id":7,"first_name":"Ada"}
 ```
 
-A price is best a [Decimal](/docs/functions/exact-numbers). In JSON it is a number with all its digits, and `fromJson` reads it back exactly, also from a text such as `"19.99"`.
+A price is best a [Decimal](/docs/libraries/decimal). In JSON it is a number with all its digits, and `fromJson` reads it back exactly, also from a text such as `"19.99"`.
 
 ```duoryn
 use decimal

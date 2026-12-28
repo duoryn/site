@@ -2,7 +2,7 @@
 
 .docs-layout {
   --pm-docs-measure: 53.125rem;
-  --pm-docs-nav-width: clamp(14rem, 23vw, 19rem);
+  --pm-docs-nav-width: clamp(14rem, 21vw, 17rem);
   --pm-docs-top: max(24px, env(safe-area-inset-top));
   --pm-sf-border: var(--line);
   --pm-color-fg: var(--fg);
@@ -11,7 +11,12 @@
   --pm-current-bg: var(--wash);
   --pm-current-fg: var(--accent);
   --pm-sf-hover: var(--raised);
-  column-gap: clamp(2rem, 4vw, 4.125rem);
+  column-gap: clamp(1.75rem, 3vw, 3.25rem);
+}
+@media (width >= 75rem) {
+  .docs-layout[data-toc] {
+    grid-template-columns: var(--pm-docs-nav-width) minmax(0, 1fr) 13.5rem;
+  }
 }
 .pm-docs-nav {
   margin: 0;
@@ -129,5 +134,200 @@
   }
   .docs :is(section, h2, h3, h4) {
     scroll-margin-top: calc(44px + env(safe-area-inset-top));
+  }
+}
+
+.toc .pm-nav-link code {
+  margin-inline-start: auto;
+  color: var(--muted);
+  font: 0.78rem var(--mono);
+}
+.page-toc {
+  min-inline-size: 0;
+}
+.page-toc summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--box);
+  color: var(--fg);
+  font-weight: 620;
+  cursor: pointer;
+  list-style: none;
+}
+.page-toc summary::-webkit-details-marker {
+  display: none;
+}
+.page-toc summary .icon {
+  width: 18px;
+  height: 18px;
+}
+.page-toc details[open] summary .icon {
+  rotate: 180deg;
+}
+.page-toc .toc {
+  gap: 0;
+  padding: 8px 0 0;
+  font-size: 0.88rem;
+}
+.page-toc .toc .pm-nav-link {
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+}
+.page-toc .fn-name,
+.page-toc .toc-part {
+  padding-left: 24px;
+}
+.page-toc .fn-name {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+}
+@media (width < 75rem) {
+  .page-toc {
+    grid-row: 2;
+    grid-column: -2 / -1;
+  }
+  .docs-layout[data-toc] > .pm-docs-main {
+    grid-row: 3;
+    grid-column: -2 / -1;
+  }
+  .docs-layout[data-toc] > .pm-docs-nav {
+    grid-row: 2 / span 2;
+  }
+  .page-toc details[open] {
+    margin-bottom: 12px;
+  }
+}
+@media (width >= 75rem) {
+  .page-toc {
+    position: sticky;
+    top: var(--pm-docs-top);
+    max-height: calc(100dvh - var(--pm-docs-top) - 16px);
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+  }
+  .page-toc summary {
+    min-height: 0;
+    padding: 6px 12px;
+    border: 0;
+    background: none;
+    pointer-events: none;
+  }
+  .page-toc summary .icon {
+    display: none;
+  }
+  .page-toc .toc .pm-nav-link {
+    min-height: 28px;
+    padding-block: 4px;
+  }
+}
+.docs-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 12px;
+  margin: 26px 0 12px;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.docs .docs-steps a {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  height: 100%;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--box);
+  color: var(--sub);
+  text-decoration: none;
+}
+.docs-steps strong {
+  color: var(--fg);
+}
+.docs-steps strong::before {
+  counter-increment: step;
+  content: counter(step) " ";
+  color: var(--accent);
+  font-family: var(--mono);
+}
+.docs .docs-steps a:hover,
+.docs .docs-grid a:hover {
+  border-color: var(--accent);
+}
+.docs-section > p {
+  color: var(--sub);
+}
+.docs-section > h3 {
+  margin: 22px 0 10px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.docs-group a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: inherit;
+}
+.docs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 12px;
+}
+.docs .docs-grid a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  align-content: start;
+  gap: 4px 10px;
+  padding: 14px 16px;
+  color: var(--sub);
+  font-size: 0.92rem;
+  line-height: 1.5;
+  text-decoration: none;
+}
+.docs-grid strong {
+  color: var(--fg);
+  font-size: 1rem;
+}
+.docs-grid code,
+.library-name {
+  color: var(--accent);
+  font: 0.82rem var(--mono);
+}
+.docs-grid span {
+  flex-basis: 100%;
+}
+.docs-grid small {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.docs-section .docs-group {
+  margin-top: 40px;
+}
+.name-list {
+  margin: 0 0 22px;
+}
+.name-list h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+.library-facts > p {
+  margin: 0;
+  color: var(--sub);
+}
+@media (width >= 50rem) {
+  .pm-docs-nav .search-link {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--bg);
+    box-shadow: 0 0 0 7px var(--bg);
   }
 }

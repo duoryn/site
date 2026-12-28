@@ -2,6 +2,7 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs'
 import { homedir } from 'node:os'
 import assert from 'node:assert/strict'
 import { benchmarkSource, guideKeys, guidePath, repository, site, routes } from '../src/lib/site'
+import { docPages } from '../src/lib/docs'
 import { lessons } from '../src/lib/lessons'
 import { steps } from '../src/lib/service'
 import { mistakes } from '../src/lib/mistakes'
@@ -154,8 +155,28 @@ for (const key of guideKeys) {
   const html = read(page(guidePath(key)))
   const chapters = html.split('<h2 id="').length - 1
   assert(chapters >= 3, 'Missing chapters in the guide ' + key)
-  assert(read('/docs.html').includes('href="' + guidePath(key) + '"'), 'Guide missing in the index ' + key)
 }
+// Every page of the documentation shows the same whole menu, and every topic is in it.
+const menuOf = (html: string) =>
+  (/<aside class="pm-docs-nav"[\s\S]*?<\/aside>/.exec(html)?.[0] ?? '').replaceAll(' aria-current="page"', '')
+const menu = menuOf(read('/docs.html'))
+assert.equal(
+  new Set(docPages.map(({ path }) => path)).size,
+  docPages.length,
+  'A page stands twice in the menu',
+)
+for (const { path } of docPages) {
+  assert(menu.includes('href="' + path + '"'), 'Not in the menu ' + path)
+  const html = read(page(path))
+  assert.equal(menuOf(html), menu, 'Another menu on ' + path)
+  assert.equal(html.split(' aria-current="page"').length - 1 > 0, true, 'No mark in the menu of ' + path)
+}
+for (const path of routes)
+  if (path.startsWith('/docs'))
+    assert(
+      docPages.some((p) => p.path === path),
+      'Missing in the menu ' + path,
+    )
 const brand = read('/brand.html')
 const files = new Set<string>()
 for (const asset of assets) {
@@ -214,10 +235,12 @@ for (const url of [
 assert(!setup.includes('href="/downloads/'))
 assert(!existsSync(root + '/downloads'))
 // The lessons stood outside of the documentation before.
-assert.equal(
-  read('/_redirects'),
-  '/learn /docs/learn 301\n/learn/service /docs/service 301\n/docs/reference /docs/functions 301\n',
-)
+for (const line of read('/_redirects').trim().split('\n')) {
+  const [from = '', to = '', status] = line.split(' ')
+  assert.equal(status, '301')
+  assert(!routes.some((route) => route === from), 'A page and a redirect at ' + from)
+  internal(to, '/_redirects')
+}
 assert.equal(meta.languageModelContext, site + '/llms-full.txt')
 assert(read('/robots.txt').includes('Sitemap: ' + site + '/sitemap.xml'))
 for (const link of [
@@ -242,8 +265,8 @@ assert.equal(read('/docs/service.html').split('class="lesson step"').length - 1,
 assert(read('/llms-full.txt').includes(read('/docs/learn.md')))
 assert(read('/docs/production.html').includes('id="a-day-under-load"'))
 assert(read('/docs/production.md').includes('## A day under load'))
-for (const key of ['language', 'one-page'] as const)
-  assert(/<!--email_off-->[\s\S]*@[\s\S]*<!--\/email_off-->/.test(read(page(guidePath(key)))))
+for (const path of [guidePath('one-page'), '/docs/libraries/mail'])
+  assert(/<!--email_off-->[\s\S]*@[\s\S]*<!--\/email_off-->/.test(read(page(path))))
 // RFC 9116 wants a date after which nobody relies on this file. Renew it in time.
 const contact = read('/.well-known/security.txt')
 assert(contact.includes('Contact: ' + repository + '/security/advisories/new\n'))

@@ -1,10 +1,16 @@
 import list from './topics.json'
 
-// The topics of the function reference, in the order of the index.
-export const topics = list
-export const topicPath = (key: string) => `/docs/functions/${key}` as const
-export const topicOf = (path: string) => topics.find(({ key }) => topicPath(key) === path)
-export const groups = [...new Set(topics.map(({ group }) => group))].map((title) => ({
-  title,
-  topics: topics.filter(({ group }) => group === title),
-}))
+export type Section = 'syntax' | 'functions' | 'libraries' | 'tools'
+export type TopicInfo = Omit<(typeof list)[number], 'section' | 'path'> & {
+  section: Section
+  path: `/docs/${string}`
+}
+// The pages about the language, its functions and its libraries, in the order of the menu.
+export const topics = list as TopicInfo[]
+export const topicOf = (path: string) => topics.find((topic) => topic.path === path)
+export const topicsIn = (section: Section) => topics.filter((topic) => topic.section === section)
+export const groupsIn = (section: Section) =>
+  [...new Set(topicsIn(section).map(({ group }) => group))].map((title) => ({
+    title,
+    topics: topicsIn(section).filter(({ group }) => group === title),
+  }))

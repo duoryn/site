@@ -90,7 +90,10 @@ export function search(items: Item[], query: string): Found[] {
 }
 
 // What the dialog offers before anybody has written something.
-const first = ['basics', 'text', 'numbers', 'lists', 'exact-numbers', 'files', 'http-server']
+const first = [
+  ...['syntax/first-program', 'functions/text', 'functions/numbers', 'functions/lists'],
+  ...['functions/files', 'libraries/http', 'libraries/decimal'],
+]
 let list: Promise<Item[]> | undefined
 const started = new WeakSet<HTMLDialogElement>()
 export function openSearch(dialog: HTMLDialogElement) {
@@ -124,9 +127,7 @@ export function openSearch(dialog: HTMLDialogElement) {
     const query = input.value.trim()
     const found = query
       ? search(items, query)
-      : first.flatMap((key) =>
-          items.filter((i) => i.found[2] === '/docs/functions/' + key).map((i) => i.found),
-        )
+      : first.flatMap((key) => items.filter((i) => i.found[2] === '/docs/' + key).map((i) => i.found))
     results.replaceChildren(
       ...found.map(([kind, title, url, text], i) => {
         const option = document.createElement('li')

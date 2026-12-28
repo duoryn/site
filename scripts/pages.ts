@@ -4,6 +4,11 @@ import { sourceUrl } from './release'
 import { topics } from '../src/lib/topics'
 
 export type Heading = { id: string; label: string }
+// Which page has a chapter of the language guide.
+let places = new Map<string, string>()
+export const placeChapters = (map: Map<string, string>) => {
+  places = map
+}
 export type Page = { html: string; headings: Heading[] }
 
 // The files of the release's docs folder that have a page or a copy on the site.
@@ -32,11 +37,17 @@ export function relink(markdown: string, html: boolean) {
     if (folder === 'docs' && name === 'reference') {
       if (!html) return '](/docs/reference.md)'
       const topic = topics.find(({ from }) => from && '#' + slug(from) === anchor)
-      return `](/docs/functions${topic ? '/' + topic.key : ''})`
+      return `](${topic?.path ?? '/docs/functions'})`
     }
     if (folder === 'docs' && name && published[name]) {
       const key = published[name]
       if (!html) return `](/docs/${key}.md)`
+      if (key === 'language') {
+        if (!anchor) return '](/docs/syntax)'
+        const path = places.get(anchor.slice(1))
+        if (!path) throw Error('No page has the chapter ' + anchor)
+        return `](${path}${anchor})`
+      }
       if (key !== 'comparison') return `](/docs/${key}${anchor})`
       return `](${measured.test(anchor) ? '/benchmarks' : '/compare'}${anchor})`
     }

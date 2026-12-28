@@ -11,15 +11,15 @@ const headlines = {
   '/docs': ['Duoryn', 'documentation.', 'Guides, reference and what is tested'],
   '/docs/overview': ['How Duoryn', 'works.', 'Memory, snapshots and the compiler'],
   '/docs/one-page': ['Duoryn', 'on one page.', 'The short guide for people and assistants'],
-  '/docs/language': ['Language', 'guide.', 'Types, errors, services and jobs'],
-  '/docs/functions': ['Functions', 'by topic.', 'Every function with its types and an example'],
+  '/docs/syntax': ['The syntax', 'of Duoryn.', 'Every word and sign with an example'],
+  '/docs/functions': ['Built-in', 'functions.', 'Every function with its types and an example'],
+  '/docs/libraries': ['Libraries', 'of Duoryn.', 'Servers, databases, jobs, mail and more'],
   '/docs/errors': ['Error', 'messages.', 'Every code with its cause and repair'],
   '/docs/memory': ['Memory', 'in Duoryn.', 'Release, limits and measurements'],
   '/docs/architecture': ['Compiler', 'and server.', 'How Duoryn works inside'],
   '/docs/services': ['Services', 'on Linux.', 'systemd, containers, logs and metrics'],
   '/docs/production': ['Production', 'readiness.', 'What is tested and what is open'],
   '/docs/versions': ['Versions', 'and support.', 'What may change and what gets repairs'],
-  '/examples': ['Code', 'examples.', 'Tested programs to read and edit'],
   '/playground': ['Duoryn', 'playground.', 'Write and run code in your browser'],
   '/compare': ['Duoryn, C, C++,', 'Rust and Zig.', 'Mistakes, architecture and tools compared'],
   '/compare/mistakes': ['Fifteen mistakes,', 'five languages.', 'Every program and what its compiler says'],
@@ -28,15 +28,23 @@ const headlines = {
   '/brand': ['Duoryn', 'brand assets.', 'Download the logo and icon in SVG or PNG'],
 } satisfies Partial<Record<Route, [string, string, string]>>
 
+const kinds = {
+  syntax: ['Duoryn', 'syntax.'],
+  functions: ['Functions', 'with examples.'],
+  libraries: ['Duoryn', 'libraries.'],
+  tools: ['Duoryn', 'tools.'],
+} as const
+const heading = (path: string) => {
+  const { section, title } = topicOf(path)!
+  return [...kinds[section], title] as const
+}
 const image = (svg: string) => 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64')
 const logo = image(readFileSync('public/favicon.svg', 'utf8'))
 
 // Fyrqo renders this component to a PNG for each prerendered page at build time.
 export default function Preview({ path }: { path: Route }) {
   const [first, second, caption] =
-    path in headlines
-      ? headlines[path as keyof typeof headlines]
-      : ['Functions', 'with examples.', topicOf(path)!.title]
+    path in headlines ? headlines[path as keyof typeof headlines] : heading(path)
   return (
     <div style="display:flex;width:100%;height:100%;background:#070c16;color:white;font-family:Space Grotesk;font-weight:700">
       <img

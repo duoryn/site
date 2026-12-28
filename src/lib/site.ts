@@ -1,4 +1,4 @@
-import { topicOf, topicPath, topics } from './topics'
+import { topicOf, topics } from './topics'
 
 export const site = 'https://www.duoryn.com'
 export const repository = 'https://github.com/duoryn/duoryn'
@@ -7,7 +7,7 @@ export const benchmarkSource =
   'https://github.com/duoryn/benchmarks/tree/77484210cb0df34dc72bae88688a4d7945723f09'
 export const navigation = [
   ['/docs', 'Docs'],
-  ['/examples', 'Examples'],
+  ['/docs/libraries', 'Libraries'],
   ['/playground', 'Playground'],
   ['/compare', 'Compare'],
   ['/benchmarks', 'Benchmarks'],
@@ -29,14 +29,6 @@ export const guides = {
     head: 'Duoryn on one page — The short guide for people and assistants',
     description:
       'Read the short guide to Duoryn. A complete program, what other languages do differently, a web service, tests and the limits on one page.',
-  },
-  language: {
-    title: 'Language guide',
-    summary:
-      'Every form of the language with short examples, from variables to WebSocket and background jobs.',
-    head: 'Duoryn language guide — Types, errors, services and jobs',
-    description:
-      'Learn every form of Duoryn with examples. Records, enums, patterns, maps, errors, permissions, HTTP services, WebSocket, databases, jobs and tests.',
   },
   errors: {
     title: 'Error messages',
@@ -93,15 +85,15 @@ const pages = [
   '/docs',
   '/docs/overview',
   '/docs/one-page',
-  '/docs/language',
+  '/docs/syntax',
   '/docs/functions',
+  '/docs/libraries',
   '/docs/errors',
   '/docs/memory',
   '/docs/architecture',
   '/docs/services',
   '/docs/production',
   '/docs/versions',
-  '/examples',
   '/playground',
   '/compare',
   '/compare/mistakes',
@@ -110,10 +102,8 @@ const pages = [
   '/brand',
 ] as const
 type Page = (typeof pages)[number]
-export type Route = Page | ReturnType<typeof topicPath>
-export const routes: Route[] = pages.flatMap((path) =>
-  path === '/docs/functions' ? [path, ...topics.map(({ key }) => topicPath(key))] : [path],
-)
+export type Route = Page | `/docs/${string}`
+export const routes: Route[] = [...pages, ...topics.map(({ path }) => path)]
 const stack = (title: string) =>
   title + '. Stacked pages, one of them glowing, stand for the guides of Duoryn.'
 const imageDescriptions = {
@@ -122,17 +112,17 @@ const imageDescriptions = {
   '/docs/learn': 'Learn Duoryn. Nine blocks form a staircase around a glowing one.',
   '/docs/service': 'Build a small service. Four separate blocks stand in a row, one of them glowing.',
   '/docs': 'Duoryn documentation. Stacked pages stand for the guides.',
-  '/docs/functions': stack('All functions by topic'),
+  '/docs/syntax': stack('The syntax'),
+  '/docs/functions': stack('All functions'),
+  '/docs/libraries': stack('All libraries'),
   '/docs/overview': stack(guides.overview.title),
   '/docs/one-page': stack(guides['one-page'].title),
-  '/docs/language': stack(guides.language.title),
   '/docs/errors': stack(guides.errors.title),
   '/docs/memory': stack(guides.memory.title),
   '/docs/architecture': stack(guides.architecture.title),
   '/docs/services': stack(guides.services.title),
   '/docs/production': stack(guides.production.title),
   '/docs/versions': stack(guides.versions.title),
-  '/examples': 'Duoryn examples. Six blocks float in a circle around a glowing one.',
   '/playground': 'The Duoryn playground. A terminal prompt floats above a circuit board.',
   '/compare': 'Duoryn, C, C++, Rust and Zig. Four towers of different heights, the smallest one glowing.',
   '/compare/mistakes':
@@ -148,6 +138,7 @@ const pageNames: Partial<Record<Route, string>> = {
   '/get-started': 'Get started',
   '/docs/learn': 'Learn Duoryn',
   '/docs/service': 'Build a small service',
+  '/docs/syntax': 'Syntax',
   '/docs/functions': 'Functions',
   '/compare/mistakes': 'Fifteen mistakes in five languages',
   '/brand': 'Brand assets',
@@ -190,7 +181,9 @@ export function pageSchema(path: string) {
     guides[route.slice('/docs/'.length) as Guide].title
   return JSON.stringify({
     '@context': 'https://schema.org',
-    '@type': route === '/examples' || route === '/docs/functions' ? 'CollectionPage' : 'WebPage',
+    '@type': ['/docs', '/docs/syntax', '/docs/functions', '/docs/libraries'].includes(route)
+      ? 'CollectionPage'
+      : 'WebPage',
     '@id': site + route + '#page',
     url: site + route,
     name,

@@ -24,13 +24,15 @@ import { draw } from './art'
 import { overview } from './overview'
 import { generateBrand } from './brand'
 import { localRunner } from './target'
-import { published, relink, render, sections, type Page } from './pages'
-import { readRelease, readTopic } from './functions'
-import { playable, topicCopy, topicFinds, topicPage, type Found } from './render-functions'
+import { placeChapters, published, relink, render, sections, type Page } from './pages'
+import { chaptersOf, withServer } from './chapters'
+import { forgotten, readRelease, readTopic } from './functions'
+import { playable, topicCopy, topicFinds, topicPage, type Extra, type Found } from './render-functions'
 import { lessons } from '../src/lib/lessons'
 import { complete, steps } from '../src/lib/service'
 import { benchmarkSource, guideKeys, guides, routes, site, titles, type Guide } from '../src/lib/site'
-import { groups, topicPath, topics } from '../src/lib/topics'
+import { topics } from '../src/lib/topics'
+import { docSections } from '../src/lib/docs'
 import records from '../release/examples.json'
 import languages from '../release/languages.json'
 
@@ -128,6 +130,17 @@ const markdown = Object.fromEntries(
 const place = '## Before you run a service\n'
 if (!markdown.production!.includes(place)) throw Error('No place for the day under load')
 markdown.production = markdown.production!.replace(place, readFileSync('docs/load-test.md', 'utf8') + place)
+markdown.language = withServer(markdown.language!)
+
+// The pages about the language, its functions and its libraries, with the chapters of the guide.
+const functions = readRelease()
+if (functions.version !== version) throw Error('Run bun run sync:functions for the new release.')
+const read = topics.map((topic) => readTopic(topic, functions))
+const missing = forgotten(read)
+if (missing.length) throw Error('Not described: ' + missing.join(', '))
+const { chapters, places } = chaptersOf(markdown.language, read)
+placeChapters(places)
+
 const docs = {} as Record<Guide, Page>
 const absolute = (text: string) => text.replaceAll('](/', '](' + site + '/')
 const references = {} as Record<Guide, string>
@@ -142,19 +155,29 @@ json('src/generated/docs.json', docs)
 const operations = absolute(relink(decode('docs/reference.md'), false))
 write('public/docs/reference.md', operations)
 
-// The function reference: a page and a Markdown file for each topic, and its examples for the playground.
-const functions = readRelease()
-if (functions.version !== version) throw Error('Run bun run sync:functions for the new release.')
-mkdirSync('public/docs/functions')
-const read = topics.map(({ key }) => readTopic(key, functions))
+write('public/docs/language.md', absolute(relink(markdown.language, false)))
+const extraOf = (topic: (typeof read)[number]): Extra => ({
+  chapters: chapters(topic),
+  program: (name) => ({
+    source: sources[name]!,
+    output:
+      name === 'service'
+        ? records.service
+            .map(({ body, answer }) => `$ curl -d '${body}' localhost:8080\n${answer}`)
+            .join('\n')
+        : records.output[name as keyof typeof records.output],
+  }),
+})
+const used = read.flatMap((topic) => topic.programs)
+for (const name of shown)
+  if (used.filter((n) => n === name).length !== 1) throw Error('One page has to show the program ' + name)
 for (const topic of read) {
-  if (topic.missing.length) throw Error(`${topic.key}: not described: ${topic.missing.join(', ')}`)
-  write(`public/docs/functions/${topic.key}.md`, topicCopy(topic))
-  json(`public/generated/functions-${topic.key}.json`, playable(topic, functions))
+  write(`public${topic.path}.md`, topicCopy(topic, extraOf(topic)))
+  json(`public/generated/functions-${topic.id}.json`, playable(topic, functions))
 }
 json(
   'src/generated/functions.json',
-  Object.fromEntries(read.map((topic) => [topic.key, topicPage(topic, functions)])),
+  Object.fromEntries(read.map((topic) => [topic.id, topicPage(topic, functions, extraOf(topic))])),
 )
 const plain = (html: string) =>
   html
@@ -165,7 +188,10 @@ const plain = (html: string) =>
     .replaceAll('&#39;', "'")
     .replaceAll('&amp;', '&')
 const finds: Found[] = [
-  ...read.flatMap(topicFinds),
+  ...read.flatMap((topic) => topicFinds(topic, chapters(topic))),
+  ...docSections.flatMap(({ path, title, summary }): Found[] =>
+    path ? [['Overview', 'All ' + title.toLowerCase(), path, summary]] : [],
+  ),
   ...guideKeys.flatMap((key): Found[] => [
     ['Guide', guides[key].title, `/docs/${key}`, guides[key].summary],
     ...Array.from(
@@ -191,7 +217,6 @@ const finds: Found[] = [
     'install,download,setup',
   ],
   ['Page', 'Playground', '/playground', 'Write and run Duoryn in your browser.', 'try,online,editor,run'],
-  ['Page', 'Examples', '/examples', 'Complete programs to read and edit.', 'samples'],
   ['Page', 'Compare', '/compare', 'Duoryn beside C, C++, Rust and Zig.'],
 ]
 write('public/generated/search.json', JSON.stringify(finds))
@@ -224,12 +249,22 @@ ${guideKeys
   .join('\n')}
 - [Duoryn, C, C++, Rust and Zig](${site}/docs/comparison.md) — when to choose which, with measurements
 
-## Functions by topic
-- [All operations with their types on one page](${site}/docs/reference.md)
-${groups
-  .flatMap((group) => group.topics)
-  .map((t) => `- [${t.title}](${site}${topicPath(t.key)}.md) — ${t.summary}`)
-  .join('\n')}
+## The language on one page
+- [The whole language guide](${site}/docs/language.md)
+- [All operations with their types](${site}/docs/reference.md)
+
+${docSections
+  .filter(({ path }) => path)
+  .map(
+    ({ title, summary, groups }) =>
+      `## ${title}\n${summary}\n${groups
+        .flatMap(({ pages }) => pages)
+        .map((p) => `- [${p.name ? `use ${p.name} — ` : ''}${p.title}](${site}${p.path}.md) — ${p.summary}`)
+        .join('\n')}`,
+  )
+  .join('\n\n')}
+- [Editor and AI tools](${site}/docs/tools/editor.md)
+- [Use from JavaScript](${site}/docs/tools/javascript.md)
 
 ## Data
 - [Machine-readable release](${site}/duoryn.json)
@@ -266,9 +301,16 @@ write('public/llms.txt', index)
 const { 'one-page': _, ...rest } = references
 write(
   'public/llms-full.txt',
-  [index, references['one-page'], learning, service, ...Object.values(rest), operations, comparisonCopy].join(
-    '\n\n',
-  ) +
+  [
+    index,
+    references['one-page'],
+    learning,
+    service,
+    absolute(relink(markdown.language, false)),
+    ...Object.values(rest),
+    operations,
+    comparisonCopy,
+  ].join('\n\n') +
     samples
       .map(
         (k) =>
@@ -297,8 +339,10 @@ json('public/duoryn.json', {
   checksums: assetUrl('SHA256SUMS'),
   download: { url: assetUrl(archive), sha256: digest },
   docs: [
-    ...[...guideKeys, 'reference', 'comparison', 'learn', 'service'].map((k) => site + '/docs/' + k + '.md'),
-    ...topics.map(({ key }) => site + topicPath(key) + '.md'),
+    ...[...guideKeys, 'language', 'reference', 'comparison', 'learn', 'service'].map(
+      (k) => site + '/docs/' + k + '.md',
+    ),
+    ...topics.map(({ path }) => site + path + '.md'),
   ],
   learn: site + '/docs/learn',
   commands: [

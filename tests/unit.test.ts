@@ -31,11 +31,13 @@ import {
   edgesOf,
   examplesOf,
   exampleHash,
+  forgotten,
   looseExamplesOf,
   readRelease,
   readTopic,
 } from '../scripts/functions'
-import { topicPage } from '../scripts/render-functions'
+import pages from '../src/generated/functions.json'
+import { topicPath } from '../src/lib/topic-path'
 import { topics } from '../src/lib/topics'
 
 const files = await unpack()
@@ -145,8 +147,8 @@ describe('function reference', () => {
   const release = readRelease()
   test('describes every function of the release with an example that ran', () => {
     expect(release.version).toBe(version)
-    const read = topics.map(({ key }) => readTopic(key, release))
-    expect(read.flatMap((topic) => topic.missing)).toEqual([])
+    const read = topics.map((topic) => readTopic(topic, release))
+    expect(forgotten(read)).toEqual([])
     for (const topic of read) {
       const examples = [...looseExamplesOf(topic), ...examplesOf(topic).map(({ example }) => example)]
       for (const example of examples) expect(release.examples).toHaveProperty(exampleHash(example))
@@ -154,18 +156,22 @@ describe('function reference', () => {
     const all = new Set(read.flatMap((t) => t.chapters.flatMap((c) => c.entries.flatMap((e) => e.names))))
     const text = new TextDecoder().decode(files.get('docs/reference.md'))
     // The sections of the reference that no topic names would be forgotten otherwise.
-    for (const section of Object.keys(release.sections)) expect(text).toContain('## ' + section)
+    for (const section of Object.keys(release.sections))
+      if (section !== 'Commands') expect(text).toContain('## ' + section)
     for (const [section, known] of Object.entries(release.sections))
       if (!known.some(({ name }) => all.has(name)))
         expect(known.map((k) => section + ': ' + k.name)).toEqual([])
     const used = new Set(read.flatMap((t) => t.module))
     expect(Object.keys(release.modules).filter((name) => !used.has(name))).toEqual([])
   })
+  test('finds the page of every example', () => {
+    for (const { id, path } of topics) expect(topicPath(id)).toBe(path)
+  })
   test('has checked edge cases for every function', () => {
+    const read = topics.map((topic) => readTopic(topic, release))
     let count = 0
     const without: string[] = []
-    for (const { key } of topics) {
-      const topic = readTopic(key, release)
+    for (const topic of read.filter(({ section }) => section !== 'tools')) {
       const having = new Set(edgesOf(topic).map(({ entry }) => entry))
       without.push(
         ...topic.chapters.flatMap((c) => c.entries.filter((e) => !having.has(e)).map((e) => e.names[0]!)),
@@ -232,6 +238,9 @@ fn main() uses files, console {
       '0.1 + 0.2': 'decimal',
       sort: 'sorted',
       'for loop': 'for',
+      timeoutMillis: 'MySql',
+      'web server': 'Web server',
+      compile: 'check',
       '&&': '&&',
       E206: 'E206 A value has the wrong type',
     }
@@ -247,8 +256,9 @@ fn main() uses files, console {
   })
 
   test('gives every box of a page a name of its own', () => {
-    for (const { key } of topics) {
-      const html = topicPage(readTopic(key, release), release).html
+    for (const { id, section } of topics) {
+      if (section === 'tools') continue
+      const { html } = pages[id as keyof typeof pages]
       const names = [...html.matchAll(/role="region" aria-label="([^"]*)"/g)].map((m) => m[1])
       expect(names.length).toBeGreaterThan(0)
       expect(names.filter((name, i) => names.indexOf(name) !== i)).toEqual([])

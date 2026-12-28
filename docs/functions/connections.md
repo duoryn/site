@@ -1,12 +1,13 @@
 ---
 title: Connections and own protocols
-group: Web and network
+group: Programs
 summary: Send and receive bytes over TCP, as a client or as a server with its own protocol.
 from: Connections
 hidden: openDatagrams, receiveDatagram, sendDatagram
+guide: Servers with their own protocol
 ---
 
-Most programs do not need this page: use `fetch` for [requests](/docs/functions/http-requests), `serveHttp` for a [web server](/docs/functions/http-server), and the modules for databases and mail. These operations are for everything else, such as a device that speaks its own protocol. A protocol is the agreement who sends what and when.
+Most programs do not need this page: use `fetch` for [requests](/docs/libraries/client), `serveHttp` for a [web server](/docs/libraries/http), and the modules for databases and mail. These operations are for everything else, such as a device that speaks its own protocol. A protocol is the agreement who sends what and when.
 
 A connection is a number, its id. Each program here is server and client at the same time, so that you can try it alone. In real life these are two programs.
 
@@ -144,7 +145,7 @@ let door = openListener("127.0.0.1", 0)?
 Connect to an address in numbers.
 Words: connect, tcp, udp, socket, client, datagram
 
-`numericAddress` makes the address. For a server with a name, use `dial` from the module `client`, which also looks up the name. The second value is `false` for TCP and `true` for single packets, for which the module `udp` has [easier functions](/docs/functions/udp-packets). The third one is a name for `keepConnection`, or empty.
+`numericAddress` makes the address. For a server with a name, use `dial` from the module `client`, which also looks up the name. The second value is `false` for TCP and `true` for single packets, for which the module `udp` has [easier functions](/docs/libraries/udp). The third one is a name for `keepConnection`, or empty.
 
 ```duoryn
 use client
