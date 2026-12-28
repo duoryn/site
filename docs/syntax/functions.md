@@ -127,7 +127,7 @@ Say in a few words what happens with each item of a list.
 Words: lambda, closure, arrow function, anonymous function, callback, inline function, ->
 Form: `NAME => EXPRESSION`
 
-The name in front stands for one item. It works in the operations of a list, such as `map`, `filter`, `find`, `any`, `all`, `count`, `sum` and `sortedBy`, and wherever a function is wanted, see [functions as values](#fn-text).
+The name in front stands for one item. It works in the operations of a list, such as `map`, `filter`, `find`, `any`, `all`, `count`, `sum` and `sortedBy`, and wherever a function is wanted, see [functions as values](#fn-Text).
 
 ```duoryn
 fn main() {

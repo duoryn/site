@@ -226,7 +226,7 @@ $ curl http://localhost:8080/coffee
 No page /coffee
 ```
 
-With many pages, put them into a list. A handler is a value like any other, see [functions as values](/docs/syntax/functions#fn-text), and it can use what `main` has prepared:
+With many pages, put them into a list. A handler is a value like any other, see [functions as values](/docs/syntax/functions#fn-Text), and it can use what `main` has prepared:
 
 ```duoryn
 use http
