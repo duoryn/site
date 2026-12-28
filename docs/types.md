@@ -13,6 +13,24 @@ tag: The tag that this connection got in `openSocket`.
 text: Whether the client has sent text and not binary data.
 data: The content. `data.asText()` gives it as text.
 
+## ServerState
+workers: Processes for requests, with those that stand in for waiting ones.
+busy: Processes with a request, also one that waits.
+waiting: Requests that wait or compute for long, as `waitingRequests()` gives them.
+mostProcesses: The most processes that there can be, with those of `runEvery`.
+connections: Open connections, to clients and to other servers.
+connectionPlaces: How many there can be, see `connectionLimit`.
+webSockets: WebSockets that `openSocket` has accepted.
+joined: Visitors that `passOn` or `joinConnection` has joined with another server. Each takes two connections.
+socketPlaces: The most connections of `webSockets` and `joined`. The rest stays for requests.
+died: Workers that have died.
+answered: How often the server itself has answered with 400, 408, 413, 431, 500, 503 and 504.
+cutSlow: Clients that lost their connection because they took nothing in time, see `slowLimit`.
+cutMemory: The same because too much waited for slow clients, see `bufferLimit`.
+cutSilent: WebSocket clients that did not answer a ping.
+handshakes: TLS handshakes that were finished.
+handshakesFailed: TLS handshakes that failed.
+
 # web
 ## Cookie
 name: The name of the cookie.
@@ -220,6 +238,7 @@ attempts: How often a job is tried.
 delay: The pause after the first failure in milliseconds. It doubles each time.
 maxDelay: The longest pause.
 timeout: How long one attempt may take in milliseconds.
+maxBytes: The largest payload of a job in bytes, 1 MiB without it.
 own: JobEntry
 
 # pgjobs
@@ -231,6 +250,7 @@ attempts: How often a job is tried.
 delay: The pause after the first failure in milliseconds. It doubles each time.
 maxDelay: The longest pause.
 timeout: How long one attempt may take in milliseconds.
+maxBytes: The largest payload of a job in bytes, 1 MiB without it.
 
 # jobrules
 ## Job

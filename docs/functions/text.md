@@ -508,6 +508,37 @@ x E205  wrong arguments to trim: got (Text, Text), write text.trim() -> Text
 = " tea "
 ```
 
+### isAscii
+Find out whether a text has only plain characters, each of one byte.
+Words: ascii, plain text, unicode, non-ascii, letters, encoding
+
+In such a text the length in bytes is the number of characters.
+
+```duoryn
+fn main() {
+    for name in ["tea", "thé"] { print(name, name.isAscii()) }
+}
+```
+
+```output
+tea true
+thé false
+```
+
+```edges
+> "".isAscii()
+= true
+> "a\n~".isAscii()
+# Line breaks and signs count too.
+= true
+> "ä".isAscii()
+= false
+> "tea".asBytes().isAscii()
+= true
+> 5.isAscii()
+x E205  wrong arguments to isAscii: got (Int), write text.isAscii() -> Bool or data.isAscii() -> Bool, intText(n) makes a Text
+```
+
 ## Change
 
 ### replace

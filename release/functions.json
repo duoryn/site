@@ -1,6 +1,6 @@
 {
- "version": "0.16.0",
- "compiler": "a8f832df0906d760b0380b993dc58757d34a752f5bb01e04a3e419e633a1afd5",
+ "version": "0.17.0",
+ "compiler": "be2efb7eaca7e8b4a5c456ee8c188fb7522e28ecdf14fd7335dd7b9c03197d88",
  "sections": {
   "Numbers": [
    {
@@ -254,6 +254,16 @@
     "name": "replace",
     "signature": "text.replace(old: Text, new: Text) -> Text",
     "text": "With every match replaced, from the start to the end. An empty `old` stops the program."
+   },
+   {
+    "name": "isAscii",
+    "signature": "text.isAscii() -> Bool",
+    "text": "Whether every byte is below 128. In such a text each character is one byte, so positions in bytes, characters and units of UTF-16 are the same."
+   },
+   {
+    "name": "isAscii",
+    "signature": "data.isAscii() -> Bool",
+    "text": "Whether every byte is below 128. In such a text each character is one byte, so positions in bytes, characters and units of UTF-16 are the same."
    },
    {
     "name": "trim",
@@ -785,7 +795,7 @@
    {
     "name": "timeLimit",
     "signature": "timeLimit(millis: Int) uses clock",
-    "text": "Ends this process when the time is over, up to a day. A new call sets a new end, and 0 takes it back. In a server it counts for one request. There it can only shorten the time that `serveHttp` allows."
+    "text": "Ends this process when the time is over, up to a day. A new call sets a new end, and 0 takes it back. In a server it counts for one request. There it can only shorten the time that `serveHttp` allows. From 1,000 ms on, a request ends up to half a second after its limit, and in return the limit costs next to nothing."
    },
    {
     "name": "randomBytes",
@@ -924,7 +934,12 @@
    {
     "name": "fileInfo",
     "signature": "fileInfo(path: Text) -> Result<List<Int>> uses files",
-    "text": "The size, the time of the last change in milliseconds since 1970, and 0 for a file, 1 for a folder or 2 for anything else"
+    "text": "The size, the time of the last change in milliseconds since 1970, and 0 for a file, 1 for a folder or 2 for anything else. For what `fileBytes` gave it tells about the opened file, also when another one has its path by now. So time and content belong together. Bytes that are in memory by then, and those of an empty file, give an error."
+   },
+   {
+    "name": "fileInfo",
+    "signature": "fileInfo(data: Bytes) -> Result<List<Int>> uses files",
+    "text": "The size, the time of the last change in milliseconds since 1970, and 0 for a file, 1 for a folder or 2 for anything else. For what `fileBytes` gave it tells about the opened file, also when another one has its path by now. So time and content belong together. Bytes that are in memory by then, and those of an empty file, give an error."
    },
    {
     "name": "lockFile",
@@ -1058,17 +1073,17 @@
    {
     "name": "serveHttp",
     "signature": "serveHttp(handler, workers: Int) uses net",
-    "text": "Answers requests with 1 to 512 processes until SIGTERM. A request may take 30 seconds or the given time, of which only the time with a processor counts while it [computes for long](language.md#requests-that-wait). `messages` is the name of a function `(Message)` for WebSocket."
+    "text": "Answers requests with 1 to 65,536 processes until SIGTERM. A request may take 30 seconds or the given time, of which only the time with a processor counts while it [computes for long](language.md#requests-that-wait). `messages` is the name of a function `(Message)` for WebSocket."
    },
    {
     "name": "serveHttp",
     "signature": "serveHttp(handler, workers: Int, seconds: Int) uses net",
-    "text": "Answers requests with 1 to 512 processes until SIGTERM. A request may take 30 seconds or the given time, of which only the time with a processor counts while it [computes for long](language.md#requests-that-wait). `messages` is the name of a function `(Message)` for WebSocket."
+    "text": "Answers requests with 1 to 65,536 processes until SIGTERM. A request may take 30 seconds or the given time, of which only the time with a processor counts while it [computes for long](language.md#requests-that-wait). `messages` is the name of a function `(Message)` for WebSocket."
    },
    {
     "name": "serveHttp",
     "signature": "serveHttp(handler, workers: Int, seconds: Int, messages) uses net",
-    "text": "Answers requests with 1 to 512 processes until SIGTERM. A request may take 30 seconds or the given time, of which only the time with a processor counts while it [computes for long](language.md#requests-that-wait). `messages` is the name of a function `(Message)` for WebSocket."
+    "text": "Answers requests with 1 to 65,536 processes until SIGTERM. A request may take 30 seconds or the given time, of which only the time with a processor counts while it [computes for long](language.md#requests-that-wait). `messages` is the name of a function `(Message)` for WebSocket."
    },
    {
     "name": "runEvery",
@@ -1153,17 +1168,62 @@
    {
     "name": "bodyLimit",
     "signature": "bodyLimit(bytes: Int) uses net",
-    "text": "Before `serveHttp`: the largest body of a request, 1 MiB without this call and up to 256 MiB. The pool answers a larger one with 413. With `true` the handler gets the request without its body."
+    "text": "Before `serveHttp`: the largest body of a request, 1 MiB without this call and up to 1 GiB. The pool answers a larger one with 413. With `true` the handler gets the request without its body."
    },
    {
     "name": "bodyLimit",
     "signature": "bodyLimit(bytes: Int, answered: Bool) uses net",
-    "text": "Before `serveHttp`: the largest body of a request, 1 MiB without this call and up to 256 MiB. The pool answers a larger one with 413. With `true` the handler gets the request without its body."
+    "text": "Before `serveHttp`: the largest body of a request, 1 MiB without this call and up to 1 GiB. The pool answers a larger one with 413. With `true` the handler gets the request without its body."
+   },
+   {
+    "name": "idleLimit",
+    "signature": "idleLimit(seconds: Int) uses net",
+    "text": "Before `serveHttp`: how long a client may stay connected between two requests, 75 seconds without this call and up to a day. Behind a load balancer choose more than it does. When the server closes such a connection first, a request can meet the closing and get an error from the load balancer."
+   },
+   {
+    "name": "stopLimit",
+    "signature": "stopLimit(seconds: Int) uses net",
+    "text": "Before `serveHttp`: how long requests, streams and jobs may go on after SIGTERM or SIGINT, 10 seconds without this call and up to a day. The server ends sooner when nothing is left. Whoever stops it has to wait as long: Docker takes 10 seconds without `--stop-timeout`, Kubernetes 30 without `terminationGracePeriodSeconds`."
+   },
+   {
+    "name": "slowLimit",
+    "signature": "slowLimit(seconds: Int) uses net",
+    "text": "Before `serveHttp`: the patience with a client that owes something, 10 seconds without this call and up to a day. That is a new client without a first request, the rest of the headers or of a TLS handshake, the answer to a WebSocket ping, and a client that takes less than 4 KiB of what waits for it. A connection that `passOn` has joined gets three times as long for that. Higher values also let one who means harm hold a connection for longer."
+   },
+   {
+    "name": "uploadLimit",
+    "signature": "uploadLimit(seconds: Int) uses net",
+    "text": "Before `serveHttp`: the time for a whole request with its body, 60 seconds without this call and up to a day. Each 64 KiB that arrive add a second. Raise it when visitors with a slow line send large files."
+   },
+   {
+    "name": "pingLimit",
+    "signature": "pingLimit(seconds: Int) uses net",
+    "text": "Before `serveHttp`: after how long the server asks a quiet WebSocket client for a sign of life, 30 seconds without this call and up to an hour. When none comes within `slowLimit`, the connection ends. A proxy in front that closes quiet connections needs a smaller value than its own."
+   },
+   {
+    "name": "keepLimit",
+    "signature": "keepLimit(seconds: Int) uses net",
+    "text": "Before `serveHttp`: how long a connection to another server stays open for the next request, 60 seconds without this call and up to a day. Choose less than the other server does."
+   },
+   {
+    "name": "headerLimit",
+    "signature": "headerLimit(bytes: Int) uses net",
+    "text": "Before `serveHttp`: the most that the first line and all headers of a request may have together, 16,384 bytes without this call and up to 1 MiB. A larger request gets 431."
+   },
+   {
+    "name": "messageLimit",
+    "signature": "messageLimit(bytes: Int) uses net",
+    "text": "Before `serveHttp`: the largest message that a WebSocket client may send, 1 MiB without this call and up to 1 GiB. A larger one ends the connection with the code 1009."
+   },
+   {
+    "name": "connectionLimit",
+    "signature": "connectionLimit(connections: Int) uses net",
+    "text": "Before `serveHttp`: how many connections may be open at the same time, from 16 to 900,000. A new one above that closes the one that has been idle for the longest time. A few more can be open. Without this call it depends on the descriptors that the system allows, 57,312 at most. With it the program does not start when the system allows too few, and says how many it needs. One that `passOn` joins with another server counts twice."
    },
    {
     "name": "bufferLimit",
     "signature": "bufferLimit(bytes: Int) uses net",
-    "text": "Before `serveHttp`: how many bytes the server keeps for slow clients in all, 64 MiB without this call. They are parts of requests that still come in, and the rest of answers and messages. Above the limit the client with the most bytes loses its connection, and the server says so in its log. Bodies from `fileBytes` do not count."
+    "text": "Before `serveHttp`: how many bytes the server keeps for slow clients in all. Without this call that is 64 MiB, or four times `bodyLimit` or `messageLimit` when that is more. They are parts of requests that still come in, and the rest of answers and messages. Above the limit the client with the most bytes loses its connection, and the server says so in its log. Bodies from `fileBytes` do not count."
    },
    {
     "name": "bodyTooLarge",
@@ -1173,12 +1233,12 @@
    {
     "name": "startStream",
     "signature": "startStream(status: Int, type: Text) -> Bool uses net",
-    "text": "Starts a response in parts. False when the client is gone. With the length of all parts together, a browser can show how much is left, and the time limit of `serveHttp` starts anew with each part, so a slow client can load a large file. An answer of another length then ends with an error."
+    "text": "Starts a response in parts. False when the client is gone. With the length of all parts together, a browser can show how much is left, and the time limit of `serveHttp` starts anew with each part, so a slow client can load a large file. An answer of another length then ends with an error. For a `HEAD` request call it with the length and send no parts: `startStream(200, \"video/mp4\", size)`."
    },
    {
     "name": "startStream",
     "signature": "startStream(status: Int, type: Text, length: Int) -> Bool uses net",
-    "text": "Starts a response in parts. False when the client is gone. With the length of all parts together, a browser can show how much is left, and the time limit of `serveHttp` starts anew with each part, so a slow client can load a large file. An answer of another length then ends with an error."
+    "text": "Starts a response in parts. False when the client is gone. With the length of all parts together, a browser can show how much is left, and the time limit of `serveHttp` starts anew with each part, so a slow client can load a large file. An answer of another length then ends with an error. For a `HEAD` request call it with the length and send no parts: `startStream(200, \"video/mp4\", size)`."
    },
    {
     "name": "sendPart",
@@ -1198,12 +1258,12 @@
    {
     "name": "sendSocket",
     "signature": "sendSocket(id: Int, data: Text) -> Bool uses net",
-    "text": "Sends a text or a binary message of up to 16 MiB. False when the client is gone. What a slow client does not take at once waits in the server, so it never holds up the others. Only a function that handles a message waits, for the client of this message, once it has sent it more than 1 MiB."
+    "text": "Sends a text or a binary message, as large as `bufferLimit` allows. False when the client is gone. What a slow client does not take at once waits in the server, so it never holds up the others. Only a function that handles a message waits, for the client of this message, once it has sent it more than 1 MiB."
    },
    {
     "name": "sendSocket",
     "signature": "sendSocket(id: Int, data: Bytes) -> Bool uses net",
-    "text": "Sends a text or a binary message of up to 16 MiB. False when the client is gone. What a slow client does not take at once waits in the server, so it never holds up the others. Only a function that handles a message waits, for the client of this message, once it has sent it more than 1 MiB."
+    "text": "Sends a text or a binary message, as large as `bufferLimit` allows. False when the client is gone. What a slow client does not take at once waits in the server, so it never holds up the others. Only a function that handles a message waits, for the client of this message, once it has sent it more than 1 MiB."
    },
    {
     "name": "socketBacklog",
@@ -1233,17 +1293,22 @@
    {
     "name": "waitLimit",
     "signature": "waitLimit(requests: Int) uses net",
-    "text": "Before `serveHttp`: how many requests may wait at the same time beside the workers, 1,024 without this call and up to 8,192. Requests that compute for long count as well. With 0 both keep their worker. See [requests that wait](language.md#requests-that-wait)."
+    "text": "Before `serveHttp`: how many requests may wait at the same time beside the workers, 1,024 without this call and up to a million. Each takes a process and about 135 KiB, so the memory of the machine and `ulimit -u` set the real end. When the system starts no more processes, the server says so in its log and goes on with those that it has. Requests that compute for long count as well. With 0 both keep their worker. See [requests that wait](language.md#requests-that-wait)."
    },
    {
     "name": "joinConnection",
     "signature": "joinConnection(id: Int, first: Bytes) -> Bool uses connect, net",
-    "text": "Sends `first` to the visitor and then copies between the visitor and an open connection without TLS until one of them ends, without the time limit of the handler. For protocols that begin with an HTTP request, such as WebSocket. The handler returns any Response afterwards, which nobody gets. It takes back a `timeLimit`. When the server is asked to stop, it ends after three seconds without a byte. False means that nothing has begun: the visitor or the connection has gone, or seven of eight processes that the server may have are joined already, and the rest stays for other requests. `passOn` in the module `proxy` does all of it."
+    "text": "Sends `first` to the visitor and ties it to an open connection without TLS. As soon as the handler has ended, whatever one of them sends goes to the other, until one of them ends. For protocols that begin with an HTTP request, such as WebSocket. This holds no process, and the connection does not belong to the handler any more, so `closeConnection` gives `false` for it and does nothing. The handler returns any Response, which nobody gets. When the server is asked to stop, both end after three seconds without a byte. False means that nothing has begun: the visitor or the connection has gone, or so many connections stay open already that the rest of the descriptors is for other requests. `passOn` in the module `proxy` does all of it."
+   },
+   {
+    "name": "waitingRequests",
+    "signature": "waitingRequests() -> Int uses net",
+    "text": "How many requests wait or compute for long at this moment, see `waitLimit`. It reads one number, so a handler can call it for each request, for example to send new ones elsewhere. `poolState` and `serverState` look at every connection."
    },
    {
     "name": "poolState",
     "signature": "poolState() -> List<Int> uses net",
-    "text": "Sixteen numbers: workers with those that stand in for waiting ones, workers with a request, open connections, workers that died, what the server itself has answered with 400, 408, 413, 500, 503 and 504, clients that lost their connection because they took nothing for ten seconds, because too much waited for slow clients, or because they did not answer a WebSocket ping, TLS handshakes that were finished and that failed, and requests that wait or compute for long at this moment"
+    "text": "The state of the server as 22 numbers. `serverState()` of the module `http` gives the same with names: workers with those that stand in for waiting ones, workers with a request, open connections, workers that died, what the server itself has answered with 400, 408, 413, 500, 503 and 504, clients that lost their connection because they took nothing for the time of `slowLimit`, because too much waited for slow clients, or because they did not answer a WebSocket ping, TLS handshakes that were finished and that failed, requests that wait or compute for long at this moment, its own answers with 431, the most processes, places for connections, those that WebSockets can take, open WebSockets of `openSocket`, and pairs of `joinConnection`"
    }
   ],
   "Connections": [
@@ -1295,7 +1360,7 @@
    {
     "name": "keptConnection",
     "signature": "keptConnection(name: Text, limit: Int, timeoutMillis: Int) -> Result<Int> uses connect",
-    "text": "An open connection of this name that nobody uses. With `limit` open ones it waits for the next, and 0 tells to open a new one."
+    "text": "An open connection of this name that nobody uses. It has just been looked at: one that the other side has closed, or that has sent something that nobody asked for, is closed and never given out. With `limit` open ones it waits for the next, and 0 tells to open a new one."
    },
    {
     "name": "keepConnection",
@@ -1310,7 +1375,7 @@
    {
     "name": "sendData",
     "signature": "sendData(id: Int, data: Bytes, timeoutMillis: Int) -> Result<Bool> uses connect",
-    "text": "Sends all of it"
+    "text": "Sends all of it. It does not look whether an answer has begun already, `receiveData` gives that afterwards. A server that answers early and stops reading, such as one that finds an upload too large, lets this end with an error."
    },
    {
     "name": "sendSome",
@@ -1321,6 +1386,11 @@
     "name": "waitConnections",
     "signature": "waitConnections(receiving: List<Int>, sending: List<Int>, timeoutMillis: Int) -> List<Int> uses connect",
     "text": "Waits until one of several connections can go on and returns all that can, or none when the time is over"
+   },
+   {
+    "name": "askConnection",
+    "signature": "askConnection(id: Int, data: Bytes, max: Int, timeoutMillis: Int) -> Result<Bytes> uses connect",
+    "text": "Sends all of `data` and gives the first bytes that come back, none when the other side ends without an answer. The time counts for both together. When the answer begins before all of `data` has gone out, the rest is not sent and is lost. So use it for small messages and for a server that reads the whole message before it answers. For one that answers while it still reads, such as a server that sends an upload back, use `sendData` and `receiveData`. A request with `Expect: 100-continue` needs two calls: the headers first, and the body after the `100`. The errors are `the client has gone`, at once and only when `clientGone()` is true, `timed out`, `connection lost` and `connection is not open`. After an error, no answer or one that came too early, `keepConnection` closes the connection and gives `false`. The other side may have got the request all the same, so do not repeat one that changes something."
    },
    {
     "name": "receiveData",
@@ -1728,6 +1798,11 @@
      "name": "fetchAll",
      "signature": "fetchAll(requests: List<FetchRequest>) -> List<Result<FetchResponse>> uses connect, files, clock, random",
      "text": "Send several requests at the same time and read all responses. The results\ncome in the order of the requests, and a failure of one does not touch the\nothers. The time limit of each request counts from its own start. Up to 32\nare under way at once. The next one starts as soon as another is done."
+    },
+    {
+     "name": "fetchAllWith",
+     "signature": "fetchAllWith(requests: List<FetchRequest>, atOnce: Int) -> List<Result<FetchResponse>> uses connect, files, clock, random",
+     "text": "The same with up to `atOnce` requests under way, at least one. Each of them\ntakes a connection and the memory for its answer, here and at the other server."
     },
     {
      "name": "fetchedHeader",
@@ -2238,6 +2313,11 @@
      "name": "jsonResponse",
      "signature": "jsonResponse(status: Int, body: Text) -> Response",
      "text": "An answer with JSON, which toJson(value) writes."
+    },
+    {
+     "name": "serverState",
+     "signature": "serverState() -> ServerState uses net",
+     "text": "The state of the server. It looks at every connection, so do not ask for each request."
     }
    ],
    "types": [
@@ -2255,6 +2335,11 @@
      "name": "Message",
      "signature": "record Message {\n    socket: Int\n    tag: Text = \"\"\n    text: Bool = true\n    data: Bytes\n}",
      "text": "One complete WebSocket message. The tag is the one given to openSocket.\nText data is valid UTF-8."
+    },
+    {
+     "name": "ServerState",
+     "signature": "record ServerState {\n    /// Processes for requests, with those that stand in for waiting ones.\n    workers: Int\n    /// Processes with a request, also one that waits.\n    busy: Int\n    /// Requests that wait or compute for long, see waitLimit().\n    waiting: Int\n    /// The most processes, with those of runEvery().\n    mostProcesses: Int\n    /// Open connections, to clients and to other servers.\n    connections: Int\n    /// How many there can be, see connectionLimit().\n    connectionPlaces: Int\n    /// WebSockets that openSocket() has accepted.\n    webSockets: Int\n    /// Pairs that passOn() or joinConnection() has made. Each takes two connections.\n    joined: Int\n    /// The most connections of webSockets and joined. The rest stays for requests.\n    socketPlaces: Int\n    /// Workers that have died.\n    died: Int\n    /// What the server itself has answered: 400, 408, 413, 431, 500, 503 and 504.\n    answered: Map<Int, Int>\n    /// Clients that lost their connection because they took nothing in time.\n    cutSlow: Int\n    /// The same because too much waited for slow clients, see bufferLimit().\n    cutMemory: Int\n    /// The same because no answer to a ping came.\n    cutSilent: Int\n    /// TLS handshakes that were finished.\n    handshakes: Int\n    /// TLS handshakes that failed.\n    handshakesFailed: Int\n}",
+     "text": "What the server does at this moment, and what it has counted since its start.\nIts numbers belong to all workers together, and all are 0 without serveHttp."
     }
    ]
   },
@@ -2282,12 +2367,12 @@
     },
     {
      "name": "newJob",
-     "signature": "newJob(name: Text, job: Job) -> Result<Job> uses clock, random",
+     "signature": "newJob(name: Text, maxBytes: Int, job: Job) -> Result<Job> uses clock, random",
      "text": "A job with everything that its queue fills in, after a check of the rest."
     },
     {
      "name": "slotJob",
-     "signature": "slotJob(name: Text, cron: Text, zone: Text, job: Job, slot: Int) -> Result<Job> uses clock, random",
+     "signature": "slotJob(name: Text, maxBytes: Int, cron: Text, zone: Text, job: Job, slot: Int) -> Result<Job> uses clock, random",
      "text": "The job of a schedule as its queue keeps it, once the time `slot` has come.\nIts key makes sure that there is one at a time."
     },
     {
@@ -2410,7 +2495,7 @@
    "types": [
     {
      "name": "JobQueue",
-     "signature": "record JobQueue {\n    store: Text\n    name: Text\n    attempts: Int = 3\n    delay: Int = 10000\n    maxDelay: Int = 3600000\n    timeout: Int = 60000\n}",
+     "signature": "record JobQueue {\n    store: Text\n    name: Text\n    attempts: Int = 3\n    delay: Int = 10000\n    maxDelay: Int = 3600000\n    timeout: Int = 60000\n    maxBytes: Int = 1048576\n}",
      "text": "The jobs of one name in a store file, and how they are tried. After a failed\nattempt a job waits for `delay` milliseconds, then twice as long each time up\nto `maxDelay`. The last of `attempts` makes it a dead letter. A process that\nworks longer than `timeout` milliseconds on one job is ended."
     },
     {
@@ -2865,7 +2950,7 @@
    "types": [
     {
      "name": "JobQueue",
-     "signature": "record JobQueue {\n    db: Postgres\n    name: Text\n    table: Text = \"duoryn_jobs\"\n    attempts: Int = 3\n    delay: Int = 10000\n    maxDelay: Int = 3600000\n    timeout: Int = 60000\n}",
+     "signature": "record JobQueue {\n    db: Postgres\n    name: Text\n    table: Text = \"duoryn_jobs\"\n    attempts: Int = 3\n    delay: Int = 10000\n    maxDelay: Int = 3600000\n    timeout: Int = 60000\n    maxBytes: Int = 1048576\n}",
      "text": "The jobs of one name in a table, and how they are tried. createJobs() makes\nthe table. After a failed attempt a job waits for `delay` milliseconds, then\ntwice as long each time up to `maxDelay`. The last of `attempts` makes it a\ndead letter. A process that works longer than `timeout` milliseconds on one\njob is ended."
     }
    ]
@@ -3477,6 +3562,11 @@
      "text": "The part between two positions, like `text.slice(from, to)` for positions from 0 on.\nThose outside of the text count as its ends. A character that is cut in two becomes `�`."
     },
     {
+     "name": "tryUtf16Slice",
+     "signature": "tryUtf16Slice(text: Text, from: Int, to: Int) -> Result<Text>",
+     "text": "The same, with an error instead of `�` when a position is in the middle of a character."
+    },
+    {
      "name": "utf16Position",
      "signature": "utf16Position(text: Text, place: Int) -> Int",
      "text": "The position in units of a place in bytes, for example of `text.indexOf(part)`.\nA place behind the end counts as the end."
@@ -3584,7 +3674,7 @@
     {
      "name": "formParts",
      "signature": "formParts(req: Request) -> Result<List<FormPart>> uses net",
-     "text": "The parts of a request with the content type multipart/form-data, which\nbrowsers send for forms with files. See bodyLimit for large files."
+     "text": "The parts of a request with the content type multipart/form-data, which\nbrowsers send for forms with files. Their size and number are limited by bodyLimit alone."
     },
     {
      "name": "negotiated",
@@ -3671,7 +3761,7 @@
   "baf3eae20243107b7c7e3633": {
    "portable": false
   },
-  "b02ca1977c06663ef877d31e": {
+  "9cf824b73a0226fa97f9bd6c": {
    "portable": false
   },
   "52fdd0066f74e2e679618837": {
@@ -3954,6 +4044,9 @@
    "portable": true
   },
   "30daab9314192d916468b435": {
+   "portable": true
+  },
+  "e1f6f26b0a752d7417533ecb": {
    "portable": true
   },
   "4950b89858f43262a9fc27f4": {
@@ -4418,6 +4511,9 @@
   "77181bfbf5d1936276eb3143": {
    "portable": false
   },
+  "d53e155b8fded89ed53739b4": {
+   "portable": false
+  },
   "2185f53a4555e0fe9c9ea8c7": {
    "portable": false
   },
@@ -4601,6 +4697,33 @@
   "ab686018c475de34686eef1d": {
    "portable": false
   },
+  "2b787a92852d5620d41c9476": {
+   "portable": false
+  },
+  "925367d79195827b9ece86fb": {
+   "portable": false
+  },
+  "e751a6a544a9214723f2d782": {
+   "portable": false
+  },
+  "46477452de9e5029755bb5b7": {
+   "portable": false
+  },
+  "078d2c6d24ba56cef00fa628": {
+   "portable": false
+  },
+  "1d8aaf66f25c055961414113": {
+   "portable": false
+  },
+  "59f60f6975cc0552c21e45f2": {
+   "portable": false
+  },
+  "18923a999fb3cd3e4e2373f4": {
+   "portable": false
+  },
+  "5e1d589129b2a4cf4f8c9882": {
+   "portable": false
+  },
   "008ac700d434255c4fb029b9": {
    "portable": false
   },
@@ -4629,6 +4752,12 @@
    "portable": false
   },
   "f6ba710e11c9091d6a8bd09a": {
+   "portable": false
+  },
+  "67fe719e932b01a586f306be": {
+   "portable": false
+  },
+  "87f9962b7b87b6987a45e0c9": {
    "portable": false
   },
   "2b3bc5971c23e42da1aba3fe": {
@@ -4719,6 +4848,9 @@
    "portable": true
   },
   "2eaec6bc6d96d7f4b9da8e23": {
+   "portable": false
+  },
+  "58f768cea2e482d43c468243": {
    "portable": false
   },
   "3b89bc17dfe60c06e147f390": {
@@ -5171,6 +5303,9 @@
   "e7169796d61b259804fc2ec0": {
    "portable": true
   },
+  "d7a6aef42a1eb1e01ce3d834": {
+   "portable": true
+  },
   "e3229f33521193b164ad5485": {
    "portable": true
   },
@@ -5361,7 +5496,7 @@
    "portable": true
   },
   "ab4a2c2bf25153e8bb35abec": {
-   "portable": false
+   "portable": true
   },
   "78a0d2c52899b15265aea461": {
    "portable": true
@@ -5717,6 +5852,9 @@
   "443782747de80a24ff360eeb": {
    "portable": true
   },
+  "2443898c1444076a433faa8e": {
+   "portable": true
+  },
   "8b6ab63c1871c1a78fbc3082": {
    "portable": true
   },
@@ -5942,7 +6080,7 @@
   "67b3e9ccdf6611f2cb4a75ed": {
    "portable": false
   },
-  "35567e2288cf030793b152a4": {
+  "6da1ed7604c715646db7d0ae": {
    "portable": false
   },
   "b2fe17705477f2346c2af6ee": {
@@ -6074,7 +6212,7 @@
   "bfab08b7535b752bb0c818a8": {
    "portable": false
   },
-  "57f5020c087f19b49bbb2510": {
+  "96a013e6fc60841f5cdb9501": {
    "portable": false
   },
   "352927dff615c3f768f8e689": {
@@ -6099,6 +6237,9 @@
    "portable": false
   },
   "8238949f1645400bc75897a4": {
+   "portable": false
+  },
+  "39dcd8a280bfe56d3c26342b": {
    "portable": false
   },
   "a9ee557a9da624ad76a72d2e": {
@@ -6212,10 +6353,10 @@
   "a17c173946056d189403f9db": {
    "portable": false
   },
-  "f210eacccaa6a506d54354ff": {
+  "ff0bc072bf63b55ca0405352": {
    "portable": false
   },
-  "061392cb76c24a86b286f125": {
+  "dcb79665c01d5ccf53f62250": {
    "portable": false
   },
   "f259c97238957f9663788296": {
@@ -6251,13 +6392,40 @@
   "121d4e6a8b002129adc2a86d": {
    "portable": false
   },
-  "5dfe405382be67b2316471a3": {
+  "aee93566aa1f45d4f3660bc2": {
    "portable": false
   },
   "9696c7669eee35ae588252ab": {
    "portable": false
   },
-  "437b8d80297c6f1cbb8e339f": {
+  "4279570bb76f65d41fa09489": {
+   "portable": false
+  },
+  "90bcd0440fa82988aa1fad6a": {
+   "portable": false
+  },
+  "28c084ec58fe580b295172f3": {
+   "portable": false
+  },
+  "c432d5852381b544bb1e4e78": {
+   "portable": false
+  },
+  "1644be9921ec97424d5cd58f": {
+   "portable": false
+  },
+  "94ce16522916ec7b43a625c9": {
+   "portable": false
+  },
+  "8c6ea455f41dc8bb7fc4e94c": {
+   "portable": false
+  },
+  "5f8cd45594116081496b0135": {
+   "portable": false
+  },
+  "3535e946453df4dc438130cd": {
+   "portable": false
+  },
+  "11ca2c9ba670dda2930fb6b1": {
    "portable": false
   },
   "ca4789488d9f57e3871ba04d": {
@@ -6275,7 +6443,7 @@
   "296ab7de44023684987f8f04": {
    "portable": false
   },
-  "7b093356121455e9a94d730b": {
+  "6d2407058c7046ed91095168": {
    "portable": false
   },
   "7b919dcff4430fc166627797": {
@@ -6290,7 +6458,13 @@
   "8e3457011c7f7a6f4d87747c": {
    "portable": false
   },
-  "86502e775120ec54bf924735": {
+  "096192ef6d327a8a13305c1d": {
+   "portable": false
+  },
+  "d62619ab3d9ce1ce4d3fe9c2": {
+   "portable": false
+  },
+  "225b1ff56ce93fd1a5df2a49": {
    "portable": false
   },
   "ad4824b95a23b5d6330f0df2": {
@@ -6363,6 +6537,9 @@
    "portable": true
   },
   "539af6c306a641e8eadfe15c": {
+   "portable": false
+  },
+  "6a7a98474250b060fe479eb3": {
    "portable": false
   },
   "5706a05ade78f0711b1c3f8e": {
@@ -6554,7 +6731,7 @@
   "91998bc6fb6a9d17099e7f00": {
    "portable": true
   },
-  "6f81e9a078fcaa4c3052b631": {
+  "94bcf50e987937c006775279": {
    "portable": false
   },
   "ffd91af31b93dc22c3631e31": {
@@ -6605,7 +6782,7 @@
   "f160197bf29732ae841d59e8": {
    "portable": false
   },
-  "7b67a965a2094ff80ff66bc5": {
+  "2c55b5c8279d9b994eb95825": {
    "portable": false
   },
   "650183a86fe914dd088b410a": {
@@ -6735,6 +6912,9 @@
    "portable": true
   },
   "2aa9bfa823bd663b4f4fdabd": {
+   "portable": true
+  },
+  "7ee8e084d773d35585052dd6": {
    "portable": true
   },
   "690e57dadb2f2d9c4b35bd04": {

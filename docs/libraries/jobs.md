@@ -102,7 +102,7 @@ const MAILS = JobQueue { store: "shop.db", name: "mail" }
 = Err("its folder does not exist: no/shop.db")
 > addJob(MAILS, Job { payload: "x".repeat(1048577) })
 # Keep large data in a file, and only its name in the job.
-= Err("the payload of a job has at most 1048576 bytes, found 1048577")
+= Err("the payload of a job has 1048577 bytes, and maxBytes of its queue allows 1048576")
 > addJob(MAILS, Job { payload: "1", id: "a/b" })
 = Err("the id of a job has at most 100 bytes without a slash or a quote, found \"a/b\"")
 > addJob(MAILS, "1")

@@ -14,13 +14,6 @@ const cut = (text: string, mark: RegExp) => {
     })),
   }
 }
-// This heading comes with the guide of version 0.17.0.
-export const withServer = (guide: string) => {
-  const place = '\n`staticFile` serves what its folder contains'
-  return guide.includes('\n### The HTTP server\n')
-    ? guide
-    : guide.replace(place, () => '\n### The HTTP server\n' + place)
-}
 export function chaptersOf(guide: string, topics: Topic[]) {
   const named = new Set(topics.flatMap((topic) => topic.guide))
   const found = new Map<string, Chapter>()

@@ -366,6 +366,41 @@ let guest = openConnection(numericAddress("127.0.0.1", listenerPort(door)), fals
 x E205  wrong arguments to sendData: got (Int, Int, Int), write sendData(id: Int, data: Bytes, timeoutMillis: Int) -> Result<Bool> uses connect
 ```
 
+### askConnection
+Send a request and get the first bytes of the answer in one call.
+Words: request, response, round trip, ask, protocol, tcp, ping
+
+It does what `sendData` and `receiveData` do together, and it also sees an answer that comes before everything has gone out. The rest is not sent then, so use it for small messages. Without an answer the other side has closed, and the result is empty.
+
+```duoryn
+fn main() uses net, connect, console {
+    let door = openListener("127.0.0.1", 0)?
+    let guest = openConnection(numericAddress("127.0.0.1", listenerPort(door)), false, "", 1000)?
+    waitConnections([door], [], 1000)
+    let host = acceptConnection(door)?.getOr(0)
+    // The answer is here already, before the question.
+    sendData(host, "+OK\n", 1000)?
+    print(askConnection(guest, "PING\n".asBytes(), 100, 1000)?.asText().trim())
+}
+```
+
+```output
++OK
+```
+
+```edges
+uses net, connect, clock
+let door = openListener("127.0.0.1", 0)?
+let guest = openConnection(numericAddress("127.0.0.1", listenerPort(door)), false, "", 1000)?
+> askConnection(guest, "PING".asBytes(), 100, 50)?.asText()
+# Nobody answers here. The time counts for sending and waiting together.
+! timed out
+> askConnection(guest, "PING".asBytes(), 0, 50)?.asText()
+! expected a size of 1 to 16777216 bytes, found 0
+> askConnection(12345, "PING".asBytes(), 100, 50)?.asText()
+! connection is not open
+```
+
 ### receiveData
 Read the bytes that have arrived.
 Words: recv, read, receive, socket read, end of stream

@@ -5,7 +5,7 @@ summary: Answer requests from browsers and other programs, with background work 
 module: http
 from: HTTP server
 hidden: startSocket
-guide: The HTTP server; Requests that wait; WebSocket connections from browsers
+guide: The HTTP server; Requests that wait; Limits of a server; WebSocket connections from browsers
 programs: service
 ---
 
@@ -243,11 +243,11 @@ fn hello() -> Text { return "Welcome" }
 > listen(0)?
   serveHttp(handle, 0)
   "never here"
-! expected 1 to 512 workers, found 0
+! expected 1 to 65536 workers, found 0
 > listen(0)?
-  serveHttp(handle, 513)
+  serveHttp(handle, 65537)
   "never here"
-! expected 1 to 512 workers, found 513
+! expected 1 to 65536 workers, found 65537
 > listen(0)?
   serveHttp(handle, 4, 0)
   "never here"
@@ -271,7 +271,7 @@ x E100  expected a comma, found ), a parameter needs a type, such as x: Int
 Set how many requests may wait at the same time, for a database, another server or a pause.
 Words: async, await, concurrency, many requests, waiting, blocking, event loop, non-blocking, slow api
 
-There is no `async` and no `await` to write. While one request waits, another process takes its place, so the server goes on answering. Up to 1,024 requests may wait beside the workers. Call `waitLimit` before `serveHttp` for another number, up to 8192.
+There is no `async` and no `await` to write. While one request waits, another process takes its place, so the server goes on answering. Up to 1,024 requests may wait beside the workers. Call `waitLimit` before `serveHttp` for another number, up to a million.
 
 Here a single worker serves requests that wait a second each:
 
@@ -310,12 +310,12 @@ uses net
 > waitLimit(0)
   "set"
 = "set"
-> waitLimit(8193)
+> waitLimit(1000001)
   "set"
-! expected a wait limit of 0 to 8192 requests, found 8193
+! waitLimit expects 0 to 1000000 requests, found 1000001
 > waitLimit(-1)
   "set"
-! expected a wait limit of 0 to 8192 requests, found -1
+! waitLimit expects 0 to 1000000 requests, found -1
 ```
 
 ## Write the answer
@@ -809,17 +809,17 @@ Got 12 bytes
 uses net
 > bodyLimit(0)
   "set"
-! expected a body limit of 1 to 268435456 bytes, found 0
-> bodyLimit(268435456)
+! bodyLimit expects 1 to 1073741824 bytes, found 0
+> bodyLimit(1024 * 1024 * 1024)
   "set"
-# 256 MiB is the most.
+# 1 GiB is the most.
 = "set"
-> bodyLimit(268435457)
+> bodyLimit(1073741825)
   "set"
-! expected a body limit of 1 to 268435456 bytes, found 268435457
+! bodyLimit expects 1 to 1073741824 bytes, found 1073741825
 > bodyLimit(-1)
   "set"
-! expected a body limit of 1 to 268435456 bytes, found -1
+! bodyLimit expects 1 to 1073741824 bytes, found -1
 > bodyLimit("20 MB")
   "set"
 # It takes a number of bytes, here `20 * 1024 * 1024`.
@@ -866,7 +866,7 @@ x E205  wrong arguments to bodyTooLarge: got (Int), write bodyTooLarge() -> Bool
 Set how much memory the server keeps for slow clients.
 Words: memory limit, slow client, buffer, out of memory
 
-64 MiB for all clients together is enough for most servers. Raise it for many large answers to slow phones, lower it on a very small computer.
+64 MiB for all clients together is enough for most servers. With a `bodyLimit` or `messageLimit` above 16 MiB it is four times that limit. Raise it for many large answers to slow phones, lower it on a very small computer.
 
 ```duoryn check
 use http
@@ -892,13 +892,298 @@ uses net
 = "set"
 > bufferLimit(0)
   "set"
-! expected a buffer limit of at least 1048576 bytes, found 0
+! bufferLimit expects 1048576 to 1099511627776 bytes, found 0
 > bufferLimit(-1)
   "set"
-! expected a buffer limit of at least 1048576 bytes, found -1
+! bufferLimit expects 1048576 to 1099511627776 bytes, found -1
 > bufferLimit(9223372036854775807)
   "set"
+! bufferLimit expects 1048576 to 1099511627776 bytes, found 9223372036854775807
+```
+
+## Change the other limits
+
+Every limit of the server has a value that suits most services, and you can choose another one. Call these functions in `main`, before `serveHttp`. A value outside of what a limit takes ends the program at the start, with a message that names both ends. [Limits of a server](#limits-of-a-server) below has all of them in one table.
+
+### connectionLimit
+Choose how many connections may be open at the same time.
+Words: max connections, c10k, c100k, too many open files, ulimit, descriptors, capacity
+
+Without it the server takes as many as the system allows, 57,312 at most. With it the server asks the system for more, up to 900,000. When the system refuses, the program does not start and says how many descriptors it needs, see `ulimit -n`.
+
+A new connection above the limit closes the one that has been idle for the longest time.
+
+```duoryn check
+use http
+
+fn handle(_req: Request) -> Response { return Response { body: "Welcome\n" } }
+
+fn main() uses net {
+    listen(8080)?
+    connectionLimit(20000)
+    serveHttp(handle, 4)
+}
+```
+
+```edges
+uses net
+> connectionLimit(20000)
+  "set"
 = "set"
+> connectionLimit(15)
+  "set"
+! connectionLimit expects 16 to 900000 connections, found 15
+> connectionLimit(900001)
+  "set"
+! connectionLimit expects 16 to 900000 connections, found 900001
+```
+
+### idleLimit
+Choose how long a client may stay connected between two requests.
+Words: keep-alive, keepalive timeout, idle timeout, load balancer, 502
+
+Without it that is 75 seconds. Behind a load balancer choose more seconds than it does, or a request can meet a connection that is just closing.
+
+```duoryn check
+use http
+
+fn handle(_req: Request) -> Response { return Response { body: "Welcome\n" } }
+
+fn main() uses net {
+    listen(8080)?
+    idleLimit(120)
+    serveHttp(handle, 4)
+}
+```
+
+```edges
+uses net
+> idleLimit(120)
+  "set"
+= "set"
+> idleLimit(0)
+  "set"
+! idleLimit expects 1 to 86400 seconds, found 0
+> idleLimit(86401)
+  "set"
+! idleLimit expects 1 to 86400 seconds, found 86401
+```
+
+### slowLimit
+Choose the patience with clients that send or take nothing.
+Words: slow client, timeout, slowloris, read timeout, write timeout, stalled download
+
+Without it a client has 10 seconds to send its first request, to end its headers, and to take something of its answer. More time helps visitors with a very bad line, and also holds a place longer for one who means harm.
+
+```duoryn check
+use http
+
+fn handle(_req: Request) -> Response { return Response { body: "Welcome\n" } }
+
+fn main() uses net {
+    listen(8080)?
+    slowLimit(30)
+    serveHttp(handle, 4)
+}
+```
+
+```edges
+uses net
+> slowLimit(30)
+  "set"
+= "set"
+> slowLimit(0)
+  "set"
+! slowLimit expects 1 to 86400 seconds, found 0
+> slowLimit(86401)
+  "set"
+! slowLimit expects 1 to 86400 seconds, found 86401
+```
+
+### uploadLimit
+Choose how long a request with its body may take to arrive.
+Words: upload timeout, slow upload, 408, large file, request timeout
+
+Without it that is 60 seconds, and one second more for each 64 KiB that arrive. A request that takes longer gets the status 408.
+
+```duoryn check
+use http
+
+fn handle(_req: Request) -> Response { return Response { body: "Welcome\n" } }
+
+fn main() uses net {
+    listen(8080)?
+    uploadLimit(600)
+    serveHttp(handle, 4)
+}
+```
+
+```edges
+uses net
+> uploadLimit(600)
+  "set"
+= "set"
+> uploadLimit(0)
+  "set"
+! uploadLimit expects 1 to 86400 seconds, found 0
+> uploadLimit(86401)
+  "set"
+! uploadLimit expects 1 to 86400 seconds, found 86401
+```
+
+### stopLimit
+Choose how long requests may go on after the server has been asked to stop.
+Words: graceful shutdown, SIGTERM, drain, docker stop, kubernetes, termination
+
+Without it that is 10 seconds. The server ends sooner when nothing is left. Whoever stops it has to wait as long: Docker takes 10 seconds without `--stop-timeout`, Kubernetes 30.
+
+```duoryn check
+use http
+
+fn handle(_req: Request) -> Response { return Response { body: "Welcome\n" } }
+
+fn main() uses net {
+    listen(8080)?
+    stopLimit(25)
+    serveHttp(handle, 4)
+}
+```
+
+```edges
+uses net
+> stopLimit(25)
+  "set"
+= "set"
+> stopLimit(0)
+  "set"
+! stopLimit expects 1 to 86400 seconds, found 0
+> stopLimit(86401)
+  "set"
+! stopLimit expects 1 to 86400 seconds, found 86401
+```
+
+### headerLimit
+Choose how large the headers of a request may be.
+Words: header size, large cookies, 431, request header fields too large, long url
+
+Without it the first line and all headers have at most 16 KiB together. A larger request gets the status 431.
+
+```duoryn check
+use http
+
+fn handle(_req: Request) -> Response { return Response { body: "Welcome\n" } }
+
+fn main() uses net {
+    listen(8080)?
+    headerLimit(64 * 1024)
+    serveHttp(handle, 4)
+}
+```
+
+```edges
+uses net
+> headerLimit(64 * 1024)
+  "set"
+= "set"
+> headerLimit(1023)
+  "set"
+! headerLimit expects 1024 to 1048576 bytes, found 1023
+> headerLimit(2000000)
+  "set"
+! headerLimit expects 1024 to 1048576 bytes, found 2000000
+```
+
+### messageLimit
+Choose how large a WebSocket message of a client may be.
+Words: websocket message size, max payload, 1009, message too big
+
+Without it that is 1 MiB. A larger message ends the connection with the code 1009.
+
+```duoryn check
+use http
+
+fn handle(_req: Request) -> Response { return Response { body: "Welcome\n" } }
+
+fn main() uses net {
+    listen(8080)?
+    messageLimit(8 * 1024 * 1024)
+    serveHttp(handle, 4)
+}
+```
+
+```edges
+uses net
+> messageLimit(8 * 1024 * 1024)
+  "set"
+= "set"
+> messageLimit(124)
+  "set"
+! messageLimit expects 125 to 1073741824 bytes, found 124
+> messageLimit(2000000000)
+  "set"
+! messageLimit expects 125 to 1073741824 bytes, found 2000000000
+```
+
+### pingLimit
+Choose when the server asks a quiet WebSocket client whether it is still there.
+Words: ping, pong, heartbeat, websocket timeout, dead connection, proxy timeout
+
+Without it that is after 30 seconds. When no answer comes within `slowLimit`, the connection ends. A proxy in front that closes quiet connections needs a smaller value here than its own.
+
+```duoryn check
+use http
+
+fn handle(_req: Request) -> Response { return Response { body: "Welcome\n" } }
+
+fn main() uses net {
+    listen(8080)?
+    pingLimit(20)
+    serveHttp(handle, 4)
+}
+```
+
+```edges
+uses net
+> pingLimit(20)
+  "set"
+= "set"
+> pingLimit(0)
+  "set"
+! pingLimit expects 1 to 3600 seconds, found 0
+> pingLimit(3601)
+  "set"
+! pingLimit expects 1 to 3600 seconds, found 3601
+```
+
+### keepLimit
+Choose how long a connection to another server stays open for the next request.
+Words: keep-alive, connection pool, idle timeout, database, upstream
+
+Without it that is 60 seconds. Choose less than the other server does.
+
+```duoryn check
+use http
+
+fn handle(_req: Request) -> Response { return Response { body: "Welcome\n" } }
+
+fn main() uses net {
+    listen(8080)?
+    keepLimit(30)
+    serveHttp(handle, 4)
+}
+```
+
+```edges
+uses net
+> keepLimit(30)
+  "set"
+= "set"
+> keepLimit(0)
+  "set"
+! keepLimit expects 1 to 86400 seconds, found 0
+> keepLimit(86401)
+  "set"
+! keepLimit expects 1 to 86400 seconds, found 86401
 ```
 
 ## Send a long answer in parts
@@ -1194,8 +1479,6 @@ uses net
 > sendSocket("chat", "Hello")
 # It takes one id. Go through `sockets("chat")` for all.
 x E205  wrong arguments to sendSocket: got (Text, Text), write sendSocket(id: Int, data: Text) -> Bool uses net or sendSocket(id: Int, data: Bytes) -> Bool uses net, parseInt(text) reads a number
-> sendSocket(1, "a".repeat(16777217))
-! expected a message of at most 16777216 bytes, found 16777217
 ```
 
 ### socketBacklog
@@ -1388,11 +1671,81 @@ x E205  wrong arguments to addCounter: got (Text, Float), write addCounter(name:
 x E205  wrong arguments to addCounter: got (Text), write addCounter(name: Text, n: Int) -> Bool uses net
 ```
 
+### serverState
+See how busy the server is, with a name for each number.
+Words: workers, load, open connections, health, status, monitoring, websockets, statistics
+
+The result is a [`ServerState`](#type-ServerState). `answered` counts what the server itself has refused, such as `state.answered.getOr(413, 0)` for uploads that were too large.
+
+```duoryn check
+use http
+
+fn handle(_req: Request) -> Response uses net {
+    let state = serverState()
+    return Response { body: intText(state.busy) + " of " + intText(state.workers) + " workers are busy, " + intText(state.waiting) + " requests wait\n" }
+}
+
+fn main() uses net {
+    listen(8080)?
+    serveHttp(handle, 4)
+}
+```
+
+```text
+$ curl http://localhost:8080
+1 of 4 workers are busy, 0 requests wait
+```
+
+```edges
+use http
+uses net
+> serverState().connections
+# No server runs, so there is nothing to count.
+= 0
+> serverState().answered.getOr(503, 0)
+= 0
+> serverState()[0]
+x E206  only List, Map and Bytes have items, got ServerState
+```
+
+### waitingRequests
+Get only the number of requests that wait, quickly enough for every request.
+Words: load shedding, overload, queue length, backpressure, busy
+
+It reads one number, while `serverState` looks at every connection. So a handler can send visitors away early when too much waits already.
+
+```duoryn check
+use http
+
+fn handle(_req: Request) -> Response uses net, clock {
+    if waitingRequests() > 500 { return Response { status: 503, body: "Please try again in a minute\n" } }
+    sleepMillis(1000)
+    return Response { body: "Done\n" }
+}
+
+fn main() uses net, clock {
+    listen(8080)?
+    serveHttp(handle, 4)
+}
+```
+
+```text
+$ curl http://localhost:8080
+Done
+```
+
+```edges
+uses net
+> waitingRequests()
+# No server runs.
+= 0
+```
+
 ### poolState
-See how busy the server is.
+Get the numbers of `serverState` as a list.
 Words: workers, load, open connections, health, status
 
-The first four numbers are the workers, the busy ones, the open connections and the workers that died. `metricsText` from [logs and metrics](/docs/libraries/metrics) shows all sixteen with their names.
+The first four numbers are the workers, the busy ones, the open connections and the workers that died. [`serverState`](#serverState) has a name for each, and `metricsText` from [logs and metrics](/docs/libraries/metrics) writes them for a collector.
 
 ```duoryn check
 use http
@@ -1416,10 +1769,10 @@ $ curl http://localhost:8080
 ```edges
 uses net
 > poolState().len
-= 16
+= 22
 > poolState()
 # No server runs, so there is nothing to count.
-= [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
-> poolState()[16]
-! list index 16 outside range, the list has 16 items
+= [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+> poolState()[22]
+! list index 22 outside range, the list has 22 items
 ```

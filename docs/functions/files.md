@@ -450,6 +450,8 @@ Words: file size, exists, file exists, stat, modified time, is directory, is fil
 
 The result is a list of three numbers: the size in bytes, the time in milliseconds since 1970, and the kind, which is 0 for a file, 1 for a folder and 2 for anything else.
 
+It also takes what [`fileBytes`](#fileBytes) has opened. Then the time and the content belong to the same file, even when somebody replaces it at that moment.
+
 ```duoryn
 fn main() uses files, console {
     writeFile("note.txt", "hello")?
@@ -476,6 +478,12 @@ uses files, console
 = 2
 > fileInfo(".")?[2]
 = 1
+> writeFile("b.txt", "tea")?
+  fileInfo(fileBytes("b.txt")?)?[0]
+= 3
+> fileInfo("tea".asBytes())
+# These bytes come from no file.
+= Err("these bytes do not stand in a file that fileBytes has opened")
 > fileInfo("/dev/null")?[2]
 = 2
 > writeFile("a.txt", "x")?

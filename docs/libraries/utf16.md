@@ -96,6 +96,42 @@ use utf16
 = "�b"
 ```
 
+### tryUtf16Slice
+Get the part between two positions, or an error when one of them is in the middle of a character.
+Words: substring, slice, safe, checked, strict, editor position, surrogate
+
+```duoryn
+use utf16
+
+fn main() {
+    print(tryUtf16Slice("a😀b", 1, 3)?)
+    match tryUtf16Slice("a😀b", 2, 4) {
+        Ok(part) { print(part) }
+        Err(reason) { print(reason) }
+    }
+}
+```
+
+```output
+😀
+the position 2 is in the middle of a character
+```
+
+```edges
+use utf16
+> tryUtf16Slice("hello", 1, 3)
+= Ok("el")
+> tryUtf16Slice("hello", 0, 9)
+# Positions outside of the text count as its ends.
+= Ok("hello")
+> tryUtf16Slice("hello", 3, 1)
+= Ok("")
+> tryUtf16Slice("", 0, 0)
+= Ok("")
+> tryUtf16Slice("😀", 0, 1)
+= Err("the position 1 is in the middle of a character")
+```
+
 ### utf16At
 Get the number of the unit at a position, like `text.charCodeAt(at)`.
 Words: charCodeAt, code unit, character code, surrogate

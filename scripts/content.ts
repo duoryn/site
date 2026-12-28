@@ -25,7 +25,7 @@ import { overview } from './overview'
 import { generateBrand } from './brand'
 import { localRunner } from './target'
 import { placeChapters, published, relink, render, sections, type Page } from './pages'
-import { chaptersOf, withServer } from './chapters'
+import { chaptersOf } from './chapters'
 import { forgotten, readRelease, readTopic } from './functions'
 import { playable, topicCopy, topicFinds, topicPage, type Extra, type Found } from './render-functions'
 import { lessons } from '../src/lib/lessons'
@@ -130,7 +130,6 @@ const markdown = Object.fromEntries(
 const place = '## Before you run a service\n'
 if (!markdown.production!.includes(place)) throw Error('No place for the day under load')
 markdown.production = markdown.production!.replace(place, readFileSync('docs/load-test.md', 'utf8') + place)
-markdown.language = withServer(markdown.language!)
 
 // The pages about the language, its functions and its libraries, with the chapters of the guide.
 const functions = readRelease()
@@ -138,7 +137,7 @@ if (functions.version !== version) throw Error('Run bun run sync:functions for t
 const read = topics.map((topic) => readTopic(topic, functions))
 const missing = forgotten(read)
 if (missing.length) throw Error('Not described: ' + missing.join(', '))
-const { chapters, places } = chaptersOf(markdown.language, read)
+const { chapters, places } = chaptersOf(markdown.language!, read)
 placeChapters(places)
 
 const docs = {} as Record<Guide, Page>
@@ -155,7 +154,7 @@ json('src/generated/docs.json', docs)
 const operations = absolute(relink(decode('docs/reference.md'), false))
 write('public/docs/reference.md', operations)
 
-write('public/docs/language.md', absolute(relink(markdown.language, false)))
+write('public/docs/language.md', absolute(relink(markdown.language!, false)))
 const extraOf = (topic: (typeof read)[number]): Extra => ({
   chapters: chapters(topic),
   program: (name) => ({
@@ -306,7 +305,7 @@ write(
     references['one-page'],
     learning,
     service,
-    absolute(relink(markdown.language, false)),
+    absolute(relink(markdown.language!, false)),
     ...Object.values(rest),
     operations,
     comparisonCopy,

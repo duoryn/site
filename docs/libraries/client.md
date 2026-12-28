@@ -218,6 +218,41 @@ x E209  ? stands behind a Result or an Option, got List<Result<FetchResponse>>, 
 ! list index 1 outside range, the list has 1 item
 ```
 
+### fetchAllWith
+Ask very many servers, and choose how many requests are under way at the same time.
+Words: parallel requests, concurrency limit, batch, crawler, load, many urls
+
+`fetchAll` has up to 32 requests under way. The second value here is another number. Each request takes a connection. When the system allows no more, the others wait until one is done.
+
+```duoryn
+use client
+
+fn main() uses connect, files, clock, random, console {
+    var requests = emptyList<FetchRequest>()
+    for number in 1..201 { requests.push(FetchRequest { url: "http://127.0.0.1:1/item/" + intText(number), timeoutMillis: 2000 }) }
+    let answers = fetchAllWith(requests, 100)
+    print(answers.len, "answers,", answers.count(answer => answer.isOk()), "are good")
+}
+```
+
+```output
+200 answers, 0 are good
+```
+
+```edges
+uses connect, files, clock, random
+let nobody = FetchRequest { url: "http://127.0.0.1:1/", timeoutMillis: 2000 }
+> fetchAllWith([nobody, nobody], 1).len
+= 2
+> fetchAllWith([nobody], 0).len
+# At least one is always under way.
+= 1
+> fetchAllWith([], 100).len
+= 0
+> fetchAllWith([nobody])
+x E206  wrong arguments to fetchAllWith: got (List<FetchRequest>), it is declared as fn fetchAllWith(requests: List<FetchRequest>, atOnce: Int) -> List<Result<FetchResponse>>
+```
+
 ### fetchedHeader
 Read a header of the answer, for example the new address after a redirect.
 Words: response header, Location, redirect, Content-Type, 301, 302, follow

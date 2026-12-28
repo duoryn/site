@@ -110,7 +110,7 @@ x E206  parallelMap needs the name of a function here, because another process c
 x E206  parallelMap needs a function from Int with a result, got fn quiet(n: Int)
 > [1, 9223372036854775807].parallelMap(double)
 # One failure is enough, and the other results are lost.
-= Err("item 1 of parallelMap failed: main.duo:2: integer overflow, the result needs more than 64 bits")
+= Err("item 1 of parallelMap failed: main.duo:1: integer overflow, the result needs more than 64 bits")
 > [1].parallelMap(slow, 50)
 = Err("parallelMap timed out after 50 ms")
 > [1].parallelMap(double, 0)

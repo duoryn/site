@@ -190,7 +190,7 @@ var mails = JobQueue { db: postgresAt("postgres://ada@127.0.0.1:1/shop")?, name:
 = Err("expected runAt in Unix milliseconds of at most 13 digits, found -1")
 > addJobs(mails, [Job { payload: "x".repeat(1048577) }])
 # 1 MiB is the most. Keep larger data elsewhere and give the job its name.
-= Err("the payload of a job has at most 1048576 bytes, found 1048577")
+= Err("the payload of a job has 1048577 bytes, and maxBytes of its queue allows 1048576")
 > addJobs(mails, [Job { payload: "17", key: "k".repeat(1001) }])
 = Err("the key of a job has at most 1000 bytes, found 1001")
 > addJobs(mails, [Job { payload: "17", id: "mail/17" }])
