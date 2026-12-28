@@ -237,7 +237,7 @@ fn main() {
 
 It keeps them as they were at that moment, and it cannot change a variable around it. Give the new value back as the result.
 
-The type tells what the function may do. `fn(Text)` may print, `fn(Text) uses files` may also use files, and `fn(Text) uses none` nothing. Whoever calls it needs the same permissions, so a function from somebody else can never do more than its type says.
+The type tells what the function may do. `fn(Text)` may print, `fn(Text) uses files` may also use files, and `fn(Text) uses none` nothing. Whoever calls it needs the same permissions, and whoever only keeps it needs none. So a function from somebody else can never do more than its type says.
 
 ```edges
 fn adder(n: Int) -> fn(Int) -> Int { return x => x + n }
@@ -248,6 +248,9 @@ fn area(width: Int, height: Int) -> Int { return width * height }
 > let f: fn(Int, Int) -> Int = area
   f(4, 5)
 = 20
+> let clean: fn(Text) -> Text = trim
+  clean("  tea ")
+= "tea"
 > let double = n => n * 2
   double(5)
 x E205  nothing tells the types of this function, write them behind the name, such as let double: fn(Int) -> Int = n => ...
@@ -270,7 +273,8 @@ x E206  a function that is kept as a value cannot change total, a variable aroun
 = [6,15]
 > let f: fn(Text) = save
   f("tea")
-x E205  unknown function: writeText, Duoryn has writeFile
+  "saved"
+x E303  save needs files, but the type fn(Text) does not allow it here. Write uses console, files behind that type
 > adder(1) == adder(1)
 # Nobody can tell whether two functions do the same.
 x E206  functions have no equality, compare a name or a number that stands beside the function

@@ -9,8 +9,8 @@ export const stem = `duoryn-${version}-${target}`
 export const archive = stem + '.tar.gz'
 const webStem = `duoryn-${version}-playground`
 export const webArchive = webStem + '.tar.gz'
-export const compilerHash = '130355a58b24e6df74c49d794e62cf970e52b0c18a7c633ed591e2aa6f8ae118'
-export const compilerBytes = 3_944_798
+export const compilerHash = '20caee118da11d1fbebfcb857f4a95a56adfe7964c271e5b800b9197df78faa2'
+export const compilerBytes = 3_960_498
 // The compiler behind release/languages.json. Later versions are faster in two of the
 // programs and equal in the others. The measurements are still those of 0.5.0, and `measuredWith` says so beside them.
 export const measured = {

@@ -100,7 +100,7 @@ let none: List<Int> = []
 > [3, 1, 2].parallelMap(name)
 = Ok(["item 3","item 1","item 2"])
 > [1, 2].parallelMap(n => 2 * n)
-# Give it the name of a function.
+# A function with => can stand here as well.
 = Ok([2,4])
 > [1, 2].parallelMap(check)?.map(r => r.isOk())
 # When each item may fail alone, let the function give a Result.
