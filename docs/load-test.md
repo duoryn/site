@@ -84,14 +84,22 @@ Two servers with eight workers each get valid, damaged, slow and aborted request
 | Confirmed writes to the store | 816,545 | 678,798 |
 | Wrong answers and lost writes | 0 | 0 |
 
-**Newer versions are in the same test now, each as it was published.** The numbers are from 28 December 2026 at 17:23 UTC, and none of these servers has had a wrong answer or a lost write:
+**0.16.0 passed the whole day, with both servers.** All requests to the first server went through a second Duoryn server, and both servers spoke TLS. They answered 64 million requests, and 479,567 workers were killed. There was no wrong answer, and no confirmed write was lost. The test ended on 28 December 2026 at 23:08 UTC and ran the compiler as it was published.
+
+| 0.16.0 | Behind a second server, 24 hours | Workers killed, 24 hours |
+| --- | ---: | ---: |
+| Requests answered | 31,729,798 | 32,344,030 |
+| WebSocket messages | 15,783,566 | 16,120,094 |
+| Workers killed on purpose | 0 | 479,567 |
+| Confirmed writes to the store | 899,573 | 751,707 |
+| Wrong answers and lost writes | 0 | 0 |
+
+**Newer versions are in the same test now, each as it was published.** The numbers are from 28 December 2026 at 23:09 UTC, and none of these servers has had a wrong answer or a lost write:
 
 | Version | Servers | Time so far | Requests answered | Workers killed |
 | --- | --- | ---: | ---: | ---: |
-| 0.16.0 | One behind a second Duoryn server, one with killed workers, both with TLS | 18 hours | 46.7 million | 363,561 |
-| 0.17.0 | The same two servers as for 0.16.0 | 3 hours | 7.5 million | 59,835 |
-
-0.18.0 started in the same test on 28 December 2026, right after its release.
+| 0.17.0 | One behind a second Duoryn server, one with killed workers, both with TLS | 8 hours | 25.0 million | 175,743 |
+| 0.18.0 | The same two servers as for 0.17.0 | 3 hours | 10.0 million | 70,197 |
 
 A server behind a second one answers fewer requests, because each passes through two servers and TLS twice.
 
