@@ -104,11 +104,15 @@ Two servers with eight workers each get valid, damaged, slow and aborted request
 | Confirmed writes to the store | 1,036,670 | 908,143 |
 | Wrong answers and lost writes | 0 | 0 |
 
-**The newest version is in the same test now, as it was published.** The numbers are from 29 December 2026 at 14:24 UTC, and none of these servers has had a wrong answer or a lost write:
+**0.18.0 passed the whole day, with both servers.** All requests to the first server went through a second Duoryn server, and both servers spoke TLS. They answered 80 million requests, and 482,289 workers were killed. There was no wrong answer, and no confirmed write was lost. The test ended on 29 December 2026 at 19:38 UTC and ran the compiler as it was published.
 
-| Version | Servers | Time so far | Requests answered | Workers killed |
-| --- | --- | ---: | ---: | ---: |
-| 0.18.0 | One behind a second Duoryn server, one with killed workers, both with TLS | 18 hours | 59.9 million | 376,340 |
+| 0.18.0 | Behind a second server, 24 hours | Workers killed, 24 hours |
+| --- | ---: | ---: |
+| Requests answered | 38,540,688 | 41,366,900 |
+| WebSocket messages | 19,154,390 | 20,620,673 |
+| Workers killed on purpose | 0 | 482,289 |
+| Confirmed writes to the store | 1,089,600 | 973,430 |
+| Wrong answers and lost writes | 0 | 0 |
 
 A server behind a second one answers fewer requests, because each passes through two servers and TLS twice.
 
