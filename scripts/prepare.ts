@@ -17,7 +17,7 @@ const order = {
     ...['http', 'web', 'client', 'https', 'proxy', 'websocket', 'mail', 'metrics', 'udp', 'tls'],
     ...['postgres', 'mysql', 'redis', 's3'],
     ...['jobs', 'pgjobs', 'cron', 'process'],
-    ...['json', 'csv', 'pattern', 'compress', 'utf16'],
+    ...['json', 'csv', 'pattern', 'compress', 'utf16', 'unicode'],
     ...['decimal', 'math', 'time'],
     ...['crypto', 'quantum'],
   ],

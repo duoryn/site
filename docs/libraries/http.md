@@ -4,8 +4,8 @@ group: Web and network
 summary: Answer requests from browsers and other programs, with background work and WebSocket.
 module: http
 from: HTTP server
-hidden: startSocket
-guide: The HTTP server; Requests that wait; Limits of a server; WebSocket connections from browsers
+hidden: startSocket, holdAnswer, answerNumber, beginAnswer
+guide: The HTTP server; Requests that wait; Answers that come later; Limits of a server; WebSocket connections from browsers
 programs: service
 ---
 
@@ -152,11 +152,11 @@ uses net
 = true
 > listenOn("localhost", 0)
 # It takes numbers and no name. `listen` stands for `"127.0.0.1"`.
-= Err("expected an address such as 127.0.0.1, 0.0.0.0, ::1 or ::, or unix:/path, found \"localhost\"")
+= Err("expected an address such as 127.0.0.1, 0.0.0.0, ::1 or ::, unix:/path or inherit:3, found \"localhost\"")
 > listenOn("::1", 0).isOk()
 = true
 > listenOn("", 0)
-= Err("expected an address such as 127.0.0.1, 0.0.0.0, ::1 or ::, or unix:/path, found \"\"")
+= Err("expected an address such as 127.0.0.1, 0.0.0.0, ::1 or ::, unix:/path or inherit:3, found \"\"")
 > listenOn("192.0.2.1", 0)
 # An address of another computer.
 = Err("cannot listen on 192.0.2.1:0: this machine does not have this address")
@@ -561,6 +561,42 @@ uses net
 = Err("the header X-City cannot hold the byte 13 at 6")
 > responseHeaderLines("X-City: Berlin")
 x E206  type mismatch: expected List<Bytes>, got Text
+```
+
+### refusalBody
+Choose the form of the answers that the server gives by itself, for example as JSON.
+Words: error page, custom error, 400, 413, 500, 503, 504, problem json
+
+A broken request, one that is too large or a handler that fails never reaches your code or has no answer. The server then answers with the reason as plain text. `{status}` becomes the number and `{reason}` the words.
+
+```duoryn check
+use http
+
+fn handle(_req: Request) -> Response { return Response { body: "fine\n" } }
+
+fn main() uses net {
+    listen(8080)?
+    refusalBody("application/json", "{\"status\":{status},\"error\":\"{reason}\"}\n")
+    bodyLimit(10)
+    serveHttp(handle, 4)
+}
+```
+
+```text
+$ curl -d "more than ten bytes" http://localhost:8080
+{"status":413,"error":"Content Too Large"}
+```
+
+```edges
+uses net
+> refusalBody("application/json", "{}")
+  1
+= 1
+> refusalBody("a\nb", "{}")
+  1
+! refusalBody expects a type such as application/json, found "a\nb"
+> refusalBody("text/plain")
+x E205  wrong arguments to refusalBody: got (Text), write refusalBody(type: Text, body: Text) uses net
 ```
 
 ## Look at the request
@@ -1315,6 +1351,174 @@ uses net
 x E205  wrong arguments to clientGone: got (Int), write clientGone() -> Bool uses net
 ```
 
+## Answer a request later
+
+A handler can end and leave its request open. Then no process waits, and somebody else answers by the number of the request.
+
+### requestNumber, answerLater, answerRequest
+Give a request to another process that answers it when the result is there.
+Words: async, deferred response, long polling, promise, batch, queue, 504
+
+The handler gives `requestNumber()` away and returns `answerLater(seconds)`. When nobody answers in this time, the client gets 504. Give the number away as the last step, because an answer waits until the handler has ended.
+
+```duoryn check
+use http
+
+fn handle(_req: Request) -> Response uses net, workspace {
+    // Only one request can wait at this place.
+    if !sharedSwap(0, 0, requestNumber()) { return Response { status: 503, body: "Try again\n" } }
+    return answerLater(10)
+}
+
+fn answerNow() uses net, workspace {
+    let number = sharedInt(0)
+    if number == 0 { return }
+    setSharedInt(0, 0)
+    let _ = answerRequest(number, Response { body: "Done\n" }, ["Cache-Control: no-store"])
+}
+
+fn main() uses net, workspace {
+    listen(8080)?
+    shareMemory(8)?
+    runEvery(100, answerNow)
+    serveHttp(handle, 4)
+}
+```
+
+```text
+$ curl http://localhost:8080
+Done
+```
+
+`answerRequest` gives `false` when the client has gone or has its answer already.
+
+```edges
+use http
+uses net
+> requestNumber()
+# Outside of a request there is none.
+= 0
+> answerRequest(7, Response { body: "tea" }, [])
+= false
+> answerLater(0).status
+! answerLater needs at least one second, found 0
+> answerRequest(7, "tea", [])
+x E206  wrong arguments to answerRequest: got (Int, Text, List<Text>), it is declared as fn answerRequest(number: Int, response: Response, headers: List<Text>) -> Bool
+```
+
+### requestWaits
+Notice that a client has gone before you work for it.
+Words: cancelled, aborted, disconnected, closed connection, still there
+
+```duoryn check
+use http
+
+const FREE = 0
+
+fn handle(_req: Request) -> Response uses net, workspace {
+    if !sharedSwap(0, FREE, requestNumber()) { return Response { status: 503 } }
+    return answerLater(30)
+}
+
+fn work() uses net, workspace, clock {
+    let number = sharedInt(0)
+    if number == FREE { return }
+    var steps = 0
+    while steps < 5 && requestWaits(number) {
+        sleepMillis(200)
+        steps += 1
+    }
+    let _ = answerRequest(number, Response { body: intText(steps) + " steps\n" }, [])
+    setSharedInt(0, FREE)
+}
+
+fn main() uses net, workspace, clock {
+    listen(8080)?
+    shareMemory(8)?
+    runEvery(100, work)
+    serveHttp(handle, 4)
+}
+```
+
+```text
+$ curl http://localhost:8080
+5 steps
+```
+
+```edges
+uses net
+> requestWaits(7)
+= false
+> requestWaits(-1)
+= false
+```
+
+### startAnswer, sendAnswer, finishAnswer
+Send many long answers in parts from one process, without waiting for slow clients.
+Words: stream, server-sent events, chunked, backpressure, events, live updates, content-length
+
+`startAnswer` begins the answer of a request that waits. Its last value is the length of all parts together, or `None` when nobody knows it. The answer then belongs to the process that has started it, usually a function of `runEvery`.
+
+`sendAnswer` never waits. Its result is how many bytes the client has not taken yet. Send more only when it is 0. `waitConnections` tells when there is room again, and `sendAnswer(number, bytes(0))` sends the rest on.
+
+```duoryn check
+use http
+
+fn handle(_req: Request) -> Response uses net, workspace {
+    if !sharedSwap(0, 0, requestNumber()) { return Response { status: 503 } }
+    return answerLater(10)
+}
+
+fn count() uses net, workspace, connect {
+    let number = sharedInt(0)
+    if number == 0 { return }
+    setSharedInt(0, 0)
+    if !startAnswer(number, 200, "text/plain", [], None) { return }
+    for i in 1..4 {
+        var left = sendAnswer(number, ("Line " + intText(i) + "\n").asBytes()).getOr(-1)
+        while left > 0 {
+            let _ = waitConnections([], [number], 1000)
+            left = sendAnswer(number, bytes(0)).getOr(-1)
+        }
+        // The client has gone.
+        if left < 0 { return }
+    }
+    let _ = finishAnswer(number, true)
+}
+
+fn main() uses net, workspace, connect {
+    listen(8080)?
+    shareMemory(8)?
+    runEvery(100, count)
+    serveHttp(handle, 4)
+}
+```
+
+```text
+$ curl http://localhost:8080
+Line 1
+Line 2
+Line 3
+```
+
+With `finishAnswer(number, false)`, or when the function ends before it has finished, the client sees that something is missing. So does one that got fewer bytes than announced.
+
+```edges
+use http
+uses net
+> startAnswer(7, 200, "text/plain", [], None)
+# No request with this number waits.
+= false
+> sendAnswer(7, bytes(3))
+= Err("this process has no open answer with this number")
+> finishAnswer(7, true)
+= false
+> startAnswer(7, 200, "text/plain", [], Some(-5))
+= false
+> sendAnswer("7", bytes(3))
+x E205  wrong arguments to sendAnswer: got (Text, Bytes), write sendAnswer(number: Int, data: Bytes) -> Result<Int> uses net, parseInt(text) reads a number
+```
+
 ## Work beside the requests
 
 ### runEvery
@@ -1566,6 +1770,44 @@ uses net
 = 0
 > socketBacklog("prices")
 x E205  wrong arguments to socketBacklog: got (Text), write socketBacklog(id: Int) -> Int uses net, parseInt(text) reads a number
+```
+
+### socketOpen
+Ask whether a WebSocket connection is still there.
+Words: connected, online, presence, room members, disconnected
+
+No other connection ever gets the same number. So keep it together with what belongs to the visitor, and throw both away when this gives `false`.
+
+```duoryn check
+use http
+use web
+
+fn handle(req: Request) -> Response uses net {
+    if sameOrigin() && openSocket(req, "room") { return Response { body: "Welcome" } }
+    let here = sockets("room").filter(id => socketOpen(id)).len
+    return Response { body: intText(here) + " in the room\n" }
+}
+
+fn received(_message: Message) {}
+
+fn main() uses net {
+    listen(8080)?
+    serveHttp(handle, 4, 30, received)
+}
+```
+
+```text
+$ curl http://localhost:8080
+0 in the room
+```
+
+```edges
+uses net
+> socketOpen(1)
+# There is no such connection.
+= false
+> socketOpen(-1)
+= false
 ```
 
 ### closeSocket

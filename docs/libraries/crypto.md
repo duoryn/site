@@ -1043,9 +1043,9 @@ let key = PrivateKey { algorithm: "EdDSA", secret: bytes(32, 7) }
 
 These forms hide nothing. Everybody can turn them back.
 
-### hexText
-Write bytes as hexadecimal digits.
-Words: hex, hexadecimal, hex encode, bytes to hex, to_hex, %x
+### hexText, fromHex
+Write bytes as hexadecimal digits, and read them back.
+Words: hex, hexadecimal, hex encode, hex decode, bytes to hex, to_hex, unhexlify, %x
 
 ```duoryn
 use crypto
@@ -1053,12 +1053,14 @@ use crypto
 fn main() {
     print(hexText("tea"))
     print(hexText(bytes(4, 255)))
+    print(fromHex("746561")?.asText())
 }
 ```
 
 ```output
 746561
 ffffffff
+tea
 ```
 
 ```edges
@@ -1071,6 +1073,12 @@ ffffffff
 = "c3a4"
 > hexText("ä").upper()
 = "C3A4"
+> fromHex("C3a4")?.asText()
+= "ä"
+> fromHex("abc")?.len
+! a hexadecimal text has two digits for each byte, and this one has 3
+> fromHex("zz")?.len
+! no hexadecimal digit at place 0
 > hexText(255)
 x E206  wrong arguments to hexText: got (Int), it is declared as fn hexText(data: Bytes) -> Text
 ```

@@ -3,6 +3,7 @@ title: Parallel work
 group: Programs
 summary: Use all processors for one calculation.
 from: Other programs and parallel work
+hidden: startProgram, programEnded, endStarted, replaceProgram, talkProgram, confineProgram
 guide: Parallel work
 ---
 

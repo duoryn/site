@@ -313,6 +313,7 @@ const titles: Record<string, string | null> = {
   time: null,
   tls: 'HTTP client',
   udp: null,
+  unicode: null,
   utf16: null,
   web: 'HTTP server',
   websocket: 'WebSocket',

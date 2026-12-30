@@ -141,3 +141,63 @@ let vector = packed([1065353216, 1065353216])
 > dot32At(table, -8, vector)
 ! invalid binary32 vector range
 ```
+
+### bytes32, floats32
+Turn a list of numbers into vectors of 32 bits for each number, and back.
+Words: float32, embedding, pack, unpack, Float32Array, tobytes
+
+```duoryn
+fn main() {
+    let vector = bytes32([0.5, -1.5, 2.0])
+    print(vector.len)
+    print(dot32(vector, vector))
+    print(toJson(floats32(vector)))
+}
+```
+
+```output
+12
+6.5
+[0.5,-1.5,2]
+```
+
+```edges
+> floats32(bytes32([0.1]))[0]
+# The nearest number with 32 bits.
+= 0.10000000149011612
+> bytes32([]).len
+= 0
+> floats32(bytes(5))
+! floats32 requires numbers of 4 bytes
+```
+
+### dot8, dot8At
+Add the products of numbers of 1 byte. A vector takes a quarter of the memory this way.
+Words: int8, quantization, quantized embeddings, similarity, dot product
+
+The numbers go from -128 to 127, and the sum is exact. `dot8At` takes one vector out of many that stand behind each other.
+
+```duoryn
+fn main() {
+    let a = bytes(4, 2)
+    let b = bytes(4, 255)
+    print(dot8(a, b))
+    print(dot8At(bytes(12, 3), 4, a))
+}
+```
+
+```output
+-8
+24
+```
+
+```edges
+> dot8(bytes(2, 128), bytes(2, 128))
+= 32768
+> dot8(bytes(0), bytes(0))
+= 0
+> dot8(bytes(3), bytes(4))
+! dot8 requires vectors with the same length
+> dot8At(bytes(12), 10, bytes(4))
+! invalid range of a vector with numbers of 1 byte
+```

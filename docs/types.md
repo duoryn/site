@@ -283,12 +283,25 @@ arguments: Its arguments. No shell reads them, so nothing in them is special.
 input: What it can read from its standard input.
 folder: The folder it runs in, or empty for the current one.
 variables: Further environment variables, each as `NAME=value`.
+onlyVariables: Gives the program only these variables and none of yours.
 timeoutMillis: The time after which it is stopped.
 maxBytes: The most bytes of each of its two outputs.
+outlives: For `startCommand` and `startTalk`: the program goes on when yours ends.
 ## CommandResult
 status: The exit status, or 128 plus the number of the signal that ended it.
 output: What it has written to its standard output.
 errors: What it has written to its standard error.
+## Talk
+program: The number of the program, for `statusOf` and `stopCommand`.
+connection: The connection to its input and its output.
+## Room
+reads: Files and folders that can be read, with all that is in them.
+programs: The same, and programs in them can be started.
+writes: The same, and they can be changed.
+listens: TCP ports on which programs can listen.
+connects: TCP ports to which they can connect.
+anyConnection: Lets them connect to every port.
+memory: The most that each process can have for its data, in bytes, or 0.
 
 # json
 ## Json

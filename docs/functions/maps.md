@@ -55,9 +55,9 @@ x E206  an empty map needs its types here, such as emptyMap<Text, Int>()
 # In JSON every key is a text.
 = {"7":"Ada"}
 > emptyMap<Bool, Int>()
-x E206  the keys of a Map are Text or Int, got Bool
+x E206  the keys of a Map are Text, Int or Bytes, got Bool
 > emptyMap<Float, Int>()
-x E206  the keys of a Map are Text or Int, got Float
+x E206  the keys of a Map are Text, Int or Bytes, got Float
 > var stock = emptyMap<Text, Int>()
   stock[""] = 1
   stock

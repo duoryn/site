@@ -1,14 +1,15 @@
 ---
 title: Memory
 group: Programs
-summary: Measure how much memory your values take and how much is copied.
+summary: Measure how much memory your values take, and keep a value from one request to the next.
 from: Memory
+guide: Variables of the process
 programs: future, blocks, retention
 ---
 
 You never ask for memory and never give it back. A value takes memory when it is made, and the memory is free again after its last use. There is no `malloc`, no `free` and no `delete`.
 
-These four functions only measure. They help when a program takes more memory than you expect, or when it is slow because it copies large values. They count the bytes in texts, Bytes and lists, not the memory of the whole process. For a finished report without changes to the program, run `duoryn profile FILE` or `duoryn simulate FILE`.
+The functions under Measure change nothing. They help when a program takes more memory than you expect, or when it is slow because it copies large values. Only `memoryUsed` counts the memory of the whole process, the others count the bytes in texts, Bytes and lists. For a finished report without changes to the program, run `duoryn profile FILE` or `duoryn simulate FILE`.
 
 ## Measure
 
@@ -134,4 +135,70 @@ true
   let scene = film.slice(0, 500000)
   memoryShared() + film[0] + scene[0] > 400000
 = true
+```
+
+### memoryUsed
+See how much memory the program has from the system now.
+Words: rss, heap size, out of memory, limit, usage
+
+This counts all values, also lists, records and maps, in whole pages. A program that takes in what others send can refuse more before the machine is full.
+
+```duoryn
+fn main() {
+    let before = memoryUsed()
+    let data = bytes(10000000, 1)
+    print(memoryUsed() - before >= data.len)
+}
+```
+
+```output
+true
+```
+
+```edges
+> memoryUsed() >= 0
+= true
+> memoryUsed(1)
+x E205  wrong arguments to memoryUsed: got (Int), write memoryUsed() -> Int
+```
+
+## Remember something
+
+### exchange
+Take the value out of a variable of the process and put another one there.
+Words: global variable, static, cache, module state, memoize, swap, replace
+
+A `var` outside of functions keeps its value as long as the process runs, so a worker of a server remembers what it has worked out. It changes only as a whole. Take a list or a map out with `exchange` before you change it, then nothing is copied.
+
+```duoryn
+var prices: Map<Text, Int> = emptyMap()
+
+fn price(name: Text) -> Int uses workspace {
+    match prices.get(name) {
+        Some(known) { return known }
+        None {}
+    }
+    let found = 3 * name.len
+    var all = exchange(prices, emptyMap())
+    all[name] = found
+    prices = all
+    return found
+}
+
+fn main() uses workspace, console {
+    print(price("tea"), price("tea"), prices.len)
+}
+```
+
+```output
+9 9 1
+```
+
+Each process has a value of its own. What all workers have to know belongs into `workSet`, the shared memory or a store.
+
+```edges
+uses workspace
+> let x = 1
+  exchange(x, 2)
+x E205  wrong arguments to exchange: got (Int, Int), write exchange(variable, value: T) -> T uses workspace
 ```

@@ -4,6 +4,7 @@ group: Background work
 summary: Start another program, give it input and read what it prints.
 module: process
 from: Other programs and parallel work
+hidden: startProgram, programEnded, endStarted, talkProgram, replaceProgram, confineProgram
 guide: Other programs
 ---
 
@@ -103,7 +104,7 @@ x E206  wrong arguments to outputOf: got (Text, Text), it is declared as fn outp
 Run a program with input, a folder, a time limit and more, and get its status.
 Words: subprocess, exit code, exit status, stdin, stderr, timeout, working directory, spawn, CreateProcess, execve
 
-Only `program` is needed in a `Command`. Without other values it may run for 30 seconds and print 16 MiB. The result has `status`, `output` and `errors`, and the last two are Bytes.
+Only `program` is needed in a `Command`. A program gets the variables of yours, and with `onlyVariables: true` only those that you name. Without other values it may run for 30 seconds and print 16 MiB. The result has `status`, `output` and `errors`, and the last two are Bytes.
 
 ```duoryn
 use process
@@ -279,4 +280,208 @@ uses process, console
 ! expected NAME=value for every variable of a program
 > runProgram(["echo", "a\u0000b"], [], "", "", 5000, 1000)?[1].len
 ! zero byte in an argument or folder of a program
+```
+
+## Start a program beside yours
+
+### startCommand, statusOf, stopCommand
+Start a program, go on with other work, and look later how it ended.
+Words: background, spawn, child process, daemon, kill, terminate, wait, exit status
+
+`startCommand` gives the number of the new program. `statusOf` gives `None` while it runs and its status once at the end. `stopCommand` asks it to end, and after so many milliseconds it ends it by force. With `outlives: true` in the `Command` it goes on when your program ends.
+
+```duoryn
+use process
+
+fn main() uses process, clock, console {
+    let id = startCommand(Command { program: "sleep", arguments: ["60"] })?
+    print(statusOf(id)?.isNone())
+    // 143 is 128 and the number of the signal that asked it to end.
+    print(stopCommand(id, 1000)?)
+}
+```
+
+```output
+true
+143
+```
+
+```edges
+use process
+uses process, clock, console
+> let id = startCommand(Command { program: "sh", arguments: ["-c", "exit 3"] })?
+  sleepMillis(300)
+  statusOf(id)?
+= Some(3)
+> let id = startCommand(Command { program: "true" })?
+  sleepMillis(300)
+  let _ = statusOf(id)?
+  statusOf(id).isErr()
+# The status is told only once.
+= true
+> startCommand(Command { program: "no-such-program" })?
+! cannot start no-such-program: program not found
+> statusOf(1)?
+! program 1 does not belong to this process or has told its status already
+```
+
+### startTalk
+Talk with a program while it runs: write to its input and read its output.
+Words: pipe, interactive, stdin, stdout, coprocess, language server, repl
+
+```duoryn
+use process
+
+fn main() uses process, connect, clock, console {
+    let talk = startTalk(Command { program: "cat" })?
+    sendData(talk.connection, "tea\n".asBytes(), 1000)?
+    writeBytes(receiveData(talk.connection, 100, 1000)?)
+    closeConnection(talk.connection)
+    print(stopCommand(talk.program, 1000)? >= 0)
+}
+```
+
+```output
+tea
+true
+```
+
+Errors of the program come with its output. An empty answer means that it has closed its output. `waitConnections` waits for many programs at once.
+
+```edges
+use process
+uses process, connect, clock, console
+> startTalk(Command { program: "no-such-program" })?.program
+! cannot start no-such-program: program not found
+```
+
+### becomeProgram
+Put another program in the place of this one.
+Words: exec, execve, replace process, launcher, wrapper
+
+It keeps the number, the input, the output and the walls of `confine`. The call only comes back with an error.
+
+```duoryn
+use process
+
+fn main() uses process, console {
+    print("first")
+    let _ = becomeProgram(Command { program: "echo", arguments: ["second"] })?
+}
+```
+
+```output
+first
+second
+```
+
+```edges
+use process
+uses process
+> becomeProgram(Command { program: "no-such-program" })?
+! cannot start no-such-program: program not found
+```
+
+## Lock a program in
+
+### confine
+Limit this program, and all that it starts, to a few files and ports for ever.
+Words: sandbox, landlock, seccomp, jail, isolation, untrusted code, plugins
+
+A `Room` names what is left: `reads` are files and folders to read, `programs` also to start programs from, `writes` also to change. `listens` and `connects` are TCP ports. `memory` is the most that each process can have. It needs Linux 6.12 or newer and no special user.
+
+Some things stay possible inside, so for a program that you do not trust at all, also use a user of its own for it:
+
+- UDP, sockets with a file name, and listening at a port that the system chooses
+- finding out whether a file outside exists, its size and its times
+- changing the rights and times of files that belong to the same user, but not what is in them
+- giving other programs of the same user a lower priority
+
+Shared memory of System V, Multipath TCP and programs with 32 bits do not work inside. A few databases, such as PostgreSQL, may need the first one.
+
+```duoryn
+use process
+
+fn main() uses process, files, console {
+    writeFile("/tmp/duoryn-secret.txt", "a secret")?
+    confine(Room { programs: ["/usr", "/lib", "/lib64", "/bin"] })?
+    print(runCommand(Command { program: "echo", arguments: ["hello"] })?.status)
+    print(readFile("/tmp/duoryn-secret.txt").isErr())
+}
+```
+
+```output
+0
+true
+```
+
+Files and connections that are open already stay open. UDP and sockets with a file name are not limited.
+
+```edges
+use process
+uses process, files, connect, clock, random
+> confine(Room { connects: [70000] })?
+! expected a port from 0 to 65535, found 70000
+> confine(Room { reads: ["/no/such/folder"] })?
+! no such file or folder: /no/such/folder
+> confine(Room {})?
+  readFile("/etc/hostname").isErr()
+= true
+```
+
+### endConfined
+End everything that a confined program has started, also what hides in the background.
+Words: kill all, cleanup, process group, orphans, daemons
+
+```duoryn
+use process
+
+fn main() uses process, console {
+    confine(Room { programs: ["/usr", "/lib", "/lib64", "/bin"] })?
+    let _ = startCommand(Command { program: "sleep", arguments: ["60"] })?
+    print(endConfined()?)
+}
+```
+
+```output
+true
+```
+
+```edges
+uses process
+> endConfined()?
+# Without walls it does not know what belongs to it.
+! only a program that has confined itself can end all that runs inside
+```
+
+## Share the processors
+
+### processors, useProcessors
+See which processors this program may use, and limit it to some of them.
+Words: cpu count, cores, nproc, affinity, taskset, pin
+
+```duoryn
+fn main() uses process, console {
+    let all = processors()
+    print(all.len > 0)
+    useProcessors([all[0]])?
+    print(processors().len)
+}
+```
+
+```output
+true
+1
+```
+
+All that the program starts afterwards keeps to them too.
+
+```edges
+uses process
+> useProcessors([])?
+! this program can use none of these processors
+> useProcessors([-1])?
+! expected the number of a processor from 0 to 32767
+> useProcessors([100000])?
+! expected the number of a processor from 0 to 32767
 ```

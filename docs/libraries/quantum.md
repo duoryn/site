@@ -28,6 +28,7 @@ A large quantum computer could break the usual ways to agree on a key and to sig
 | --- | --- |
 | Agree on a secret key with somebody | `mlkemKey`, `mlkemWrap`, `mlkemOpen` |
 | Sign, so that everybody can check it | `mldsaKey`, `mldsaSign`, `mldsaSigned` |
+| The same at the highest level | `mlkem1024Key`, `mldsa87Key` and their partners |
 
 Nobody has reviewed these functions independently yet.
 
@@ -297,5 +298,72 @@ let seal = mldsaSign(secret, "tea")?
 = false
 > mldsaSigned(secret, "tea", seal)
 # This is the secret. The check needs the public key.
+= false
+```
+
+## The highest level
+
+These are the largest forms of the same two standards, ML-KEM-1024 and ML-DSA-87. Some authorities ask for them. Keys, messages and signatures are larger and take more time.
+
+### mlkem1024Key, mlkem1024Wrap, mlkem1024Open
+Agree on a secret key at the highest level.
+Words: kyber1024, ml-kem-1024, CNSA 2.0, category 5, key exchange
+
+```duoryn
+use crypto
+use quantum
+
+fn main() uses random, console {
+    let secret = randomBytes(64)?
+    let publicKey = mlkem1024Key(secret)?
+    let wrapped = mlkem1024Wrap(publicKey, randomBytes(32)?)?
+    print(publicKey.len, wrapped.sent.len)
+    print(sameSecret(mlkem1024Open(secret, wrapped.sent)?, wrapped.shared))
+}
+```
+
+```output
+1568 1568
+true
+```
+
+```edges
+use quantum
+> mlkem1024Key(bytes(32, 7))?.len
+! a secret for ML-KEM has 64 bytes, found 32
+> mlkem1024Wrap(bytes(1184, 7), bytes(32, 7))?.shared.len
+# This is the size of a key of mlkemKey.
+! a public key of ML-KEM-1024 has 1568 bytes, found 1184
+> mlkem1024Open(bytes(64, 7), bytes(1088, 7))?.len
+! a wrapped secret of ML-KEM-1024 has 1568 bytes, found 1088
+```
+
+### mldsa87Key, mldsa87Sign, mldsa87Signed
+Sign a message at the highest level.
+Words: dilithium5, ml-dsa-87, CNSA 2.0, category 5, signature
+
+```duoryn
+use quantum
+
+fn main() uses random, console {
+    let secret = randomBytes(32)?
+    let publicKey = mldsa87Key(secret)?
+    let message = "Pay 10 to Ada".asBytes()
+    let seal = mldsa87Sign(secret, message)?
+    print(publicKey.len, seal.len)
+    print(mldsa87Signed(publicKey, message, seal), mldsa87Signed(publicKey, "Pay 99 to Ada".asBytes(), seal))
+}
+```
+
+```output
+2592 4627
+true false
+```
+
+```edges
+use quantum
+> mldsa87Key(bytes(64, 7))?.len
+! a secret for ML-DSA has 32 bytes, found 64
+> mldsa87Signed(bytes(10), "tea".asBytes(), bytes(10))
 = false
 ```

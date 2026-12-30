@@ -314,14 +314,14 @@ uses workspace, console
 > shareMemory(1)
 = Ok(true)
 > shareMemory(0)
-! expected 1 to 1099511627776 bytes of shared memory, found 0
+! expected 1 to 70368744177664 bytes of shared memory, found 0
 > shareMemory(-1)
-! expected 1 to 1099511627776 bytes of shared memory, found -1
+! expected 1 to 70368744177664 bytes of shared memory, found -1
 > shareMemory(1099511627776)
 # 1 TiB is the most. It takes real memory only where you write.
 = Ok(true)
-> shareMemory(1099511627777)
-! expected 1 to 1099511627776 bytes of shared memory, found 1099511627777
+> shareMemory(70368744177665)
+! expected 1 to 70368744177664 bytes of shared memory, found 70368744177665
 > shareMemory(4096)?
   shareMemory(4096)
 = Err("this program has its shared memory already")
@@ -429,6 +429,68 @@ uses workspace, console
   setSharedNumber(0, 7, 72057594037927935)
   sharedNumber(0, 7)
 = 72057594037927935
+```
+
+### sharedAdd, sharedSwap
+Change a number in steps that no other process can divide.
+Words: atomic, fetch add, compare and swap, cas, counter, lock, interlocked
+
+`sharedAdd` gives the new number. `sharedSwap(at, old, new)` stores `new` only when `old` is still there, and tells whether it did.
+
+```duoryn
+fn main() uses workspace, console {
+    shareMemory(16)?
+    print(sharedAdd(0, 5), sharedAdd(0, -2))
+    print(sharedSwap(8, 0, 7), sharedSwap(8, 0, 9), sharedInt(8))
+}
+```
+
+```output
+5 3
+true false 7
+```
+
+```edges
+uses workspace
+> shareMemory(16)?
+  sharedAdd(4, 1)
+# The place is a multiple of 8.
+! expected a multiple of 8 as the place, found 4
+> shareMemory(16)?
+  sharedSwap(16, 0, 1)
+! 8 bytes of shared memory from 16 outside range, it has 16 bytes
+```
+
+### sharedWait, sharedWake
+Sleep until another process has changed a number.
+Words: futex, condition variable, notify, signal, event, block, wait
+
+`sharedWait(at, value, millis)` sleeps while `value` stands there. It gives `false` when the time is over first. Whoever changes the number calls `sharedWake`.
+
+```duoryn
+fn main() uses workspace, console {
+    shareMemory(8)?
+    // Nobody changes the number, so the time runs out.
+    print(sharedWait(0, 0, 50))
+    setSharedInt(0, 1)
+    sharedWake(0)
+    print(sharedWait(0, 0, 50))
+}
+```
+
+```output
+false
+true
+```
+
+```edges
+uses workspace
+> shareMemory(16)?
+  sharedWait(4, 0, 10)
+! expected a multiple of 8 as the place, found 4
+> shareMemory(16)?
+  sharedWait(0, 0, 0)
+= false
 ```
 
 ### sharedBytes, setSharedBytes
@@ -851,6 +913,73 @@ uses workspace, console
 > shareMemory(4096)?
   largePages(-1, 100)
 ! 100 bytes of shared memory from -1 outside range, it has 4096 bytes
+```
+
+## Share memory with other programs
+
+### mapShared, unmapShared
+Put a file into the shared memory, so several programs have it in common.
+Words: mmap, shared memory, shm, memory mapped file, interprocess, ipc
+
+Every program that maps the same file sees at once what the others write. A file in `/dev/shm` stays in memory. All numbers are multiples of 4096.
+
+```duoryn
+fn main() uses files, workspace, console {
+    let file = openFile("/dev/shm/duoryn-example", true)?
+    resizeFile(file, 4096)?
+    mapShared(file, 0, 0, 4096)?
+    closeFile(file)?
+    print(sharedSwap(0, 0, 1) || sharedInt(0) == 1)
+    print(unmapShared(0, 4096)?)
+    deleteFile("/dev/shm/duoryn-example")?
+}
+```
+
+```output
+true
+true
+```
+
+Do not make the file shorter while a program uses it. The system ends whoever reads behind its end.
+
+```edges
+uses files, workspace
+> mapShared(99, 0, 0, 4096)?
+! no file is open with the number 99
+> let file = openFile("/dev/shm/duoryn-edge", true)?
+  mapShared(file, 0, 100, 4096)?
+! expected a multiple of 4096 as the place, found 100
+> unmapShared(0, 100)?
+! expected a multiple of 4096 as the number of bytes, found 100
+```
+
+### dot32Shared, dot8Shared
+Compare a vector with one in the shared memory, without a copy.
+Words: vector index, embedding, similarity, zero copy
+
+```duoryn
+fn main() uses workspace, console {
+    shareMemory(4096)?
+    setSharedBytes(0, bytes32([1.0, 2.0]))
+    setSharedBytes(16, bytes(4, 3))
+    print(dot32Shared(0, bytes32([3.0, 4.0])))
+    print(dot8Shared(16, bytes(4, 2)))
+}
+```
+
+```output
+11
+24
+```
+
+```edges
+uses workspace
+> shareMemory(16)?
+  dot8Shared(10, bytes(8))
+! 8 bytes of shared memory from 10 outside range, it has 16 bytes
+> shareMemory(16)?
+  dot32Shared(0, bytes(6))
+! dot32Shared requires numbers of 4 bytes
 ```
 
 ## Tools for compilers and installers

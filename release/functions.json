@@ -1,6 +1,6 @@
 {
- "version": "0.18.0",
- "compiler": "20caee118da11d1fbebfcb857f4a95a56adfe7964c271e5b800b9197df78faa2",
+ "version": "0.19.0",
+ "compiler": "6208d3640cdfe0568c3888bf97c4425369cedeafacd8e10e165acf5f0e29384a",
  "sections": {
   "Numbers": [
    {
@@ -507,17 +507,17 @@
    {
     "name": "sortedBy",
     "signature": "items.sortedBy(item => key) -> List<T>",
-    "text": "In the order of an Int, Float, Text, Decimal, Bool or enum without values. Items with equal keys keep their order. `-key` turns numbers around."
+    "text": "In the order of an Int, Float, Text, Bytes, Decimal, Bool or enum without values. Items with equal keys keep their order. `-key` turns numbers around."
    },
    {
     "name": "sorted",
     "signature": "numbers.sorted() -> List<Int>",
-    "text": "In ascending order. Text compares by Unicode scalar values. A NaN stands at the end. Decimals work too."
+    "text": "In ascending order. Text compares by Unicode scalar values, and Bytes, which work too, byte by byte. A NaN stands at the end. Decimals work too."
    },
    {
     "name": "sorted",
     "signature": "texts.sorted() -> List<Text>",
-    "text": "In ascending order. Text compares by Unicode scalar values. A NaN stands at the end. Decimals work too."
+    "text": "In ascending order. Text compares by Unicode scalar values, and Bytes, which work too, byte by byte. A NaN stands at the end. Decimals work too."
    },
    {
     "name": "reversed",
@@ -922,6 +922,16 @@
     "text": "Deletes a file, or an empty folder"
    },
    {
+    "name": "setFileMode",
+    "signature": "setFileMode(path: Text, mode: Int) -> Result<Bool> uses files",
+    "text": "Sets the rights of a file or folder: 493 for a program that everybody can run, 420 for a file that only its owner changes, 384 for one that only its owner reads. A new file has 420."
+   },
+   {
+    "name": "writeOutputTo",
+    "signature": "writeOutputTo(path: Text) -> Result<Bool> uses console, files",
+    "text": "Everything that this program writes to its output and as errors goes to the end of this file from now on, also what the programs write that it starts afterwards. A program that goes on beside the others keeps its messages this way."
+   },
+   {
     "name": "createDir",
     "signature": "createDir(path: Text) -> Result<Bool> uses files",
     "text": "Creates a folder together with the missing ones above it. `Ok(false)` means that it was there already."
@@ -942,6 +952,11 @@
     "text": "The size, the time of the last change in milliseconds since 1970, and 0 for a file, 1 for a folder or 2 for anything else. For what `fileBytes` gave it tells about the opened file, also when another one has its path by now. So time and content belong together. Bytes that are in memory by then, and those of an empty file, give an error."
    },
    {
+    "name": "diskSpace",
+    "signature": "diskSpace(path: Text) -> Result<List<Int>> uses files",
+    "text": "How many bytes the disk with this file or folder holds, and how many of them this program can still use. A folder in memory such as `/dev/shm` answers too, and gives 0 for both when it has no limit."
+   },
+   {
     "name": "lockFile",
     "signature": "lockFile(path: Text, write: Bool) -> Result<Bool> uses files",
     "text": "Waits until no other process or worker holds a lock on the file. Locks for reading share, a lock for writing is alone. It creates the file if needed. Use it around several steps that belong together, such as reading a file and writing it again. A process holds one lock at a time."
@@ -954,7 +969,7 @@
    {
     "name": "openFile",
     "signature": "openFile(path: Text, write: Bool) -> Result<Int> uses files",
-    "text": "Opens a file and keeps it open, for programs that read or write many small parts of a large file, such as a database. The result is a number for the operations below. With `true` the file can be written, and a missing one is created. A program can have 32 of them. Open them before `serveHttp`, and all workers can use them."
+    "text": "Opens a file and keeps it open, for programs that read or write many small parts of a large file, such as a database. The result is a number for the operations below. With `true` the file can be written, and a missing one is created. A program can have 32 of them. What is open before `serveHttp` all workers can use, and what a worker opens belongs to it alone until it ends."
    },
    {
     "name": "readAt",
@@ -1068,7 +1083,7 @@
    {
     "name": "listenOn",
     "signature": "listenOn(host: Text, port: Int) -> Result<Int> uses net",
-    "text": "The same on another address. `\"::\"` takes visitors on all addresses with IPv6 and IPv4, `\"0.0.0.0\"` only those with IPv4. `listenOn(\"unix:/run/app.sock\", 0)` takes a local socket that only programs on this machine reach."
+    "text": "The same on another address. `\"::\"` takes visitors on all addresses with IPv6 and IPv4, `\"0.0.0.0\"` only those with IPv4. `listenOn(\"unix:/run/app.sock\", 0)` takes a local socket that only programs on this machine reach. `listenOn(\"inherit:3\", 0)` takes the open socket with this number from the program that started this one, such as systemd. While another program still uses the port, both wait for up to a second, so a restart needs no loop."
    },
    {
     "name": "serveHttp",
@@ -1131,6 +1146,26 @@
     "text": "The query without its question mark. The module `web` has `queryValue(name)`."
    },
    {
+    "name": "requestNumber",
+    "signature": "requestNumber() -> Int uses net",
+    "text": "The number under which somebody else can answer the current request, 0 outside of one"
+   },
+   {
+    "name": "requestWaits",
+    "signature": "requestWaits(number: Int) -> Bool uses net",
+    "text": "Whether the request with this number still waits for `answerRequest` and its client is there"
+   },
+   {
+    "name": "holdAnswer",
+    "signature": "holdAnswer(seconds: Int) uses net",
+    "text": "The current request stays open without a process after its handler has ended, until somebody answers it or for so many seconds. Then the client gets 504. What the handler returns is not sent. `answerLater(seconds)` of the module `http` does this and gives a `Response` to return, see [answers that come later](language.md#answers-that-come-later)."
+   },
+   {
+    "name": "answerNumber",
+    "signature": "answerNumber(number: Int, status: Int, type: Text, body: Bytes, headers: List<Bytes>) -> Bool uses net",
+    "text": "Answers the request with this number, from a handler or a function of `runEvery`. Each header is a line such as `Cache-Control: no-store`. False when the client has gone or has its answer already. When HTTP does not allow a header or the status, the client gets 500 and the log the reason. `answerRequest(number, response, headers)` of the module `http` takes a `Response` and headers as Text."
+   },
+   {
     "name": "requestTarget",
     "signature": "requestTarget() -> Text uses net",
     "text": "The path and the query exactly as sent"
@@ -1143,12 +1178,12 @@
    {
     "name": "responseHeader",
     "signature": "responseHeader(name: Text, value: Text) uses net",
-    "text": "Adds a header to the response. A name or a value that HTTP does not allow stops the request with the reason. Given as Bytes, the value may also have bytes from 128 on."
+    "text": "Adds a header to the response. A name or a value that HTTP does not allow stops the request with the reason. Given as Bytes, the value may also have bytes from 128 on. `responseHeader(\"connection\", \"close\")` makes this answer the last one: the server ends the connection behind it."
    },
    {
     "name": "responseHeader",
     "signature": "responseHeader(name: Text, value: Bytes) uses net",
-    "text": "Adds a header to the response. A name or a value that HTTP does not allow stops the request with the reason. Given as Bytes, the value may also have bytes from 128 on."
+    "text": "Adds a header to the response. A name or a value that HTTP does not allow stops the request with the reason. Given as Bytes, the value may also have bytes from 128 on. `responseHeader(\"connection\", \"close\")` makes this answer the last one: the server ends the connection behind it."
    },
    {
     "name": "responseHeaderLines",
@@ -1211,6 +1246,11 @@
     "text": "Before `serveHttp`: the most that the first line and all headers of a request may have together, 16,384 bytes without this call and up to 1 MiB. A larger request gets 431."
    },
    {
+    "name": "refusalBody",
+    "signature": "refusalBody(type: Text, body: Text) uses net",
+    "text": "Before `serveHttp`: the form of the answers that the server gives itself, such as 400 for a broken request, 413, 431, 500 after a stopped handler, 503 and 504. `{status}` in the body becomes the number and `{reason}` the words, such as `Bad Request`. So `refusalBody(\"application/json\", \"{\\\"error\\\":\\\"{reason}\\\"}\")` answers with JSON. Without this call it is the reason as plain text."
+   },
+   {
     "name": "messageLimit",
     "signature": "messageLimit(bytes: Int) uses net",
     "text": "Before `serveHttp`: the largest message that a WebSocket client may send, 1 MiB without this call and up to 1 GiB. A larger one ends the connection with the code 1009."
@@ -1229,6 +1269,21 @@
     "name": "bodyTooLarge",
     "signature": "bodyTooLarge() -> Bool uses net",
     "text": "Whether the current request is such a one"
+   },
+   {
+    "name": "beginAnswer",
+    "signature": "beginAnswer(number: Int, status: Int, type: Text, headers: List<Bytes>, length: Int) -> Bool uses net",
+    "text": "Starts an answer in parts for the request with this number, which then belongs to this process. The length is that of all parts together, or -1 when nobody knows it. For HEAD and a status without a body only the head goes out, and the parts are thrown away. `startAnswer` of the module `http` takes headers as `Text` and the length as `Option<Int>`. False when the client has gone or has its answer already."
+   },
+   {
+    "name": "sendAnswer",
+    "signature": "sendAnswer(number: Int, data: Bytes) -> Result<Int> uses net",
+    "text": "Sends the next part of an answer that this process has started, without waiting for the client. The result is how many bytes the client has not taken yet. They wait in the memory of the server, so send more only when it is 0. `waitConnections([], [number], millis)` tells when the client has room, and then `sendAnswer(number, bytes(0))` sends them on. An error when the client has gone, when it has taken nothing for the time of `slowLimit` or when the parts are longer than announced. The answer is over then."
+   },
+   {
+    "name": "finishAnswer",
+    "signature": "finishAnswer(number: Int, whole: Bool) -> Bool uses net",
+    "text": "Ends such an answer. The client still gets what waits for it. With `false`, or when bytes of the announced length are missing, it sees that the answer is not complete. The result is false when the client had gone or bytes were missing."
    },
    {
     "name": "startStream",
@@ -1269,6 +1324,11 @@
     "name": "socketBacklog",
     "signature": "socketBacklog(id: Int) -> Int uses net",
     "text": "How many bytes wait in the server for a slow client. A program that sends often can leave out messages for it."
+   },
+   {
+    "name": "socketOpen",
+    "signature": "socketOpen(id: Int) -> Bool uses net",
+    "text": "Whether this connection is still there. No other one ever gets its number, so a program can keep it together with what belongs to the client."
    },
    {
     "name": "closeSocket",
@@ -1415,6 +1475,51 @@
     "text": "Runs a program without a shell. The module `process` has the simpler `outputOf` and `runCommand`."
    },
    {
+    "name": "startProgram",
+    "signature": "startProgram(words: List<Text>, variables: List<Text>, folder: Text, input: Bytes, outlives: Bool) -> Result<Int> uses process",
+    "text": "Starts a program that goes on beside this one, and looks after it. The module `process` has the simpler `startCommand`, `statusOf` and `stopCommand`."
+   },
+   {
+    "name": "programEnded",
+    "signature": "programEnded(id: Int) -> Int uses process",
+    "text": "Starts a program that goes on beside this one, and looks after it. The module `process` has the simpler `startCommand`, `statusOf` and `stopCommand`."
+   },
+   {
+    "name": "endStarted",
+    "signature": "endStarted(id: Int, atOnce: Bool) -> Int uses process",
+    "text": "Starts a program that goes on beside this one, and looks after it. The module `process` has the simpler `startCommand`, `statusOf` and `stopCommand`."
+   },
+   {
+    "name": "replaceProgram",
+    "signature": "replaceProgram(words: List<Text>, variables: List<Text>, folder: Text) -> Result<Int> uses process",
+    "text": "Puts another program in the place of this one. The module `process` has the simpler `becomeProgram`."
+   },
+   {
+    "name": "talkProgram",
+    "signature": "talkProgram(words: List<Text>, variables: List<Text>, folder: Text, outlives: Bool) -> Result<List<Int>> uses connect, process",
+    "text": "Starts a program and gives its number and a connection to its input and output. The module `process` has the simpler `startTalk`."
+   },
+   {
+    "name": "confineProgram",
+    "signature": "confineProgram(paths: List<Text>, uses: List<Int>, ports: List<Int>, network: Int, memory: Int) -> Result<Bool> uses process",
+    "text": "Limits this program, and all that it starts, to some files and ports for ever. The module `process` has the simpler `confine`."
+   },
+   {
+    "name": "endConfined",
+    "signature": "endConfined() -> Result<Bool> uses process",
+    "text": "Ends at once all other programs that run inside the walls that `confine` has put around this one, also those that hide from it as a program in the background. An error in a program that has not confined itself."
+   },
+   {
+    "name": "processors",
+    "signature": "processors() -> List<Int> uses process",
+    "text": "The numbers of the processors that this program may run on. Their count is how much can go on at the same time, also when the machine or the container has more of them."
+   },
+   {
+    "name": "useProcessors",
+    "signature": "useProcessors(numbers: List<Int>) -> Result<Bool> uses process",
+    "text": "From now on this process runs only on these processors, and so does all that it starts afterwards. So a server takes a fixed part of a machine and leaves the rest to others. An error when the system has none of them for this program."
+   },
+   {
     "name": "parallelMap",
     "signature": "items.parallelMap(work) -> Result<List<V>>",
     "text": "The results of the function `work` for all items, [worked out on all processors](language.md#parallel-work). The function has one parameter, uses no permission and may give a value of any type. The default limit is 30,000 ms."
@@ -1459,9 +1564,29 @@
     "text": "The sum of the products. Lists of different length stop the program."
    },
    {
+    "name": "bytes32",
+    "signature": "bytes32(numbers: List<Float>) -> Bytes",
+    "text": "Numbers as they stand in vectors and model files, with 32 bits each, little end first, and back. A number gets the nearest one of that size, and one that is too large becomes infinite."
+   },
+   {
+    "name": "floats32",
+    "signature": "floats32(data: Bytes) -> List<Float>",
+    "text": "Numbers as they stand in vectors and model files, with 32 bits each, little end first, and back. A number gets the nearest one of that size, and one that is too large becomes infinite."
+   },
+   {
     "name": "dot32",
     "signature": "dot32(a: Bytes, b: Bytes) -> Float",
     "text": "The same for numbers of 32 bits in Bytes"
+   },
+   {
+    "name": "dot8",
+    "signature": "dot8(a: Bytes, b: Bytes) -> Int",
+    "text": "The exact sum of the products of numbers of 1 byte, from -128 to 127"
+   },
+   {
+    "name": "dot8At",
+    "signature": "dot8At(matrix: Bytes, offset: Int, vector: Bytes) -> Int",
+    "text": "The exact sum of the products of numbers of 1 byte, from -128 to 127"
    },
    {
     "name": "dot32At",
@@ -1484,6 +1609,16 @@
     "name": "memoryPeak",
     "signature": "memoryPeak() -> Int",
     "text": "The bytes that all Bytes and texts hold now, and the most so far. Lists, records and maps do not count."
+   },
+   {
+    "name": "memoryUsed",
+    "signature": "memoryUsed() -> Int",
+    "text": "The memory that the program has from the system now for all its values, also lists, records and maps, in whole pages. A program that takes in what others send can look at it and refuse before the memory of the machine is full."
+   },
+   {
+    "name": "exchange",
+    "signature": "exchange(variable, value: T) -> T uses workspace",
+    "text": "Gives a [variable of the process](language.md#variables-of-the-process) this value and returns the one before"
    },
    {
     "name": "memoryCopied",
@@ -1545,7 +1680,7 @@
    {
     "name": "shareMemory",
     "signature": "shareMemory(size: Int) -> Result<Bool> uses workspace",
-    "text": "Bytes that this process and all that it starts later have in common, up to 1 TiB, once for each program and before `serveHttp`. They start as zeros and need memory only where they are used."
+    "text": "Bytes that this process and all that it starts later have in common, up to 64 TiB, once for each program and before `serveHttp`. They start as zeros and need memory only where they are used."
    },
    {
     "name": "sharedInt",
@@ -1560,12 +1695,42 @@
    {
     "name": "setSharedInt",
     "signature": "setSharedInt(at: Int, value: Int) uses workspace",
-    "text": "Writes such a number"
+    "text": "Writes such a number. Others see writes in the order in which they were made, but a read behind a write can come before it: when two processes each write something and then look at what the other one has written, both have to write with `sharedAdd` or `sharedSwap`."
    },
    {
     "name": "setSharedNumber",
     "signature": "setSharedNumber(at: Int, size: Int, value: Int) uses workspace",
-    "text": "Writes such a number"
+    "text": "Writes such a number. Others see writes in the order in which they were made, but a read behind a write can come before it: when two processes each write something and then look at what the other one has written, both have to write with `sharedAdd` or `sharedSwap`."
+   },
+   {
+    "name": "sharedAdd",
+    "signature": "sharedAdd(at: Int, n: Int) -> Int uses workspace",
+    "text": "Steps on such a number of 8 bytes that no other process can divide: add and give the new number, or store `new` only when `old` is still there. The place is a multiple of 8."
+   },
+   {
+    "name": "sharedSwap",
+    "signature": "sharedSwap(at: Int, old: Int, new: Int) -> Bool uses workspace",
+    "text": "Steps on such a number of 8 bytes that no other process can divide: add and give the new number, or store `new` only when `old` is still there. The place is a multiple of 8."
+   },
+   {
+    "name": "sharedWait",
+    "signature": "sharedWait(at: Int, value: Int, millis: Int) -> Bool uses workspace",
+    "text": "Sleeps until the number there is no longer this value, `false` when the time is over first. `sharedWake` wakes all who wait there, also in programs that were started separately. The place is a multiple of 8. A handler that sleeps there is a [request that waits](language.md#requests-that-wait), so others are answered in the meantime."
+   },
+   {
+    "name": "sharedWake",
+    "signature": "sharedWake(at: Int) uses workspace",
+    "text": "Sleeps until the number there is no longer this value, `false` when the time is over first. `sharedWake` wakes all who wait there, also in programs that were started separately. The place is a multiple of 8. A handler that sleeps there is a [request that waits](language.md#requests-that-wait), so others are answered in the meantime."
+   },
+   {
+    "name": "mapShared",
+    "signature": "mapShared(file: Int, start: Int, at: Int, count: Int) -> Result<Bool> uses files, workspace",
+    "text": "Puts this part of an open file at `at`. All programs that do the same with this file have the part in common, each at a place of its own, and what one writes the others see at once. A file that is open for reading only gives a part that this process can only read. It needs no `shareMemory`, so a handler can do it too. All three numbers are multiples of 4096, and `closeFile` afterwards is fine. Do not make the file shorter while a program uses it, because the system ends whoever reads behind its end. The same happens when the file lies in memory or on a disk that is full: a page is taken only when somebody writes to it, so ask `diskSpace` before you write much."
+   },
+   {
+    "name": "unmapShared",
+    "signature": "unmapShared(at: Int, count: Int) -> Result<Bool> uses workspace",
+    "text": "Takes back what `mapShared` has put here, so another file can come to this place. Until then the part has zero bytes that only this process and those it starts share. Both are multiples of 4096."
    },
    {
     "name": "sharedBytes",
@@ -1581,6 +1746,16 @@
     "name": "compareShared",
     "signature": "compareShared(at: Int, count: Int, data: Bytes) -> Int uses workspace",
     "text": "-1, 0 or 1: whether these bytes sort before `data`, are the same or sort behind it, without a copy"
+   },
+   {
+    "name": "dot32Shared",
+    "signature": "dot32Shared(at: Int, vector: Bytes) -> Float uses workspace",
+    "text": "`dot32` of the numbers that stand there with a vector, without a copy"
+   },
+   {
+    "name": "dot8Shared",
+    "signature": "dot8Shared(at: Int, vector: Bytes) -> Int uses workspace",
+    "text": "`dot8` of the numbers that stand there with a vector, without a copy"
    },
    {
     "name": "sharedCrc32c",
@@ -1671,7 +1846,7 @@
    },
    {
     "name": "check",
-    "signature": "duoryn check [FILE] [--all] [--json]",
+    "signature": "duoryn check [FILE] [--all] [--fix] [--json]",
     "text": "Find errors without building.\n\n- `FILE` – a source file or a project folder, src/main.duo without it\n- `--all` – every error at once, one line for each\n- `--json` – the answer and all errors as JSON for other programs"
    },
    {
@@ -1901,6 +2076,11 @@
      "text": "Compress a complete value as \"gzip\" or \"br\". An empty name leaves it as it is."
     },
     {
+     "name": "decompress",
+     "signature": "decompress(encoding: Text, data: Bytes, most: Int) -> Result<Bytes>",
+     "text": "The content of a compressed value: \"gzip\", \"deflate\" as HTTP and zlib write it, or \"raw\"\nfor the same without a frame, as in a ZIP file. An empty name gives the value as it is.\nLittle input can stand for very much, so more than `most` bytes are an Err. So is a value\nthat is damaged, not complete or has something behind its end."
+    },
+    {
      "name": "crc32",
      "signature": "crc32(data: Bytes) -> Int",
      "text": "CRC-32 as used by gzip and PNG."
@@ -2021,6 +2201,11 @@
      "name": "hexText",
      "signature": "hexText(data: Bytes) -> Text",
      "text": "Lower-case hexadecimal text."
+    },
+    {
+     "name": "fromHex",
+     "signature": "fromHex(text: Text) -> Result<Bytes>",
+     "text": "The bytes of a hexadecimal text, in lower or upper case."
     },
     {
      "name": "base64",
@@ -2313,6 +2498,21 @@
      "name": "jsonResponse",
      "signature": "jsonResponse(status: Int, body: Text) -> Response",
      "text": "An answer with JSON, which toJson(value) writes."
+    },
+    {
+     "name": "answerLater",
+     "signature": "answerLater(seconds: Int) -> Response uses net",
+     "text": "For a handler that cannot answer yet: returns at once and leaves the request open without a\nprocess. Give requestNumber() to whoever has the answer before that, for example through shared\nmemory. When nobody calls answerRequest() within these seconds, the client gets 504."
+    },
+    {
+     "name": "answerRequest",
+     "signature": "answerRequest(number: Int, response: Response, headers: List<Text>) -> Bool uses net",
+     "text": "Answers a request with this number, from another handler or from a function of runEvery().\nHeaders stand in lines such as `Cache-Control: no-store`. False when the client has gone, or\nwhen the request has its answer already."
+    },
+    {
+     "name": "startAnswer",
+     "signature": "startAnswer(number: Int, status: Int, contentType: Text, headers: List<Text>, length: Option<Int>) -> Bool uses net",
+     "text": "The same for an answer in parts, whose end nobody knows yet. It belongs to the process that\ncalls this, usually a function of runEvery(), and the seconds of answerLater() no longer count.\nGo on with sendAnswer() and finishAnswer(). When the function ends before that, the client\nsees that something is missing. With the length of all parts together it can also show how much is\nleft, and None is right when nobody knows it."
     },
     {
      "name": "serverState",
@@ -3047,18 +3247,58 @@
      "name": "outputOf",
      "signature": "outputOf(program: Text, arguments: List<Text>) -> Result<Text> uses process",
      "text": "The output of a program as text, without the line ending at its end. A\nstatus other than 0 is an error with what the program wrote about it."
+    },
+    {
+     "name": "startCommand",
+     "signature": "startCommand(c: Command) -> Result<Int> uses process",
+     "text": "Start a program that goes on beside this one, and get its number. It writes where\nthis program writes, may read up to 4,096 bytes of `input`, and ends when this\nprogram ends. `timeoutMillis` and `maxBytes` do not count here. Workers of\nserveHttp cannot start one, because it would have to end with them.\nWith `outlives` it goes on when this program ends, and also when somebody closes the\nterminal. What it writes goes nowhere then, and workers can start it too."
+    },
+    {
+     "name": "statusOf",
+     "signature": "statusOf(id: Int) -> Result<Option<Int>> uses process",
+     "text": "None while a program of startCommand() runs, then once its exit status, or 128 plus\nthe number of the signal that ended it. Afterwards, and for the number of any\nother program, an error."
+    },
+    {
+     "name": "stopCommand",
+     "signature": "stopCommand(id: Int, millis: Int) -> Result<Int> uses process, clock",
+     "text": "Ask a program of startCommand() to end, together with those that it has started,\nand end it by force after so many milliseconds. The result is its exit status."
+    },
+    {
+     "name": "startTalk",
+     "signature": "startTalk(c: Command) -> Result<Talk> uses process, connect",
+     "text": "Start a program and talk with it while it runs. What it reads as its input comes\nfrom `sendData(talk.connection, …)`, and `receiveData` gives what it writes, its errors\namong it. `waitConnections` can wait for many programs and connections at once.\nAn empty answer means that it has closed its output, `statusOf(talk.program)`\ntells how it ended. The program ends with this one, and `input` and the limits of the command do\nnot count here. With `outlives` it goes on when this program ends, so it can still clean up: its\ninput has ended then, and what it writes reaches nobody."
+    },
+    {
+     "name": "becomeProgram",
+     "signature": "becomeProgram(c: Command) -> Result<Int> uses process",
+     "text": "This program ends here, and another one goes on in its place: with the same number, input and\noutput, and inside the same walls when it has confined itself. So a small program can lock itself in and\nthen become the one that it does not trust. Files and connections that are open here are closed. It\nonly comes back with an error, when the program cannot start, and then it should end."
+    },
+    {
+     "name": "confine",
+     "signature": "confine(room: Room) -> Result<Bool> uses process",
+     "text": "From now on this program and all programs that it starts can use only what the room has,\nand nobody can take that back. They also cannot see into, trace or signal programs outside.\nSo a program that starts one from somebody else confines itself first. Files, connections and\nshared memory that are open already stay open. The shared memory, messages and keys that belong to a\nuser and to no file, Multipath TCP and programs with 32 bits do not work inside.\nNot limited are UDP, sockets with a file name, and listening at a port that the system chooses. Of\nfiles outside a program can still learn whether they exist, their size and times, and it can change\nthe rights and times of those that belong to its user. It can also give other programs of this user a\nlower priority. Against these, start the program as a user of its own.\nThe kernel keeps all this, without a special user. An error on Linux before 6.12.\n`endConfined()` ends all that still runs inside, also what has gone to the background."
     }
    ],
    "types": [
     {
      "name": "Command",
-     "signature": "record Command {\n    program: Text\n    arguments: List<Text> = []\n    input: Bytes = \"\"\n    folder: Text = \"\"\n    variables: List<Text> = []\n    timeoutMillis: Int = 30000\n    maxBytes: Int = 16777216\n}",
-     "text": "A program and its arguments. No shell takes part: every argument arrives as\nit is, whatever characters it has. `folder` is where the program runs, \"\"\nfor the current one. `variables` are NAME=value entries on top of the\nenvironment of this process. Without other limits the program may run for\n30 seconds and write 16 MiB."
+     "signature": "record Command {\n    program: Text\n    arguments: List<Text> = []\n    input: Bytes = \"\"\n    folder: Text = \"\"\n    variables: List<Text> = []\n    onlyVariables: Bool = false\n    timeoutMillis: Int = 30000\n    maxBytes: Int = 16777216\n    outlives: Bool = false // for startCommand and startTalk: it goes on when this program ends\n}",
+     "text": "A program and its arguments. No shell takes part: every argument arrives as\nit is, whatever characters it has. `folder` is where the program runs, \"\"\nfor the current one. `variables` are NAME=value entries on top of the\nenvironment of this process, and with `onlyVariables` the program gets no others, so\nit learns nothing that this one was given. Without other limits the program may run for\n30 seconds and write 16 MiB."
     },
     {
      "name": "CommandResult",
      "signature": "record CommandResult {\n    status: Int = 0\n    output: Bytes = \"\"\n    errors: Bytes = \"\"\n}",
      "text": "The exit status, or 128 plus the number of the signal that ended the\nprogram, and everything it wrote."
+    },
+    {
+     "name": "Talk",
+     "signature": "record Talk { program: Int, connection: Int }",
+     "text": "A program that runs beside this one, and the connection to it."
+    },
+    {
+     "name": "Room",
+     "signature": "record Room {\n    reads: List<Text> = []\n    programs: List<Text> = []\n    writes: List<Text> = []\n    listens: List<Int> = []\n    connects: List<Int> = []\n    anyConnection: Bool = false\n    memory: Int = 0\n}",
+     "text": "What a program may still use after `confine`. Files and folders with all that is in\nthem: `reads` to read, `programs` to read and to start programs from, `writes` to read and\nto change. `listens` and `connects` are TCP ports. With `anyConnection` it can connect to\nevery port. `memory` is the most that each process can have for its data, in bytes, or 0."
     }
    ]
   },
@@ -3101,6 +3341,21 @@
      "text": "The 32 bytes that somebody has agreed on with the owner of this secret. Bytes\nthat were altered on the way give other bytes and no error, as the standard\nwants it, so the first message under the key tells whether all went well."
     },
     {
+     "name": "mlkem1024Key",
+     "signature": "mlkem1024Key(secret: Bytes) -> Result<Bytes>",
+     "text": "The public ML-KEM-1024 key of 1,568 bytes for a secret of 64 random bytes."
+    },
+    {
+     "name": "mlkem1024Wrap",
+     "signature": "mlkem1024Wrap(theirs: Bytes, noise: Bytes) -> Result<WrappedSecret>",
+     "text": "Like mlkemWrap for a key of ML-KEM-1024. `sent` has 1,568 bytes."
+    },
+    {
+     "name": "mlkem1024Open",
+     "signature": "mlkem1024Open(secret: Bytes, sent: Bytes) -> Result<Bytes>",
+     "text": "Like mlkemOpen for what mlkem1024Wrap has made."
+    },
+    {
      "name": "mldsaKey",
      "signature": "mldsaKey(secret: Bytes) -> Result<Bytes>",
      "text": "The public ML-DSA-65 key of 1,952 bytes for a secret of 32 random bytes."
@@ -3114,13 +3369,28 @@
      "name": "mldsaSigned",
      "signature": "mldsaSigned(key: Bytes, message: Bytes, seal: Bytes) -> Bool",
      "text": "Whether the owner of this public key has signed the message."
+    },
+    {
+     "name": "mldsa87Key",
+     "signature": "mldsa87Key(secret: Bytes) -> Result<Bytes>",
+     "text": "The public ML-DSA-87 key of 2,592 bytes for a secret of 32 random bytes."
+    },
+    {
+     "name": "mldsa87Sign",
+     "signature": "mldsa87Sign(secret: Bytes, message: Bytes) -> Result<Bytes>",
+     "text": "Like mldsaSign with ML-DSA-87. The signature has 4,627 bytes."
+    },
+    {
+     "name": "mldsa87Signed",
+     "signature": "mldsa87Signed(key: Bytes, message: Bytes, seal: Bytes) -> Bool",
+     "text": "Whether the owner of this public key of ML-DSA-87 has signed the message."
     }
    ],
    "types": [
     {
      "name": "WrappedSecret",
      "signature": "record WrappedSecret {\n    sent: Bytes\n    shared: Bytes\n}",
-     "text": "What mlkemWrap gives: `sent` goes to the owner of the key, 1,088 bytes, and\n`shared` is what both sides then have in common, 32 bytes."
+     "text": "What mlkemWrap gives: `sent` goes to the owner of the key, 1,088 bytes or\n1,568 of mlkem1024Wrap, and\n`shared` is what both sides then have in common, 32 bytes."
     }
    ]
   },
@@ -3534,6 +3804,16 @@
     }
    ]
   },
+  "unicode": {
+   "functions": [
+    {
+     "name": "plainLetters",
+     "signature": "plainLetters(text: Text) -> Text",
+     "text": "Letters without the marks above and below them, for searches that find `Émile` when\nsomebody types `emile`. For capitals and small letters of all languages there are\n`text.upper()` and `text.lower()`, which need no module.\n\nA text without accents: `Émile` becomes `Emile`. Two texts that differ only in accents\nand capitals have the same `plainLetters(text.lower())`. Vowel signs, for example of\nHindi and Hebrew, stay, because words differ in them, and so do letters such as `ø`."
+    }
+   ],
+   "types": []
+  },
   "utf16": {
    "functions": [
     {
@@ -3761,7 +4041,7 @@
   "baf3eae20243107b7c7e3633": {
    "portable": false
   },
-  "d1cf2f9d658dd7f84b18ab94": {
+  "84fa46b4e276c76dc709af13": {
    "portable": false
   },
   "52fdd0066f74e2e679618837": {
@@ -4256,6 +4536,12 @@
   "26d36b18fc7ec2f1bdeeee76": {
    "portable": true
   },
+  "6341711e3f246483d7ea1b39": {
+   "portable": true
+  },
+  "ca1824c915e3438a083963d9": {
+   "portable": true
+  },
   "5d5aebd8922e145dcc3e4821": {
    "portable": true
   },
@@ -4367,6 +4653,15 @@
   "aae5808a428ff52d9d7e5b0f": {
    "portable": false
   },
+  "17bb48ff5730e6da30cdcf4e": {
+   "portable": false
+  },
+  "a61b81ec9d87f370785d4b64": {
+   "portable": false
+  },
+  "f8372b0d399d5801dee9f1d6": {
+   "portable": false
+  },
   "b46a409f19bd09b0b59ca76b": {
    "portable": false
   },
@@ -4419,7 +4714,7 @@
    "portable": true
   },
   "bc693f26b8f260a0f5680d19": {
-   "portable": false
+   "portable": true
   },
   "24c5a0e877c803365411b366": {
    "portable": true
@@ -4571,6 +4866,12 @@
   "f1d94049cb1805c22609b7f3": {
    "portable": true
   },
+  "e08f41a7854161032788f9ba": {
+   "portable": true
+  },
+  "d47db0e8c906e812c2459329": {
+   "portable": true
+  },
   "936e1ab967253fa0f91ce899": {
    "portable": true
   },
@@ -4598,6 +4899,12 @@
   "40f4787e4c9d31dc09dabf76": {
    "portable": false
   },
+  "ed1366e026ea767175d8541b": {
+   "portable": false
+  },
+  "01c0250df87086fefe87daa1": {
+   "portable": false
+  },
   "8a98a74b5a7d4d0a497b0a2e": {
    "portable": false
   },
@@ -4623,6 +4930,12 @@
    "portable": false
   },
   "923d61d118ff94b457d17dc0": {
+   "portable": false
+  },
+  "4a8d30c218fb249f80c4e1b4": {
+   "portable": false
+  },
+  "632c70bdfd6d25c9f81cd388": {
    "portable": false
   },
   "ac776b2ac4a05d4bc9c0587e": {
@@ -4675,6 +4988,9 @@
   },
   "cdc5a4542465198e292bc99c": {
    "portable": true
+  },
+  "10f88d535399cf8751d53783": {
+   "portable": false
   },
   "b47a7443b28d701401c82b51": {
    "portable": false
@@ -4739,6 +5055,15 @@
   "ed59f4c56b9dcdc3517bac73": {
    "portable": false
   },
+  "5d1535beadd3343aafdf5f33": {
+   "portable": false
+  },
+  "d4d94f88d63a3b4f8c751276": {
+   "portable": false
+  },
+  "d0c4db3b1a9741079f549578": {
+   "portable": false
+  },
   "07120d878b8758d8505d726c": {
    "portable": false
   },
@@ -4752,6 +5077,9 @@
    "portable": false
   },
   "0ee6ba1f47f0bc223d89a9a3": {
+   "portable": false
+  },
+  "868ca0e2bd5ad0cc857e1b8a": {
    "portable": false
   },
   "dabe22b63420499805b0c4c2": {
@@ -5222,6 +5550,24 @@
   "4c59e494767bb6eb69495063": {
    "portable": false
   },
+  "2a90128337cc7fd3e3f79efa": {
+   "portable": false
+  },
+  "7a98ed84b1352dfda2e3b97c": {
+   "portable": false
+  },
+  "e223036f370b2ec3360dda08": {
+   "portable": false
+  },
+  "2e7bc848a066760cb2faa804": {
+   "portable": false
+  },
+  "fa29e30d820baaa1877c43ae": {
+   "portable": false
+  },
+  "13e2f8194e6a73b46371d31e": {
+   "portable": false
+  },
   "0716ee71b3425aa6a90a9e70": {
    "portable": true
   },
@@ -5292,9 +5638,12 @@
    "portable": false
   },
   "d3e84f2bdea1d84035d9f3c9": {
-   "portable": false
+   "portable": true
   },
   "9602d650199306d1f5ec66a8": {
+   "portable": true
+  },
+  "c5123121a7a0c420752f8ada": {
    "portable": true
   },
   "0c02bdeb6d6fbdee78f933ac": {
@@ -5328,6 +5677,12 @@
    "portable": true
   },
   "b895882345f3c23426cbb6d5": {
+   "portable": true
+  },
+  "928ad6b9b571806a919f4afe": {
+   "portable": true
+  },
+  "64e933d1618d0149ad053844": {
    "portable": true
   },
   "7378fc806a592e67edc2c0e7": {
@@ -5505,7 +5860,7 @@
    "portable": true
   },
   "ab4a2c2bf25153e8bb35abec": {
-   "portable": false
+   "portable": true
   },
   "78a0d2c52899b15265aea461": {
    "portable": true
@@ -5529,7 +5884,7 @@
    "portable": false
   },
   "b177ea1d3cb2244688505227": {
-   "portable": false
+   "portable": true
   },
   "55f5e7003992c44ea1c587e3": {
    "portable": false
@@ -5570,7 +5925,7 @@
   "d8de2f5fe710f1146d33dcf9": {
    "portable": false
   },
-  "55e7a25aebd262e2a3994d1e": {
+  "94980f1c5f0c1db67232f702": {
    "portable": true
   },
   "0bf0ddfc5df372d429ce444c": {
@@ -5586,10 +5941,10 @@
    "portable": true
   },
   "e053533ce22107f0a6e28573": {
-   "portable": false
+   "portable": true
   },
   "e05e86a2f8250a3dc52823d5": {
-   "portable": false
+   "portable": true
   },
   "bd719aa198ab091446965d41": {
    "portable": false
@@ -5598,28 +5953,34 @@
    "portable": true
   },
   "6f0c240a349968279bf0eb28": {
-   "portable": false
+   "portable": true
   },
   "a740ce0a46ae2aa77f288a84": {
-   "portable": false
+   "portable": true
   },
   "6ec5133b1e42403ab020cf92": {
-   "portable": false
+   "portable": true
   },
   "f991e953a3569aca22f5c3f3": {
-   "portable": false
+   "portable": true
   },
   "1a7025a02e5947675ce3923d": {
    "portable": false
   },
   "33bb8f2256722a3f0bc9f315": {
-   "portable": false
+   "portable": true
   },
   "1fa0f7b7dfa06ea0e06b7a5c": {
-   "portable": false
+   "portable": true
   },
   "c5e273010869bd87fb2b759a": {
-   "portable": false
+   "portable": true
+  },
+  "02160bf8ee76fd2ae9774875": {
+   "portable": true
+  },
+  "4b3d54f68816aa6839c52b50": {
+   "portable": true
   },
   "a64cb54a82985ef56b94a446": {
    "portable": true
@@ -5699,7 +6060,7 @@
   "83275df10f3e12c02110a407": {
    "portable": true
   },
-  "a573b3298f10dfac2582cc3e": {
+  "d5c25d3a6cfe4b169d5b249d": {
    "portable": true
   },
   "9690c781b9c08cd92a7a2e95": {
@@ -5714,7 +6075,7 @@
   "961883558a4873fa2b220814": {
    "portable": true
   },
-  "a462e1471a7240825e7848bb": {
+  "373888f3d6b9a000542236aa": {
    "portable": true
   },
   "eae2131bc5d88f6c17f812a8": {
@@ -5738,10 +6099,10 @@
   "5cc58b7e52d8e88583ce90f0": {
    "portable": true
   },
-  "74a1e9d610b765e8f8e957c3": {
+  "33e0c78b25e90af5e27b34df": {
    "portable": true
   },
-  "15542c36a65e98c3d5f1421f": {
+  "f3e5856655209445695fff3a": {
    "portable": true
   },
   "5385395077ed96cdefddd172": {
@@ -5987,16 +6348,16 @@
   "85737290985d87eb8b0984d4": {
    "portable": true
   },
-  "e42ba064803a99b068500ee2": {
+  "ade1d542b6ab0c67c5f5a50d": {
    "portable": true
   },
-  "3f0a9d2908ae7337adfc0a07": {
+  "b654a5746ac89478a770c466": {
    "portable": true
   },
   "4402fbf93c9e63509a300be3": {
    "portable": true
   },
-  "b27f2e2924536e252b49c95a": {
+  "a1c52f2d10929ee565afbc53": {
    "portable": true
   },
   "fc10490afb4e8e236c23623b": {
@@ -6051,6 +6412,12 @@
    "portable": true
   },
   "d2d6efe9a60d274356b5b865": {
+   "portable": true
+  },
+  "42aa616950c03f151ab9ac3a": {
+   "portable": true
+  },
+  "3e8b0c09d0de02091fa87432": {
    "portable": true
   },
   "4d86f32ddc0ae7b34288a896": {
@@ -6140,6 +6507,15 @@
   "7688ca78222ca08e71fb0ce6": {
    "portable": false
   },
+  "50c42f411c111d62f514daa3": {
+   "portable": false
+  },
+  "96c585b6816a8b8d4272812e": {
+   "portable": false
+  },
+  "2f709e7c04a59442d1503c8a": {
+   "portable": false
+  },
   "a8209547582ff4fbf37e67a3": {
    "portable": false
   },
@@ -6227,7 +6603,7 @@
   "29cf4a78790cba9ec191d0b7": {
    "portable": false
   },
-  "352927dff615c3f768f8e689": {
+  "3a7128641c30fc5bb962635d": {
    "portable": false
   },
   "41f680962feb53a535dd27b7": {
@@ -6296,6 +6672,12 @@
   "eeaa79be39916f5f784d41b8": {
    "portable": true
   },
+  "6ca252503d1dd962bd622167": {
+   "portable": true
+  },
+  "f09f95dc0c20a9bc1536f415": {
+   "portable": false
+  },
   "fe34c10d966c5510cf7a79c0": {
    "portable": false
   },
@@ -6314,13 +6696,19 @@
   "717e9ca296bef1da819aa25b": {
    "portable": false
   },
-  "5dfa238aaac9c3e348275254": {
+  "e9186e337f023feec066bad6": {
    "portable": false
   },
   "1906d6c27d9b217c91ff184f": {
    "portable": false
   },
   "a699b6bcf38b6682d6dbf251": {
+   "portable": false
+  },
+  "d91c49487c8ad219bbba9636": {
+   "portable": false
+  },
+  "348cddfb5bb81f6c4deb3e93": {
    "portable": false
   },
   "e5dade5cac14a65c01ebb07b": {
@@ -6350,6 +6738,12 @@
   "48ba4ebfa76eedb42df5959a": {
    "portable": false
   },
+  "ae1109656827a27b1ced2918": {
+   "portable": false
+  },
+  "71881d83ea370bc0bc053c82": {
+   "portable": false
+  },
   "734550ce18c560854da91efe": {
    "portable": false
   },
@@ -6362,7 +6756,7 @@
   "8ea68efb2d08da1dba112ecc": {
    "portable": false
   },
-  "a17c173946056d189403f9db": {
+  "50007b3f7983f1e1a89593af": {
    "portable": false
   },
   "29eb269db404a18180a9bcfa": {
@@ -6381,6 +6775,9 @@
    "portable": false
   },
   "23710cfc0f0532a6c7e8d792": {
+   "portable": false
+  },
+  "18bcd2819e61c25add3c5864": {
    "portable": false
   },
   "a22164e9fa7ec806f0a5f5e3": {
@@ -6446,6 +6843,15 @@
   "8bda5437ae2083375785f711": {
    "portable": false
   },
+  "ec3eb720d102810246c03700": {
+   "portable": false
+  },
+  "dcd2b6559fb48db0beed4372": {
+   "portable": false
+  },
+  "7becffcb37df9a7d96afb6a2": {
+   "portable": false
+  },
   "e9ca028f81154bae10aebedf": {
    "portable": false
   },
@@ -6459,6 +6865,9 @@
    "portable": false
   },
   "7b919dcff4430fc166627797": {
+   "portable": false
+  },
+  "5369a659d1bddabb7fb79019": {
    "portable": false
   },
   "bbb99196921bca74849c32fd": {
@@ -6857,6 +7266,24 @@
   "d0bbf6319c1ec3a0be8983b6": {
    "portable": false
   },
+  "d6df99d21195d4c12d3fff1d": {
+   "portable": false
+  },
+  "1920a4d0ccd5cd1eb3598790": {
+   "portable": false
+  },
+  "52dd80248fadc120e59b6836": {
+   "portable": false
+  },
+  "4bacf68484fe1f472e9a7c87": {
+   "portable": false
+  },
+  "23eb382d62dcd621a728367c": {
+   "portable": false
+  },
+  "c27d02ae6e1afa2d95e217aa": {
+   "portable": false
+  },
   "793043d7b94cbf700ee5e75b": {
    "portable": true
   },
@@ -6914,6 +7341,9 @@
   "f5d29d674466462d7e8bc014": {
    "portable": true
   },
+  "6c4104512158ef6f69ca9ede": {
+   "portable": true
+  },
   "21d0190598284c6f9fa85269": {
    "portable": true
   },
@@ -6942,6 +7372,9 @@
    "portable": true
   },
   "620c74580efb249bde40a6b0": {
+   "portable": true
+  },
+  "0de716c396e8237415f06df3": {
    "portable": true
   },
   "97b3c61287eae69eadd72226": {
@@ -7160,7 +7593,7 @@
   "47ed7454c7d0d89307189594": {
    "portable": false
   },
-  "c0bad42b8cfe1433a0637859": {
+  "675579ea1542b262041e59ba": {
    "portable": true
   },
   "1b512a32dabc79d5482dc794": {
@@ -7204,6 +7637,12 @@
   },
   "c003ee3cf60571f5f764f409": {
    "portable": false
+  },
+  "323fbeaab4791f868be024d1": {
+   "portable": true
+  },
+  "b77079b0cc30e20a5d154338": {
+   "portable": true
   }
  }
 }

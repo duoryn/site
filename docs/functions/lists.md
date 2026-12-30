@@ -945,7 +945,7 @@ best: 40
 # NaN stands at the end.
 = ["1","2","NaN"]
 > [true, false].sorted()
-x E206  sorted() needs a list of Int, Float or Text, write sortedBy(item => item) for the order of a list of Bool
+x E206  sorted() needs a list of Int, Float, Text or Bytes, write sortedBy(item => item) for the order of a list of Bool
 > let list = [2, 1]
   let _ordered = list.sorted()
   list
@@ -992,7 +992,7 @@ Cy 7
 # For texts from Z to A use `.reversed()`.
 x E206  a Text has no sign, parseInt(text) reads a number, and .reversed() behind sortedBy turns an order around
 > [[2], [1]].sortedBy(list => list)
-x E206  sortedBy needs Int, Float or Text values, got List<Int>
+x E206  sortedBy needs Int, Float, Text or Bytes values, got List<Int>
 > emptyList<Int>().sortedBy(n => n)
 = []
 > [3, 1].sortedBy((a, b) => a - b)

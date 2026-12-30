@@ -143,11 +143,15 @@ fn stock() -> Map<Text, Int> {
   now.getOr("milk", 0) += 1
   now
 = {"tea":3,"cake":0,"milk":1}
+> var sizes = emptyMap<Bytes, Int>()
+  sizes["tea".asBytes()] = 3
+  sizes["tea".asBytes()]
+= 3
 > let empty = emptyMap()
   empty.len
 x E206  an empty map needs its types here, such as emptyMap<Text, Int>()
 > emptyMap<Float, Int>().len
-x E206  the keys of a Map are Text or Int, got Float
+x E206  the keys of a Map are Text, Int or Bytes, got Float
 > let prices = {"tea": 3}
   prices
 x E104  expected a value, found {, a record is written Name { field: value } and a map starts with emptyMap<Text, Int>()

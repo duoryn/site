@@ -1,7 +1,7 @@
 ---
 title: Compression
 group: Data and text
-summary: Make data smaller before you send or save it, in the formats gzip and Brotli.
+summary: Make data smaller before you send or save it, and read what others have compressed.
 module: compress
 ---
 
@@ -23,7 +23,7 @@ true
 
 Compression writes the same data with fewer bytes. Long texts, JSON and HTML often shrink to a quarter. Pictures and videos are compressed already and gain nothing.
 
-The module `compress` writes two formats that every browser reads: `"gzip"`, which also makes `.gz` files, and `"br"`, called Brotli. It only compresses. Reading compressed data back is the work of the browser or of a program such as `gunzip`.
+The module `compress` writes two formats that every browser reads: `"gzip"`, which also makes `.gz` files, and `"br"`, called Brotli. `decompress` reads gzip and the formats of ZIP files and HTTP, but not Brotli.
 
 In a server, `compressed(response)` from the module `web` does all of this for you.
 
@@ -168,6 +168,43 @@ true
 > compress(encodingFor("deflate"), "tea").asText()
 # No common format leaves the data as it is.
 = "tea"
+```
+
+### decompress
+Read data that somebody has compressed.
+Words: gunzip, inflate, unzip, uncompress, extract, zlib, zip bomb
+
+The names are `"gzip"`, `"deflate"` as in HTTP and zlib, and `"raw"` for the plain form in ZIP files. The last value is how many bytes the result may have, so a small message cannot fill your memory.
+
+```duoryn
+use compress
+
+fn main() {
+    let packed = compress("gzip", "tea and milk ".repeat(100))
+    let data = decompress("gzip", packed, 10000)?
+    print(data.len, data.slice(0, 12).asText())
+}
+```
+
+```output
+1300 tea and milk
+```
+
+```edges
+use compress
+> decompress("gzip", compress("gzip", "tea"), 3)?.asText()
+= "tea"
+> decompress("gzip", compress("gzip", "tea"), 2)?.len
+! the content has more than 2 bytes
+> decompress("gzip", "no gzip".asBytes(), 100)?.len
+! this is not gzip data
+> decompress("gzip", bytes(0), 100)?.len
+! the compressed data ends too early
+> decompress("", "tea".asBytes(), 100)?.asText()
+# Without a name nothing is compressed.
+= "tea"
+> decompress("br", compress("br", "tea"), 100)?.len
+! expected gzip, deflate, raw or an empty text, found br
 ```
 
 ## Compress in parts

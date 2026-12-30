@@ -45,19 +45,19 @@ buy milk
 fn save(note: Text) -> Result<Bool> uses files { return writeFile("note.txt", note) }
 > save("milk")?
 # Who calls the function needs the same permission.
-x E303  missing permission files in function main, save in line 3 needs files. Write uses console, files
+x E303  missing permission files in function main, save in line 3 needs files. Write uses console, files, or run duoryn check --fix
 > readText("note.txt")?
-x E303  missing permission files in function main, readText in line 3 needs files. Write uses console, files
+x E303  missing permission files in function main, readText in line 3 needs files. Write uses console, files, or run duoryn check --fix
 > readLine()?.getOr("")
-x E303  missing permission input in function main, readLine in line 3 needs input. Write uses console, input
+x E303  missing permission input in function main, readLine in line 3 needs input. Write uses console, input, or run duoryn check --fix
 > unixMillis() > 0
-x E303  missing permission clock in function main, unixMillis in line 3 needs clock. Write uses console, clock
+x E303  missing permission clock in function main, unixMillis in line 3 needs clock. Write uses console, clock, or run duoryn check --fix
 > environment("PORT")
-x E303  missing permission env in function main, environment in line 3 needs env. Write uses console, env
+x E303  missing permission env in function main, environment in line 3 needs env. Write uses console, env, or run duoryn check --fix
 > tryArg(0)
-x E303  missing permission args in function main, tryArg in line 3 needs args. Write uses console, args
+x E303  missing permission args in function main, tryArg in line 3 needs args. Write uses console, args, or run duoryn check --fix
 > randomBytes(4)?.len
-x E303  missing permission random in function main, randomBytes in line 3 needs random. Write uses console, random
+x E303  missing permission random in function main, randomBytes in line 3 needs random. Write uses console, random, or run duoryn check --fix
 ```
 
 ### none
@@ -93,7 +93,7 @@ fn shown<T>(value: T) -> T uses none {
 = 0
 > shown(5)
 # `print` is not allowed there.
-x E303  missing permission console in function shown, print in line 3 needs console. Write uses console
+x E303  missing permission console in function shown, print in line 3 needs console. Write uses console, or run duoryn check --fix
 ```
 
 ### noalloc

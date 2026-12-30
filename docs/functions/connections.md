@@ -52,7 +52,7 @@ uses net
 = Err("expected a port from 0 to 65535, found 65536")
 > openListener("localhost", 0)
 # It takes numbers and no name.
-= Err("expected an address such as 127.0.0.1, 0.0.0.0, ::1 or ::, or unix:/path, found \"localhost\"")
+= Err("expected an address such as 127.0.0.1, 0.0.0.0, ::1 or ::, unix:/path or inherit:3, found \"localhost\"")
 > openListener("::1", 0).isOk()
 = true
 > openListener("unix:app.sock", 0).isOk()

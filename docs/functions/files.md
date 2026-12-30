@@ -1141,3 +1141,79 @@ uses files, console
   reserveFile(file, 10)
 = Err("this file is open for reading only, number 1")
 ```
+
+## Look at the disk and the rights
+
+### diskSpace
+See how large a disk is and how much of it is free.
+Words: df, free space, disk full, statvfs, capacity
+
+The list has two numbers, the size and what this program can still use, both in bytes.
+
+```duoryn
+fn main() uses files, console {
+    let space = diskSpace("/tmp")?
+    print(space[0] >= space[1], space.len)
+}
+```
+
+```output
+true 2
+```
+
+```edges
+uses files
+> diskSpace("/no/such/folder")?.len
+! no such file or folder: /no/such/folder
+```
+
+### setFileMode
+Set who may read, change and start a file.
+Words: chmod, permissions, executable, 755, 600, rights
+
+The three usual numbers are 493 (`755`) for a program that everybody can start, 420 (`644`) for a file that only its owner changes, and 384 (`600`) for one that only its owner reads.
+
+```duoryn
+fn main() uses files, console {
+    writeFile("/tmp/duoryn-key.txt", "secret")?
+    print(setFileMode("/tmp/duoryn-key.txt", 384)?)
+}
+```
+
+```output
+true
+```
+
+```edges
+uses files
+> setFileMode("/no/such/file", 384)?
+! no such file or folder: /no/such/file
+> writeFile("/tmp/duoryn-mode.txt", "tea")?
+  setFileMode("/tmp/duoryn-mode.txt", 99999)?
+! expected the rights of a file from 0 to 4095, such as 493 for a program that everybody can run
+```
+
+### writeOutputTo
+Send everything that this program prints to a file.
+Words: log file, redirect, stdout, stderr, daemon, nohup
+
+The programs that it starts afterwards write there too.
+
+```duoryn
+fn main() uses files, console {
+    let _ = deleteFile("/tmp/duoryn-log.txt")
+    print("on the screen")
+    writeOutputTo("/tmp/duoryn-log.txt")?
+    print("in the file")
+}
+```
+
+```output
+on the screen
+```
+
+```edges
+uses console, files
+> writeOutputTo("/no/such/folder/log.txt")?
+! its folder does not exist: /no/such/folder/log.txt
+```

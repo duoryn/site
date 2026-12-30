@@ -81,6 +81,8 @@ Form: `var NAME = VALUE`
 
 Write `var` only once. After that, `NAME = VALUE` puts another value of the same type in its place. Parameters, loop variables and names made with `let` cannot change.
 
+A `var` outside of functions keeps its value from one call to the next, see [exchange](/docs/functions/memory#exchange).
+
 ```duoryn
 fn main() {
     var status = "waiting"

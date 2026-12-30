@@ -76,9 +76,9 @@ PASS a total has all prices
 
 ### check
 Find errors without building anything.
-Words: compile, type check, errors, validate
+Words: compile, type check, errors, validate, autofix, missing permission
 
-No output of the program appears, because it does not run. `--all --json` is the form for editors and AI assistants.
+No output of the program appears, because it does not run. `--all --json` is the form for editors and AI assistants. `--fix` writes missing permissions such as `uses files` into the heads of all functions that need them.
 
 ```console
 $ duoryn check shop.duo
@@ -291,9 +291,9 @@ Words: setup, update, upgrade, path
 
 ```console
 $ duoryn install tools
-tools/current/duoryn -> 0.18.0
+tools/current/duoryn -> 0.19.0
 $ ls tools
-0.18.0
+0.19.0
 current
 ```
 
@@ -307,7 +307,7 @@ Give a version a name of its own to keep two of them.
 $ duoryn install tools spare
 tools/current/duoryn -> spare
 $ duoryn rollback tools 0.18.0
-tools/current/duoryn -> 0.18.0
+this installation is incomplete or missing: tools/0.18.0
 ```
 
 ### verify

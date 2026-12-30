@@ -119,7 +119,11 @@ x E206  warn gives no value
   1
 x E206  main gives no result, exitProgram(code) ends the program with a number
 > [1, 2].map(n => { return n * 2 })
-x E206  return leaves the whole function and not only what stands behind =>, where the last line gives the value without return
+= [2,4]
+> let tens = [1, 2, 3].map(n => { if n == 2 { return 0 } n * 10 })
+  tens
+# Behind `=>` it gives the value of this function, not of the one around it.
+= [10,0,30]
 ```
 
 ### =>
