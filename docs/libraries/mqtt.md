@@ -108,7 +108,7 @@ fn main() uses connect, files, clock, random, console {
 }
 ```
 
-Call it more often than every `alive` seconds, which are 60, because it also tells the server that your program is still there. An error means that the connection has ended. Then open a new one, as [the example below](#mqtt) does.
+Call it more often than every `alive` seconds, which are 60, because it also tells the server that your program is still there. An error means that the connection has ended. Then open a new one, as the example at the end of this page does.
 
 ```edges
 > mqttNext("client", 1000)
@@ -126,7 +126,8 @@ use mqtt
 
 fn main() uses connect, files, clock, random, console {
     var client = mqttOpen(MqttServer { url: "mqtt://127.0.0.1:1883" })?
-    let values = range(0, 100).map(n => MqttMessage { topic: "sensor/7", data: intText(n), quality: 1 })
+    var values = emptyList<MqttMessage>()
+    for n in 0..100 { values.push(MqttMessage { topic: "sensor/7", data: intText(n), quality: 1 }) }
     client = mqttPublish(client, values)?
     mqttClose(client)?
     print("all sent")
