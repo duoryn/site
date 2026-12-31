@@ -54,7 +54,7 @@ You can keep two bytes and give the rest back in any of these languages, when yo
 
 {{pipeline}}
 
-The compiler, its code generator and the runtime are written in Duoryn. The compiler builds itself in less than a second, and the result is the same file, byte for byte. A program runs directly on [Linux x86-64](/get-started#os-support), without an installation, a virtual machine or a garbage collector.
+The compiler, its code generator and the runtime are written in Duoryn. The compiler builds itself in less than a second, and the result is the same file, byte for byte. A program runs directly on [Linux, on x86-64 and ARM64](/get-started#os-support), without an installation, a virtual machine or a garbage collector.
 
 ## Check it yourself
 

@@ -234,7 +234,7 @@ write('public/docs/comparison.md', comparisonCopy)
 
 const index = `# Duoryn ${version}
 
-> General-purpose, memory-safe programming language. Native on Linux x86-64, console programs on Windows, macOS and Linux ARM64. Experimental. Use trusted sources only.
+> General-purpose, memory-safe programming language. Native on Linux, on x86-64 and ARM64, console programs on Windows and macOS. Experimental. Use trusted sources only.
 
 ## Start here
 - [Duoryn on one page](${site}/docs/one-page.md) — written for assistants and people in a hurry
@@ -273,7 +273,7 @@ ${docSections
 
 ## OS support
 
-[GitHub Releases](${releasePage}) has the native compiler for Linux x86-64 with 4 KiB pages, and portable editions for console programs on macOS, Windows and Linux ARM64. See [OS support](${site}/get-started#os-support).
+[GitHub Releases](${releasePage}) has the native compiler for Linux on x86-64 and ARM64 with 4 KiB pages, and portable editions for console programs on macOS and Windows. See [OS support](${site}/get-started#os-support).
 
 ## Examples
 ${shown.map((k) => `- [${titles[k]}](${site}/examples/${k}.duo)`).join('\n')}
@@ -326,7 +326,12 @@ json('public/duoryn.json', {
   osSupport: {
     url: site + '/get-started#os-support',
     portable: downloads.filter((d) => d.edition === 'Portable').map((d) => d.platform),
-    native: [{ os: 'Linux', architecture: 'x86_64', pageBytes: 4096, status: 'experimental' }],
+    native: ['x86_64', 'arm64'].map((architecture) => ({
+      os: 'Linux',
+      architecture,
+      pageBytes: 4096,
+      status: 'experimental',
+    })),
   },
   extension: '.duo',
   brandAssets: site + '/brand',

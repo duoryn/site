@@ -114,7 +114,7 @@ $ ./shop-app
 Total: 8
 ```
 
-`shop-app` is a program for Linux x86-64. It needs no Duoryn, no library and no other file on the computer where it runs. Copy it there, and it is installed. For a container an empty image is enough.
+`shop-app` is a program for Linux and the processor of the computer that built it. `--target arm64` or `--target x86-64` makes it for the other one. It needs no Duoryn, no library and no other file on the computer where it runs. Copy it there, and it is installed. For a container an empty image is enough.
 
 ## See what it needs
 

@@ -376,4 +376,4 @@ It belongs into the folder of the sources from GitHub.
 Build the compiler from its sources.
 Words: self hosting, build compiler
 
-`scripts/reproduce.py` in the sources does this and compares the result with the published compiler.
+`scripts/reproduce.py` in the sources does this and compares the result with the published compiler. `--target arm64` or `--target x86-64` makes the compiler for the other processor.

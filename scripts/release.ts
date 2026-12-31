@@ -53,7 +53,7 @@ function pin(file: string) {
 export const digest = pin(archive)
 export const packages = [
   ['linux-x86_64', 'Linux x86-64', 'Native'],
-  ['linux-arm64', 'Linux ARM64', 'Portable'],
+  ['linux-arm64', 'Linux ARM64', 'Native'],
   ['macos-arm64', 'macOS Apple silicon', 'Portable'],
   ['macos-x86_64', 'macOS Intel', 'Portable'],
   ['windows-x86_64', 'Windows x64', 'Portable'],

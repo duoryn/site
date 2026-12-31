@@ -29,7 +29,7 @@ const next = [
 
 const parts = [
   { id: 'download', label: 'Download' },
-  { id: 'linux', label: 'Install on Linux x86-64' },
+  { id: 'linux', label: 'Install on Linux' },
   { id: 'project', label: 'Start a project' },
   { id: 'editor', label: 'Set up your editor' },
   { id: 'portable', label: 'Use the portable edition' },
@@ -71,12 +71,13 @@ export default function GetStarted() {
           </For>
         </dl>
         <p>
-          <strong>Native</strong> is the full compiler for Linux x86-64 with 4 KiB pages. It makes executables
-          and has files, workers, servers and stores. It also runs in WSL and in containers.
+          <strong>Native</strong> is the full compiler for Linux with 4 KiB pages, on x86-64 and ARM64. It makes
+          executables for both and has files, workers, servers and stores. It also runs in WSL and in
+          containers.
         </p>
         <p>
           <strong>Portable</strong> runs console programs through WebAssembly and brings its own Node.js. It
-          also builds libraries for JavaScript, and programs for Linux x86-64 on every system.
+          also builds libraries for JavaScript, and programs for Linux on every system.
         </p>
         <div class="cta">
           <a class="pm-button btn primary" href={release.releasePage}>
@@ -91,8 +92,11 @@ export default function GetStarted() {
         </div>
       </section>
       <div class="guide">
-        <h2 id="linux">Install on Linux x86-64</h2>
-        <p>Download the compiler, compare its checksum and unpack it.</p>
+        <h2 id="linux">Install on Linux</h2>
+        <p>
+          Download the compiler, compare its checksum and unpack it. On ARM64 write <code>arm64</code> in
+          place of <code>x86_64</code>.
+        </p>
         <Command
           label="Download and unpack"
           command={`curl -fLO ${release.downloads[0]!.url}\ncurl -fLO ${release.checksum}\nsha256sum -c ${file}.sha256\ntar -xzf ${file}\ncd ${folder}\n./duoryn install "$HOME/.duoryn"`}
@@ -133,7 +137,7 @@ export default function GetStarted() {
         </p>
         <h2 id="portable">Use the portable edition</h2>
         <p>
-          On Windows, macOS and Linux ARM64 compare the SHA-256 of your file with its line in{' '}
+          On Windows and macOS compare the SHA-256 of your file with its line in{' '}
           <a href={release.sums}>SHA256SUMS</a>. Replace <code>FILE</code> with its name. The packages are not
           signed with a certificate of Apple or Microsoft.
         </p>
@@ -143,7 +147,6 @@ export default function GetStarted() {
           command="Get-FileHash -Algorithm SHA256 FILE"
         />
         <PlatformCommand action="Verify SHA-256" label="macOS" command="shasum -a 256 FILE" />
-        <PlatformCommand action="Verify SHA-256" label="Linux ARM64" command="sha256sum FILE" />
         <p>
           Extract the whole archive and open a terminal in its folder. Build a module that runs anywhere with
           Node.js 24.
@@ -157,7 +160,7 @@ export default function GetStarted() {
         />
         <PlatformCommand
           action="Run and build"
-          label="macOS and Linux ARM64"
+          label="macOS"
           command={
             './duoryn run examples/hello.duo\n./duoryn build examples/hello.duo -o hello.mjs\n./runtime/node hello.mjs'
           }
