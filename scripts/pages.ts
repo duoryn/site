@@ -74,11 +74,11 @@ function verdict(text: string) {
   return ''
 }
 
-// A long key such as jobs/due/"mail"/TIME may continue in a new line behind a slash or a comma.
-const breakable = (html: string) =>
+// A long key such as jobs/due/"mail"/TIME, or an address, may continue in a new line behind these signs.
+export const breakableCode = (html: string) =>
   html.replace(
     /<code>(.*?)<\/code>/g,
-    (_, text: string) => `<code>${text.replace(/[/,](?=\S)/g, '$&<wbr>')}</code>`,
+    (_, text: string) => `<code>${text.replace(/[/,@](?=[^\s/])/g, '$&<wbr>')}</code>`,
   )
 
 // The first heading is the title of the page and not part of the text.
@@ -114,7 +114,7 @@ export function render(markdown: string, label: string, marks = false): Page {
         const body = rows
           .map((row) => {
             const cells = row.map(({ tokens, text }, i) => {
-              const html = breakable(this.parser.parseInline(tokens))
+              const html = breakableCode(this.parser.parseInline(tokens))
               // Operations that share an explanation stand below each other.
               if (i === 0)
                 return `<th scope="row">${html.replaceAll('</code>, <code>', '</code><br><code>')}</th>`

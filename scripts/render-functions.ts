@@ -14,7 +14,7 @@ import {
   sessionOf,
 } from './functions'
 import type { Entry, Example, File, Part, Release, Topic, Type } from './functions'
-import { relink, render, slug } from './pages'
+import { breakableCode, relink, render, slug } from './pages'
 
 // The list "On this page": the headings, and what stands below them.
 export type Chapter = { id: string; label: string; entries: { id: string; label: string; plain?: boolean }[] }
@@ -230,12 +230,12 @@ export function topicPage(topic: Topic, release: Release, extra: Extra) {
     const all = fields.length && !/^\s*\/\//m.test(type.signature) && lines - 2 === fields.length
     const rows = fields.map((field) =>
       kind === 'enum'
-        ? [code(field.name), field.type ? breakable(field.type) : '–', inline(field.text)]
+        ? [code(field.name), field.type ? breakable(field.type) : '–', breakableCode(inline(field.text))]
         : [
             code(field.name),
             breakable(field.type),
             field.usual === undefined ? '<em>needed</em>' : breakable(field.usual),
-            inline(field.text),
+            breakableCode(inline(field.text)),
           ],
     )
     const heads = kind === 'enum' ? ['Variant', 'Values', 'Meaning'] : ['Field', 'Type', 'Default', 'Meaning']
