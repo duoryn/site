@@ -2,9 +2,9 @@
 title: Encryption for a server
 group: Web and network
 summary: Let your own server answer https and wss addresses with a certificate.
-module: https
+module: https, http2
 hidden: httpsAnswer
-guide: A server with https
+guide: A server with https; HTTP/2
 ---
 
 With `https` nobody between the browser and your server can read or change anything. The server needs a certificate for that, a file that proves its name, and the private key that belongs to it. One call in `main` turns it on, and the rest of an [HTTP server](/docs/libraries/http) stays as it is.
@@ -112,4 +112,35 @@ uses files, clock, random, net
 x E206  wrong arguments to useCertificate: got (Text), it is declared as fn useCertificate(chain: Text, key: Text) -> Result<Bool>
 > useCertificate("cert.pem".asBytes(), "key.pem")
 x E206  wrong arguments to useCertificate: got (Bytes, Text), it is declared as fn useCertificate(chain: Text, key: Text) -> Result<Bool>, tryText(data) makes a Text, hexText(data) of the module crypto shows any bytes such as a digest, readText(path) reads a file as a Text
+```
+
+## Make pages with many parts load faster
+
+### useHttp2
+Let browsers ask for many things at once over one connection.
+Words: http2, h2, h2c, multiplexing, streams, alpn, grpc server
+
+One line before `serveHttp` is enough, and the handler stays as it is. The number says how many processes translate between HTTP/2 and your workers. One for four processors is usually right. Clients that do not know HTTP/2 go on with HTTP/1.1 at the same port.
+
+```duoryn check
+use http
+use http2
+use https
+
+fn handle(req: Request) -> Response { return Response { body: "hello from " + req.path } }
+
+fn main() uses net, connect, clock, files, random {
+    listen(443)?
+    useCertificate("fullchain.pem", "key.pem")?
+    useHttp2(2)
+    serveHttp(handle, 8)
+}
+```
+
+Browsers use HTTP/2 only with a certificate. Without one only programs do, for example those with [gRPC](/docs/libraries/grpc).
+
+```edges
+uses net, connect, clock
+> useHttp2("2")
+> useHttp2(0)
 ```

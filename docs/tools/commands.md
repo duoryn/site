@@ -117,7 +117,7 @@ Total: 8
 for Ada
 ```
 
-With `--library` a program answers calls from other languages, see [Use from JavaScript](/docs/tools/javascript).
+With `--library` a program answers calls from other languages, see [Use from JavaScript](/docs/tools/javascript). `--target arm64` makes a program for servers with an ARM64 processor and `--target x86-64` one for those of Intel and AMD, on any machine. With `--debug` the debugger `gdb` stops at a line and shows the variables, see [Editor and AI tools](/docs/tools/editor).
 
 ## Learn about the language and a program
 
@@ -224,6 +224,32 @@ Updated duoryn.toml, duoryn lock keeps a copy of the sources
 prices = { path = "../prices", uses = ["files"] }
 ```
 
+### pack
+Make one file of a package, so that others can add it.
+Words: publish, package, release, version, checksum, sha-256
+
+The package needs a name and a version in its `duoryn.toml`. Put the file on any server with https.
+
+```file cups/duoryn.toml
+[package]
+name = "cups"
+version = "1.0.0"
+```
+
+```file cups/src/lib.duo
+/// How many cups a pot gives.
+fn cups(millilitres: Int) -> Int {
+    return millilitres / 200
+}
+```
+
+```console
+$ duoryn pack cups
+$ cd demo && duoryn add cups ../cups-1.0.0.duopack
+```
+
+Somebody else writes the address of your file instead, as in `duoryn add cups https://example.org/cups-1.0.0.duopack`. The files then stand in the folder `packages`, and every build compares them with the checksum in `duoryn.toml`. `duoryn add` alone fetches what is missing there.
+
 ### tree
 List all files that a program consists of.
 Words: dependencies, dependency tree
@@ -251,6 +277,29 @@ Words: uninstall, delete dependency
 $ cd demo && duoryn remove prices && cat duoryn.toml
 Updated duoryn.toml, duoryn lock keeps a copy of the sources
 [dependencies]
+```
+
+### proto
+Make a module from a `.proto` file, for gRPC and Protocol Buffers.
+Words: protoc, protobuf, grpc, code generator, stub
+
+Every message becomes a record and every call of a service a function. [gRPC and Protocol Buffers](/docs/libraries/grpc) shows how to use them.
+
+```file shop.proto
+syntax = "proto3";
+package shop;
+
+message ItemRequest { int64 id = 1; }
+message Item { int64 id = 1; string name = 2; }
+
+service Shop {
+  rpc GetItem(ItemRequest) returns (Item);
+}
+```
+
+```console
+$ duoryn proto shop.proto -o goods.duo
+$ duoryn check goods.duo
 ```
 
 ## Look after a store

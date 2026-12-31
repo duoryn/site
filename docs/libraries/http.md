@@ -5,7 +5,7 @@ summary: Answer requests from browsers and other programs, with background work 
 module: http
 from: HTTP server
 hidden: startSocket, holdAnswer, answerNumber, beginAnswer
-guide: The HTTP server; Requests that wait; Answers that come later; Limits of a server; WebSocket connections from browsers
+guide: The HTTP server; Requests that wait; A pause for new requests; Large uploads; Answers that come later; Limits of a server; WebSocket connections from browsers
 programs: service
 ---
 
@@ -936,6 +936,52 @@ uses net
 x E205  wrong arguments to bodyTooLarge: got (Int), write bodyTooLarge() -> Bool uses net
 ```
 
+### bodyInParts, receiveBody
+Take a large upload piece by piece, while it still comes in.
+Words: upload, streaming request, large file, multipart, chunked, progress, expect 100-continue
+
+Usually the handler begins when the whole body is there. `bodyInParts` names the requests for which it begins at once, and `receiveBody` then gives the next piece. So a file of any size needs only little memory.
+
+```duoryn check
+use http
+
+fn handle(_req: Request) -> Response uses net {
+    var size = 0
+    while true {
+        match receiveBody(262144, 10000) {
+            Ok(part) {
+                if part.len == 0 { break }
+                size += part.len
+            }
+            Err(reason) { return Response { status: 400, body: reason } }
+        }
+    }
+    return Response { body: intText(size) + " bytes\n" }
+}
+
+fn main() uses net {
+    listen(8080)?
+    bodyInParts(req => req.path == "/upload")
+    serveHttp(handle, 4)
+}
+```
+
+```text
+$ curl --data-binary @film.mp4 http://localhost:8080/upload
+734003200 bytes
+```
+
+The first value is the most that one piece may have, the second one the longest time to wait for it. Empty bytes mean that everything has come. `bodyLimit` does not hold here, so count the bytes yourself and stop when it is too much. A handler that has seen enough can answer at any time.
+
+```edges
+uses net
+> receiveBody(1000, 0).isOk()
+# Outside of a request there is no body.
+> bodyInParts(true)
+# It takes a function, such as req => req.path == "/upload".
+> receiveBody(1000)
+```
+
 ### bufferLimit
 Set how much memory the server keeps for slow clients.
 Words: memory limit, slow client, buffer, out of memory
@@ -1260,6 +1306,34 @@ uses net
 ! keepLimit expects 1 to 86400 seconds, found 86401
 ```
 
+### holdRequests
+Let new requests wait for a moment without using a process.
+Words: rate limit, throttle, pause, backpressure, queue
+
+No worker begins with a request before this time of `monotonicNanos()`. The requests wait in their connections and begin afterwards in the order in which they came. Everything that has begun goes on. The last call counts, and 0 ends the pause.
+
+```duoryn check
+use http
+
+fn handle(req: Request) -> Response uses net, clock {
+    if req.path == "/calm" { holdRequests(monotonicNanos() + 50 * 1000000) }
+    return Response { body: "hello\n" }
+}
+
+fn main() uses net, clock {
+    listen(8080)?
+    serveHttp(handle, 4)
+}
+```
+
+It is meant for milliseconds. For a pause of seconds, an answer with the status 503 is better, because the client then knows about it.
+
+```edges
+uses net, clock
+> holdRequests("50")
+> holdRequests()
+```
+
 ## Send a long answer in parts
 
 ### startStream, sendPart
@@ -1313,6 +1387,37 @@ x E205  wrong arguments to startStream: got (Int), write startStream(status: Int
 ! expected the status of an answer with a body, from 200 to 599 without 204, 205 and 304, found 99
 > sendPart(1)
 x E205  wrong arguments to sendPart: got (Int), write sendPart(data: Bytes) -> Bool uses net
+```
+
+### sendTrailer
+Add a header behind the last piece of an answer.
+Words: trailer, checksum, http trailers, grpc-status
+
+For something that you know only at the end, such as a checksum of all pieces. It works for an answer that `startStream` has begun without a length. Browsers do not show such headers to a page, but programs can read them.
+
+```duoryn check
+use crypto
+use http
+
+fn handle(_req: Request) -> Response uses net {
+    if !startStream(200, "text/plain") { return Response {} }
+    let text = "all prices of today\n"
+    if !sendPart(text) { return Response {} }
+    if !sendTrailer("X-Sum", hexText(sha256(text))) { return Response {} }
+    return Response {}
+}
+
+fn main() uses net {
+    listen(8080)?
+    serveHttp(handle, 4)
+}
+```
+
+```edges
+uses net
+> sendTrailer("X-Sum", "12")
+# Nobody waits for an answer outside of a request.
+> sendTrailer("X-Sum", 12)
 ```
 
 ### clientGone

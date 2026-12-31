@@ -95,7 +95,7 @@ export async function releaseBytes(file: string) {
   return bytes
 }
 
-export const hostFiles = ['host.ts', 'translate.ts', 'ciphers.ts']
+export const hostFiles = ['execute.ts', 'host.ts', 'layout.ts', 'translate.ts', 'seals.ts', 'files.ts', 'disk.ts', 'shared.ts']
 export async function unpack(kind: 'native' | 'web' = 'native') {
   const web = kind === 'web'
   const bytes = await releaseBytes(web ? webArchive : archive)
@@ -106,7 +106,7 @@ export async function unpack(kind: 'native' | 'web' = 'native') {
     if (!path.startsWith(prefix)) continue
     const name = path.slice(prefix.length)
     if (
-      !/^(duoryn|(host|translate|ciphers)\.ts|compiler\.(wasm|size|sha256)|(docs|examples|src|src\/core|std)\/[\w-]+\.(duo|md))$/.test(
+      !/^(duoryn|(execute|host|layout|translate|seals|files|disk|shared)\.ts|compiler\.(wasm|size|sha256)|(docs|examples|src|src\/core|std)\/[\w-]+\.(duo|md))$/.test(
         name,
       )
     )

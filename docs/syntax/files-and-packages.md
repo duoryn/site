@@ -3,7 +3,7 @@ title: Files and packages
 group: Syntax
 summary: Split a program into several files, and use libraries and packages of your own.
 from: Syntax
-guide: Files and names; Local packages and the library
+guide: Files and names; Local packages and the library; Packages of others
 ---
 
 ## Use another file

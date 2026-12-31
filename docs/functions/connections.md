@@ -556,6 +556,41 @@ let guest = openConnection(numericAddress("127.0.0.1", listenerPort(door)), fals
 x E206  an empty list needs its type here, such as emptyList<Int>()
 ```
 
+### watchConnection, watchedConnections
+Look after thousands of connections in one process.
+Words: epoll, event loop, kqueue, reactor, c10k, non-blocking
+
+`waitConnections` looks at its whole list every time. Here you say only once for each connection what you want to hear about: `true` for something to receive, then `true` for room to send. `watchedConnections` gives up to 128 connections that can go on. It costs as much for ten thousand quiet ones as for one.
+
+```duoryn
+use client
+
+fn main() uses net, connect, console {
+    let door = openListener("127.0.0.1", 0)?
+    let guest = openConnection(numericAddress("127.0.0.1", listenerPort(door)), false, "", 1000)?
+    print(watchConnection(door, true, false))
+    print(watchConnection(guest, true, false))
+    print(watchedConnections(1000) == [door])
+}
+```
+
+With twice `false` you hear nothing more about a connection. On an encrypted one, contents can be in memory already, where this function does not see them, so call `receiveData` until it says `timed out`.
+
+```edges
+use client
+uses net, connect
+let door = openListener("127.0.0.1", 0)?
+let guest = openConnection(numericAddress("127.0.0.1", listenerPort(door)), false, "", 1000)?
+> watchedConnections(0)
+# Nobody has said anything yet.
+> watchConnection(guest, false, true) && watchedConnections(1000) == [guest]
+# The guest could send.
+> watchConnection(guest, false, true) && watchConnection(guest, false, false) && watchedConnections(50).len == 0
+> watchConnection(0, true, false)
+> watchConnection(guest, true)
+> watchedConnections("50")
+```
+
 ### sendSome
 Send what fits at once, and do not wait for a slow client.
 Words: non-blocking, partial write, slow client, async send

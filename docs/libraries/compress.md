@@ -2,7 +2,7 @@
 title: Compression
 group: Data and text
 summary: Make data smaller before you send or save it, and read what others have compressed.
-module: compress
+module: compress, unpack
 ---
 
 ```duoryn
@@ -23,7 +23,7 @@ true
 
 Compression writes the same data with fewer bytes. Long texts, JSON and HTML often shrink to a quarter. Pictures and videos are compressed already and gain nothing.
 
-The module `compress` writes two formats that every browser reads: `"gzip"`, which also makes `.gz` files, and `"br"`, called Brotli. `decompress` reads gzip and the formats of ZIP files and HTTP, but not Brotli.
+The module `compress` writes two formats that every browser reads: `"gzip"`, which also makes `.gz` files, and `"br"`, called Brotli. `decompress` reads both, and the formats of ZIP files and HTTP. The module `unpack` reads Zstandard, LZ4 and Snappy, which databases and message servers use.
 
 In a server, `compressed(response)` from the module `web` does all of this for you.
 
@@ -319,4 +319,59 @@ true
 = true
 > crc32(5)
 x E206  wrong arguments to crc32: got (Int), it is declared as fn crc32(data: Bytes) -> Int
+```
+
+## Read what other programs have packed
+
+### unpackZstd, unpackLz4, unpackSnappy
+Read data that was packed with Zstandard, LZ4 or Snappy.
+Words: zstd, zst, lz4, snappy, decompress, parquet, kafka
+
+The second value is the most that may come out, because a few bytes can unpack to gigabytes. This module only reads these formats. To write, use `compress`.
+
+```duoryn
+use crypto
+use unpack
+
+fn main() {
+    // The word tea, packed with the program zstd
+    let packed = fromHex("28b52ffd2003190000746561")?
+    print(unpackZstd(packed, 1000)?.asText())
+}
+```
+
+```edges
+use crypto
+use unpack
+> unpackSnappy(fromHex("0308746561")?, 1000)?.asText()
+> unpackSnappy(fromHex("0308746561")?, 2).isOk()
+# More than 2 bytes come out.
+> unpackZstd("tea", 1000).isOk()
+> unpackLz4("tea", 1000).isOk()
+> unpackZstd("", 1000).isOk()
+> unpackZstd("tea")
+```
+
+### xxh64, xxh32
+Get the checksums that Zstandard and LZ4 use.
+Words: xxhash, checksum, fast hash
+
+They are quick and find damage, but no attack, because anybody can make data with the checksum that they want. Against that, use `sha256`.
+
+```duoryn
+use unpack
+
+fn main() {
+    print(xxh32("tea"))
+    print(xxh64("tea") == xxh64("Tea"))
+}
+```
+
+```edges
+use unpack
+> xxh32("")
+> xxh64("")
+# The upper half of these numbers is negative as an Int.
+> xxh64("tea") == xxh64("tea")
+> xxh64(5)
 ```

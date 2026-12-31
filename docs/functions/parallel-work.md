@@ -1,10 +1,10 @@
 ---
 title: Parallel work
 group: Programs
-summary: Use all processors for one calculation.
+summary: Use all processors for one calculation, and wait for several things at the same time.
 from: Other programs and parallel work
 hidden: startProgram, programEnded, endStarted, replaceProgram, talkProgram, confineProgram
-guide: Parallel work
+guide: Parallel work; Waiting for several things
 ---
 
 ## Use all processors
@@ -13,7 +13,7 @@ guide: Parallel work
 Run a function for every item of a list on all processors at the same time.
 Words: threads, thread pool, async, concurrent, multicore, parallel for, rayon, openmp, speed up, pthread
 
-The results stand in the order of the items. The function has one parameter, uses no permission, and may give a value of any type. It works on a copy of the data and changes nothing outside of itself, so there is nothing to lock. `item => work(item, limit)` lets it use the variables around it.
+The results stand in the order of the items. The function has one parameter and may give a value of any type. It works on a copy of the data and changes no variable outside of itself, so there is nothing to lock. It can use files, shared memory, the clock, random numbers and a store, but no connections and no other programs. `item => work(item, limit)` lets it use the variables around it.
 
 ```duoryn
 fn countPrimes(limit: Int) -> Int {
@@ -65,7 +65,7 @@ teapot 3 3
 sky 0 3
 ```
 
-If the function fails for one item, the result is an error that names the item, counted from 0. The same happens when everything together takes more than 30 seconds. A second argument allows another number of milliseconds.
+If the function fails for one item, the result is an error that names the item, counted from 0. The same happens when everything together takes more than 30 seconds. A second argument allows another number of milliseconds, and a third one says how many processes may work at the same time, as in `items.parallelMap(work, 30000, 4)`.
 
 ```duoryn
 fn share(people: Int) -> Int { return 100 / people }
@@ -129,4 +129,48 @@ x E502  nothing looks at this Result, so a failure would go unnoticed, use match
 = [1,2]
 > [1, 2].parallelMap(double)?[2]
 ! list index 2 outside range, the list has 2 items
+```
+
+## Wait for several things at once
+
+### together, togetherMap
+Call several functions, and while one of them waits, let the others go on.
+Words: async, await, promise.all, join, concurrent, goroutine, tasks, gather, io
+
+Use it when your program mostly waits: for a server, a database or a time. Three questions of one second then take one second together. The results stand in the order of the functions.
+
+```duoryn
+fn price(item: Text) -> Int uses clock {
+    // As if a server needed some time for the answer
+    sleepMillis(20)
+    return 100 * item.len
+}
+
+fn main() uses clock, console {
+    let both = together([() => price("tea"), () => price("coffee")])
+    print(both[0], both[1])
+    print(["bread", "salt", "rice"].togetherMap(price).sum())
+}
+```
+
+`togetherMap` hands every item of a list to one function. All results have the same type. When one function may fail, let it give a `Result`, so the others keep theirs.
+
+Everything runs in one process, one function at a time, and another one gets its turn only while one waits. Heavy calculations do not get faster this way, `parallelMap` is for them. At most 32 functions are at work at the same time, and a second value such as `together(functions, 100)` allows more.
+
+```edges
+uses clock
+fn double(n: Int) -> Int { return 2 * n }
+fn later(n: Int) -> Int uses clock { sleepMillis(20 - 5 * n) return n }
+fn check(n: Int) -> Result<Int> { return if n > 1 { Err("too large") } else { Ok(n) } }
+let none: List<Int> = []
+> none.togetherMap(double)
+> [1, 2, 3].togetherMap(later)
+# The third one is ready first, and the order stays.
+> [1, 2].togetherMap(check).map(r => r.isOk())
+> together([() => double(1), () => double(5)])
+> [1, 2, 3].togetherMap(later, 1)
+# One after the other.
+> [1, 2].togetherMap(double, 0)
+> [1, 9223372036854775807].togetherMap(double)
+> ["a"].togetherMap(double)
 ```

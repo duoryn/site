@@ -227,7 +227,7 @@ try {
   writeFileSync(
     temp + '/player.ts',
     `import { readFileSync } from 'node:fs'
-import { execute } from './host'
+import { execute } from './execute'
 const compiler = new WebAssembly.Module(readFileSync(import.meta.dir + '/compiler.wasm'))
 self.onmessage = (event) => {
   let done

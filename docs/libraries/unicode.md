@@ -1,7 +1,7 @@
 ---
-title: Letters without accents
+title: Accents and forms of letters
 group: Data and text
-summary: Find words that somebody has typed without their accents.
+summary: Find words that somebody has typed without their accents, and make equal texts really equal.
 module: unicode
 ---
 
@@ -56,4 +56,38 @@ use unicode
 = "中文"
 > plainLetters("😀")
 = "😀"
+```
+
+## Make equal texts equal
+
+### nfc, nfd, nfkc, nfkd
+Bring a text into one of the four standard forms of Unicode.
+Words: normalize, normalization, canonical, composed, decomposed, same text, compare, user name
+
+The letter `é` can be one character, or an `e` with an accent behind it. Both look the same, but they are different texts, so a search or a key in a map does not find the other one. Take `nfc` for everything that you compare or use as a key.
+
+```duoryn
+use unicode
+
+fn main() {
+    let typed = "caf\u00e9"
+    let pasted = "cafe\u0301"
+    print(typed == pasted)
+    print(nfc(typed) == nfc(pasted))
+}
+```
+
+`nfd` takes the accents apart into characters of their own. `nfkc` and `nfkd` also make usual letters from others with the same meaning, such as `2` from `²`. That is good for searches and for names of users, but not for a text that somebody reads again.
+
+```edges
+use unicode
+> nfc("")
+> nfc("tea")
+> nfc("e\u0301").chars().len
+> nfd("\u00e9").chars().len
+> nfkc("ﬁne")
+> nfkc("m²")
+> nfc("m²")
+> nfkd("Ａ")
+> nfc("한글") == nfc(nfd("한글"))
 ```

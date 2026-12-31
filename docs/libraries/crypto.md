@@ -667,11 +667,11 @@ let ada = bytes(32, 7)
 
 A digest is a short value from data of any size. The same data always gives the same digest, and nobody can get the data back from it.
 
-### sha256, sha512
+### sha256, sha384, sha512
 Get a digest of a file or a message, to compare or name it.
 Words: hash, checksum, fingerprint, sha2, digest, file hash, integrity
 
-Take `sha256` unless somebody asks for the longer one. Not for passwords, they need `passwordHash`.
+Take `sha256` unless somebody asks for a longer one. Not for passwords, they need `passwordHash`.
 
 ```duoryn
 use crypto
@@ -679,14 +679,14 @@ use crypto
 fn main() {
     print(hexText(sha256("tea")))
     print(sha256("tea") == sha256("Tea"))
-    print(sha512("tea").len)
+    print(sha384("tea").len, sha512("tea").len)
 }
 ```
 
 ```output
 a9f74d1ec36ebdeb2da3f6e5868090cd2a2d20b3dcca7b62f60304b1d3d9ef42
 false
-64
+48 64
 ```
 
 ```edges
@@ -742,11 +742,11 @@ use crypto
 x E206  wrong arguments to blake2b: got (Bytes), it is declared as fn blake2b(data: Bytes, size: Int) -> Bytes
 ```
 
-### hmacSha256, hmacSha512
+### hmacSha256, hmacSha384, hmacSha512
 Get a digest that only somebody with the same key can make.
 Words: hmac, mac, sign, webhook signature, message authentication, signed cookie
 
-Use it when both sides have the same key, for example to check that a webhook comes from your payment service. `sha256` alone does not help there, because everybody can work it out. Take `hmacSha256` unless the other side wants the longer one.
+Use it when both sides have the same key, for example to check that a webhook comes from your payment service. `sha256` alone does not help there, because everybody can work it out. Take `hmacSha256` unless the other side wants a longer one.
 
 ```duoryn
 use crypto
@@ -1217,17 +1217,18 @@ uses random, clock
 
 Use these when an existing file, protocol or service demands them, and never for something new.
 
-### sha1
-Get the old digest SHA-1, which is no longer secure.
-Words: sha-1, old hash, git, websocket, legacy, checksum
+### sha1, md5
+Get the old digests SHA-1 and MD5, which are no longer secure.
+Words: sha-1, md5sum, etag, content-md5, old hash, git, websocket, legacy, checksum
 
-People have made two different files with the same SHA-1. It is here for old protocols such as the start of a WebSocket connection. For everything else use `sha256`.
+People have made different files with the same SHA-1, and for MD5 anybody can do it in seconds. They are here for old protocols, such as the start of a WebSocket connection. For everything else use `sha256`.
 
 ```duoryn
 use crypto
 
 fn main() {
     print(hexText(sha1("tea")))
+    print(hexText(md5("tea")))
 }
 ```
 
@@ -1236,6 +1237,8 @@ fn main() {
 ```
 
 ```edges
+> hexText(md5(""))
+> md5("tea").len
 > hexText(sha1(""))
 = "da39a3ee5e6b4b0d3255bfef95601890afd80709"
 > sha1("tea").len

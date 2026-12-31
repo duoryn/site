@@ -299,6 +299,92 @@ let answer = FetchResponse { headers: ["Content-Type: text/html", "set-cookie: a
 = ""
 ```
 
+### fetchPacked, unpackedResponse
+Ask for a compressed answer and get it unpacked.
+Words: gzip, brotli, accept-encoding, compressed response, content-encoding
+
+`fetchPacked` is used like `fetch`. Texts and JSON then travel in about a quarter of the bytes. `unpackedResponse` does the second half for an answer of `fetchAll`, and its last value is the most that may come out.
+
+```duoryn check
+use client
+
+fn main() uses connect, files, clock, random, console {
+    let page = fetchPacked(FetchRequest { url: "https://example.com/" })?
+    print(page.status, page.body.len)
+}
+```
+
+```edges
+use compress
+uses connect, files, clock, random
+let packed = FetchResponse { status: 200, headers: ["Content-Encoding: gzip"], body: compress("gzip", "tea") }
+> unpackedResponse(packed, 1000)?.body.asText()
+> unpackedResponse(packed, 2).isOk()
+# More than 2 bytes come out.
+> unpackedResponse(FetchResponse { status: 200, headers: [], body: "tea" }, 1000)?.body.asText()
+# What is not compressed stays as it is.
+> fetchPacked(FetchRequest { url: "http://127.0.0.1:1/", timeoutMillis: 2000 }).isOk()
+> fetchPacked("http://127.0.0.1:1/")
+```
+
+### openFetch, sendFetch, nextFetch, endFetch
+Send a request and read its answer piece by piece.
+Words: streaming, large download, upload, http2, server-sent events, cancel
+
+`openFetch` begins the request over HTTP/2, so it needs `http2: true`. `sendFetch` sends another piece of the body, and `true` says that it was the last one. `nextFetch` waits for the next piece of the answer, which stands in `part`, and `over` tells that everything has come. `endFetch` gives the request up. Go on with the value that comes back from each call.
+
+```duoryn check
+use client
+
+fn main() uses connect, files, clock, random, console {
+    var answer = openFetch(FetchRequest { url: "https://example.com/", http2: true })?
+    answer = sendFetch(answer, "", true, 5000)?
+    var size = 0
+    while !answer.over {
+        answer = nextFetch(answer, 5000)?
+        size += answer.part.len
+    }
+    print(answer.status, size)
+}
+```
+
+```edges
+uses connect, files, clock, random
+> openFetch(FetchRequest { url: "http://127.0.0.1:1/" })
+> openFetch(FetchRequest { url: "http://127.0.0.1:1/", http2: true, timeoutMillis: 2000 }).isOk()
+> nextFetch("answer", 1000)
+> sendFetch("answer", "", true, 1000)
+> endFetch("answer")
+```
+
+### isPublicAddress
+See whether an address belongs to the public internet.
+Words: private network, ssrf, localhost, 10.0.0.0, 192.168, internal address
+
+When a visitor may choose a URL that your server fetches, it must not reach your own network. For that, write `onlyPublic: true` in the `FetchRequest`. It checks the address to which it really connects. This function tells the same about one address.
+
+```duoryn
+use client
+
+fn main() {
+    print(isPublicAddress("192.168.1.10"))
+    print(isPublicAddress("9.9.9.9"))
+}
+```
+
+```edges
+> isPublicAddress("127.0.0.1")
+> isPublicAddress("10.0.0.5")
+> isPublicAddress("::1")
+> isPublicAddress("2620:fe::fe")
+> isPublicAddress("169.254.169.254")
+# Here the machines of many clouds keep their secrets.
+> isPublicAddress("example.com")
+# A name is no address. `addresses` finds those of a name.
+> isPublicAddress("")
+> isPublicAddress(9)
+```
+
 ## Connect with another protocol
 
 For servers that do not speak HTTP. What you do with an open connection stands in [connections and own protocols](/docs/functions/connections). For databases, mail and WebSocket there are modules, so you do not need these functions.
