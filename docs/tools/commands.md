@@ -186,10 +186,9 @@ Run a program and count its memory.
 Words: memory statistics, allocations
 
 ```console
-$ duoryn simulate shop.duo 2>&1 | head -n 3
+$ duoryn simulate shop.duo 2>&1 | head -n 2
 Total: 8
 Payload bytes   peak 0   live 0   copied 0   shared 0
-Mapped bytes    peak 4096   live 0   peak metadata 96
 ```
 
 ### profile
