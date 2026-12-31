@@ -1,6 +1,6 @@
 {
  "version": "0.21.0",
- "compiler": "a486cf5cd8e231f995e0b9aed12e04454c1c2a11abfa24e55c0a7cc4563d90c4",
+ "compiler": "0e4d466c02a483770ffffb46d8c3992e44bdb78fe884a60b0e6c8d535f4a3de7",
  "sections": {
   "Numbers": [
    {
@@ -1191,6 +1191,11 @@
     "text": "The path and the query exactly as sent"
    },
    {
+    "name": "requestArrived",
+    "signature": "requestArrived() -> Int uses net",
+    "text": "When the last bytes of this request came in, in the time of `monotonicNanos()`. So a handler can refuse a request that has waited too long, [as this example does](language.md#a-pause-for-new-requests). It is right to a few milliseconds over HTTP/1.1, HTTP/2 and TLS, and in a `messageHandler` for the last message of this client. When the client has sent more in the meantime, such as its next request, the time is that of the last bytes. For a local socket the server knows it while `holdRequests` lets requests wait. Otherwise, and outside of a request, it is the time of the call."
+   },
+   {
     "name": "requestAddress",
     "signature": "requestAddress() -> Text uses net",
     "text": "The address of the other end of the connection, such as `192.0.2.7` or `2001:db8::7`, and empty for a local socket. Whoever counts requests by IPv6 address should take only its first four groups, because a visitor usually has all addresses that begin with them."
@@ -1399,6 +1404,11 @@
     "name": "waitingRequests",
     "signature": "waitingRequests() -> Int uses net",
     "text": "How many requests wait or compute for long at this moment, see `waitLimit`. It reads one number, so a handler can call it for each request, for example to send new ones elsewhere. `poolState` and `serverState` look at every connection."
+   },
+   {
+    "name": "heldRequests",
+    "signature": "heldRequests() -> Int uses net",
+    "text": "How many requests wait in their connections because of `holdRequests`. It reads two numbers, so a handler can call it for each request."
    },
    {
     "name": "poolState",
@@ -2041,8 +2051,8 @@
    },
    {
     "name": "bootstrap",
-    "signature": "duoryn bootstrap COMPILER CORE -o PATH",
-    "text": "Build the compiler from its sources.\n\n- `PATH` – the new file, build/NAME without it"
+    "signature": "duoryn bootstrap COMPILER CORE -o PATH [--target TARGET]",
+    "text": "Build the compiler from its sources.\n\n- `TARGET` – arm64 or x86-64, the processor of another machine with Linux\n- `PATH` – the new file, build/NAME without it"
    }
   ]
  },
@@ -2841,7 +2851,7 @@
     },
     {
      "name": "ServerState",
-     "signature": "record ServerState {\n    /// Processes for requests, with those that stand in for waiting ones.\n    workers: Int\n    /// Processes with a request, also one that waits.\n    busy: Int\n    /// Requests that wait or compute for long, see waitLimit().\n    waiting: Int\n    /// The most processes, with those of runEvery().\n    mostProcesses: Int\n    /// Open connections, to clients and to other servers.\n    connections: Int\n    /// How many there can be, see connectionLimit().\n    connectionPlaces: Int\n    /// WebSockets that openSocket() has accepted.\n    webSockets: Int\n    /// Pairs that passOn() or joinConnection() has made. Each takes two connections.\n    joined: Int\n    /// The most connections of webSockets and joined. The rest stays for requests.\n    socketPlaces: Int\n    /// Workers that have died.\n    died: Int\n    /// What the server itself has answered: 400, 408, 413, 431, 500, 503 and 504.\n    answered: Map<Int, Int>\n    /// Clients that lost their connection because they took nothing in time.\n    cutSlow: Int\n    /// The same because too much waited for slow clients, see bufferLimit().\n    cutMemory: Int\n    /// The same because no answer to a ping came.\n    cutSilent: Int\n    /// TLS handshakes that were finished.\n    handshakes: Int\n    /// TLS handshakes that failed.\n    handshakesFailed: Int\n}",
+     "signature": "record ServerState {\n    /// Processes for requests, with those that stand in for waiting ones.\n    workers: Int\n    /// Processes with a request, also one that waits.\n    busy: Int\n    /// Requests that wait or compute for long, see waitLimit().\n    waiting: Int\n    /// Requests that wait because of holdRequests().\n    held: Int = 0\n    /// The most processes, with those of runEvery().\n    mostProcesses: Int\n    /// Open connections, to clients and to other servers.\n    connections: Int\n    /// How many there can be, see connectionLimit().\n    connectionPlaces: Int\n    /// WebSockets that openSocket() has accepted.\n    webSockets: Int\n    /// Pairs that passOn() or joinConnection() has made. Each takes two connections.\n    joined: Int\n    /// The most connections of webSockets and joined. The rest stays for requests.\n    socketPlaces: Int\n    /// Workers that have died.\n    died: Int\n    /// What the server itself has answered: 400, 408, 413, 431, 500, 503 and 504.\n    answered: Map<Int, Int>\n    /// Clients that lost their connection because they took nothing in time.\n    cutSlow: Int\n    /// The same because too much waited for slow clients, see bufferLimit().\n    cutMemory: Int\n    /// The same because no answer to a ping came.\n    cutSilent: Int\n    /// TLS handshakes that were finished.\n    handshakes: Int\n    /// TLS handshakes that failed.\n    handshakesFailed: Int\n}",
      "text": "What the server does at this moment, and what it has counted since its start.\nIts numbers belong to all workers together, and all are 0 without serveHttp."
     }
    ]
@@ -3560,7 +3570,7 @@
     },
     {
      "name": "PatternMatch",
-     "signature": "record PatternMatch { start: Int, end: Int, groups: List<Text>, places: List<Int> }",
+     "signature": "record PatternMatch { start: Int, end: Int, groups: List<Text>, places: List<Int> = [] }",
      "text": "A place where a pattern matched, as positions of bytes. groups[0] is the\nmatched text, groups[1] that of the first pair of parentheses. A group that\ntook no part is an empty text. places has the start and the end of each group\none after the other, those of group i at 2 * i and 2 * i + 1, and both are -1\nwhen it took no part."
     }
    ]
@@ -4748,9 +4758,6 @@
   "baf3eae20243107b7c7e3633": {
    "portable": false
   },
-  "257e1571b121c0aa37a308dd": {
-   "portable": false
-  },
   "52fdd0066f74e2e679618837": {
    "portable": true
   },
@@ -5726,6 +5733,9 @@
   "f905f8f1ce83ddc61af599f9": {
    "portable": false
   },
+  "9cd8134c7a1e32b0451e7624": {
+   "portable": false
+  },
   "bbf8f705a5ffcd7026434af2": {
    "portable": false
   },
@@ -5820,6 +5830,9 @@
    "portable": false
   },
   "87f9962b7b87b6987a45e0c9": {
+   "portable": false
+  },
+  "e4bbdd83ecc6a999edebda4f": {
    "portable": false
   },
   "2b3bc5971c23e42da1aba3fe": {
@@ -5959,6 +5972,9 @@
   },
   "a246a398074077129bd4476c": {
    "portable": true
+  },
+  "1a6163f8273c66b3ad78b48e": {
+   "portable": false
   },
   "09811ce4f31ce8b7c2f0df7d": {
    "portable": true
@@ -7631,6 +7647,9 @@
   "02eac5a8b7178885b634f844": {
    "portable": false
   },
+  "bc8489f0111c57b3d4831a2c": {
+   "portable": false
+  },
   "121d4e6a8b002129adc2a86d": {
    "portable": false
   },
@@ -7725,6 +7744,9 @@
    "portable": false
   },
   "d62619ab3d9ce1ce4d3fe9c2": {
+   "portable": false
+  },
+  "e8d1c700b1c7d1239b80fdf3": {
    "portable": false
   },
   "225b1ff56ce93fd1a5df2a49": {
@@ -8258,7 +8280,7 @@
   "db3dd6daf02d154daf97ebe9": {
    "portable": true
   },
-  "0a77dc9cd0e5e7c9149cde0a": {
+  "dc83e8ea26405fbdc249f0cb": {
    "portable": true
   },
   "1d17f683d0d5a0cdc39ba338": {
@@ -8585,7 +8607,7 @@
   "b77079b0cc30e20a5d154338": {
    "portable": true
   },
-  "1a6163f8273c66b3ad78b48e": {
+  "257e1571b121c0aa37a308dd": {
    "portable": false
   }
  }

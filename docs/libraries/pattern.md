@@ -415,15 +415,15 @@ disk full
 const PRICE: Pattern = pattern("(?<amount>\\d+)(?<cents>,\\d\\d)? (?<unit>\\w+)")
 let found = firstMatch(PRICE, "12 euro").getOr(PatternMatch { start: 0, end: 0, groups: [] })
 > namedGroup(PRICE, found, "amount")
-x E210  missing field places of PatternMatch
+= "12"
 > namedGroup(PRICE, found, "cents")
 # This group took no part.
-x E210  missing field places of PatternMatch
+= ""
 > namedGroup(PRICE, found, "Amount")
 # A name that does not exist is a mistake in the program, so it stops.
-x E210  missing field places of PatternMatch
+! the pattern has no group "Amount", its names are amount, cents, unit
 > namedGroup(PRICE, found, "amount") == found.groups[1]
-x E210  missing field places of PatternMatch
+= true
 > allMatches(PRICE, "3 cups, 4 pots").map(one => namedGroup(PRICE, one, "unit"))
 = ["cups","pots"]
 > namedGroup(PRICE, firstMatch(PRICE, "12 euro"), "amount")

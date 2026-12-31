@@ -17,6 +17,7 @@ data: The content. `data.asText()` gives it as text.
 workers: Processes for requests, with those that stand in for waiting ones.
 busy: Processes with a request, also one that waits.
 waiting: Requests that wait or compute for long, as `waitingRequests()` gives them.
+held: Requests that wait in their connections because of `holdRequests`, as `heldRequests()` gives them.
 mostProcesses: The most processes that there can be, with those of `runEvery`.
 connections: Open connections, to clients and to other servers.
 connectionPlaces: How many there can be, see `connectionLimit`.

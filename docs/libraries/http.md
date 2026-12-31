@@ -821,6 +821,43 @@ uses net
 x E205  wrong arguments to requestAddress: got (Int), write requestAddress() -> Text uses net
 ```
 
+### requestArrived
+Find out how long a request has waited before your handler began.
+Words: queue time, arrival time, load shedding, timeout, overload, age
+
+It gives the time of `monotonicNanos()` at which the last bytes of the request came in. Ask at the beginning of the handler, because a client can send its next request early, and then the time is that of the last bytes. It is right to a few milliseconds.
+
+```duoryn check
+use http
+
+fn handle(_req: Request) -> Response uses net, clock {
+    let waited = (monotonicNanos() - requestArrived()) / 1000000
+    if waited > 200 { return Response { status: 503, body: "Too much to do, please try again\n" } }
+    return Response { body: "You waited " + intText(waited) + " ms\n" }
+}
+
+fn main() uses net, clock {
+    listen(8080)?
+    serveHttp(handle, 4)
+}
+```
+
+```text
+$ curl http://localhost:8080
+You waited 0 ms
+```
+
+For a local socket the server knows the time only while [`holdRequests`](#holdRequests) lets requests wait. Otherwise it is the time of the call.
+
+```edges
+uses net, clock
+> monotonicNanos() - requestArrived() < 1000000000
+# Outside of a request it is the time of the call.
+= true
+> requestArrived(1)
+x E205  wrong arguments to requestArrived: got (Int), write requestArrived() -> Int uses net
+```
+
 ### requestSecure
 Find out whether the request has come to this server with `https`.
 Words: tls, https, scheme, protocol, secure cookie, x-forwarded-proto
@@ -1330,6 +1367,8 @@ fn main() uses net, clock {
 ```
 
 It is meant for milliseconds. For a pause of seconds, an answer with the status 503 is better, because the client then knows about it.
+
+With [`requestArrived`](#requestArrived) a handler can refuse the requests that have waited too long.
 
 ```edges
 uses net, clock
@@ -2135,6 +2174,36 @@ uses net
 > waitingRequests()
 # No server runs.
 = 0
+```
+
+### heldRequests
+Get how many requests `holdRequests` lets wait at this moment.
+Words: queue length, line, backlog, backpressure, rate limit
+
+These requests wait in their connections and have no process. `waitingRequests` counts the others, whose handlers have begun. It reads two numbers, so a handler can call it for each request.
+
+```duoryn check
+use http
+
+fn handle(_req: Request) -> Response uses net, clock {
+    if heldRequests() > 1000 { return Response { status: 503, body: "Too many wait already\n" } }
+    holdRequests(monotonicNanos() + 1000000)
+    return Response { body: "Done\n" }
+}
+
+fn main() uses net, clock {
+    listen(8080)?
+    serveHttp(handle, 4)
+}
+```
+
+```edges
+uses net
+> heldRequests()
+# Outside of a server nobody waits.
+= 0
+> heldRequests(1)
+x E205  wrong arguments to heldRequests: got (Int), write heldRequests() -> Int uses net
 ```
 
 ### poolState
