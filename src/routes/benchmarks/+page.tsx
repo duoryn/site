@@ -6,7 +6,7 @@ import { moveHorizontal } from '@prismora/icons'
 import { Command, Icon, Intro, Link } from '../../components/Common'
 import { programs, ServiceChart, SpeedChart } from '../../components/Bench'
 import { Motion } from '../../components/Motion'
-import { decimal, languages, measured, serverKeys, servers, whole } from '../../lib/results'
+import { decimal, languages, measured, measuredOn, serverKeys, servers, whole } from '../../lib/results'
 import { benchmarkSource, metadata } from '../../lib/site'
 import records from '../../../release/examples.json'
 
@@ -16,7 +16,7 @@ export const head = metadata(
   'See how fast a small web service answers in Duoryn, C++, Rust, Zig and nginx, how much memory it needs and how long a build takes.',
 )
 
-const { speed, areas, work, build, server, memory, machine } = languages
+const { speed, areas, people, work, build, server, memory, machine } = languages
 const versions = machine.versions
 
 function Table(p: { id: string; title: string; columns: string[]; children: JSX.Element }) {
@@ -203,7 +203,8 @@ export default function Benchmarks() {
           {Object.keys(areas.areas).length} kinds of work that programs do all the time, written the same way
           in both languages. On average (geometric mean) Duoryn takes{' '}
           {decimal(areas.duoryn_compared_with_rust, 2)} times as long as Rust. It is quicker at sorting, trees
-          and calls, and slower where records and enum values stand in lists.
+          and calls, and slower where a text is split into many small ones and where a record of a list is
+          changed in place.
         </p>
         <Table
           id="areas"
@@ -211,6 +212,26 @@ export default function Benchmarks() {
           columns={['Work', 'Duoryn', 'Rust', 'Duoryn / Rust']}
         >
           <For each={Object.entries(areas.areas).sort(([, a], [, b]) => a.times - b.times)}>
+            {([name, row]) => (
+              <Row
+                name={name[0]!.toUpperCase() + name.slice(1)}
+                cells={[decimal(row.Duoryn), decimal(row.Rust), decimal(row.times, 2)]}
+              />
+            )}
+          </For>
+        </Table>
+        <p>
+          The same for a list of 100,000 records with texts in them, such as the people of an address book. On
+          average Duoryn takes {decimal(people.duoryn_compared_with_rust, 2)} times as long as Rust. A list of
+          those that fit or of the names shares the texts with the first list, where the Rust program copies
+          them.
+        </p>
+        <Table
+          id="people"
+          title="A list of records with texts, in milliseconds on one processor"
+          columns={['Work', 'Duoryn', 'Rust', 'Duoryn / Rust']}
+        >
+          <For each={Object.entries(people.areas).sort(([, a], [, b]) => a.times - b.times)}>
             {([name, row]) => (
               <Row
                 name={name[0]!.toUpperCase() + name.slice(1)}
@@ -272,12 +293,11 @@ export default function Benchmarks() {
         </Table>
         <h2 id="method">How we measured</h2>
         <p>
-          A virtual machine with {measured} on 24 December 2026. Duoryn {versions.Duoryn.split(' ')[1]}, GCC{' '}
+          A virtual machine with {measured} on {measuredOn}. Duoryn {versions.Duoryn.split(' ')[1]}, GCC{' '}
           {versions.C.split(' ').at(-1)} with -O2 for C and C++, Rust {versions.Rust.split(' ')[1]} as a
           release, Zig {versions.Zig} with ReleaseFast and{' '}
           {versions.nginx.replace('nginx version: ', '').split(' ')[0]!.replace('/', ' ')}. The libraries are
-          Drogon 1.9.11, glaze 7.0.2, OpenSSL and zlib for C++, axum 0.8 for Rust and httpz for Zig. With
-          Duoryn 0.6.0 the small programs take the same time.
+          Drogon 1.9.11, glaze 7.0.2, OpenSSL and zlib for C++, axum 0.8 for Rust and httpz for Zig.
         </p>
         <p>
           The programs ran nine times in random order on one processor, and the tables show the median with
@@ -297,7 +317,7 @@ export default function Benchmarks() {
         <Command
           label="Repeat the measurements"
           command={
-            'git clone https://github.com/duoryn/benchmarks\ncd benchmarks\nDUORYN=/path/to/duoryn python3 -B run.py mistakes speed areas work build server memory'
+            'git clone https://github.com/duoryn/benchmarks\ncd benchmarks\nDUORYN=/path/to/duoryn python3 -B run.py mistakes speed areas people work build server memory'
           }
         />
         <Link href="/data/languages.json" text="All numbers of this page as JSON" diagonal />

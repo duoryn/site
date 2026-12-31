@@ -35,6 +35,7 @@ import { topics } from '../src/lib/topics'
 import { docSections } from '../src/lib/docs'
 import records from '../release/examples.json'
 import languages from '../release/languages.json'
+import { measuredOn } from '../src/lib/results'
 
 const files = await unpack('web')
 if (records.version !== version || languages.machine.duoryn_sha256 !== measured.compiler)
@@ -219,7 +220,14 @@ const finds: Found[] = [
   ['Page', 'Compare', '/compare', 'Duoryn beside C, C++, Rust and Zig.'],
 ]
 write('public/generated/search.json', JSON.stringify(finds))
-const comparison = sections(relink(markdown.comparison!, true))
+// The text belongs to the measurements, which can be newer than the documents of the release.
+markdown.comparison = readFileSync('release/comparison.md', 'utf8')
+if (
+  !markdown.comparison.includes(`on ${measuredOn} in a virtual machine`) ||
+  !markdown.comparison.includes(`Duoryn ${measured.version}, GCC`)
+)
+  throw Error('release/comparison.md does not belong to release/languages.json')
+const comparison = sections(relink(markdown.comparison, true))
 // Its first paragraph introduces the page.
 const [lead, ...choose] = comparison.start.split('\n\n')
 json('src/generated/comparison.json', {
@@ -229,7 +237,7 @@ json('src/generated/comparison.json', {
     comparison.parts.map(({ title, text }) => [title, render(text, title, true).html]),
   ),
 })
-const comparisonCopy = absolute(relink(markdown.comparison!, false))
+const comparisonCopy = absolute(relink(markdown.comparison, false))
 write('public/docs/comparison.md', comparisonCopy)
 
 const index = `# Duoryn ${version}

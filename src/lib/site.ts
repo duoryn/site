@@ -4,7 +4,7 @@ export const site = 'https://www.duoryn.com'
 export const repository = 'https://github.com/duoryn/duoryn'
 // The commit that holds the programs behind release/languages.json.
 export const benchmarkSource =
-  'https://github.com/duoryn/benchmarks/tree/77484210cb0df34dc72bae88688a4d7945723f09'
+  'https://github.com/duoryn/benchmarks/tree/79e3b3af62d5e4b1d4d18edcb92322986e34765a'
 export const navigation = [
   ['/docs', 'Docs'],
   ['/docs/libraries', 'Libraries'],

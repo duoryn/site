@@ -1,11 +1,11 @@
 {
  "machine": {
   "processor": "AMD EPYC 7763 64-Core Processor",
-  "processors": 12,
-  "system": "Linux-7.0.0-28-generic-x86_64-with-glibc2.43",
-  "duoryn_sha256": "be1d3ca4708d0c9ecd7c714cee5cc568d32f68af896adc939302f1ed1c3f7622",
+  "processors": 16,
+  "system": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+  "duoryn_sha256": "b416c2990be61d51886596bf545ac7b65b45954312e1c7c70619576cf472e5d3",
   "versions": {
-   "Duoryn": "duoryn 0.5.0 (linux-x86_64)",
+   "Duoryn": "duoryn 0.21.0 (linux-x86_64)",
    "C": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
    "C++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
    "Rust": "rustc 1.93.1 (01f6ddf75 2026-02-11) (built from a source tarball)",
@@ -17,78 +17,78 @@
   "programs": {
    "fib": {
     "Duoryn": {
-     "ms": 83.0
+     "ms": 83.9
     },
     "C": {
-     "ms": 74.2
+     "ms": 74.5
     },
     "C++": {
-     "ms": 74.0
+     "ms": 74.6
     },
     "Rust": {
-     "ms": 109.7
+     "ms": 110.4
     },
     "Zig": {
-     "ms": 130.4
+     "ms": 131.3
     },
     "Rust, checked": {
-     "ms": 218.6
+     "ms": 220.1
     },
     "Zig, checked": {
-     "ms": 217.9
+     "ms": 219.3
     }
    },
    "sieve": {
     "Duoryn": {
-     "ms": 61.2,
+     "ms": 65.1,
      "peak_mib": 19.1
     },
     "C": {
-     "ms": 67.6,
+     "ms": 67.1,
      "peak_mib": 20.7
     },
     "C++": {
-     "ms": 68.9,
+     "ms": 68.6,
      "peak_mib": 22.8
     },
     "Rust": {
-     "ms": 84.7,
+     "ms": 84.6,
      "peak_mib": 21.2
     },
     "Zig": {
-     "ms": 68.9,
-     "peak_mib": 19.6
+     "ms": 69.2,
+     "peak_mib": 19.7
     },
     "Rust, checked": {
-     "ms": 79.1,
+     "ms": 79.4,
      "peak_mib": 21.2
     },
     "Zig, checked": {
      "ms": 76.1,
-     "peak_mib": 19.7
+     "peak_mib": 19.8
     }
    },
    "collatz": {
     "Duoryn": {
-     "ms": 219.6
+     "ms": 220.9
     },
     "C": {
-     "ms": 166.7
+     "ms": 167.5
     },
     "C++": {
-     "ms": 176.5
+     "ms": 177.7
     },
     "Rust": {
-     "ms": 141.5
+     "ms": 142.8
     },
     "Zig": {
-     "ms": 145.4
+     "ms": 145.5
     },
     "Rust, checked": {
-     "ms": 219.4
+     "ms": 221.0
     },
     "Zig, checked": {
-     "ms": 221.6
+     "ms": 223.2
     }
    },
    "mandel": {
@@ -105,112 +105,112 @@
      "ms": 47.8
     },
     "Zig": {
-     "ms": 47.5
+     "ms": 47.4
     },
     "Rust, checked": {
-     "ms": 48.4
+     "ms": 48.5
     },
     "Zig, checked": {
-     "ms": 47.9
+     "ms": 48.0
     }
    },
    "trees": {
     "Duoryn": {
-     "ms": 36.9,
+     "ms": 37.3,
      "peak_mib": 12.5
     },
     "C": {
-     "ms": 82.6,
+     "ms": 82.8,
      "peak_mib": 17.4
     },
     "C++": {
-     "ms": 95.6,
-     "peak_mib": 19.7
+     "ms": 95.0,
+     "peak_mib": 19.6
     },
     "Rust": {
-     "ms": 103.2,
-     "peak_mib": 18.1
+     "ms": 98.3,
+     "peak_mib": 18.2
     },
     "Zig": {
-     "ms": 51.5,
+     "ms": 51.0,
      "peak_mib": 8.7
     },
     "Rust, checked": {
-     "ms": 103.0,
+     "ms": 97.8,
      "peak_mib": 18.1
     },
     "Zig, checked": {
-     "ms": 260.2,
+     "ms": 248.8,
      "peak_mib": 12.8
     }
    },
    "nbody": {
     "Duoryn": {
-     "ms": 167.1
+     "ms": 155.1
     },
     "C": {
-     "ms": 155.2
+     "ms": 156.3
     },
     "C++": {
-     "ms": 152.8
+     "ms": 153.8
     },
     "Rust": {
-     "ms": 104.4
+     "ms": 104.6
     },
     "Zig": {
-     "ms": 98.0
+     "ms": 98.3
     },
     "Rust, checked": {
-     "ms": 104.2
+     "ms": 104.5
     },
     "Zig, checked": {
-     "ms": 99.1
+     "ms": 99.3
     }
    },
    "spectral": {
     "Duoryn": {
-     "ms": 242.4
+     "ms": 244.6
     },
     "C": {
-     "ms": 246.2
+     "ms": 247.1
     },
     "C++": {
-     "ms": 247.5
+     "ms": 248.4
     },
     "Rust": {
-     "ms": 246.2
+     "ms": 248.2
     },
     "Zig": {
-     "ms": 244.4
+     "ms": 245.8
     },
     "Rust, checked": {
-     "ms": 251.6
+     "ms": 253.8
     },
     "Zig, checked": {
-     "ms": 252.7
+     "ms": 254.4
     }
    },
    "fannkuch": {
     "Duoryn": {
-     "ms": 223.6
+     "ms": 224.9
     },
     "C": {
-     "ms": 223.0
+     "ms": 223.2
     },
     "C++": {
-     "ms": 222.1
+     "ms": 223.2
     },
     "Rust": {
-     "ms": 247.5
+     "ms": 248.0
     },
     "Zig": {
-     "ms": 275.3
+     "ms": 276.5
     },
     "Rust, checked": {
-     "ms": 241.7
+     "ms": 242.3
     },
     "Zig, checked": {
-     "ms": 385.7
+     "ms": 389.0
     }
    }
   },
@@ -218,7 +218,7 @@
    "Duoryn": 1.0,
    "C": 0.95,
    "C++": 0.92,
-   "Rust": 0.9,
+   "Rust": 0.91,
    "Zig": 0.98,
    "Rust, checked": 0.79,
    "Zig, checked": 0.67
@@ -227,261 +227,311 @@
  "areas": {
   "areas": {
    "a function that calls itself": {
-    "Duoryn": 1.54,
-    "Rust": 3.5,
-    "times": 0.44
+    "Duoryn": 1.58,
+    "Rust": 3.53,
+    "times": 0.45
    },
    "product of two matrices, lists in a list": {
-    "Duoryn": 5.82,
-    "Rust": 5.03,
-    "times": 1.16
+    "Duoryn": 5.89,
+    "Rust": 5.02,
+    "times": 1.17
    },
    "a list of records, changed in place": {
-    "Duoryn": 1.66,
-    "Rust": 0.78,
-    "times": 2.12
+    "Duoryn": 1.1,
+    "Rust": 0.79,
+    "times": 1.39
    },
    "small records that functions return": {
-    "Duoryn": 7.07,
-    "Rust": 7.9,
+    "Duoryn": 7.08,
+    "Rust": 7.91,
     "times": 0.9
    },
    "a list of two million numbers": {
-    "Duoryn": 3.1,
-    "Rust": 2.78,
-    "times": 1.12
+    "Duoryn": 3.19,
+    "Rust": 2.81,
+    "times": 1.14
    },
    "insert and remove in the middle of a list": {
-    "Duoryn": 1.12,
-    "Rust": 1.12,
+    "Duoryn": 1.13,
+    "Rust": 1.13,
     "times": 1.0
    },
    "a grid with its neighbours": {
-    "Duoryn": 13.59,
-    "Rust": 18.47,
-    "times": 0.74
+    "Duoryn": 13.8,
+    "Rust": 18.51,
+    "times": 0.75
    },
    "counting numbers in a map": {
-    "Duoryn": 11.51,
-    "Rust": 12.86,
-    "times": 0.89
+    "Duoryn": 11.68,
+    "Rust": 12.97,
+    "times": 0.9
    },
    "counting words in a map": {
-    "Duoryn": 15.84,
-    "Rust": 15.33,
-    "times": 1.03
+    "Duoryn": 14.37,
+    "Rust": 15.4,
+    "times": 0.93
    },
    "a text of 900,000 parts": {
-    "Duoryn": 10.28,
-    "Rust": 7.14,
-    "times": 1.44
+    "Duoryn": 6.08,
+    "Rust": 7.16,
+    "times": 0.85
    },
    "searching in a long text": {
-    "Duoryn": 5.86,
-    "Rust": 6.77,
-    "times": 0.87
+    "Duoryn": 6.0,
+    "Rust": 6.72,
+    "times": 0.89
    },
    "lines and columns of a table": {
-    "Duoryn": 14.86,
-    "Rust": 8.96,
-    "times": 1.66
+    "Duoryn": 12.91,
+    "Rust": 8.81,
+    "times": 1.47
    },
    "replacing in a long text": {
-    "Duoryn": 7.82,
-    "Rust": 8.04,
-    "times": 0.97
+    "Duoryn": 8.36,
+    "Rust": 8.06,
+    "times": 1.04
    },
    "upper and lower case": {
-    "Duoryn": 5.77,
-    "Rust": 5.3,
-    "times": 1.09
+    "Duoryn": 6.61,
+    "Rust": 5.46,
+    "times": 1.21
    },
    "decimal numbers to text and back": {
-    "Duoryn": 13.16,
-    "Rust": 13.75,
-    "times": 0.96
+    "Duoryn": 12.29,
+    "Rust": 13.77,
+    "times": 0.89
    },
    "sorting 100,000 texts": {
-    "Duoryn": 10.15,
-    "Rust": 24.54,
-    "times": 0.41
+    "Duoryn": 9.41,
+    "Rust": 24.36,
+    "times": 0.39
    },
    "sorting 100,000 records by a number": {
-    "Duoryn": 9.49,
-    "Rust": 13.43,
-    "times": 0.71
+    "Duoryn": 9.43,
+    "Rust": 13.5,
+    "times": 0.7
    },
    "sums for each name": {
-    "Duoryn": 14.98,
-    "Rust": 17.34,
-    "times": 0.86
+    "Duoryn": 14.53,
+    "Rust": 17.59,
+    "times": 0.83
    },
    "filter, map and sum": {
-    "Duoryn": 12.22,
-    "Rust": 9.37,
+    "Duoryn": 12.15,
+    "Rust": 9.36,
     "times": 1.3
    },
    "taking a formula apart and working it out": {
-    "Duoryn": 7.87,
-    "Rust": 3.98,
-    "times": 1.98
+    "Duoryn": 3.76,
+    "Rust": 4.08,
+    "times": 0.92
    },
    "trees of enum values": {
-    "Duoryn": 10.07,
-    "Rust": 21.86,
+    "Duoryn": 10.21,
+    "Rust": 22.0,
     "times": 0.46
    },
    "a million single bytes": {
-    "Duoryn": 7.87,
-    "Rust": 5.94,
+    "Duoryn": 7.89,
+    "Rust": 5.96,
     "times": 1.32
    },
    "shortest way with a heap of records": {
-    "Duoryn": 4.29,
+    "Duoryn": 2.74,
     "Rust": 2.44,
-    "times": 1.76
+    "times": 1.12
    },
    "finding a text in a list": {
-    "Duoryn": 3.36,
-    "Rust": 3.15,
-    "times": 1.07
+    "Duoryn": 3.38,
+    "Rust": 3.19,
+    "times": 1.06
    },
    "characters of a text with accents": {
-    "Duoryn": 4.53,
-    "Rust": 4.79,
-    "times": 0.95
+    "Duoryn": 4.82,
+    "Rust": 4.82,
+    "times": 1.0
    },
    "writing a file and reading its lines": {
-    "Duoryn": 15.09,
-    "Rust": 13.55,
+    "Duoryn": 14.97,
+    "Rust": 13.54,
     "times": 1.11
    },
    "a function that returns an Option": {
-    "Duoryn": 8.36,
-    "Rust": 5.51,
-    "times": 1.52
+    "Duoryn": 8.43,
+    "Rust": 5.89,
+    "times": 1.43
    },
    "going through a map in its order": {
-    "Duoryn": 12.54,
-    "Rust": 26.51,
-    "times": 0.47
+    "Duoryn": 13.22,
+    "Rust": 26.28,
+    "times": 0.5
    }
   },
-  "duoryn_compared_with_rust": 0.99
+  "duoryn_compared_with_rust": 0.92
+ },
+ "people": {
+  "areas": {
+   "building the list": {
+    "Duoryn": 6.11,
+    "Rust": 6.81,
+    "times": 0.9
+   },
+   "going through all, with a comparison of texts": {
+    "Duoryn": 0.3,
+    "Rust": 0.32,
+    "times": 0.95
+   },
+   "200,000 at random places": {
+    "Duoryn": 1.5,
+    "Rust": 0.85,
+    "times": 1.75
+   },
+   "a list of those that fit": {
+    "Duoryn": 0.23,
+    "Rust": 1.66,
+    "times": 0.14
+   },
+   "a list sorted by a number": {
+    "Duoryn": 1.91,
+    "Rust": 9.22,
+    "times": 0.21
+   },
+   "a list of the names": {
+    "Duoryn": 0.33,
+    "Rust": 2.01,
+    "times": 0.16
+   },
+   "a copy with one field changed in all": {
+    "Duoryn": 3.43,
+    "Rust": 4.4,
+    "times": 0.78
+   },
+   "changing a number in all": {
+    "Duoryn": 0.29,
+    "Rust": 0.22,
+    "times": 1.3
+   },
+   "changing a text in all": {
+    "Duoryn": 0.6,
+    "Rust": 1.45,
+    "times": 0.41
+   }
+  },
+  "duoryn_compared_with_rust": 0.52
  },
  "work": {
   "milliseconds": {
    "write-json": {
-    "Duoryn": 0.91,
-    "C++": 1.22,
-    "Rust": 1.05,
-    "Zig": 2.29,
-    "Zig, checked": 3.86
+    "Duoryn": 0.94,
+    "C++": 1.18,
+    "Rust": 1.06,
+    "Zig": 2.32,
+    "Zig, checked": 3.78
    },
    "read-json": {
-    "Duoryn": 2.73,
-    "C++": 2.13,
-    "Rust": 2.72,
-    "Zig": 5.8,
-    "Zig, checked": 8.67
+    "Duoryn": 2.81,
+    "C++": 2.17,
+    "Rust": 2.75,
+    "Zig": 5.59,
+    "Zig, checked": 7.85
    },
    "count-words": {
-    "Duoryn": 8.42,
-    "C++": 7.69,
-    "Rust": 6.35,
-    "Zig": 4.54,
-    "Zig, checked": 5.7
+    "Duoryn": 6.66,
+    "C++": 7.82,
+    "Rust": 6.45,
+    "Zig": 4.61,
+    "Zig, checked": 5.71
    },
    "sort-numbers": {
-    "Duoryn": 2.89,
-    "C++": 12.68,
-    "Rust": 3.15,
-    "Zig": 13.2,
-    "Zig, checked": 15.78
+    "Duoryn": 2.81,
+    "C++": 12.73,
+    "Rust": 3.16,
+    "Zig": 13.26,
+    "Zig, checked": 15.63
    },
    "sort-records": {
-    "Duoryn": 0.51,
-    "C++": 2.93,
-    "Rust": 1.54,
-    "Zig": 7.87,
-    "Zig, checked": 8.09
+    "Duoryn": 0.5,
+    "C++": 2.95,
+    "Rust": 1.56,
+    "Zig": 7.94,
+    "Zig, checked": 8.14
    },
    "sha256": {
-    "Duoryn": 0.71,
+    "Duoryn": 0.7,
     "C++": 0.71,
-    "Rust": 0.71,
-    "Zig": 4.4,
-    "Zig, checked": 4.42
+    "Rust": 0.7,
+    "Zig": 4.44,
+    "Zig, checked": 4.44
    },
    "gzip": {
-    "Duoryn": 18.82,
-    "C++": 10.2,
-    "Rust": 15.22,
-    "Zig": 11.78,
-    "Zig, checked": 14.39
+    "Duoryn": 11.66,
+    "C++": 10.33,
+    "Rust": 15.33,
+    "Zig": 11.89,
+    "Zig, checked": 14.48
    }
   },
   "peak_mib": {
-   "Duoryn": 20.0,
+   "Duoryn": 15.7,
    "C++": 24.1,
    "Rust": 18.7,
    "Zig": 10.1,
    "Zig, checked": 10.2
   },
   "gzip_bytes": {
-   "Rust": 120068,
+   "Duoryn": 111908,
    "Zig, checked": 125427,
-   "Duoryn": 117725,
    "C++": 121751,
+   "Rust": 120068,
    "Zig": 125427
   }
  },
  "build": {
   "after_a_change": {
    "Duoryn: check": {
-    "ms": 12
+    "ms": 18
    },
    "Duoryn: finished program": {
     "ms": 24
    },
    "C++: check": {
-    "ms": 5429
+    "ms": 5492
    },
    "C++: program for tests": {
-    "ms": 6316
+    "ms": 6376
    },
    "C++: finished program": {
-    "ms": 6951
+    "ms": 7066
    },
    "Rust: check": {
-    "ms": 198
+    "ms": 188
    },
    "Rust: program for tests": {
-    "ms": 1496
+    "ms": 1422
    },
    "Rust: finished program": {
-    "ms": 1944
+    "ms": 1789
    },
    "Rust: finished program, LTO": {
-    "ms": 21801
+    "ms": 21902
    },
    "Zig: check": {
-    "ms": 693
+    "ms": 672
    },
    "Zig: program for tests": {
-    "ms": 830
+    "ms": 852
    },
    "Zig: finished program": {
-    "ms": 19816
+    "ms": 20156
    },
    "Zig: finished program, checked": {
-    "ms": 22227
+    "ms": 22567
    }
   },
   "size": {
    "Duoryn": {
-    "bytes": 129052,
-    "with shared libraries": 129052
+    "bytes": 208670,
+    "with shared libraries": 208670
    },
    "C++": {
     "bytes": 145768,
@@ -504,116 +554,116 @@
  "server": {
   "reuse": {
    "Duoryn": {
-    "rps": 221500,
-    "p50": 283,
-    "p99": 323,
-    "p999": 332
+    "rps": 225791,
+    "p50": 284,
+    "p99": 309,
+    "p999": 386
    },
    "C++": {
-    "rps": 203964,
-    "p50": 287,
-    "p99": 766,
-    "p999": 811
+    "rps": 210673,
+    "p50": 290,
+    "p99": 776,
+    "p999": 822
    },
    "Rust": {
-    "rps": 186084,
-    "p50": 344,
-    "p99": 595,
-    "p999": 682
+    "rps": 186593,
+    "p50": 342,
+    "p99": 590,
+    "p999": 677
    },
    "Zig": {
-    "rps": 198490,
-    "p50": 311,
-    "p99": 658,
-    "p999": 1021
+    "rps": 220688,
+    "p50": 289,
+    "p99": 591,
+    "p999": 844
    },
    "Zig, checked": {
-    "rps": 205978,
-    "p50": 299,
-    "p99": 841,
-    "p999": 3606
+    "rps": 214917,
+    "p50": 273,
+    "p99": 480,
+    "p999": 3383
    },
    "nginx": {
-    "rps": 230120,
-    "p50": 276,
-    "p99": 384,
-    "p999": 402
+    "rps": 238194,
+    "p50": 277,
+    "p99": 361,
+    "p999": 422
    }
   },
   "close": {
    "Duoryn": {
-    "rps": 91543,
-    "p50": 667,
-    "p99": 781,
-    "p999": 861
+    "rps": 84546,
+    "p50": 729,
+    "p99": 881,
+    "p999": 958
    },
    "C++": {
-    "rps": 46896,
-    "p50": 976,
-    "p99": 4339,
-    "p999": 4899
+    "rps": 45664,
+    "p50": 610,
+    "p99": 4746,
+    "p999": 5015
    },
    "Rust": {
-    "rps": 56307,
-    "p50": 1001,
-    "p99": 2482,
-    "p999": 4263
+    "rps": 57549,
+    "p50": 978,
+    "p99": 2462,
+    "p999": 3994
    },
    "Zig": {
-    "rps": 40201,
-    "p50": 1402,
-    "p99": 4161,
-    "p999": 5701
+    "rps": 43111,
+    "p50": 1368,
+    "p99": 3461,
+    "p999": 4950
    },
    "Zig, checked": {
-    "rps": 40234,
-    "p50": 1439,
-    "p99": 3768,
-    "p999": 4899
+    "rps": 44170,
+    "p50": 1339,
+    "p99": 3114,
+    "p999": 3979
    },
    "nginx": {
-    "rps": 81681,
-    "p50": 656,
-    "p99": 1918,
-    "p999": 2321
+    "rps": 85028,
+    "p50": 616,
+    "p99": 1883,
+    "p999": 2268
    }
   }
  },
  "memory": {
   "Duoryn": {
-   "start ms": 1.7,
-   "MiB after 15,000 requests": 0.61,
-   "MiB with 1,000 waiting clients": 4.71,
+   "start ms": 1.6,
+   "MiB after 15,000 requests": 0.65,
+   "MiB with 1,000 waiting clients": 4.86,
    "CPU ms in 6 idle seconds": 0.0
   },
   "C++": {
-   "start ms": 8.7,
+   "start ms": 15.0,
    "MiB after 15,000 requests": 1.84,
-   "MiB with 1,000 waiting clients": 13.49,
-   "CPU ms in 6 idle seconds": 3.3
+   "MiB with 1,000 waiting clients": 13.5,
+   "CPU ms in 6 idle seconds": 2.9
   },
   "Rust": {
-   "start ms": 4.0,
+   "start ms": 3.8,
    "MiB after 15,000 requests": 0.54,
-   "MiB with 1,000 waiting clients": 17.79,
+   "MiB with 1,000 waiting clients": 17.88,
    "CPU ms in 6 idle seconds": 0.0
   },
   "Zig": {
-   "start ms": 3.6,
-   "MiB after 15,000 requests": 8.22,
-   "MiB with 1,000 waiting clients": 21.31,
+   "start ms": 5.9,
+   "MiB after 15,000 requests": 8.26,
+   "MiB with 1,000 waiting clients": 21.43,
    "CPU ms in 6 idle seconds": 0.0
   },
   "Zig, checked": {
-   "start ms": 10.1,
-   "MiB after 15,000 requests": 14.91,
-   "MiB with 1,000 waiting clients": 29.64,
+   "start ms": 9.1,
+   "MiB after 15,000 requests": 14.94,
+   "MiB with 1,000 waiting clients": 29.74,
    "CPU ms in 6 idle seconds": 0.0
   },
   "nginx": {
-   "start ms": 14.9,
-   "MiB after 15,000 requests": 9.39,
-   "MiB with 1,000 waiting clients": 13.72,
+   "start ms": 14.4,
+   "MiB after 15,000 requests": 9.41,
+   "MiB with 1,000 waiting clients": 13.7,
    "CPU ms in 6 idle seconds": 0.0
   }
  },

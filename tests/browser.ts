@@ -54,13 +54,14 @@ async function checkTables(page: Page) {
   if (page.url().endsWith('/docs/services')) return
   assert(await tables.count(), 'No tables on ' + page.url())
   if (!docs) {
-    assert.equal(await tables.count(), 8)
+    assert.equal(await tables.count(), 9)
     for (const id of ['service', 'connections', 'memory'])
       assert.equal(
         await page.locator(`[aria-labelledby="caption-${id}"] tbody tr`).count(),
         serverKeys.length,
       )
     assert.equal(await page.locator('[aria-labelledby="caption-programs"] tbody tr').count(), 8)
+    assert.equal(await page.locator('[aria-labelledby="caption-people"] tbody tr').count(), 9)
   }
   const issues = await tables.evaluateAll((tables, docs) => {
     const problems = new Set<string>()
