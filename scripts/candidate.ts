@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { compile, execute } from '../src/generated/host'
+import { execute } from '../src/generated/execute'
+import { compile } from '../src/generated/host'
 import { translate } from '../src/generated/translate'
 
 const native = resolve(process.env.DUORYN ?? '../duoryn/duoryn')

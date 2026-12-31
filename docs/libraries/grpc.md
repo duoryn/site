@@ -6,6 +6,19 @@ module: grpc, protobuf
 guide: gRPC
 ---
 
+```duoryn check
+use grpc
+use protobuf
+
+fn main() uses connect, files, clock, random, console {
+    let shop = GrpcService { url: "http://127.0.0.1:50051" }
+    let item = grpcAsk(shop, "/shop.Shop/GetItem", protoInt(1, 7))?
+    for field in protoFields(item)? { print(field.number, protoReadText(field)?) }
+}
+```
+
+This asks the small server [further down](#grpcMessage) for item 7 and prints `1 tea`.
+
 With gRPC one service calls the functions of another one over the network. A file that ends in `.proto` says which functions there are and what they send. Both sides use the same file, also when they are written in different languages.
 
 `duoryn proto shop.proto` makes a module of this file, with a record for each message and a function for each call. With it you rarely need more than `grpcAnswer` and `grpcCode` of this page. The messages travel as few bytes in the format of Protocol Buffers.

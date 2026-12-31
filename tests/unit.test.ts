@@ -2,7 +2,8 @@ import { mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { lessons } from '../src/lib/lessons'
-import { compile, execute as executeBrowser } from '../src/generated/host'
+import { execute as executeBrowser } from '../src/generated/execute'
+import { compile } from '../src/generated/host'
 import { translate } from '../src/generated/translate'
 import { describe, expect, test } from 'bun:test'
 import { execute, limits, runRequest, type Mode } from '../server/runner'
@@ -162,7 +163,8 @@ describe('function reference', () => {
       if (!known.some(({ name }) => all.has(name)))
         expect(known.map((k) => section + ': ' + k.name)).toEqual([])
     const used = new Set(read.flatMap((t) => t.module))
-    expect(Object.keys(release.modules).filter((name) => !used.has(name))).toEqual([])
+    // Only other modules of the library load these two.
+    expect(Object.keys(release.modules).filter((name) => !used.has(name))).toEqual(['hpack', 'http2line'])
   })
   test('finds the page of every example', () => {
     for (const { id, path } of topics) expect(topicPath(id)).toBe(path)
@@ -427,12 +429,12 @@ describe('Duoryn in WebAssembly', () => {
       const result = browser('fn main() uses files, console { print(readFile("' + path + '")?.asText()) }')
       expect(result.exitCode).toBe(1)
       expect(result.stdout).toBe('')
-      expect(result.stderr).toContain('needs Duoryn for Linux x86-64')
+      expect(result.stderr).toContain('needs Duoryn for Linux')
     }
+    // The program gets an error as its result and prints it.
     const parallel = browser(decode('parallel'))
-    expect(parallel.exitCode).toBe(1)
-    expect(parallel.stdout).toBe('')
-    expect(parallel.stderr).toContain('needs Duoryn for Linux x86-64')
+    expect(parallel.stdout).toBe('parallelMap cannot start another process\n'.repeat(2))
+    expect(parallel.exitCode).toBe(0)
     expect(() => translate(new Uint8Array(4096))).toThrow('Unexpected Duoryn')
   })
 })

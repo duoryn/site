@@ -221,7 +221,8 @@ assert.equal(meta.download.sha256, digest)
 assert.equal(meta.download.url, assetUrl(archive))
 assert.equal(meta.releasePage, releasePage)
 assert.deepEqual(meta.downloads, downloads)
-assert.equal(meta.osSupport.portable.length, 5)
+assert.equal(meta.osSupport.native.length, 2)
+assert.equal(meta.osSupport.portable.length, 4)
 const setup = read('/get-started.html')
 for (const url of [
   releasePage,

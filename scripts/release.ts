@@ -95,7 +95,16 @@ export async function releaseBytes(file: string) {
   return bytes
 }
 
-export const hostFiles = ['execute.ts', 'host.ts', 'layout.ts', 'translate.ts', 'seals.ts', 'files.ts', 'disk.ts', 'shared.ts']
+export const hostFiles = [
+  'execute.ts',
+  'host.ts',
+  'layout.ts',
+  'translate.ts',
+  'seals.ts',
+  'files.ts',
+  'disk.ts',
+  'shared.ts',
+]
 export async function unpack(kind: 'native' | 'web' = 'native') {
   const web = kind === 'web'
   const bytes = await releaseBytes(web ? webArchive : archive)
