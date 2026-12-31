@@ -142,5 +142,8 @@ Browsers use HTTP/2 only with a certificate. Without one only programs do, for e
 ```edges
 uses net, connect, clock
 > useHttp2("2")
+x E206  wrong arguments to useHttp2: got (Text), it is declared as fn useHttp2(processes: Int), parseInt(text) reads a number
 > useHttp2(0)
+  1
+! expected 1 to 1024 processes for HTTP/2, found 0
 ```

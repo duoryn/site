@@ -3,14 +3,14 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'n
 import { join } from 'node:path'
 import { repository } from '../src/lib/site'
 
-export const version = '0.20.0'
+export const version = '0.21.0'
 export const target = 'linux-x86_64'
 export const stem = `duoryn-${version}-${target}`
 export const archive = stem + '.tar.gz'
 const webStem = `duoryn-${version}-playground`
 export const webArchive = webStem + '.tar.gz'
-export const compilerHash = '0ff5e5b5ee5586cd3eac7bc439d43b0a15c4312467a4f070aff2ab9ff3b6b386'
-export const compilerBytes = 4_126_609
+export const compilerHash = 'a486cf5cd8e231f995e0b9aed12e04454c1c2a11abfa24e55c0a7cc4563d90c4'
+export const compilerBytes = 4_312_177
 // The compiler behind release/languages.json. Later versions are faster in two of the
 // programs and equal in the others. The measurements are still those of 0.5.0, and `measuredWith` says so beside them.
 export const measured = {

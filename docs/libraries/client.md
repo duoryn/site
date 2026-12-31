@@ -319,12 +319,17 @@ use compress
 uses connect, files, clock, random
 let packed = FetchResponse { status: 200, headers: ["Content-Encoding: gzip"], body: compress("gzip", "tea") }
 > unpackedResponse(packed, 1000)?.body.asText()
+= "tea"
 > unpackedResponse(packed, 2).isOk()
 # More than 2 bytes come out.
+= false
 > unpackedResponse(FetchResponse { status: 200, headers: [], body: "tea" }, 1000)?.body.asText()
 # What is not compressed stays as it is.
+= "tea"
 > fetchPacked(FetchRequest { url: "http://127.0.0.1:1/", timeoutMillis: 2000 }).isOk()
+= false
 > fetchPacked("http://127.0.0.1:1/")
+x E206  wrong arguments to fetchPacked: got (Text), it is declared as fn fetchPacked(r: FetchRequest) -> Result<FetchResponse>
 ```
 
 ### openFetch, sendFetch, nextFetch, endFetch
@@ -351,10 +356,15 @@ fn main() uses connect, files, clock, random, console {
 ```edges
 uses connect, files, clock, random
 > openFetch(FetchRequest { url: "http://127.0.0.1:1/" })
+x E206  Bytes inside OpenFetch has no JSON form, use a Text, for example base64(data) from crypto
 > openFetch(FetchRequest { url: "http://127.0.0.1:1/", http2: true, timeoutMillis: 2000 }).isOk()
+= false
 > nextFetch("answer", 1000)
+x E206  wrong arguments to nextFetch: got (Text, Int), it is declared as fn nextFetch(open: OpenFetch, timeoutMillis: Int) -> Result<OpenFetch>
 > sendFetch("answer", "", true, 1000)
+x E206  wrong arguments to sendFetch: got (Text, Bytes, Bool, Int), it is declared as fn sendFetch(open: OpenFetch, data: Bytes, ends: Bool, timeoutMillis: Int) -> Result<OpenFetch>
 > endFetch("answer")
+x E206  wrong arguments to endFetch: got (Text), it is declared as fn endFetch(open: OpenFetch)
 ```
 
 ### isPublicAddress
@@ -372,17 +382,30 @@ fn main() {
 }
 ```
 
+```output
+false
+true
+```
+
 ```edges
 > isPublicAddress("127.0.0.1")
+= false
 > isPublicAddress("10.0.0.5")
+= false
 > isPublicAddress("::1")
+= false
 > isPublicAddress("2620:fe::fe")
+= true
 > isPublicAddress("169.254.169.254")
 # Here the machines of many clouds keep their secrets.
+= false
 > isPublicAddress("example.com")
 # A name is no address. `addresses` finds those of a name.
+= false
 > isPublicAddress("")
+= false
 > isPublicAddress(9)
+x E206  wrong arguments to isPublicAddress: got (Int), it is declared as fn isPublicAddress(address: Text) -> Bool, intText(n) makes a Text
 ```
 
 ## Connect with another protocol

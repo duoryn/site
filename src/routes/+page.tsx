@@ -5,6 +5,7 @@ import {
   archive,
   arrowRight,
   arrowUpRight,
+  badgeCheck,
   route,
   table,
   bot,
@@ -18,15 +19,18 @@ import {
   hardDrive,
   keyRound,
   layers,
+  listOrdered,
   lock,
   mail,
   messageCircle,
   penLine,
   percent,
   plug,
+  radio,
   regex,
   server,
   terminal,
+  waypoints,
   zap,
 } from '@prismora/icons'
 import { For } from 'fyrqo'
@@ -53,7 +57,7 @@ const included = [
   [
     server,
     'HTTP server',
-    'Routes, streams and uploads, with TLS 1.3 and a deadline for every request.',
+    'Routes, streams and uploads of any size, with HTTP/2, TLS 1.3 and a deadline for every request.',
     '/docs/libraries/http',
   ],
   [
@@ -108,8 +112,27 @@ const included = [
   [
     lock,
     'HTTP client',
-    'TLS 1.3 with checked certificates, and many requests at once.',
+    'HTTP/2 and TLS with checked certificates, and many requests at once.',
     '/docs/libraries/client',
+  ],
+  [
+    waypoints,
+    'gRPC',
+    'Services from a .proto file, with streams in both directions.',
+    '/docs/libraries/grpc',
+  ],
+  [
+    listOrdered,
+    'Kafka',
+    'Records to and from a cluster, and groups that share the work.',
+    '/docs/libraries/kafka',
+  ],
+  [radio, 'MQTT', 'Messages with devices, in versions 5 and 3.1.1.', '/docs/libraries/mqtt'],
+  [
+    badgeCheck,
+    'Certificates of your own',
+    'For a test, for your services, or as a request to a public authority.',
+    '/docs/libraries/certificates',
   ],
   [
     keyRound,

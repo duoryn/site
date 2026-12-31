@@ -977,9 +977,12 @@ The first value is the most that one piece may have, the second one the longest 
 uses net
 > receiveBody(1000, 0).isOk()
 # Outside of a request there is no body.
+= true
 > bodyInParts(true)
 # It takes a function, such as req => req.path == "/upload".
+x E205  unknown function: true, Duoryn has true
 > receiveBody(1000)
+x E205  wrong arguments to receiveBody: got (Int), write receiveBody(max: Int, timeoutMillis: Int) -> Result<Bytes> uses net
 ```
 
 ### bufferLimit
@@ -1331,7 +1334,9 @@ It is meant for milliseconds. For a pause of seconds, an answer with the status 
 ```edges
 uses net, clock
 > holdRequests("50")
+x E205  wrong arguments to holdRequests: got (Text), write holdRequests(until: Int) uses net, parseInt(text) reads a number
 > holdRequests()
+x E205  wrong arguments to holdRequests: got (), write holdRequests(until: Int) uses net
 ```
 
 ## Send a long answer in parts
@@ -1417,7 +1422,9 @@ fn main() uses net {
 uses net
 > sendTrailer("X-Sum", "12")
 # Nobody waits for an answer outside of a request.
+= false
 > sendTrailer("X-Sum", 12)
+x E205  wrong arguments to sendTrailer: got (Text, Int), write sendTrailer(name: Text, value: Text) -> Bool uses net, intText(n) makes a Text
 ```
 
 ### clientGone

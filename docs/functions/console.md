@@ -295,7 +295,7 @@ x E205  wrong arguments to trim: got (Option<Text>), write text.trim() -> Text, 
 x E206  this Result has an Option inside, write ?.getOr(value) behind the call, the ? passes its failure on and getOr replaces a missing value
 > readLine("What is your name?")
 # Show the question with `print` first.
-x E205  wrong arguments to readLine: got (Text), write readLine() -> Result<Option<Text>> uses input
+x E205  wrong arguments to readLine: got (Text), write readLine() -> Result<Option<Text>> uses input or readLine(most: Int) -> Result<Option<Text>> uses input, parseInt(text) reads a number
 ```
 
 ### readUpTo, readExact

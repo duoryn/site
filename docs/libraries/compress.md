@@ -85,7 +85,7 @@ hello
 use crypto
 > hexText(compress("br", ""))
 # Also nothing at all needs a few bytes.
-= "0c03"
+= "630003"
 > compress("gzip", "").len
 = 20
 > compress("gzip", "a").len
@@ -204,7 +204,7 @@ use compress
 # Without a name nothing is compressed.
 = "tea"
 > decompress("br", compress("br", "tea"), 100)?.len
-! expected gzip, deflate, raw or an empty text, found br
+= 3
 ```
 
 ## Compress in parts
@@ -243,7 +243,7 @@ use crypto
 > compressStart("gzip").data.len
 = 10
 > hexText(compressStart("br").data)
-= "0c"
+= "6300"
 > compressStart("zip").data.len
 # This name is not known.
 ! expected gzip, br or an empty text, found zip
@@ -340,16 +340,26 @@ fn main() {
 }
 ```
 
+```output
+tea
+```
+
 ```edges
 use crypto
 use unpack
 > unpackSnappy(fromHex("0308746561")?, 1000)?.asText()
+= "tea"
 > unpackSnappy(fromHex("0308746561")?, 2).isOk()
 # More than 2 bytes come out.
+= false
 > unpackZstd("tea", 1000).isOk()
+= false
 > unpackLz4("tea", 1000).isOk()
+= false
 > unpackZstd("", 1000).isOk()
+= false
 > unpackZstd("tea")
+x E206  wrong arguments to unpackZstd: got (Bytes), it is declared as fn unpackZstd(data: Bytes, most: Int) -> Result<Bytes>
 ```
 
 ### xxh64, xxh32
@@ -367,11 +377,20 @@ fn main() {
 }
 ```
 
+```output
+2125363632
+false
+```
+
 ```edges
 use unpack
 > xxh32("")
+= 46947589
 > xxh64("")
 # The upper half of these numbers is negative as an Int.
+= -1205034819632174695
 > xxh64("tea") == xxh64("tea")
+= true
 > xxh64(5)
+x E206  wrong arguments to xxh64: got (Int), it is declared as fn xxh64(data: Bytes) -> Int
 ```

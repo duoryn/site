@@ -14,8 +14,8 @@ const order = {
     ...['console', 'parallel-work', 'connections', 'testing', 'memory', 'shared-memory'],
   ],
   libraries: [
-    ...['http', 'web', 'client', 'https', 'proxy', 'websocket', 'mail', 'metrics', 'udp', 'tls'],
-    ...['postgres', 'mysql', 'redis', 's3'],
+    ...['http', 'web', 'client', 'https', 'certificates', 'grpc', 'proxy', 'websocket', 'mail', 'metrics', 'udp', 'tls'],
+    ...['postgres', 'mysql', 'redis', 'kafka', 'mqtt', 's3'],
     ...['jobs', 'pgjobs', 'cron', 'process'],
     ...['json', 'csv', 'pattern', 'compress', 'utf16', 'unicode'],
     ...['decimal', 'math', 'time'],

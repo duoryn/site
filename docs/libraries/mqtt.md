@@ -44,12 +44,18 @@ let nobody = MqttServer { url: "mqtt://127.0.0.1:1", timeoutMillis: 2000 }
 let door = MqttMessage { topic: "house/door", data: "open" }
 > mqttSend(nobody, [door])
 # No server answers at this address.
+= Err("connection refused: 127.0.0.1:1")
 > mqttSend(MqttServer { url: "http://127.0.0.1" }, [door])
+= Err("expected a URL that starts with mqtt:// or mqtts://, found \"http:\"")
 > mqttSend(nobody, [MqttMessage { topic: "house/+", data: "open" }])
 # `+` and `#` are only for listening.
+= Err("expected the topic of a message without + and #, up to 65535 bytes, found \"house/+\"")
 > mqttSend(nobody, [MqttMessage { topic: "", data: "open" }])
+= Err("expected the topic of a message without + and #, up to 65535 bytes, found \"\"")
 > mqttSend(nobody, [MqttMessage { topic: "house/door", data: "open", quality: 3 }])
+x E501  nothing uses door, delete this line, or call it _door when only the work matters
 > mqttSend(nobody, door)
+x E206  wrong arguments to mqttSend: got (MqttServer, MqttMessage), it is declared as fn mqttSend(server: MqttServer, messages: List<MqttMessage>) -> Result<Bool>
 ```
 
 ## Listen
@@ -81,10 +87,14 @@ Go on with the client that comes back from each call, as in `client = mqttListen
 ```edges
 uses connect, files, clock, random
 > mqttOpen(MqttServer { url: "mqtt://127.0.0.1:1", timeoutMillis: 2000 }).isOk()
+= false
 > mqttOpen(MqttServer { url: "127.0.0.1:1883" }).isOk()
 # The address starts with mqtt:// or mqtts://.
+= false
 > mqttOpen(MqttServer { url: "mqtt://127.0.0.1:1", version: 3 }).isOk()
+= false
 > mqttOpen(MqttServer { url: "mqtt://127.0.0.1:1", timeoutMillis: 0 }).isOk()
+= false
 ```
 
 ### mqttNext
@@ -113,6 +123,7 @@ Call it more often than every `alive` seconds, which are 60, because it also tel
 ```edges
 > mqttNext("client", 1000)
 # It takes the client that mqttOpen has given.
+x E206  wrong arguments to mqttNext: got (Text, Int), it is declared as fn mqttNext(client: MqttClient, millis: Int) -> Result<MqttClient>
 ```
 
 ### mqttPublish
@@ -136,6 +147,7 @@ fn main() uses connect, files, clock, random, console {
 
 ```edges
 > mqttPublish("client", [])
+x E206  wrong arguments to mqttPublish: got (Text, List<MqttMessage>), it is declared as fn mqttPublish(client: MqttClient, messages: List<MqttMessage>) -> Result<MqttClient>
 ```
 
 ### mqttClose
@@ -156,4 +168,5 @@ fn main() uses connect, files, clock, random {
 
 ```edges
 > mqttClose("client")
+x E206  wrong arguments to mqttClose: got (Text), it is declared as fn mqttClose(client: MqttClient) -> Result<Bool>
 ```

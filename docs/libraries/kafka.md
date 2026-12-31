@@ -38,11 +38,16 @@ uses connect, files, clock, random
 let nobody = Kafka { servers: "127.0.0.1:1", timeoutMillis: 2000 }
 let order = KafkaRecord { topic: "orders", value: "2 x tea" }
 > kafkaSend(nobody, []).isOk()
+= true
 > kafkaSend(nobody, [order]).isOk()
 # No server answers at this address.
+= false
 > kafkaSend(Kafka { servers: "" }, [order]).isOk()
+= false
 > kafkaSend(nobody, [KafkaRecord { topic: "" }]).isOk()
+= false
 > kafkaSend(nobody, order)
+x E206  wrong arguments to kafkaSend: got (Kafka, KafkaRecord), it is declared as fn kafkaSend(server: Kafka, records: List<KafkaRecord>) -> Result<List<KafkaRecord>>
 ```
 
 ## Read
@@ -73,9 +78,13 @@ Go on with the reader that comes back, and call it again within `awayMillis`, wh
 uses connect, files, clock, random
 let nobody = Kafka { servers: "127.0.0.1:1", timeoutMillis: 2000 }
 > kafkaListen(nobody, "billing", ["orders"]).isOk()
+= false
 > kafkaListen(nobody, "billing", []).isOk()
+= false
 > kafkaListen(nobody, "billing", "orders")
+x E206  wrong arguments to kafkaListen: got (Kafka, Text, Text), it is declared as fn kafkaListen(server: Kafka, group: Text, topics: List<Text>) -> Result<KafkaReader>
 > kafkaNext("reader", 1000)
+x E206  wrong arguments to kafkaNext: got (Text, Int), it is declared as fn kafkaNext(reader: KafkaReader, millis: Int) -> Result<KafkaReader>
 ```
 
 ### kafkaFrom
@@ -97,6 +106,7 @@ fn main() uses connect, files, clock, random, console {
 
 ```edges
 > kafkaFrom("reader", "orders", 0, 1200)
+x E206  wrong arguments to kafkaFrom: got (Text, Text, Int, Int), it is declared as fn kafkaFrom(reader: KafkaReader, topic: Text, partition: Int, offset: Int) -> Result<KafkaReader>
 ```
 
 ### kafkaClose
@@ -117,4 +127,5 @@ fn main() uses connect, files, clock, random {
 
 ```edges
 > kafkaClose("reader")
+x E206  wrong arguments to kafkaClose: got (Text), it is declared as fn kafkaClose(reader: KafkaReader) -> Result<Bool>
 ```

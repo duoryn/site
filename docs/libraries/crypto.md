@@ -1234,11 +1234,14 @@ fn main() {
 
 ```output
 75490f32c06a50051804339453d3fe2f0cd5564b
+7239ea2b5dc943f61f3c0a0276c20974
 ```
 
 ```edges
 > hexText(md5(""))
+= "d41d8cd98f00b204e9800998ecf8427e"
 > md5("tea").len
+= 16
 > hexText(sha1(""))
 = "da39a3ee5e6b4b0d3255bfef95601890afd80709"
 > sha1("tea").len

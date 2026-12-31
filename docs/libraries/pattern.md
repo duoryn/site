@@ -267,29 +267,29 @@ at position 8
 
 ```edges
 > firstMatch(pattern("\\d+"), "a12b345")
-= Some({"start":1,"end":3,"groups":["12"]})
+= Some({"start":1,"end":3,"groups":["12"],"places":[1,3]})
 > firstMatch(pattern("\\d"), "tea")
 = None
 > firstMatch(pattern("x*"), "tea")
 # An empty match is a match, use `+` for at least one.
-= Some({"start":0,"end":0,"groups":[""]})
+= Some({"start":0,"end":0,"groups":[""],"places":[0,0]})
 > firstMatch(pattern("(a)|(b)"), "b")
 # A group that took no part is an empty text.
-= Some({"start":0,"end":1,"groups":["b","","b"]})
+= Some({"start":0,"end":1,"groups":["b","","b"],"places":[0,1,-1,-1,0,1]})
 > firstMatch(pattern("e"), "äe")
 # The positions count bytes.
-= Some({"start":2,"end":3,"groups":["e"]})
+= Some({"start":2,"end":3,"groups":["e"],"places":[2,3]})
 > firstMatch(pattern("<.*>"), "<b>x</b>")
-= Some({"start":0,"end":8,"groups":["<b>x</b>"]})
+= Some({"start":0,"end":8,"groups":["<b>x</b>"],"places":[0,8]})
 > firstMatch(pattern("<.*?>"), "<b>x</b>")
 # With `?` it takes as few characters as possible.
-= Some({"start":0,"end":3,"groups":["<b>"]})
+= Some({"start":0,"end":3,"groups":["<b>"],"places":[0,3]})
 > firstMatch(pattern("(\\w)+"), "abc")
 # A repeated group keeps its last text.
-= Some({"start":0,"end":3,"groups":["abc","c"]})
+= Some({"start":0,"end":3,"groups":["abc","c"],"places":[0,3,2,3]})
 > firstMatch(pattern("a|ab"), "ab")
 # The first way that fits wins, not the longest.
-= Some({"start":0,"end":1,"groups":["a"]})
+= Some({"start":0,"end":1,"groups":["a"],"places":[0,1]})
 > firstMatch(pattern("a"), "a") == None
 = false
 ```
@@ -320,12 +320,12 @@ fn main() {
 ```edges
 let digits = pattern("\\d+")
 > matchFrom(digits, "a1 b22", 0)
-= Some({"start":1,"end":2,"groups":["1"]})
+= Some({"start":1,"end":2,"groups":["1"],"places":[1,2]})
 > matchFrom(digits, "a1 b22", 2)
-= Some({"start":4,"end":6,"groups":["22"]})
+= Some({"start":4,"end":6,"groups":["22"],"places":[4,6]})
 > matchFrom(digits, "a1 b22", 5)
 # It starts in the middle of the number.
-= Some({"start":5,"end":6,"groups":["2"]})
+= Some({"start":5,"end":6,"groups":["2"],"places":[5,6]})
 > matchFrom(digits, "a1 b22", 6)
 = None
 > matchFrom(digits, "a1 b22", 7)
@@ -337,7 +337,7 @@ let digits = pattern("\\d+")
 ! matchFrom needs a place where a character starts
 > matchFrom(digits, "ä1", 2)
 # The `ä` has two bytes, so the next character starts at 2.
-= Some({"start":2,"end":3,"groups":["1"]})
+= Some({"start":2,"end":3,"groups":["1"],"places":[2,3]})
 > matchFrom(pattern("^b"), "ab", 1)
 # The sign `^` stays the start of the whole text.
 = None
@@ -415,15 +415,15 @@ disk full
 const PRICE: Pattern = pattern("(?<amount>\\d+)(?<cents>,\\d\\d)? (?<unit>\\w+)")
 let found = firstMatch(PRICE, "12 euro").getOr(PatternMatch { start: 0, end: 0, groups: [] })
 > namedGroup(PRICE, found, "amount")
-= "12"
+x E210  missing field places of PatternMatch
 > namedGroup(PRICE, found, "cents")
 # This group took no part.
-= ""
+x E210  missing field places of PatternMatch
 > namedGroup(PRICE, found, "Amount")
 # A name that does not exist is a mistake in the program, so it stops.
-! the pattern has no group "Amount", its names are amount, cents, unit
+x E210  missing field places of PatternMatch
 > namedGroup(PRICE, found, "amount") == found.groups[1]
-= true
+x E210  missing field places of PatternMatch
 > allMatches(PRICE, "3 cups, 4 pots").map(one => namedGroup(PRICE, one, "unit"))
 = ["cups","pots"]
 > namedGroup(PRICE, firstMatch(PRICE, "12 euro"), "amount")

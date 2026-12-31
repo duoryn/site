@@ -128,7 +128,7 @@ Words: help, manual, man, docs
 ```console
 $ duoryn guide split
 text.split(separator: Text) -> List<Text>
-    The parts between the separators. Empty parts stay. An empty separator stops the program.
+    The parts between the separators. Empty parts stay. An empty separator stops the program. `for part in text.split(",")` makes one part after the other and no list, and so do `chars` and `lines`.
 
 ```
 
@@ -245,7 +245,11 @@ fn cups(millilitres: Int) -> Int {
 
 ```console
 $ duoryn pack cups
+cups-1.0.0.duopack with 2 files
+sum 4ca8d02fad2a363626281eb76137f5c5f0547b0ac482b8e0b4c7c04ec95919f4
 $ cd demo && duoryn add cups ../cups-1.0.0.duopack
+packages/cups has cups 1.0.0
+Updated duoryn.toml, duoryn lock keeps a copy of the sources
 ```
 
 Somebody else writes the address of your file instead, as in `duoryn add cups https://example.org/cups-1.0.0.duopack`. The files then stand in the folder `packages`, and every build compares them with the checksum in `duoryn.toml`. `duoryn add` alone fetches what is missing there.
@@ -277,6 +281,7 @@ Words: uninstall, delete dependency
 $ cd demo && duoryn remove prices && cat duoryn.toml
 Updated duoryn.toml, duoryn lock keeps a copy of the sources
 [dependencies]
+cups = { path = "packages/cups", version = "1.0.0", sum = "4ca8d02fad2a363626281eb76137f5c5f0547b0ac482b8e0b4c7c04ec95919f4" }
 ```
 
 ### proto
@@ -299,7 +304,9 @@ service Shop {
 
 ```console
 $ duoryn proto shop.proto -o goods.duo
+Written goods.duo
 $ duoryn check goods.duo
+OK   goods.duo
 ```
 
 ## Look after a store
@@ -340,9 +347,9 @@ Words: setup, update, upgrade, path
 
 ```console
 $ duoryn install tools
-tools/current/duoryn -> 0.20.0
+tools/current/duoryn -> 0.21.0
 $ ls tools
-0.20.0
+0.21.0
 current
 ```
 

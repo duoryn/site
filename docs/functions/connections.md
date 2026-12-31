@@ -574,6 +574,12 @@ fn main() uses net, connect, console {
 }
 ```
 
+```output
+true
+true
+true
+```
+
 With twice `false` you hear nothing more about a connection. On an encrypted one, contents can be in memory already, where this function does not see them, so call `receiveData` until it says `timed out`.
 
 ```edges
@@ -583,12 +589,18 @@ let door = openListener("127.0.0.1", 0)?
 let guest = openConnection(numericAddress("127.0.0.1", listenerPort(door)), false, "", 1000)?
 > watchedConnections(0)
 # Nobody has said anything yet.
+= []
 > watchConnection(guest, false, true) && watchedConnections(1000) == [guest]
 # The guest could send.
+= true
 > watchConnection(guest, false, true) && watchConnection(guest, false, false) && watchedConnections(50).len == 0
+= true
 > watchConnection(0, true, false)
+= false
 > watchConnection(guest, true)
+x E205  wrong arguments to watchConnection: got (Int, Bool), write watchConnection(id: Int, receiving: Bool, sending: Bool) -> Bool uses connect
 > watchedConnections("50")
+x E205  wrong arguments to watchedConnections: got (Text), write watchedConnections(timeoutMillis: Int) -> List<Int> uses connect, parseInt(text) reads a number
 ```
 
 ### sendSome

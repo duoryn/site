@@ -34,17 +34,28 @@ fn main() uses random, clock, files, console {
 }
 ```
 
+```output
+-----BEGIN CERTIFICATE-----
+-----BEGIN PRIVATE KEY-----
+```
+
 A client accepts it only when it names the file itself, as in `FetchRequest { url: "https://localhost:8443/", roots: "test.pem" }`. Browsers show a warning.
 
 ```edges
 uses random, clock
 > selfSignedCertificate(["localhost"], 30).isOk()
+= true
 > selfSignedCertificate(["*.shop.internal"], 30).isOk()
 # The star stands for one more part in front.
+= true
 > selfSignedCertificate([], 30).isOk()
+= false
 > selfSignedCertificate(["localhost"], 0).isOk()
+= false
 > selfSignedCertificate(["not a name"], 30).isOk()
+= false
 > selfSignedCertificate("localhost", 30)
+x E206  wrong arguments to selfSignedCertificate: got (Text, Int), it is declared as fn selfSignedCertificate(names: List<Text>, days: Int) -> Result<NewCertificate>
 ```
 
 ### newAuthority, signedCertificate
@@ -65,17 +76,28 @@ fn main() uses random, clock, console {
 }
 ```
 
+```output
+true
+true
+```
+
 Keep the key of the authority on a computer that is no server. With it anybody makes certificates that your clients accept.
 
 ```edges
 uses random, clock
 let authority = newAuthority("Shop internal", 3650)?
 > signedCertificate(authority, ["db.internal"], 90).isOk()
+= true
 > signedCertificate(authority, ["10.0.0.5", "::1"], 90).isOk()
+= true
 > newAuthority("", 3650).isOk()
+= false
 > newAuthority("Shop internal", -1).isOk()
+= false
 > signedCertificate(authority, [], 90).isOk()
+= false
 > signedCertificate(NewCertificate { chain: "", key: "" }, ["db.internal"], 90).isOk()
+= false
 ```
 
 ## Let a public authority sign
@@ -96,11 +118,17 @@ fn main() uses random, files, console {
 }
 ```
 
+```output
+-----BEGIN PRIVATE KEY-----
+```
+
 ```edges
 uses random
 > newPrivateKey()?.contains("PRIVATE KEY")
+= true
 > newPrivateKey()? == newPrivateKey()?
 # Each call makes another one.
+= false
 ```
 
 ### certificateRequest, pemText
@@ -119,12 +147,21 @@ fn main() uses random, console {
 }
 ```
 
+```output
+-----BEGIN CERTIFICATE REQUEST-----
+```
+
 ```edges
 uses random
 let key = newPrivateKey()?
 > certificateRequest(["www.example.com"], key).isOk()
+= true
 > certificateRequest([], key).isOk()
+= false
 > certificateRequest(["www.example.com"], "no key").isOk()
+x E501  nothing uses key, delete this line, or call it _key when only the work matters
 > pemText("NOTE", "tea")
+= "-----BEGIN NOTE-----\ndGVh\n-----END NOTE-----\n"
 > pemText("NOTE", "")
+= "-----BEGIN NOTE-----\n-----END NOTE-----\n"
 ```

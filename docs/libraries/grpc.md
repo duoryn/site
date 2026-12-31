@@ -38,15 +38,24 @@ fn main() uses connect, files, clock, random, console {
 }
 ```
 
+```output
+UNAVAILABLE
+```
+
 ```edges
 uses connect, files, clock, random
 let nobody = GrpcService { url: "http://127.0.0.1:1", timeoutMillis: 2000 }
 > grpcAsk(nobody, "/shop.Shop/GetItem", "").isOk()
 # No server answers at this address.
+= false
 > grpcAskAll(nobody, "/shop.Shop/GetItem", []).len
+= 0
 > grpcAskAll(nobody, "/shop.Shop/GetItem", ["", ""]).map(answer => answer.isOk())
+= [false,false]
 > grpcAsk(GrpcService { url: "shop" }, "/shop.Shop/GetItem", "").isOk()
+= false
 > grpcAsk("http://127.0.0.1:1", "/shop.Shop/GetItem", "")
+x E206  wrong arguments to grpcAsk: got (Text, Text, Bytes), it is declared as fn grpcAsk(service: GrpcService, path: Text, message: Bytes) -> Result<Bytes>
 ```
 
 ### grpcCode
@@ -64,15 +73,26 @@ fn main() {
 }
 ```
 
+```output
+NOT_FOUND
+UNKNOWN
+```
+
 ```edges
 > grpcCode("UNAVAILABLE: connection refused")
+= "UNAVAILABLE"
 > grpcCode("")
+= "UNKNOWN"
 > grpcCode("OK: all is well")
 # This is no error.
+= "UNKNOWN"
 > grpcCode("not_found: there is no item 7")
+= "UNKNOWN"
 > grpcCode("NOT_FOUND")
 # The colon belongs to it.
+= "NOT_FOUND"
 > grpcCode(5)
+x E206  wrong arguments to grpcCode: got (Int), it is declared as fn grpcCode(reason: Text) -> Text, intText(n) makes a Text
 ```
 
 ### grpcOpen, grpcSend, grpcFinish, grpcNext, grpcCancel
@@ -105,10 +125,15 @@ fn main() uses connect, files, clock, random, console {
 ```edges
 uses connect, files, clock, random
 > grpcOpen(GrpcService { url: "http://127.0.0.1:1", timeoutMillis: 2000 }, "/shop.Shop/Watch").isOk()
+= false
 > grpcSend("call", "")
+x E206  wrong arguments to grpcSend: got (Text, Bytes), it is declared as fn grpcSend(call: GrpcCall, message: Bytes) -> Result<GrpcCall>
 > grpcFinish("call")
+x E206  wrong arguments to grpcFinish: got (Text), it is declared as fn grpcFinish(call: GrpcCall) -> Result<GrpcCall>
 > grpcNext("call", 1000)
+x E206  wrong arguments to grpcNext: got (Text, Int), it is declared as fn grpcNext(given: GrpcCall, millis: Int) -> Result<GrpcCall>
 > grpcCancel("call")
+x E206  wrong arguments to grpcCancel: got (Text), it is declared as fn grpcCancel(call: GrpcCall)
 ```
 
 ## Answer calls
@@ -147,8 +172,10 @@ An error that begins with no name of gRPC may tell something about the inside of
 
 ```edges
 > grpcMessage("tea")
+x E206  wrong arguments to grpcMessage: got (Text), it is declared as fn grpcMessage(req: Request) -> Result<Bytes>
 > grpcAnswer("tea")
 # An answer is a Result: Ok(bytes) or Err(reason).
+x E206  wrong arguments to grpcAnswer: got (Text), it is declared as fn grpcAnswer(result: Result<Bytes>) -> Response
 ```
 
 ### grpcStart, grpcReply, grpcEnd
@@ -180,7 +207,9 @@ fn main() uses net, connect, clock, files, random, console {
 
 ```edges
 > grpcReply(5)
+x E206  wrong arguments to grpcReply: got (Int), it is declared as fn grpcReply(message: Bytes) -> Bool
 > grpcEnd(true)
+x E206  wrong arguments to grpcEnd: got (Bool), it is declared as fn grpcEnd(result: Result<Bool>) -> Response, wrap the value in Ok(...)
 ```
 
 ### grpcReceive
@@ -217,6 +246,7 @@ fn main() uses net, connect, clock, files, random, console {
 
 ```edges
 > grpcReceive("65536", 10000)
+x E206  wrong arguments to grpcReceive: got (Text, Int), it is declared as fn grpcReceive(most: Int, timeoutMillis: Int) -> Result<Option<Bytes>>, parseInt(text) reads a number
 ```
 
 ## Write a message by hand
@@ -240,21 +270,36 @@ fn main() {
 }
 ```
 
+```output
+080712037465611a0808de021203455552
+```
+
 ```edges
 use crypto
 > hexText(protoInt(1, 150))
+= "089601"
 > protoInt(1, 0).len
+= 0
 > protoInt(1, -1).len
 # A negative number takes ten bytes, sint64 with protoZigzag takes fewer.
+= 11
 > hexText(protoBool(3, true))
+= "1801"
 > protoBool(3, false).len
+= 0
 > protoText(2, "").len
+= 0
 > protoMessage(2, "").len
 # A message is written also when it is empty.
+= 2
 > protoDouble(1, 2.5).len
+= 9
 > protoFloat(1, 2.5).len
+= 5
 > protoBytes(1, "tea") == protoText(1, "tea")
+= true
 > protoInt("1", 5)
+x E206  wrong arguments to protoInt: got (Text, Int), it is declared as fn protoInt(number: Int, value: Int) -> Bytes, parseInt(text) reads a number
 ```
 
 ### protoKey, protoNumber, protoZigzag, protoFixed, protoSized
@@ -275,16 +320,29 @@ fn main() {
 }
 ```
 
+```output
+2206038e029ea705
+2803
+```
+
 ```edges
 use crypto
 > hexText(protoNumber(1))
+= "01"
 > hexText(protoNumber(300))
+= "ac02"
 > protoNumber(-1).len
+= 10
 > [0, -1, 1, -2].map(protoZigzag)
+= [0,1,2,3]
 > hexText(protoFixed(1, 4))
+= "01000000"
 > protoFixed(1, 8).len
+= 8
 > hexText(protoSized("tea"))
+= "03746561"
 > hexText(protoKey(1, 0))
+= "08"
 ```
 
 ## Read a message by hand
@@ -310,13 +368,25 @@ fn main() {
 }
 ```
 
+```output
+id 7
+name tea
+tag hot
+tag green
+```
+
 ```edges
 > protoFields("")?.len
+= 0
 > protoFields(protoInt(1, 7))?[0].number
+= 1
 > protoFields("tea").isOk()
+= false
 > protoFields(protoText(2, "tea").slice(0, 3)).isOk()
 # The end is missing.
+= false
 > protoFields(5)
+x E206  wrong arguments to protoFields: got (Int), it is declared as fn protoFields(data: Bytes) -> Result<List<ProtoField>>
 ```
 
 ### protoReadInt, protoReadInt32, protoReadUint32, protoReadSigned, protoReadBool
@@ -336,15 +406,26 @@ fn main() {
 }
 ```
 
+```output
+42
+-5
+true
+```
+
 ```edges
 let number = protoFields(protoInt(1, 7))?[0]
 let word = protoFields(protoText(1, "tea"))?[0]
 > protoReadInt32(number)
+= Ok(7)
 > protoReadUint32(protoFields(protoInt(1, -1))?[0])
+= Ok(4294967295)
 > protoReadInt(protoFields(protoInt(1, -1))?[0])
+= Ok(-1)
 > protoReadInt(word)
+= Err("the field 1 has another type")
 > protoReadBool(number)
 # Every number but 0 is true.
+= Ok(true)
 ```
 
 ### protoReadFixed64, protoReadFixed32, protoReadSfixed32, protoReadDouble, protoReadFloat
@@ -363,15 +444,26 @@ fn main() {
 }
 ```
 
+```output
+2.5
+7
+```
+
 ```edges
 let four = protoFields(protoKey(1, 5) + protoFixed(-1, 4))?[0]
 let eight = protoFields(protoKey(1, 1) + protoFixed(-1, 8))?[0]
 > protoReadFixed32(four)
+= Ok(4294967295)
 > protoReadSfixed32(four)
+= Ok(-1)
 > protoReadFixed64(eight)
+= Ok(-1)
 > protoReadFixed64(four)
+= Err("the field 1 has another type")
 > protoReadFloat(protoFields(protoFloat(1, 0.5))?[0])
+= Ok(0.5)
 > protoReadDouble(protoFields(protoInt(1, 5))?[0])
+= Err("the field 1 has another type")
 ```
 
 ### protoReadText, protoReadBytes
@@ -392,13 +484,22 @@ fn main() {
 }
 ```
 
+```output
+tea
+350
+```
+
 ```edges
 use crypto
 > protoReadText(protoFields(protoText(1, "tea"))?[0])
+= Ok("tea")
 > protoReadText(protoFields(protoInt(1, 7))?[0])
+= Err("the field 1 has another type")
 > protoReadText(protoFields(protoBytes(1, fromHex("ff")?))?[0]).isOk()
 # These bytes are no text.
+= false
 > protoReadBytes(protoFields(protoInt(1, 7))?[0]).isOk()
+= false
 ```
 
 ### protoUnpacked
@@ -418,9 +519,18 @@ fn main() {
 }
 ```
 
+```output
+3
+270
+86942
+```
+
 ```edges
 > protoUnpacked(protoFields(protoInt(1, 7))?[0], 0)?.len
 # A single number is a list with one item.
+= 1
 > protoUnpacked(protoFields(protoKey(1, 2) + protoSized(bytes(8)))?[0], 5)?.len
+= 2
 > protoUnpacked(protoFields(protoKey(1, 2) + protoSized(bytes(7)))?[0], 5).isOk()
+= false
 ```

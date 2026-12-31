@@ -57,10 +57,51 @@ timeoutMillis: The time for everything up to the end of the answer.
 maxBytes: The largest body of an answer. A larger one is an error.
 gateway: A local proxy that adds the encryption, such as `unix:/run/egress.sock`.
 roots: A PEM file with certificates to trust besides those of the system.
+onlyPublic: Refuses every address of this machine and its network. Set it when a visitor chooses the URL.
+onlyTls13: Sends nothing to a server that knows only TLS 1.2.
+http2: Speaks HTTP/2 with a server that knows it. Requests of one `fetchAll` then share a connection.
 ## FetchResponse
 status: The status code. Any status is a success here, also 404.
 headers: All header lines as they came. `fetchedHeader(response, name)` finds one.
 body: The content of the answer.
+trailers: Header lines behind the body, which only HTTP/2 passes on here.
+## OpenFetch
+status: The status code, as soon as the answer has begun, and 0 before that.
+headers: The header lines of the answer.
+part: What came since the last `nextFetch`.
+over: Whether the answer has ended.
+trailers: The header lines behind the body.
+own: errand
+
+# certificates
+## NewCertificate
+chain: The certificate as the PEM text of a file.
+key: Its private key as PEM text. Nobody but the service may read it.
+
+# grpc
+## GrpcService
+url: Where the service is, such as `http://127.0.0.1:50051`.
+headers: Lines for every call, such as `Authorization: Bearer ...`.
+timeoutMillis: The time for a whole call, and with a stream for each step.
+maxBytes: The largest message.
+roots: A PEM file with the authorities to trust, or empty for those of the system.
+## GrpcCall
+message: The last message that `grpcNext` has found, or `None`.
+over: Whether there are no more messages.
+own: rest, service, open
+
+# protobuf
+## ProtoField
+number: The number of the field in the .proto file.
+kind: 0 for a number, 1 for 64 bits, 2 for data and 5 for 32 bits.
+value: The content of every kind but data.
+data: The content of a text, bytes or a message inside.
+
+# hpack
+own: HpackField, HpackTable, HpackHead
+
+# http2line
+own: Http2Call, Http2Line
 
 # proxy
 ## PassTo
@@ -202,6 +243,65 @@ Refused: An error of the server with its text.
 channel: The channel it came on.
 data: What was sent.
 
+# kafka
+## Kafka
+servers: One or more servers, such as `one:9092,two:9092`. The others are found from there.
+user: The name for the login, or empty when the servers want none.
+password: The password for it.
+login: `SCRAM-SHA-512`, `SCRAM-SHA-256` or `PLAIN`. PLAIN sends the password itself, so use it with `secure` only.
+secure: Encrypts the connection with TLS.
+roots: A PEM file with the authorities to trust, or empty for those of the system.
+timeoutMillis: The time for each step.
+maxBytes: The most that one server sends at once, and that a batch has unpacked.
+connections: The most connections of all workers together to each server.
+gzip: Packs the records that you send.
+batchBytes: The largest batch that goes out in one piece.
+fromStart: Whether a new group begins with the oldest records or with what comes from now on.
+atOnce: The most records that one `kafkaNext` gives.
+awayMillis: After this time in silence a reader loses its share to the others of its group.
+## KafkaRecord
+topic: The topic of the record.
+value: The content.
+key: Records with the same key stay in their order.
+headers: Names with values beside the content.
+partition: The part of the topic. -1 lets the key or chance choose one.
+offset: The number of the record in its partition.
+at: The time in milliseconds since 1970, or 0 for now.
+deleted: Stands for a record without a value, which removes the older ones of its key in a compacted topic.
+## KafkaHeader
+name: The name.
+value: The value, any bytes.
+## KafkaReader
+records: What the last `kafkaNext` has found.
+own: server, group, topics, home, turn, member, generation, joins, beatAt, hosts, links, parts, others, sizes, seenAt, stale, held, from, spin, trouble, troubleAt, pauseTo, fault
+
+# mqtt
+## MqttServer
+url: The address, such as `mqtt://user:password@host:1883`, or `mqtts://` with TLS.
+name: The name of this program at the server, which no other one may use. Without it the name is random.
+keepsSeconds: How long the server keeps topics and messages for this name while it is away.
+alive: After how many quiet seconds both sides look whether the other one is still there.
+timeoutMillis: The time for each step.
+maxBytes: The largest message.
+farewell: What the server publishes when this program goes without `mqttClose`.
+roots: A PEM file with the authorities to trust, or empty for those of the system.
+version: 5, or 4 for MQTT 3.1.1.
+connections: The most connections that `mqttPublish` of all workers together keeps open.
+inFlight: How many messages of quality 1 or 2 are on their way at once. 0 leaves it to the server.
+## MqttMessage
+topic: The topic of the message.
+data: The content.
+quality: 0 may get lost, 1 arrives at least once, and 2 exactly once while the connection stands.
+retained: The server keeps this message for those who come later.
+again: It may have come before.
+answerTo: The topic for an answer, only with version 5.
+about: What the answer belongs to, only with version 5.
+## MqttClient
+id: The number of the connection.
+message: What the last `mqttNext` has found, or `None`.
+known: Whether the server still had the topics and messages of this name.
+own: place, version, timeoutMillis, maxBytes, alive, turn, out, sent, confirms, lost, fault, raw, spokeAt, askedAt, waiting, from, held, owed, owedQuality, open, flight, next, asked, answer, most, largest, quality, retains
+
 # s3
 ## S3Bucket
 endpoint: The address of the store, such as `https://s3.eu-central-1.amazonaws.com`.
@@ -323,6 +423,7 @@ own: encoding, checksum, size
 start: Where the match begins, as a position of bytes.
 end: The position behind it.
 groups: The matched text, and then that of each pair of parentheses.
+places: Where each group starts and ends, two numbers for each, and -1 for one that took no part.
 own: Pattern
 
 # decimal

@@ -269,6 +269,44 @@ x E205  wrong arguments to getOr: got (Int, Int), write m.getOr(key: K, other: V
 x E104  expected a value, found )
 ```
 
+### map
+Change the value inside, and leave a missing one or an error as it is.
+Words: transform, then, and_then, fmap, optional chaining, ?., apply to value
+
+It saves a `match` with an arm that only passes the failure on. The name in front of `=>` stands for the value.
+
+```duoryn
+record User { name: Text, age: Int }
+
+fn main() {
+    let users = [User { name: "Ada", age: 36 }]
+    for name in ["Ada", "Zoe"] {
+        let age = users.find(user => user.name == name).map(user => user.age)
+        print(name, age.getOr(-1))
+    }
+    print(parseInt("20").map(n => n * 2).getOr(0))
+}
+```
+
+```output
+Ada 36
+Zoe -1
+40
+```
+
+```edges
+> Some(5).map(n => n + 1)
+= Some(6)
+> None<Int>().map(n => n + 1)
+= None
+> Some("tea").map(t => t.len)
+# The value inside can become one of another type.
+= Some(3)
+> parseInt("x").map(n => n + 1).isErr()
+# The error stays.
+= true
+```
+
 ## The names of an enum
 
 An enum is a type with a fixed set of cases, such as `enum Size { Small Medium Large }`. See [Records and enums](/docs/syntax/records-and-enums).

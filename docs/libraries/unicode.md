@@ -77,17 +77,31 @@ fn main() {
 }
 ```
 
+```output
+false
+true
+```
+
 `nfd` takes the accents apart into characters of their own. `nfkc` and `nfkd` also make usual letters from others with the same meaning, such as `2` from `²`. That is good for searches and for names of users, but not for a text that somebody reads again.
 
 ```edges
 use unicode
 > nfc("")
+= ""
 > nfc("tea")
+= "tea"
 > nfc("e\u0301").chars().len
+= 1
 > nfd("\u00e9").chars().len
+= 2
 > nfkc("ﬁne")
+= "fine"
 > nfkc("m²")
+= "m2"
 > nfc("m²")
+= "m²"
 > nfkd("Ａ")
+= "A"
 > nfc("한글") == nfc(nfd("한글"))
+= true
 ```

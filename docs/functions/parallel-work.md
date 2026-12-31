@@ -153,6 +153,11 @@ fn main() uses clock, console {
 }
 ```
 
+```output
+300 600
+1300
+```
+
 `togetherMap` hands every item of a list to one function. All results have the same type. When one function may fail, let it give a `Result`, so the others keep theirs.
 
 Everything runs in one process, one function at a time, and another one gets its turn only while one waits. Heavy calculations do not get faster this way, `parallelMap` is for them. At most 32 functions are at work at the same time, and a second value such as `together(functions, 100)` allows more.
@@ -164,13 +169,21 @@ fn later(n: Int) -> Int uses clock { sleepMillis(20 - 5 * n) return n }
 fn check(n: Int) -> Result<Int> { return if n > 1 { Err("too large") } else { Ok(n) } }
 let none: List<Int> = []
 > none.togetherMap(double)
+= []
 > [1, 2, 3].togetherMap(later)
 # The third one is ready first, and the order stays.
+= [1,2,3]
 > [1, 2].togetherMap(check).map(r => r.isOk())
+= [true,false]
 > together([() => double(1), () => double(5)])
+= [2,10]
 > [1, 2, 3].togetherMap(later, 1)
 # One after the other.
+= [1,2,3]
 > [1, 2].togetherMap(double, 0)
+! expected at least one function at a time, found 0
 > [1, 9223372036854775807].togetherMap(double)
+! integer overflow, the result needs more than 64 bits
 > ["a"].togetherMap(double)
+x E206  togetherMap needs a function from Text with a result, its name or x => ..., got fn double(n: Int) -> Int
 ```
