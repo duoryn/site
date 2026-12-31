@@ -394,8 +394,10 @@ Some things stay possible inside, so for a program that you do not trust at all,
 
 - UDP, sockets with a file name, and listening at a port that the system chooses
 - finding out whether a file outside exists, its size and its times
-- changing the rights and times of files that belong to the same user, but not what is in them
+- changing the rights, times and attributes of files that belong to the same user, but not what is in them, unless `keepsRights` is `true`
 - giving other programs of the same user a lower priority
+
+With `keepsRights: true` nobody inside can change the rights, owner, times or attributes of a file by its path, inside and outside. `chmod`, `install`, `cp -a` and whole folders that `tar` unpacks or Node.js copies then give an error, and copying a file works. A program can still change them for a file that it has opened, so also for one that it may only read.
 
 Shared memory of System V, Multipath TCP and programs with 32 bits do not work inside. A few databases, such as PostgreSQL, may need the first one.
 
@@ -427,6 +429,11 @@ uses process, files, connect, clock, random
 > confine(Room {})?
   readFile("/etc/hostname").isErr()
 = true
+> writeFile("mine.txt", "x")?
+  confine(Room { programs: ["/usr", "/lib", "/lib64", "/bin"], writes: ["."], keepsRights: true })?
+  runCommand(Command { program: "chmod", arguments: ["600", "mine.txt"] })?.status
+# The file can be written, but its rights stay as they are.
+= 1
 ```
 
 ### endConfined

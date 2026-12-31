@@ -403,6 +403,7 @@ listens: TCP ports on which programs can listen.
 connects: TCP ports to which they can connect.
 anyConnection: Lets them connect to every port.
 memory: The most that each process can have for its data, in bytes, or 0.
+keepsRights: Refuses every change to the rights, owner, times and attributes of a file by its path.
 
 # json
 ## Json

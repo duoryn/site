@@ -445,10 +445,12 @@ x E205  wrong arguments to createFile: got (Text), write createFile(path: Text, 
 ## Look, rename and delete
 
 ### fileInfo
-Get the size of a file, the time of its last change, and whether it is a folder.
-Words: file size, exists, file exists, stat, modified time, is directory, is file
+Get the size of a file, the time of its last change, its owner, and whether it is a folder.
+Words: file size, exists, file exists, stat, modified time, is directory, is file, owner, uid
 
-The result is a list of three numbers: the size in bytes, the time in milliseconds since 1970, and the kind, which is 0 for a file, 1 for a folder and 2 for anything else.
+The result is a list of four numbers: the size in bytes, the time in milliseconds since 1970, the kind, which is 0 for a file, 1 for a folder and 2 for anything else, and the number of the user who owns it. The owner is 0 on Windows and in a browser.
+
+Everybody can make files in `/tmp` and `/dev/shm`. So a program that finds its folder there can look at the owner first, and refuse one that another user has made.
 
 It also takes what [`fileBytes`](#fileBytes) has opened. Then the time and the content belong to the same file, even when somebody replaces it at that moment.
 
@@ -481,6 +483,11 @@ uses files, console
 > writeFile("b.txt", "tea")?
   fileInfo(fileBytes("b.txt")?)?[0]
 = 3
+> writeFile("b.txt", "tea")?
+  createDir("own")?
+  fileInfo("b.txt")?[3] == fileInfo("own")?[3]
+# Both belong to the user who runs the program.
+= true
 > fileInfo("tea".asBytes())
 # These bytes come from no file.
 = Err("these bytes do not stand in a file that fileBytes has opened")
