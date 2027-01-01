@@ -881,7 +881,7 @@ fn main() uses clock, connect, env, files, workspace {
 A message with a button in it, such as Undo.
 Words: undo, toast action, snackbar action, error message, colored toast, duration
 
-`Notice` has an `action`, a color for the edge and a time in milliseconds. `noticeUsed` is true when the user has pressed the action. It wants the text of the action, or the `name` of the notice when you gave one.
+`Notice` has an `action`, a color for the edge, a `sign` such as `"M5 12l5 5 9-10"` for a tick, and a time in milliseconds. `noticeUsed` is true when the user has pressed the action. It wants the text of the action, or the `name` of the notice when you gave one.
 
 ```duoryn
 use ui
@@ -1007,6 +1007,45 @@ saved
 ```
 
 For a field take `focusField`.
+
+### skipTab
+Let the Tab key go past a control of your own.
+Words: tabindex -1, roving tabindex, tab order, keyboard navigation, focus order, toolbar
+
+Write it directly behind `control`. A click or `focusControl` still gives it the keys. So a row of ten colors is one stop for the Tab key, and the arrows choose inside of it. `tabs` works in this way.
+
+```duoryn
+use ui
+
+fn main() uses clock, connect, console, env, files, workspace {
+    openUnseen(Unseen { width: 300, height: 200 })?
+    // To the chosen color, two to the right, and out of the row.
+    act([Act.Press("Tab"), Act.Press("Right"), Act.Press("Right"), Act.Press("Tab"), Act.Press("Enter")])
+    let colors = ["red", "green", "blue"]
+    var chosen = 0
+    while picture()? {
+        row(Look {})
+        for i, color in colors {
+            let box = control(color, Look { pad: 8.0 })
+            if i != chosen { skipTab() }
+            let to = match box.key.name { "Left" { i - 1 } "Right" { i + 1 } else { i } }
+            if to != i && to >= 0 && to < colors.len {
+                chosen = to
+                focusControl(colors[to])
+                useKey()
+            }
+            label(color)
+            end()
+        }
+        if button("Paint") { print("paint it", colors[chosen]) }
+        end()
+    }
+}
+```
+
+```output
+paint it blue
+```
 
 ### holdsShift, holdsControl
 Whether the user holds the key Shift or Control now, for a click with it.

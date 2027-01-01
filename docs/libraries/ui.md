@@ -663,7 +663,7 @@ Only PNG files can be read.
 Draw boxes, lines and paths of your own, such as a chart.
 Words: canvas, svg, chart, graph, plot, paint, custom drawing, QPainter, path, diagram
 
-It takes a width, a height and a list of `Shape`. The places of the shapes count from the upper left corner of the drawing. A later shape lies on top of the ones before it. A width or a height of 0 shows nothing.
+It takes a width, a height and a list of `Shape`. The places of the shapes count from the upper left corner of the drawing. A later shape lies on top of the ones before it. A group of shapes moves with it. A width or a height of 0 shows nothing.
 
 ```duoryn check
 use ui

@@ -749,6 +749,7 @@ searchFrom: From so many entries on there is a field to search.
 color: The color of its edge, such as `theme().colors.good.strong`.
 millis: Milliseconds until it goes. 0 is the time of the theme.
 action: The text of a button in it, such as `Undo`.
+sign: A path of 24 x 24 points before the text, so that good and bad differ by more than their color.
 name: Its name for `noticeUsed` and `closeNotice`. Without one it is the text of the action.
 
 # uiparts
