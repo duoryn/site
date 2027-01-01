@@ -152,7 +152,7 @@ table.pm-table caption > span {
     display: block;
   }
   .prose table.pm-table td[data-label] {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1fr minmax(0, auto);
     font-variant-numeric: tabular-nums;
   }
   .prose table.pm-table td[data-label]::before {
