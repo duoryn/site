@@ -163,9 +163,17 @@ table.pm-table caption > span {
     place-items: baseline start;
     text-align: start;
   }
+  /* A long call breaks inside of its column. */
+  .prose table.pm-table td[data-label] > span {
+    max-width: 100%;
+  }
 }
 /* On the narrowest screens the label stands above its value, so a whole call fits into the line. */
 @container pm-table (width < 20rem) {
+  /* The longest names of fields still fit in one line. */
+  .prose table.pm-table tbody th code {
+    font-size: 0.8rem;
+  }
   .prose table.pm-table[aria-label] tbody td[data-label]:not([data-align]) {
     grid-template-columns: minmax(0, 1fr);
     gap: 2px;
