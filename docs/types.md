@@ -634,6 +634,7 @@ Hold: Presses a key and keeps it down.
 LetGo: Lets it go.
 Wheel: Turns the wheel so many steps down there, or up below zero.
 Clipboard: Puts this text into the clipboard.
+Files: Drops files with these paths on the control with this name. An empty name stands for the whole window.
 Wait: Lets so many milliseconds go by.
 Happen: Any other event, with places in pixels.
 ## Type
@@ -643,6 +644,7 @@ code: Letters of equal width.
 font: The number of another font from `useFonts`, such as 3 for the fourth one.
 weight: How thick the letters are, such as 500. Without a font for it, it is the usual or the bold one.
 spacing: More room between the letters as a part of the size, such as 0.05, or less below 0.0.
+even: All digits have the same width, for a number that counts or stands below others.
 line: From one line to the next as a multiple of the size. 0.0 is that of the theme.
 color: The color. 0 is that of the theme.
 wrap: Goes on in the next line instead of ending with three dots.
@@ -669,6 +671,7 @@ bold: Bold letters.
 hint: Stands there while the field is empty.
 secret: Shows dots instead of letters.
 lines: The height in lines. With more than 1 Enter begins a new line.
+most: The field gets higher with its text, up to so many lines, and scrolls after that.
 width: A fixed width.
 grow: The share of the room that is left.
 wrap: Long lines go on below. Otherwise they go on to the right.
@@ -680,6 +683,8 @@ off: Cannot be used now.
 bare: Only the text, without a border, a ground and room around it.
 size: The size of the text. 0.0 is that of the theme.
 color: The color of the text. 0 is that of the theme.
+align: Where the text stands in a field of one line, such as `Align.Right` for amounts.
+even: All digits have the same width.
 indent: How many blanks one step of the Tab key has with `code`.
 colors: A function that gives colors for a part of the text. It gets the whole text, the first byte of the part and its end.
 ## Item
@@ -714,6 +719,9 @@ open: That is open now.
 at: Its place among others, such as 3 for the third. 0 is none.
 of: How many others there are.
 level: How deep a heading or a branch lies, from 1 on.
+least: For a number that can be changed: the smallest one. This and the next two are 0.0 for everything else.
+most: The largest one.
+step: How far the keys Up and Down go.
 about: More words about it. Without them it is the text of `hint`.
 focused: The keys go to it. Only `described` tells this and the next four.
 ring: It shows that it has the keys.
@@ -751,6 +759,15 @@ millis: Milliseconds until it goes. 0 is the time of the theme.
 action: The text of a button in it, such as `Undo`.
 sign: A path of 24 x 24 points before the text, so that good and bad differ by more than their color.
 name: Its name for `noticeUsed` and `closeNotice`. Without one it is the text of the action.
+## BarIcon
+picture: The picture, from `readPng` or `imageOf`. A square fits best.
+hint: What the pointer shows there.
+choices: The entries of its menu. An empty text is a line between two parts.
+## Outside
+name: Its name for `outsideUsed`. A later one with the same name takes the place of this one.
+text: More words below the title.
+buttons: The texts of its buttons. Windows shows none.
+urgent: It stays until the user has seen it, also when nobody wants to be disturbed.
 
 # uiparts
 ## Tabs
@@ -768,6 +785,7 @@ to: The largest number.
 step: How far one key or one click goes.
 width: A fixed width.
 grow: The share of the room that is left.
+align: Where the number stands in a `numberField`.
 off: Cannot be used now.
 ## Days
 from: The first day that is allowed, such as `2027-01-31`, or empty.
@@ -821,6 +839,7 @@ leastHeight: The user cannot make it lower than this.
 display: Another display than that of the user, such as `:1`. Only on Linux.
 scale: Pixels for each point. 0 takes what the user has chosen for the screen.
 fingers: Gives each finger on a touch screen as `Event.Finger`. Without it the first one works like a mouse. Only on Linux.
+like: The place, the size and the form of the last time, as `windowMemory` gives them. When this place is not on the screen any more, the desktop chooses one.
 ## Window
 width: The width at the start in pixels. Later ones come as `Event.Resize`.
 height: The height at the start in pixels.
@@ -847,7 +866,7 @@ Resize: The inside of the window has this size in pixels now.
 Expose: This part of the window has lost its picture, show it again.
 Focus: The window has the keys now, or with `false` no longer.
 Paste: The text that `askClipboard` has asked for.
-Compose: For programs that help to write Chinese and Japanese. No window sends it yet.
+Compose: What an input method writes, as for Chinese, Japanese and Korean. With `done` it is finished. Before that it only shows what the text may become, and `at` is the place of the cursor in it. Only after `typeAt`.
 Close: The user wants to close the window. It stays until you close it or the program ends.
 Start: Somebody has started the program once more, with these arguments in this folder. Only after `firstStart`.
 ## FingerStep
@@ -855,6 +874,47 @@ Down: It touches the screen.
 Move: It is at another place.
 Up: It leaves the screen.
 Gone: The system has taken it away for a gesture of its own. It is not a click.
+## WindowForm
+Usual: The size and the place that the user has given it.
+Maximized: As large as the desktop allows, with its frame.
+FullScreen: Over the whole screen, without a frame.
+Minimized: Only an entry in the bar of the desktop.
+Hidden: Nowhere, until the program shows it again.
+
+# dbus
+## Bus
+id: The number of the connection, for `waitBeside` of the module `window`.
+name: The name of this program on the bus, such as `:1.42`.
+## BusCall
+to: The name of the other program.
+path: The thing in it, such as `/org/example/Notes`.
+of: What this thing can do, a group of functions.
+name: The function.
+values: What the function wants, in its order.
+## BusMessage
+kind: Whether it is a call or a signal.
+path: The thing that is called, or from which the signal comes.
+of: The group to which the function or the signal belongs.
+name: The function or the signal.
+from: Who has sent it, as the name that the bus has given.
+values: What it brings.
+number: Its number. `answerBus` uses it.
+answers: The number of the call that it answers. In `busNews` always 0.
+waits: The other side waits for an answer.
+## BusKind
+Call: Somebody calls a function of this program.
+Answer: The answer to a call. `askBus` takes it.
+Failure: The answer that a call has failed. `askBus` takes it too.
+Signal: Something has happened.
+## BusValue
+Number: A whole number. Its type is one of the letters `y`, `n`, `q`, `i`, `u`, `x` and `t`.
+Real: A number with a point.
+Truth: Yes or no.
+Words: A text with the type `s`, a path with `o` or a type with `g`.
+List: A list, with the type of its items. A table is a list of `Pair`.
+Group: Several values of different types as one.
+Pair: A name and its value in a table.
+Any: A value that brings its type along.
 
 # draw
 ## Area
@@ -925,7 +985,7 @@ back: The color where no shape is, white without this. 0 leaves the picture clea
 pixels: The picture after `paint`: blue, green, red and how solid, one byte each.
 changed: The parts that the last `paint` has drawn.
 keeps: How many bytes of drawn letters and paths it keeps for the next time.
-own: shown, masks, glyphs, kept
+own: shown, masks, glyphs, emoji, kept
 ## Image
 width: The width in pixels.
 height: The height in pixels.
@@ -965,10 +1025,18 @@ below: How far they reach below it.
 small: The height of an x.
 capital: The height of an H.
 glyphs: How many pictures of letters it has.
-own: data, places, shape, widths, letters, pairs, oldPairs, thickness, changes, usual, near, gsub, gpos, kinds, markKinds, markSets, plans
+own: data, places, shape, widths, letters, pairs, oldPairs, thickness, changes, usual, near, gsub, gpos, kinds, markKinds, markSets, plans, even, strike, pictures, pixels, layers, colors
 ## Glyph
 glyph: The number of the picture in the font.
 at: The first byte of the letters for which it stands.
 width: How far the next one stands behind it, in units of the font.
 x: How far it moves to the right.
 y: How far it moves up.
+## Picture
+data: The picture as a PNG file. Empty when the font has none for this glyph.
+size: How many of its pixels are as large as the text.
+left: How far its left edge stands from the place of the letter, in its pixels.
+top: How far its upper edge stands above the line.
+## Layer
+glyph: The number of its outline in the font.
+color: Its color. 0 stands for the color of the text.

@@ -29,7 +29,7 @@ const order = {
       'udp',
       'tls',
     ],
-    ...['ui', 'controls', 'tables-and-files', 'draw', 'window'],
+    ...['ui', 'controls', 'tables-and-files', 'draw', 'window', 'dbus'],
     ...['postgres', 'mysql', 'redis', 'kafka', 'mqtt', 's3', 'atomic'],
     ...['jobs', 'pgjobs', 'cron', 'process'],
     ...['json', 'csv', 'pattern', 'compress', 'png', 'binary', 'utf16', 'unicode'],
