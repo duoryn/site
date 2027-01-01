@@ -213,7 +213,7 @@ let nobody = FetchRequest { url: "http://127.0.0.1:1/", timeoutMillis: 2000 }
 x E206  wrong arguments to fetchAll: got (List<Text>), it is declared as fn fetchAll(requests: List<FetchRequest>) -> List<Result<FetchResponse>>
 > fetchAll([nobody])?
 # The result is a list with a `Result` for each request.
-x E209  ? stands behind a Result or an Option, got List<Result<FetchResponse>>, a choice between two values is written if n == 1 { a } else { b }
+x E209  ? stands behind a Result or an Option, got List<Result<FetchResponse>>, which cannot fail, so leave the ? out
 > fetchAll([nobody])[1].isOk()
 ! list index 1 outside range, the list has 1 item
 ```

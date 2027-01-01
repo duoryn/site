@@ -12,6 +12,7 @@ const order = {
     ...['numbers', 'text', 'bytes', 'lists', 'maps', 'options-and-results', 'vectors'],
     ...['json', 'files', 'store', 'hashes'],
     ...['console', 'parallel-work', 'connections', 'testing', 'memory', 'shared-memory'],
+    ...['machine', 'windows-system'],
   ],
   libraries: [
     ...[
@@ -28,13 +29,14 @@ const order = {
       'udp',
       'tls',
     ],
-    ...['postgres', 'mysql', 'redis', 'kafka', 'mqtt', 's3'],
+    ...['ui', 'controls', 'tables-and-files', 'draw', 'window'],
+    ...['postgres', 'mysql', 'redis', 'kafka', 'mqtt', 's3', 'atomic'],
     ...['jobs', 'pgjobs', 'cron', 'process'],
-    ...['json', 'csv', 'pattern', 'compress', 'utf16', 'unicode'],
+    ...['json', 'csv', 'pattern', 'compress', 'png', 'binary', 'utf16', 'unicode'],
     ...['decimal', 'math', 'time'],
     ...['crypto', 'quantum'],
   ],
-  tools: ['finished-app', 'commands', 'editor', 'javascript'],
+  tools: ['finished-app', 'install-files', 'programs-for-windows', 'commands', 'editor', 'javascript'],
 }
 const pages = Object.entries(order).flatMap(([section, keys]) => {
   const extra = readdirSync('docs/' + section).filter((name) => !keys.includes(name.replace(/\.md$/, '')))

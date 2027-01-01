@@ -68,6 +68,8 @@ for (const [name, bytes] of files) {
 const shown = [...samples, 'service'] as const
 const sources = Object.fromEntries(shown.map((k) => [k, decode(`examples/${k}.duo`)]))
 json('src/generated/source.json', sources)
+// The start page shows this program without its first line, and public/tasks-*.png is what it draws.
+json('src/generated/desktop.json', { code: decode('examples/tasks.duo').replace(/^\/\/\/.*\n/, '') })
 json('src/generated/release.json', {
   version,
   target,

@@ -65,7 +65,7 @@ x E213  nothing uses the Int from this line, assign it, or write let _ = in fron
 > factorial(21)
 ! integer overflow, the result needs more than 64 bits
 > Area(4, 5)
-x E205  unknown function: Area, did you mean area?
+x E205  unknown function: Area, add use draw
 > let f = area
   f(4, 5)
 x E205  area is a function, a call is written area(...)

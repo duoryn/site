@@ -340,7 +340,7 @@ x E214  a match of a Result has the arms Ok(value) { } and Err(reason) { }, foun
 
 ### for, in
 Run lines once for each item of a list, or for each number of a range.
-Words: loop, foreach, iterate, repeat, for each, range loop, iterator
+Words: loop, foreach, iterate, repeat, for each, range loop, iterator, enumerate, index, forEach index, position
 Form: `for NAME in LIST { ... }`
 
 ```duoryn
@@ -356,12 +356,12 @@ fn main() {
 - sleep
 ```
 
-When you need the position as well, count through the positions. For a map, go through `map.keys()`.
+When you need the position as well, write its name in front. The first position is 0. For a map, go through `map.keys()`.
 
 ```duoryn
 fn main() {
     let tasks = ["write", "test", "sleep"]
-    for i in 0..tasks.len { print(intText(i + 1) + ". " + tasks[i]) }
+    for i, task in tasks { print(intText(i + 1) + ". " + task) }
 }
 ```
 
@@ -398,9 +398,14 @@ x E205  unknown variable: n
 > for letter in "tea" { print(letter) }
   1
 x E206  for needs a List, Bytes or a range, text.asBytes() makes Bytes
-> for i, name in ["tea"] { print(name) }
-  1
-x E100  expected in behind the name i, found a comma, a loop has one name, write for i in 0..items.len { } and read items[i]
+> var list: List<Text> = []
+  for i, name in ["tea", "milk"] { list.push(intText(i) + name) }
+  list
+= ["0tea","1milk"]
+> var list: List<Int> = []
+  for i, n in 5..8 { list.push(i) }
+  list
+x E206  two names in front of in are the position and the item of a list, a range needs one, such as for n in 0..10 { }
 > for n in 5 { print(n) }
   1
 # Write `0..5`.

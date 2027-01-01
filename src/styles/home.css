@@ -732,3 +732,19 @@
     border: 1px solid CanvasText;
   }
 }
+.desktop img {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  margin-top: 28px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.desktop .in-light,
+[data-mode="light"] .desktop .in-dark {
+  display: none;
+}
+[data-mode="light"] .desktop .in-light {
+  display: block;
+}

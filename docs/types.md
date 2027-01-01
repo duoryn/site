@@ -466,3 +466,508 @@ own: secret, modulus, exponent
 ## WrappedSecret
 sent: What goes to the owner of the key.
 shared: The secret that both sides then have.
+
+# ui
+## Theme
+dark: Whether the design is dark. The frame of the window follows it.
+fromRight: Turns the whole window for Arabic, Hebrew or Persian: rows, menus and fields begin on the right, and the arrow keys change places.
+colors: All colors.
+sizes: All sizes, such as those of texts, buttons and round corners.
+shadows: The shadows, for each kind of thing a list.
+motion: How long movements take, or that there are none.
+notices: Where notices stand and how long they stay.
+terms: Other words for those that the library writes itself, such as `Copy` or `January`.
+## Tone
+strong: The color of a button.
+hover: The same under the pointer.
+press: The same while it is pressed.
+on: The color of texts on these three.
+fill: A light ground, as in a badge.
+text: The color of texts on `fill`.
+## Colors
+back: The ground of the window.
+panel: The ground of cards, fields and menu bars.
+float: The ground of menus, popups and notices.
+text: Usual texts.
+soft: Texts that matter less.
+line: Borders of cards and buttons, and dividers.
+lineStrong: Borders of fields and of boxes to tick.
+hover: What lies under the pointer.
+press: What is pressed.
+accent: The main color, for buttons with `main` and for what is switched on.
+good: For what went well.
+warn: For a warning.
+danger: For what deletes and for errors.
+info: For a fact that is neither good nor bad.
+picked: The marked entry of a menu or a list.
+onPicked: Texts on `picked`.
+chosen: The chosen rows of a table or a tree.
+focus: The ring around the control that has the keys.
+select: The ground of selected text.
+veil: What lies over the window behind a dialog.
+tip: The ground of the words from `hint`.
+onTip: The texts on it.
+track: The way of a switch, a slider or a progress bar.
+knob: The knob on it.
+offPart: How much stays of the color of a control that is switched off, from 0.0 to 1.0.
+## Sizes
+text: The size of usual texts.
+small: The size of small texts, as in a badge.
+heading: The size of `heading`.
+line: From one line to the next, as a multiple of the size of the text.
+codeLine: The same for a field with `code: true`.
+control: The height of buttons and fields.
+item: The height of the rows of menus, lists and trees.
+icon: The size of the picture in a button.
+iconLine: How thick the lines of such pictures are.
+tick: The size of a box to tick and of the knob of a slider.
+gap: The room between two things in a row or column.
+controlPad: The room at the left and right of the text in a button.
+fieldPad: The same in a field.
+panelPad: The room around the contents of a card or dialog.
+floatPad: The room around the contents of a popup.
+menuPad: The room around the entries of a menu.
+radius: The round corners of buttons and fields.
+radiusSmall: Those of the rows of menus and lists.
+radiusTick: Those of a box to tick.
+radiusPanel: Those of cards and dialogs.
+radiusFloat: Those of menus and popups.
+border: How thick borders and dividers are.
+focusLine: How thick the ring around the control with the keys is.
+focusGap: The room between this ring and the control.
+bar: The width of the bar of a list, and the height of `progress`.
+wheel: How far a list moves with one step of the wheel.
+slip: How far a finger may move and still counts as a click.
+notice: The greatest width of a notice.
+## Shade
+x: How far the shadow lies to the right.
+y: How far it lies below.
+blur: How soft its edge is. 0.0 gives a sharp edge, as for a ring.
+spread: How much larger than the box it is on each side.
+color: Its color, best one that lets something through, as from `faded`.
+inside: Lets it fall into the box instead of around it.
+## Shadows
+control: Of buttons.
+field: Of fields for texts, numbers and days, and of `dropDown`.
+panel: Of cards.
+float: Of menus, popups and notices.
+dialog: Of dialogs.
+tip: Of the words from `hint`.
+knob: Of the knob of a switch or a slider, and of the chosen word in `choice`.
+## Motion
+on: `false` switches all movements off.
+always: Moves also for somebody who has asked the system for less motion.
+state: Milliseconds for a change of a control, such as under the pointer. `eased` takes this time.
+open: Milliseconds for what opens or closes.
+rise: How many points something rises while it opens.
+slow: How much an opening slows down at its end. 1 is the same speed all the way.
+curve: Four numbers instead of `slow`, as `curved` takes them.
+menuDelay: Milliseconds until a menu inside of a menu opens under the pointer.
+tipDelay: Milliseconds until the words from `hint` appear.
+tipStay: Milliseconds until they go.
+longPress: Milliseconds until a finger that stays is a long press.
+blink: Milliseconds between two changes of the blinking cursor.
+## Corner
+TopStart: At the top, on the side where lines begin. That is the left one, or the right one with `fromRight`.
+Top: In the middle of the upper edge.
+TopEnd: At the top, on the other side.
+BottomStart: At the bottom, on the side where lines begin.
+Bottom: In the middle of the lower edge.
+BottomEnd: At the bottom, on the other side.
+## Notices
+corner: Where they stand.
+most: How many can be seen at once.
+time: Milliseconds until one goes, when it has no time of its own.
+## Stand
+Usual: Boxes are as high as the row, and everything else stands in the middle.
+Top: Everything stands at the upper edge.
+Middle: Everything stands in the middle.
+Bottom: Everything stands at the lower edge.
+Baseline: The first lines of all texts stand on one line, whatever their size.
+## Track
+width: A fixed width in points.
+grow: The share of the room that is left. Without both the column is as wide as its contents.
+least: It never gets smaller than this.
+## Look
+width: The width. 0.0 takes what the contents need, or what the box around it gives.
+height: The height, in the same way.
+leastWidth: It never gets narrower than this.
+mostWidth: It never gets wider than this. 0.0 is no limit.
+leastHeight: It never gets lower than this.
+mostHeight: It never gets higher than this. A `scroll` is then only as high as its contents, up to this limit.
+grow: The share of the room that is left in the row or column around it.
+pad: The room around the contents on all sides.
+padY: Another one above and below. Below 0.0 it is that of `pad`, as for the next four.
+padLeft: Another one only on the left.
+padRight: Another one only on the right.
+padTop: Another one only above.
+padBottom: Another one only below.
+gap: The room between the contents. Below 0.0 it is that of the theme.
+align: Where contents stand from left to right when they do not fill the room.
+stand: Where the contents of a row stand from top to bottom.
+wraps: A row that is too long goes on below.
+color: The ground. 0 is none.
+until: A second color at the lower edge, to which the ground changes.
+paints: Layers of colors that change, each over the one before.
+radius: How round the corners are.
+corners: A radius for each corner: upper left, upper right, lower right, lower left.
+line: How thick the border is. In a `card`, `dialog` or `popup` 0.0 is that of the theme, and below 0.0 there is none.
+lineColor: The color of the border.
+shadows: Its shadows, such as `theme().shadows.panel`.
+solid: How much the box and everything in it cover what lies below, from 0.0 to 1.0.
+ring: Shows the ring of the theme when a control of your own has the keys.
+## Unseen
+width: The width in points.
+height: The height in points.
+scale: How many pixels one point has.
+fonts: The fonts, as for `useFonts`. Without them it takes those of the system.
+time: The time at the start in milliseconds, as `uiMillis` gives it.
+moves: Lets movements take their time. Without it they are over at once.
+## Act
+Click: Clicks the control with this name.
+RightClick: Clicks it with the right button.
+Over: Moves the pointer there.
+Drag: Presses there, moves so many points to the right and down, and lets go.
+Type: Writes these letters. `\n` is the key Enter.
+Press: Presses a key such as `Tab` or `Control+s` and lets it go.
+Hold: Presses a key and keeps it down.
+LetGo: Lets it go.
+Wheel: Turns the wheel so many steps down there, or up below zero.
+Clipboard: Puts this text into the clipboard.
+Wait: Lets so many milliseconds go by.
+Happen: Any other event, with places in pixels.
+## Type
+size: The size of the letters. 0.0 is that of the theme.
+bold: Bold letters.
+code: Letters of equal width.
+font: The number of another font from `useFonts`, such as 3 for the fourth one.
+weight: How thick the letters are, such as 500. Without a font for it, it is the usual or the bold one.
+spacing: More room between the letters as a part of the size, such as 0.05, or less below 0.0.
+line: From one line to the next as a multiple of the size. 0.0 is that of the theme.
+color: The color. 0 is that of the theme.
+wrap: Goes on in the next line instead of ending with three dots.
+lines: The same for at most so many lines. The last one ends with the dots.
+width: A fixed width.
+grow: The share of the room that is left.
+align: Where the text stands in its room.
+## Push
+main: Stands out as what most people want next. In a dialog Enter presses it.
+danger: Has the color for what deletes.
+quiet: Has no border and no ground.
+off: Cannot be used now.
+busy: Work is not done yet. It does nothing, but the keys stay at it.
+on: Looks pressed, for a mode that is switched on.
+icon: A picture in front of the text, as an SVG path of 24 by 24 points.
+width: A fixed width.
+grow: The share of the room that is left.
+## Ink
+from: The byte of the text where the color begins.
+to: The byte where it ends.
+color: The color.
+bold: Bold letters.
+## Entry
+hint: Stands there while the field is empty.
+secret: Shows dots instead of letters.
+lines: The height in lines. With more than 1 Enter begins a new line.
+width: A fixed width.
+grow: The share of the room that is left.
+wrap: Long lines go on below. Otherwise they go on to the right.
+code: For the text of a program: letters of equal width, and the Tab key moves lines in. Control+Tab leaves the field.
+numbers: Shows the number of each line.
+wrong: Gives the border the color of an error.
+fixed: Can be selected and copied, but not changed.
+off: Cannot be used now.
+bare: Only the text, without a border, a ground and room around it.
+size: The size of the text. 0.0 is that of the theme.
+color: The color of the text. 0 is that of the theme.
+indent: How many blanks one step of the Tab key has with `code`.
+colors: A function that gives colors for a part of the text. It gets the whole text, the first byte of the part and its end.
+## Item
+key: The keys that do the same at any time, such as `Control+s` or `F5`.
+icon: A picture in front, as an SVG path of 24 by 24 points.
+on: Has a tick in front.
+dot: Has a dot instead of the tick, for one of several.
+danger: Has the color for what deletes.
+off: Cannot be chosen now.
+stays: The menu stays open after a click.
+## Side
+Below: Below the control.
+Above: Above it.
+Start: Beside it, on the side where lines begin. That is the left one, or the right one with `fromRight`.
+End: Beside it, on the other side.
+## Place
+side: The side of the control. Without room there it is the other one.
+align: At which edge of the control it stands.
+distance: How many points lie between the two.
+## Says
+role: The kind, such as `button`, `field` or `heading`.
+name: The name as the user reads it.
+value: What it holds, such as the text of a field. A field with `secret` tells nothing.
+on: Ticked, switched on or chosen.
+partly: This holds only for some of its parts.
+off: Cannot be used now.
+fixed: Can be read but not changed.
+wrong: Its value cannot be right.
+busy: Its work is not done yet.
+opens: Something belongs to it that can be opened, such as a menu.
+open: That is open now.
+at: Its place among others, such as 3 for the third. 0 is none.
+of: How many others there are.
+level: How deep a heading or a branch lies, from 1 on.
+about: More words about it. Without them it is the text of `hint`.
+focused: The keys go to it. Only `described` tells this and the next four.
+ring: It shows that it has the keys.
+hot: The pointer is on it.
+held: It looks pressed.
+frame: Its place and size in points.
+## Touch
+clicked: Pressed and let go on it, or Enter or the space bar.
+clicks: How many quick clicks it were, 2 for a double click.
+right: Pressed with the right button, or with a long press of a finger.
+hot: The pointer is on it.
+held: It was pressed here, and the button is still down.
+down: It should look pressed.
+focused: The keys go to it.
+key: The key that was just pressed, with an empty name for none.
+byKeys: The keys go to it and the user works with keys, so show a ring.
+x: Where the pointer is, from the left edge.
+y: Where it is, from the upper edge.
+heldX: Where it was when it was pressed, from the left edge.
+heldY: The same from the upper edge.
+goneX: How far it has moved to the right since then.
+goneY: How far it has moved down since then.
+width: The width in the last picture.
+height: The height in the last picture.
+## Drop
+hint: Stands there while nothing is chosen.
+width: A fixed width.
+grow: The share of the room that is left.
+off: Cannot be used now.
+most: How many entries can be seen at once.
+searchFrom: From so many entries on there is a field to search.
+## Notice
+color: The color of its edge, such as `theme().colors.good.strong`.
+millis: Milliseconds until it goes. 0 is the time of the theme.
+action: The text of a button in it, such as `Undo`.
+name: Its name for `noticeUsed` and `closeNotice`. Without one it is the text of the action.
+
+# uiparts
+## Tabs
+at: The number of the tab that is shown.
+closes: Gives each tab a cross.
+closed: The tab that the user has just closed, or -1.
+## Bar
+least: The smallest size that the user can pull to.
+most: The largest one.
+lies: The bar lies between two parts that stand below each other.
+behind: The size is that of the part after the bar.
+## Range
+from: The smallest number.
+to: The largest number.
+step: How far one key or one click goes.
+width: A fixed width.
+grow: The share of the room that is left.
+off: Cannot be used now.
+## Days
+from: The first day that is allowed, such as `2027-01-31`, or empty.
+to: The last one, or empty.
+monday: The week begins on Monday. Otherwise on Sunday.
+width: A fixed width.
+hint: Stands there while the field is empty.
+off: Cannot be used now.
+
+# uitable
+## Column
+title: The text at the top.
+width: The width in points, which the user can change.
+grow: The share of the room that is left.
+align: Where the contents of its cells stand.
+sorts: A click on the title asks for this order.
+least: The user cannot make it narrower than this.
+## Table
+own: from, held
+columns: Its columns from left to right.
+sort: The number of the column by which it is sorted, or -1.
+down: The largest comes first.
+sorted: The user has just asked for another order. Give it with `inOrder`.
+order: The numbers of the items in the order of the rows. Empty stands for 0, 1, 2 and so on.
+picked: The chosen items. `pickedItems` gives them as a list.
+at: The item that was chosen last, or -1.
+opened: The item that the user has just opened with a double click or Enter, or -1.
+single: Only one row can be chosen at a time.
+tall: The height of a row. 0.0 is that of the theme.
+
+# uifiles
+## Wish
+Open: A file that is there.
+Save: A place for a file. The dialog asks before it gives one that is there already.
+Folder: A folder.
+## Ask
+wish: What the user chooses.
+title: The heading of the dialog. Without it, it fits the wish.
+folder: Where it begins. Without it, it is the folder of the last time or that of the user.
+name: The name that stands there first with `Wish.Save`.
+endings: Shows only files with one of these endings, such as `.png`. Empty shows all.
+many: Several files at once, for `chosenFiles`.
+
+# window
+## WindowOptions
+title: What stands in the frame of the window.
+width: The width of the inside in points.
+height: The height of the inside in points.
+leastWidth: The user cannot make it narrower than this.
+leastHeight: The user cannot make it lower than this.
+display: Another display than that of the user, such as `:1`. Only on Linux.
+scale: Pixels for each point. 0 takes what the user has chosen for the screen.
+fingers: Gives each finger on a touch screen as `Event.Finger`. Without it the first one works like a mouse. Only on Linux.
+## Window
+width: The width at the start in pixels. Later ones come as `Event.Resize`.
+height: The height at the start in pixels.
+scale: Pixels for each point.
+screenWidth: The width of the whole screen in pixels.
+screenHeight: The height of the whole screen in pixels.
+own: id, number, root, theme, atoms
+## Key
+name: The character of the key without Shift, such as `a` or `7`, or a name such as `Enter`, `Left` or `F1`.
+text: What the key writes, with Shift and accents. Empty when it writes nothing.
+shift: Shift was down.
+control: Control was down.
+alt: Alt was down.
+## Event
+Press: A key goes down. One that the user holds comes again and again.
+Release: A key goes up.
+Move: The mouse pointer is at this place now.
+Leave: The pointer leaves the window.
+Down: A button of the mouse goes down: 1 is the left one, 2 the middle and 3 the right one. `clicks` is 2 for a double click.
+Up: A button of the mouse goes up.
+Finger: A finger on a touch screen, with a number of its own as long as it stays there. Only with `fingers: true`.
+Wheel: The wheel turns. `down` and `right` count its steps, below zero for up and left.
+Resize: The inside of the window has this size in pixels now.
+Expose: This part of the window has lost its picture, show it again.
+Focus: The window has the keys now, or with `false` no longer.
+Paste: The text that `askClipboard` has asked for.
+Compose: For programs that help to write Chinese and Japanese. No window sends it yet.
+Close: The user wants to close the window. It stays until you close it or the program ends.
+Start: Somebody has started the program once more, with these arguments in this folder. Only after `firstStart`.
+## FingerStep
+Down: It touches the screen.
+Move: It is at another place.
+Up: It leaves the screen.
+Gone: The system has taken it away for a gesture of its own. It is not a click.
+
+# draw
+## Area
+x: Pixels from the left.
+y: Pixels from the top.
+width: The width in pixels.
+height: The height in pixels.
+## Frame
+x: Points from the left.
+y: Points from the top.
+width: The width in points.
+height: The height in points.
+## Align
+Left: At the left edge of its box.
+Center: In the middle.
+Right: At the right edge.
+## Flow
+ByText: After the first letter of the line, which is right for a whole paragraph.
+ToRight: From left to right.
+ToLeft: From right to left, as for Arabic and Hebrew.
+## Paint
+colors: The colors in their order.
+at: Where each color stands, from 0.0 to 1.0. Without it all are equally far apart.
+angle: The direction in degrees: 0 is up, 90 to the right and 180 down.
+round: From one place outwards in all directions.
+x: For `round`: where it begins, as a part of the width. 0.5 is the middle.
+y: The same as a part of the height.
+wide: For `round`: how far the last color is away, as a part of the width. 0 reaches the farthest corner.
+high: The same as a part of the height.
+## Shape
+x: Points from the left.
+y: Points from the top.
+width: The width of the box in points.
+height: The height of the box in points.
+radius: How round all corners are, in points.
+corners: A radius for each corner: upper left, upper right, lower right and lower left.
+color: What fills the box or the path, from `rgb`. 0 fills nothing.
+until: A second color for a simple gradient from `color` to this one.
+across: The gradient goes from left to right and not from top to bottom.
+paints: Gradients on top of the color, each over the one before.
+line: The thickness of a line around the box, inside of it, or along the path.
+lineColor: The color of that line.
+shadow: How soft the shadow is and how far it reaches, in points.
+shadowColor: The color of the shadow, a quarter of black without this.
+drop: How far the shadow lies below the box.
+side: How far the shadow lies to the right of the box.
+spread: How much larger than the box the shadow is.
+inside: The shadow falls into the box.
+image: A picture that fills the box. What does not fit is cut off on both sides.
+shapes: Several shapes as one. Their places count from the corner of the whole picture.
+solid: How much the `image` or the `shapes` cover what lies below, from 0.0 to 1.0.
+path: A form as SVG files write it, such as `M4 12 L10 18 L20 6`. It counts from `x` and `y`.
+zoom: How many times as large the path is.
+text: One line of text, in the middle of the height.
+size: The size of the text in points.
+ink: The color of the text, black without this.
+align: Where the text stands in its box.
+flow: Which way the text runs.
+font: Which font of the painter to take, counted from 0.
+within: Draws only what lies in this frame.
+## Painter
+width: The width of the picture in pixels.
+height: The height of the picture in pixels.
+scale: Pixels for each point.
+fonts: The fonts for texts. The first one is the usual one.
+spare: Fonts for characters that the others do not have.
+back: The color where no shape is, white without this. 0 leaves the picture clear there.
+pixels: The picture after `paint`: blue, green, red and how solid, one byte each.
+changed: The parts that the last `paint` has drawn.
+keeps: How many bytes of drawn letters and paths it keeps for the next time.
+own: shown, masks, glyphs, kept
+## Image
+width: The width in pixels.
+height: The height in pixels.
+own: levels
+## Mask
+x: Where it starts, in pixels from the left. It can be below zero.
+y: Where it starts, in pixels from the top.
+width: The width in pixels.
+height: The height in pixels.
+cover: One byte for each pixel, from 0 for outside to 255 for inside.
+## Letter
+glyph: The number of its picture in the font. 0 when no font has it, and in the last one.
+font: The number of its font. Those of `spare` count on behind `fonts`. -1 marks the end of the line.
+x: Where it stands, in points from the left.
+at: The byte of the text where it begins.
+y: How far it stands below the line, for marks under a letter.
+## TextLine
+letters: The same as from `lineLetters`.
+cells: Every letter as readers count them, in the order of the text.
+width: How long the line is in points.
+back: The line begins on the right.
+## Cell
+at: The byte of the text where it begins.
+end: The byte behind it.
+left: Its left edge in points.
+right: Its right edge in points.
+back: It runs from right to left.
+## Stretch
+left: Where it begins, in points from the left of the line.
+right: Where it ends.
+
+# font
+## Font
+units: How many units of the font are as long as the size of the text.
+above: How far letters reach above the line on which they stand, in units.
+below: How far they reach below it.
+small: The height of an x.
+capital: The height of an H.
+glyphs: How many pictures of letters it has.
+own: data, places, shape, widths, letters, pairs, oldPairs, thickness, changes, usual, near, gsub, gpos, kinds, markKinds, markSets, plans
+## Glyph
+glyph: The number of the picture in the font.
+at: The first byte of the letters for which it stands.
+width: How far the next one stands behind it, in units of the font.
+x: How far it moves to the right.
+y: How far it moves up.

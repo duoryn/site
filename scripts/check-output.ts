@@ -288,6 +288,8 @@ if (!localRunner) {
 // What the start page says has to fit the release. A new module of the library needs a line here,
 // with a title of the start page, or it is a helper that the page leaves out.
 const titles: Record<string, string | null> = {
+  atomic: null,
+  binary: null,
   certificates: 'Certificates of your own',
   client: 'HTTP client',
   compress: null,
@@ -295,6 +297,8 @@ const titles: Record<string, string | null> = {
   crypto: 'Keys and signatures',
   csv: null,
   decimal: 'Exact amounts',
+  draw: null,
+  font: null,
   grpc: 'gRPC',
   hpack: null,
   http: 'HTTP server',
@@ -312,6 +316,7 @@ const titles: Record<string, string | null> = {
   mysql: 'MySQL and MariaDB',
   pattern: 'Patterns',
   pgjobs: 'Jobs and schedules',
+  png: null,
   postgres: 'PostgreSQL',
   process: null,
   protobuf: 'gRPC',
@@ -322,11 +327,16 @@ const titles: Record<string, string | null> = {
   time: null,
   tls: 'HTTP client',
   udp: null,
+  ui: 'Windows on the desktop',
+  uifiles: null,
+  uiparts: null,
+  uitable: null,
   unicode: null,
   unpack: null,
   utf16: null,
   web: 'HTTP server',
   websocket: 'WebSocket',
+  window: null,
 }
 const { modules } = JSON.parse(readFileSync('release/functions.json', 'utf8')) as { modules: object }
 assert.deepEqual(

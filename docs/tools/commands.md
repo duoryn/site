@@ -74,17 +74,27 @@ PASS a total has all prices
 1 passed, 0 failed
 ```
 
+With `-o` the tests become a program of their own, which you can run on another computer. `--target windows` makes it for Windows.
+
+```console
+$ duoryn test shop.duo -o shop-tests
+shop-tests
+$ ./shop-tests
+PASS a total has all prices
+1 passed, 0 failed
+```
+
 ### check
 Find errors without building anything.
 Words: compile, type check, errors, validate, autofix, missing permission
 
-No output of the program appears, because it does not run. `--all --json` is the form for editors and AI assistants. `--fix` writes missing permissions such as `uses files` into the heads of all functions that need them.
+No output of the program appears, because it does not run. `--all --json` is the form for editors and AI assistants. When nothing is wrong, it prints only `{"ok":true}`. `--fix` writes missing permissions such as `uses files` into the heads of all functions that need them.
 
 ```console
 $ duoryn check shop.duo
 OK   shop.duo
 $ duoryn check shop.duo --json
-{"ok":true,"functions":[{"name":"total","signature":"fn total(prices: List<Int>) -> Int","retains_bytes":null,"may_allocate":false,"effects":[],"line":2,"completion_events":[],"calls":[]},{"name":"main","signature":"fn main() uses console, args","retains_bytes":null,"may_allocate":true,"effects":["args","console"],"line":10,"completion_events":[],"calls":["total"]}]}
+{"ok":true}
 ```
 
 ### lint
@@ -117,7 +127,19 @@ Total: 8
 for Ada
 ```
 
-With `--library` a program answers calls from other languages, see [Use from JavaScript](/docs/tools/javascript). `--target arm64` makes a program for servers with an ARM64 processor and `--target x86-64` one for those of Intel and AMD, on any machine. With `--debug` the debugger `gdb` stops at a line and shows the variables, see [Editor and AI tools](/docs/tools/editor).
+With `--library` a program answers calls from other languages, see [Use from JavaScript](/docs/tools/javascript). `--target arm64` makes a program for servers with an ARM64 processor and `--target x86-64` one for those of Intel and AMD, on any machine. `--target windows` makes an `.exe`, see [Programs for Windows](/docs/tools/programs-for-windows), and `--target kernel` a program that needs no operating system, see [The machine itself](/docs/functions/machine). With `--debug` the debugger `gdb` stops at a line and shows the variables, see [Editor and AI tools](/docs/tools/editor).
+
+### package
+Make a file that installs the program, for the people who use it.
+Words: installer, deb, rpm, msi, setup.exe, appimage, distribute, electron-builder, icon, start menu
+
+`--deb` and `--rpm` are for Linux with packages of these kinds, `--tar` for every other Linux, `--zip` and `--setup` for Windows. [Files that install your program](/docs/tools/install-files) shows the settings for the name, the icon and the files beside it.
+
+```console
+$ duoryn package shop.duo --tar
+note: nobody knows what others may do with this program. Put a file LICENSE beside duoryn.toml, or write license = "MIT"
+build/shop-0.1.0-linux-x86_64.tar.gz with Shop 0.1.0, because duoryn.toml has no version
+```
 
 ## Learn about the language and a program
 
@@ -346,9 +368,9 @@ Words: setup, update, upgrade, path
 
 ```console
 $ duoryn install tools
-tools/current/duoryn -> 0.21.0
+tools/current/duoryn -> 0.22.0
 $ ls tools
-0.21.0
+0.22.0
 current
 ```
 

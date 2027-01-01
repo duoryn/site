@@ -3,6 +3,7 @@ title: Tests
 group: Programs
 summary: Check that your program does what you want, automatically and again after every change.
 from: Checks
+hidden: waitForOthers, wakeOthers
 ---
 
 A test is a small piece of code that calls your functions and compares the results with what you expect. Write it in the same file, behind the word `test` and a name. `duoryn test shop.duo` runs all tests of the file, and `duoryn run shop.duo` leaves them out.

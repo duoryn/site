@@ -587,6 +587,82 @@ uses files, console
 = Err("invalid file name: ")
 ```
 
+### createLink
+Make a symbolic link, a name that leads to another file or folder.
+Words: symlink, ln -s, soft link, alias, shortcut, os.symlink
+
+The first value is the new name and the second one is what it says. Nobody checks whether the target is there. A target without `/` in front counts from the folder of the link. An existing file is never replaced.
+
+```duoryn
+fn main() uses files, console {
+    writeFile("shop-2.txt", "version 2")?
+    createLink("current.txt", "shop-2.txt")?
+    print(readText("current.txt")?)
+}
+```
+
+```output
+version 2
+```
+
+Windows and browsers refuse this.
+
+```edges
+uses files, console
+> createLink("a", "missing.txt")
+= Ok(true)
+> createLink("a", "missing.txt")?
+  readText("a")
+= Err("no such file or folder: a")
+> writeFile("a", "x")?
+  createLink("a", "b")
+= Err("it exists already: a")
+> createLink("no/a", "b")
+= Err("no such file or folder: no/a")
+> createLink("", "b")
+= Err("invalid file name: ")
+```
+
+### linkTarget
+Find out whether a name is a symbolic link, and where it leads.
+Words: readlink, islink, lstat, is symlink, realpath, follow links, zip slip
+
+The functions that read, write and list follow a link without telling you. A program that unpacks files of strangers or clears a folder should ask first, or a link leads it out of its folder. `deleteFile` takes only the link away, and its target stays.
+
+```duoryn
+fn main() uses files, console {
+    writeFile("list.txt", "tea")?
+    createLink("other.txt", "list.txt")?
+    for name in ["list.txt", "other.txt"] {
+        match linkTarget(name)? {
+            Some(target) { print(name, "leads to", target) }
+            None { print(name, "is no link") }
+        }
+    }
+}
+```
+
+```output
+list.txt is no link
+other.txt leads to list.txt
+```
+
+On Windows the result is the whole path.
+
+```edges
+uses files, console
+> linkTarget("missing.txt")
+= Err("no such file or folder: missing.txt")
+> createDir("photos")?
+  linkTarget("photos")
+= Ok(None)
+> createLink("a", "missing.txt")?
+  linkTarget("a")
+= Ok(Some("missing.txt"))
+> linkTarget("")
+= Err("invalid file name: ")
+```
+
 ## Folders
 
 ### listDir

@@ -410,3 +410,41 @@ x E206  type mismatch: expected Text, got Int, intText(n) makes a Text
 # One of its cases carries a value, so there is no `from`.
 x E210  Shape.from needs an enum without values, compare the text and write Shape.Circle(radius: Float)
 ```
+
+### all
+Get a list of all cases of an enum.
+Words: enum values, iterate over an enum, values(), Object.values, list of options, all cases, CaseIterable, menu
+Form: `ENUM.all`
+
+It has no parentheses. The cases stand in the order in which you have written them. So a menu or a check of every case gets a new case by itself. It works only for an enum in which no case carries values.
+
+```duoryn
+enum Size { Small Medium Large }
+
+fn main() {
+    print(Size.all.map(size => size.name).join(", "))
+    for i, size in Size.all { print(i + 1, size.name) }
+}
+```
+
+```output
+Small, Medium, Large
+1 Small
+2 Medium
+3 Large
+```
+
+```edges
+enum Size { Small Medium Large as "XL" }
+enum Shape { Circle(radius: Float) Empty }
+> Size.all
+= ["Small","Medium","XL"]
+> Size.all.len
+= 3
+> Size.all[0] == Size.Small
+= true
+> Size.all()
+x E100  expected a comma or ) behind an argument, found (
+> Shape.all
+x E210  Shape.all needs an enum without values, because Shape.Circle(radius: Float) has many
+```

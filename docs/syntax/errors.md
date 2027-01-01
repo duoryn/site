@@ -187,9 +187,9 @@ fn total(lines: List<Text>) -> Result<Int> {
 > total(["x"])? + 1
 ! expected an Int, found "x"
 > 5?
-x E209  ? stands behind a Result or an Option, got Int, a choice between two values is written if n == 1 { a } else { b }
+x E209  ? stands behind a Result or an Option, got Int, which cannot fail, so leave the ? out
 > parseInt("5")??
-x E209  ? stands behind a Result or an Option, got Int, a choice between two values is written if n == 1 { a } else { b }
+x E209  ? stands behind a Result or an Option, got Int, which cannot fail, so leave the ? out
 > ["tea"].find(name => name == "tea")?
 # `main` can pass on an error, but no missing value.
 x E209  ? behind an Option needs a function that returns an Option, write getOr(value) for a missing one or take it apart with match

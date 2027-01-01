@@ -23,7 +23,7 @@ true
 
 Compression writes the same data with fewer bytes. Long texts, JSON and HTML often shrink to a quarter. Pictures and videos are compressed already and gain nothing.
 
-The module `compress` writes two formats that every browser reads: `"gzip"`, which also makes `.gz` files, and `"br"`, called Brotli. `decompress` reads both, and the formats of ZIP files and HTTP. The module `unpack` reads Zstandard, LZ4 and Snappy, which databases and message servers use.
+The module `compress` writes two formats that every browser reads: `"gzip"`, which also makes `.gz` files, and `"br"`, called Brotli. It also writes `"deflate"`, which PNG pictures have inside, and `"raw"`, which ZIP files have inside. `decompress` reads all four. The module `unpack` reads Zstandard, LZ4 and Snappy, which databases and message servers use.
 
 In a server, `compressed(response)` from the module `web` does all of this for you.
 
@@ -67,7 +67,7 @@ fn main() uses files, console {
 true
 ```
 
-The name of the format is `"gzip"` or `"br"`. With an empty name the data stays as it is, and any other name stops the program.
+The name of the format is `"gzip"`, `"br"`, `"deflate"` or `"raw"`. With an empty name the data stays as it is, and any other name stops the program.
 
 ```duoryn
 use compress
@@ -91,6 +91,11 @@ use crypto
 > compress("gzip", "a").len
 # A very short text becomes longer.
 = 26
+> decompress("deflate", compress("deflate", "tea"), 100)?.asText()
+= "tea"
+> compress("gzip", "tea").len - compress("raw", "tea").len
+# The same bytes without the frame around them.
+= 18
 > compress("gzip", "a".repeat(100000)).len < 1000
 = true
 > hexText(compress("gzip", "tea").take(3))
@@ -101,7 +106,7 @@ use crypto
 = true
 > compress("GZIP", "tea").asText()
 # The name stands in small letters.
-! expected gzip, br or an empty text, found GZIP
+! expected gzip, br, deflate, raw or an empty text, found GZIP
 > compress("", "tea").asText()
 = "tea"
 > compress("gzip", "tea").asText()
@@ -114,7 +119,7 @@ use crypto
 = true
 > compress("tea", "gzip").asText()
 # The name of the format stands in front, here the two are mixed up.
-! expected gzip, br or an empty text, found tea
+! expected gzip, br, deflate, raw or an empty text, found tea
 > compress("gzip", 5)
 x E206  wrong arguments to compress: got (Text, Int), it is declared as fn compress(encoding: Text, data: Bytes) -> Bytes
 ```
@@ -174,7 +179,7 @@ true
 Read data that somebody has compressed.
 Words: gunzip, inflate, unzip, uncompress, extract, zlib, zip bomb
 
-The names are `"gzip"`, `"deflate"` as in HTTP and zlib, and `"raw"` for the plain form in ZIP files. The last value is how many bytes the result may have, so a small message cannot fill your memory.
+The names are `"gzip"`, `"br"`, `"deflate"` as in HTTP, zlib and PNG, and `"raw"` for the plain form in ZIP files. The last value is how many bytes the result may have, so a small message cannot fill your memory.
 
 ```duoryn
 use compress
@@ -246,9 +251,9 @@ use crypto
 = "6300"
 > compressStart("zip").data.len
 # This name is not known.
-! expected gzip, br or an empty text, found zip
+! expected gzip, br, deflate, raw or an empty text, found zip
 > compressPart(compressStart("zip"), "tea").data.asText()
-! expected gzip, br or an empty text, found zip
+! expected gzip, br, deflate, raw or an empty text, found zip
 > compressPart(compressStart("gzip"), "").data.len
 = 0
 > let start = compressStart("gzip")
@@ -319,6 +324,36 @@ true
 = true
 > crc32(5)
 x E206  wrong arguments to crc32: got (Int), it is declared as fn crc32(data: Bytes) -> Int
+```
+
+### adler32
+Work out the checksum that stands at the end of data in the format of zlib.
+Words: checksum, zlib, adler, png, rolling checksum
+
+`compress("deflate", data)` adds it by itself and `decompress` compares it. You need it only when you read or write such data by hand. For your own files `crc32` is the better choice.
+
+```duoryn
+use compress
+
+fn main() {
+    print(adler32("hello"))
+    print(adler32("hallo"))
+}
+```
+
+```output
+103547413
+102498833
+```
+
+```edges
+> adler32("")
+= 1
+> adler32("a")
+= 6422626
+> adler32("Wikipedia")
+# The usual test value, `11e60398` in hex.
+= 300286872
 ```
 
 ## Read what other programs have packed

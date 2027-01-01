@@ -420,6 +420,44 @@ x E206  a Decimal has no %, write a.remainder(b)
 ! division by zero
 ```
 
+### tryDividedBy, tryRemainder
+Divide and get an error instead of a stop when the divisor is zero.
+Words: safe division, divide by zero, checked division, user input
+
+`dividedBy` and `remainder` stop the program when somebody divides by zero. Take these two when the numbers come from a user or a file. They give a `Result`.
+
+```duoryn
+use decimal
+
+fn main() {
+    let total: Decimal = 100
+    for people in [3, 0] {
+        match total.tryDividedBy(people, 2, Rounding.HalfEven) {
+            Ok(share) { print("each pays", share) }
+            Err(reason) { print("nobody can pay:", reason) }
+        }
+    }
+}
+```
+
+```output
+each pays 33.33
+nobody can pay: division by zero
+```
+
+```edges
+> decimal(7).tryDividedBy(2, 2, Rounding.HalfUp)?
+= 3.5
+> decimal(7).tryDividedBy(0, 2, Rounding.HalfUp).isErr()
+= true
+> decimal(7).tryDividedBy(2, 100001, Rounding.HalfUp)?
+! expected up to 100000 places, found 100001
+> decimal(7).tryRemainder(2)?
+= 1
+> decimal(7).tryRemainder(0)?
+! division by zero
+```
+
 ### decimalSum
 Add up a list of exact numbers.
 Words: total, sum of a list, invoice
@@ -534,6 +572,42 @@ x E206  wrong arguments to squareRoot: got (Decimal), it is declared as fn squar
 x E205  sqrt takes a Float, for this Decimal write a.squareRoot(10, Rounding.HalfEven) with the digits behind the point
 > decimal(-1).squareRoot(5, Rounding.HalfEven)
 ! a negative number has no square root
+```
+
+### tryRaised, trySquareRoot
+Take a power or a root and get an error instead of a stop when there is none.
+Words: safe sqrt, root of a negative number, checked power, overflow
+
+They do the same as `raised` and `squareRoot` and give a `Result`. An error comes for a power below 0, for a result with too many digits and for the root of a negative number.
+
+```duoryn
+use decimal
+
+fn main() {
+    print(decimal(2).tryRaised(10)?)
+    match decimal(-4).trySquareRoot(5, Rounding.HalfEven) {
+        Ok(root) { print(root) }
+        Err(reason) { print(reason) }
+    }
+}
+```
+
+```output
+1024
+a negative number has no square root
+```
+
+```edges
+> decimal(1.5).tryRaised(2)?
+= 2.25
+> decimal(1.5).tryRaised(-1)?
+! expected a power of 0 or more, found -1
+> decimal(1.5).tryRaised(100001)?
+! the power 100001 has too many digits
+> decimal(9).trySquareRoot(2, Rounding.HalfEven)?
+= 3
+> decimal(9).trySquareRoot(-1, Rounding.HalfEven)?
+= 0
 ```
 
 ### negated

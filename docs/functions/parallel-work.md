@@ -187,3 +187,62 @@ let none: List<Int> = []
 > ["a"].togetherMap(double)
 x E206  togetherMap needs a function from Text with a result, its name or x => ..., got fn double(n: Int) -> Int
 ```
+
+### waitForOthers, wakeOthers
+Let one function of `together` sleep until another one has something for it.
+Words: condition variable, event, signal, notify, channel, await event, producer consumer, wake up, queue
+Form: `waitForOthers(timeoutMillis: Int) -> Bool uses clock`, `wakeOthers() uses clock`
+
+One function makes something and another one waits for it. Put the work into a variable outside of functions and call `wakeOthers()`. All others that sleep in `waitForOthers` then go on and look whether there is something to do.
+
+```duoryn
+var orders: List<Text> = []
+var done = false
+
+fn main() uses clock, console, workspace {
+    together([() => cook(), () => take()])
+}
+
+fn take() -> Int uses clock, workspace {
+    for order in ["tea", "soup"] {
+        sleepMillis(20)
+        orders = orders + [order]
+        wakeOthers()
+    }
+    done = true
+    wakeOthers()
+    return 0
+}
+
+fn cook() -> Int uses clock, console, workspace {
+    while !done || orders.len > 0 {
+        if orders.len == 0 {
+            waitForOthers(-1)
+            continue
+        }
+        print("cooking", orders[0])
+        orders = orders.slice(1, orders.len)
+    }
+    return 0
+}
+```
+
+```output
+cooking tea
+cooking soup
+```
+
+The number says for how many milliseconds to sleep at most, and -1 means as long as it takes. The result is `true` when somebody has called `wakeOthers`, and `false` when the time is over. A call that came since the last wait counts too, so none gets lost. Always look again after waking, as `cook` does, because the call may have been for somebody else.
+
+With -1 and nobody left who could call `wakeOthers` the program waits forever. `wakeOthers` also wakes a window of the module [ui](/docs/libraries/ui), so its next picture shows the new values.
+
+```edges
+uses clock
+> together([() => waitForOthers(10)])
+# Nobody calls `wakeOthers`, so the time runs out.
+= [false]
+> together([() => waitForOthers(1000), () => { wakeOthers() return false }])
+= [true,false]
+> waitForOthers(10)
+! waitForOthers belongs into a function of together, where another one can call wakeOthers
+```

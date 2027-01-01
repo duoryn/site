@@ -495,6 +495,36 @@ x E205  wrong arguments to parseInt: got (Result<Text>), write parseInt(text: Te
 x E205  unknown function: getenv, Duoryn has environment
 ```
 
+### systemName
+Ask for which system the program is built.
+Words: platform, os, process.platform, sys.platform, runtime.GOOS, uname, windows or linux, operating system
+
+The answer is `"linux"` or `"windows"`. Use it where the two differ, such as the folder for settings. Most programs never need it, because paths with `/` and all usual functions work on both.
+
+```duoryn
+fn main() uses console, env {
+    let folder = if systemName() == "windows" {
+        environment("APPDATA").getOr("C:/")
+    } else {
+        environment("HOME").getOr("/tmp") + "/.config"
+    }
+    print(folder != "")
+    print(systemName())
+}
+```
+
+```output
+true
+linux
+```
+
+```edges
+> systemName() == "linux"
+= true
+> ["linux", "windows"].contains(systemName())
+= true
+```
+
 ## Time
 
 ### unixMillis

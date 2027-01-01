@@ -50,6 +50,12 @@ export function anchor(name: string) {
   }).join('-')
 }
 
+// A part of the guide can have the name of a function, which stands on the same page.
+const partId = (topic: Topic, title: string) =>
+  (topic.chapters.flatMap((c) => c.entries).some((entry) => entry.names.map(anchor).includes(slug(title)))
+    ? 'about-'
+    : '') + slug(title)
+
 const programs = (entry: Entry) => entry.parts.filter(isExample)
 // The name of an example in the address of the playground, such as text.split.
 const exampleKey = (topic: Topic, entry: Entry, i: number) =>
@@ -133,7 +139,7 @@ export function topicPage(topic: Topic, release: Release, extra: Extra) {
     if (!ran) throw Error(`${topic.path}, ${name}: run bun run sync:functions first`)
     const output =
       item.kind === 'check'
-        ? '<p class="fn-label">Needs a server or a network, so its output is not shown here.</p>'
+        ? `<p class="fn-label">${topic.group === 'Desktop' ? 'Shows a window. Save it as main.duo and start it with duoryn run main.duo.' : 'Needs a server or a network, so its output is not shown here.'}</p>`
         : box(
             item.kind === 'stops' ? 'Stops with' : item.kind === 'test' ? 'Output of duoryn test' : 'Output',
             name,
@@ -270,7 +276,7 @@ export function topicPage(topic: Topic, release: Release, extra: Extra) {
       parts
         .map(
           (part) =>
-            `<h4 id="${slug(part.title)}"><a href="#${slug(part.title)}">${escapeText(part.title)}</a></h4>${body(part.text, part.title)}`,
+            `<h4 id="${partId(topic, part.title)}"><a href="#${partId(topic, part.title)}">${escapeText(part.title)}</a></h4>${body(part.text, part.title)}`,
         )
         .join('')
     )
@@ -350,7 +356,7 @@ export function topicPage(topic: Topic, release: Release, extra: Extra) {
         'In detail',
         extra.chapters.flatMap(({ title, id, parts }) => [
           { id, label: title, plain: true },
-          ...parts.map((part) => ({ id: slug(part.title), label: part.title, plain: true })),
+          ...parts.map((part) => ({ id: partId(topic, part.title), label: part.title, plain: true })),
         ]),
       ) + extra.chapters.map((chapter, i) => chapterHtml(chapter, !i && !!start && !start.example)).join(''),
     programsHtml.length &&
@@ -482,6 +488,8 @@ export const topicFinds = (topic: Topic, chapters: GuideChapter[]): Found[] => [
     ),
   ...chapters.flatMap(({ title, id, parts }): Found[] => [
     [topic.title, title, topic.path + '#' + id, ''],
-    ...parts.map((part): Found => [topic.title, part.title, topic.path + '#' + slug(part.title), '']),
+    ...parts.map(
+      (part): Found => [topic.title, part.title, topic.path + '#' + partId(topic, part.title), ''],
+    ),
   ]),
 ]

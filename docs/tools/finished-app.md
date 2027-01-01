@@ -114,7 +114,7 @@ $ ./shop-app
 Total: 8
 ```
 
-`shop-app` is a program for Linux and the processor of the computer that built it. `--target arm64` or `--target x86-64` makes it for the other one. It needs no Duoryn, no library and no other file on the computer where it runs. Copy it there, and it is installed. For a container an empty image is enough.
+`shop-app` is a program for Linux and the processor of the computer that built it. `--target arm64` or `--target x86-64` makes it for the other one, and `--target windows` makes an `.exe` for Windows. It needs no Duoryn, no library and no other file on the computer where it runs. Copy it there, and it is installed. For a container an empty image is enough.
 
 ## See what it needs
 
@@ -133,4 +133,6 @@ fn main()
 - A program that answers requests: [Build a small service](/docs/service) and the library [http](/docs/libraries/http)
 - Start it with the computer, behind a proxy or in a container: [Services on Linux](/docs/services)
 - A library for the browser, Node.js or Cloudflare Workers: [Use from JavaScript](/docs/tools/javascript)
-- A program for Windows or macOS: the [portable edition](/get-started#portable)
+- A program for Windows: [Programs for Windows](/docs/tools/programs-for-windows)
+- An installer with an entry in the menu: [Files that install your program](/docs/tools/install-files)
+- A computer with macOS, or the compiler on Windows: the [portable edition](/get-started#portable)

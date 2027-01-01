@@ -72,8 +72,8 @@ export default function GetStarted() {
         </dl>
         <p>
           <strong>Native</strong> is the full compiler for Linux with 4 KiB pages, on x86-64 and ARM64. It
-          makes executables for both and has files, workers, servers and stores. It also runs in WSL and in
-          containers.
+          makes executables for both, and <a href="/docs/tools/programs-for-windows">programs for Windows</a>.
+          It has files, workers, servers and stores, and also runs in WSL and in containers.
         </p>
         <p>
           <strong>Portable</strong> runs console programs through WebAssembly and brings its own Node.js. It

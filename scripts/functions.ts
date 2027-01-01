@@ -117,7 +117,7 @@ function membersOf(signature: string, blanks: boolean) {
     for (const [i, sign] of Array.from(line).entries()) {
       if (sign === '"' && line[i - 1] !== '\\') quoted = !quoted
       if (!quoted && '([{<'.includes(sign)) depth++
-      if (!quoted && ')]}>'.includes(sign)) depth--
+      if (!quoted && ')]}>'.includes(sign) && !(sign === '>' && line[i - 1] === '-')) depth--
       if (!quoted && !depth && (sign === ',' || (blanks && sign === ' '))) end()
       else member += sign
     }
@@ -201,7 +201,7 @@ export function readTopic(info: TopicInfo, release: Release): Topic {
   const fields = Object.fromEntries(
     header.split('\n').map((line) => {
       const [, name, value] =
-        /^(title|group|summary|from|module|hidden|guide|programs): (.+)$/.exec(line) ?? []
+        /^(title|group|summary|from|module|hidden|guide|programs|types): (.+)$/.exec(line) ?? []
       if (!name) throw Error(`${key}: unknown line in the header: ${line}`)
       return [name, value!.trim()]
     }),
@@ -274,7 +274,8 @@ export function readTopic(info: TopicInfo, release: Release): Topic {
     guide: list('guide', ';'),
     programs: list('programs'),
     intro: partsOf(intro, key),
-    types: module.flatMap((name) => typesOf(name, release)),
+    // `types: PATH` names the page of the same module that has its types.
+    types: fields.types ? [] : module.flatMap((name) => typesOf(name, release)),
     chapters,
     missing: [...missing],
   }
@@ -301,10 +302,10 @@ export const edgesOf = (topic: Topic) =>
   )
 export const edgesHash = (edges: Edges) =>
   hash(new TextEncoder().encode('edges\0' + writeEdges(edges))).slice(0, 24)
-// Several pages can share a section of the reference. A name is forgotten when none of them has it.
+// Several pages can share a section of the reference or a module. A name is forgotten when none of them has it.
 export function forgotten(read: Topic[]) {
   const described = new Set<string>()
-  const source = (topic: Topic) => topics.find(({ id }) => id === topic.id)!.from
+  const source = (topic: Topic) => topics.find(({ id }) => id === topic.id)!.from || topic.module.join()
   for (const topic of read)
     for (const { entries } of topic.chapters)
       for (const { names } of entries) for (const name of names) described.add(source(topic) + '/' + name)

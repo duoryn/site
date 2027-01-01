@@ -379,7 +379,7 @@ let db = postgresAt("postgres://ada@127.0.0.1:1/shop")?
 x E206  wrong arguments to pgQueryAll: got (Postgres, List<Text>), it is declared as fn pgQueryAll(db: Postgres, statements: List<PgStatement>) -> List<Result<Rows>>
 > pgQueryAll(db, [pgStatement("select 1", [])])?
 # The result is a list with a `Result` for each statement.
-x E209  ? stands behind a Result or an Option, got List<Result<Rows>>, a choice between two values is written if n == 1 { a } else { b }
+x E209  ? stands behind a Result or an Option, got List<Result<Rows>>, which cannot fail, so leave the ? out
 > pgStatement("select $1", [Some("tea"), None])
 # It only holds the statement and sends nothing.
 = {"sql":"select $1","values":["tea",null]}

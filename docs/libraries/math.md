@@ -406,6 +406,101 @@ x E206  wrong arguments to randomInt: got (Float, Float), it is declared as fn r
 x E205  unknown function: random, Duoryn has randomBytes
 ```
 
+### seededInt
+Get numbers that look random but are the same at every run.
+Words: seed, pseudo random, prng, reproducible, procedural generation, noise, simulation, srand, mulberry32
+
+The first value is the seed, and the second one counts the steps. The same two always give the same number, so a game can build the same map again from one number. The last two are the limits, and both can come up.
+
+```duoryn
+use math
+
+fn main() {
+    let seed = 42
+    var rolls: List<Int> = []
+    for step in 0..8 { rolls.push(seededInt(seed, step, 1, 6)) }
+    print(toJson(rolls))
+}
+```
+
+```output
+[4,6,5,2,5,4,4,6]
+```
+
+It needs no permission and remembers nothing. For a map take the place as the step, such as `seededInt(seed, y * width + x, 0, 3)`. Anybody who knows the seed can work out all numbers, so never use it for passwords, keys or games about money. `randomInt` is for those.
+
+```edges
+> seededInt(1, 1, 5, 5)
+= 5
+> seededInt(7, 3, 1, 100) == seededInt(7, 3, 1, 100)
+= true
+> seededInt(1, 0, 6, 1)
+! seededInt takes the lower limit first
+```
+
+### shuffled
+Put the items of a list into a random order that depends on a number.
+Words: shuffle, mix, permute, random order, cards, sample, Fisher Yates
+
+The list itself stays as it is. The same number always gives the same order.
+
+```duoryn
+use math
+
+fn main() {
+    let cards = ["ace", "king", "queen", "jack"]
+    print(shuffled(cards, 1).join(", "))
+    print(shuffled(cards, 2).join(", "))
+}
+```
+
+```output
+king, ace, jack, queen
+king, ace, queen, jack
+```
+
+For another order at every run take `shuffled(cards, randomInt(0, 1000000000))`, which needs `uses random`.
+
+```edges
+> shuffled(emptyList<Int>(), 1)
+= []
+> shuffled([1], 9)
+= [1]
+> shuffled([1, 2, 3, 4, 5], 3).sorted()
+= [1,2,3,4,5]
+```
+
+### bitCount
+Count the bits of a number that are 1.
+Words: popcount, population count, hamming weight, count set bits, bitset, flags, hamming distance
+
+```duoryn
+use math
+
+fn main() {
+    // Which days a shop is open, one bit for each: 62 has the bits 0111110.
+    let open = 62
+    print(bitCount(open), "days")
+    // In how many bits two numbers differ
+    print(bitCount(bitXor(12, 10)))
+}
+```
+
+```output
+5 days
+2
+```
+
+```edges
+> bitCount(0)
+= 0
+> bitCount(255)
+= 8
+> bitCount(-1)
+# A negative number has its upper bits set.
+= 64
+```
+
 ### clamp
 Keep a number between a lower and an upper limit.
 Words: limit, restrict, bound, between, constrain, saturate, min max

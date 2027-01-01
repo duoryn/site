@@ -2,6 +2,7 @@ import '../styles/home.css'
 import '../styles/illustrations.css'
 import '../styles/figures.css'
 import {
+  appWindow,
   archive,
   arrowRight,
   arrowUpRight,
@@ -13,7 +14,9 @@ import {
   calendarClock,
   chartLine,
   chevronRight,
+  cpu,
   database,
+  download,
   fileCode,
   flaskConical,
   hardDrive,
@@ -34,7 +37,7 @@ import {
   zap,
 } from '@prismora/icons'
 import { For } from 'fyrqo'
-import { Start, Try, Link, Icon } from '../components/Common'
+import { CodeBox, Start, Try, Link, Icon } from '../components/Common'
 import { Illustration, Showcase } from '../components/Memory'
 import { Walkthrough } from '../components/Walkthrough'
 import { ServiceChart } from '../components/Bench'
@@ -45,6 +48,7 @@ import { goesOn, mistakes, warned } from '../lib/mistakes'
 import { decimal, headline, measuredWith } from '../lib/results'
 import { metadata } from '../lib/site'
 import release from '../generated/release.json'
+import desktop from '../generated/desktop.json'
 
 export const head = metadata(
   '/',
@@ -153,6 +157,24 @@ const included = [
     'Your own data files',
     'Files that stay open, shared memory and numbers in place, for databases and indexes.',
     '/docs/functions/files#your-own-data-files',
+  ],
+  [
+    appWindow,
+    'Windows on the desktop',
+    'Controls, tables, menus and themes, with letters of every script.',
+    '/docs/libraries/controls',
+  ],
+  [
+    download,
+    'Files that install it',
+    'A .deb, .rpm or archive for Linux, and a ZIP or a setup for Windows.',
+    '/docs/tools/install-files',
+  ],
+  [
+    cpu,
+    'Without a system',
+    'The same language for a kernel of your own, started in QEMU.',
+    '/docs/functions/machine',
   ],
   [
     layers,
@@ -353,6 +375,34 @@ export default function Home() {
           </div>
         </section>
         <Features />
+        <section class="feature two desktop" id="desktop" aria-labelledby="desktop-title">
+          <div>
+            <p class="eyebrow">Desktop</p>
+            <h2 id="desktop-title">Windows, in the same language.</h2>
+            <p>
+              Buttons, fields, lists, tables, menus and dialogs come with the compiler, without a toolkit to
+              install. This is the whole program. Built on Linux, it runs on Linux and Windows as one file.
+            </p>
+            <img
+              class="in-light"
+              src="/tasks-light.png"
+              width="420"
+              height="320"
+              loading="lazy"
+              alt="A window with a field, a button, four tasks to tick and a bar that shows that half of them are done"
+            />
+            <img
+              class="in-dark"
+              src="/tasks-dark.png"
+              width="420"
+              height="320"
+              loading="lazy"
+              alt="The same window with dark colors"
+            />
+            <Link href="/docs/libraries/ui" text="Open your first window" />
+          </div>
+          <CodeBox name="tasks.duo" code={desktop.code} label="A list of things to do in a window" />
+        </section>
         <section class="feature two performance" id="performance">
           <div>
             <p class="eyebrow">Performance</p>

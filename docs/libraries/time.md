@@ -605,6 +605,51 @@ let berlin = timeZone("Europe/Berlin")?
 x E206  wrong arguments to localMillis: got (Zone, Text), it is declared as fn localMillis(zone: Zone, local: Moment) -> Result<Int>
 ```
 
+### parseLocal
+Read a date and time as people in a place write them, without an offset.
+Words: datetime-local, parse local time, form input, input type datetime-local, strptime, naive datetime
+
+A field for a date and time in a web page sends a text such as `2026-07-01T14:00`. It does not say where this time holds, so give the zone.
+
+```duoryn
+use time
+
+fn main() uses files, console {
+    let berlin = timeZone("Europe/Berlin")?
+    print(isoTime(parseLocal(berlin, "2026-07-01T14:00")?))
+    // A date alone is its first moment in this place.
+    print(isoTime(parseLocal(berlin, "2026-07-01")?))
+}
+```
+
+```output
+2026-07-01T12:00:00.000Z
+2026-06-30T22:00:00.000Z
+```
+
+Times that occur twice or never in a year work as with `localMillis`. A text that ends in `Z` or an offset says by itself where it holds, and then the zone does not count.
+
+```edges
+uses files, console
+let berlin = timeZone("Europe/Berlin")?
+> parseLocal(berlin, "1970-01-01T01:00")
+= Ok(0)
+> parseLocal(berlin, "1970-01-01 01:00:30")
+= Ok(30000)
+> parseLocal(berlin, "1970-01-01T00:00Z")
+# This one is in UTC.
+= Ok(0)
+> localTime(berlin, parseLocal(berlin, "2026-03-29T02:30")?)
+# This hour does not exist, so the result is one hour later.
+= "2026-03-29T03:30:00.000+02:00"
+> parseLocal(berlin, "2026-02-30")
+= Err("expected a local time that exists, such as 2026-12-22T16:34, found \"2026-02-30\"")
+> parseLocal(berlin, "24.12.2026")
+= Err("expected a local time that exists, such as 2026-12-22T16:34, found \"24.12.2026\"")
+> parseLocal(berlin, "")
+= Err("expected a local time that exists, such as 2026-12-22T16:34, found \"\"")
+```
+
 ### addLocalDays
 Go some days forward or back and keep the time on the clock.
 Words: tomorrow, yesterday, next week, add days, daily appointment, same time
