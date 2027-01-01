@@ -163,8 +163,13 @@ describe('function reference', () => {
       if (!known.some(({ name }) => all.has(name)))
         expect(known.map((k) => section + ': ' + k.name)).toEqual([])
     const used = new Set(read.flatMap((t) => t.module))
-    // Only other modules of the library load these two.
-    expect(Object.keys(release.modules).filter((name) => !used.has(name))).toEqual(['hpack', 'http2line'])
+    // Only other modules of the library load these.
+    expect(Object.keys(release.modules).filter((name) => !used.has(name))).toEqual([
+      'hpack',
+      'http2line',
+      'uibar',
+      'uireader',
+    ])
   })
   test('finds the page of every example', () => {
     for (const { id, path } of topics) expect(topicPath(id)).toBe(path)

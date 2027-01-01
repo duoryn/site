@@ -9,8 +9,8 @@ export const stem = `duoryn-${version}-${target}`
 export const archive = stem + '.tar.gz'
 const webStem = `duoryn-${version}-playground`
 export const webArchive = webStem + '.tar.gz'
-export const compilerHash = 'd75042b544d6b8938923e9fa7fd67d8eb4a21af9b6493852a7f4564bd2c19981'
-export const compilerBytes = 5_373_942
+export const compilerHash = '74a23204a52da87a48eca444c38c4faf82511a8b3bb84f65dd3a1ff81c9f0b50'
+export const compilerBytes = 5_545_386
 // The compiler behind release/languages.json. The measurements can be older than the release, and `measuredWith` says with which version they were made.
 export const measured = {
   version: '0.21.0',

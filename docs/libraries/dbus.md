@@ -461,7 +461,7 @@ For a number with a point write a `match` as in the example of `askBus`.
 > busRealOf(BusValue.Real(2.5))
 = 2.5
 > busRealOf(busInt(5))
-= 5.0
+= 5
 > busNumberOf(busText("5"))
 = 0
 > busItemsOf(BusValue.Any(BusValue.List("i", [busInt(1), busInt(2)]))).len
