@@ -17,6 +17,8 @@ A function that works with files says so in its head with the permission `files`
 
 A path such as `notes.txt` starts in the folder in which the program was started. Files can always fail: the file is missing, or the disk is full. That is why every call needs a `?`, which passes the error on, or a `match`.
 
+A picture or a page that belongs to your program can stand inside of it. See [`embed`](/docs/functions/bytes#embed).
+
 ## Read a file
 
 ### readText

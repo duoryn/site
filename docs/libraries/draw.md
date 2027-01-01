@@ -370,7 +370,81 @@ fn main() uses console, env, files {
 }
 ```
 
-Chinese, Japanese and Korean letters and pictures such as 😀 are not among them. Khmer, Burmese, Sinhala and Tibetan show one sign after the other, which is wrong for these scripts.
+Chinese, Japanese and Korean letters and [pictures such as 😀](#hasColors) are not among them, so add a font for these yourself. Khmer, Burmese, Sinhala and Tibetan show one sign after the other, which is wrong for these scripts.
+
+### hasColors, isEmoji
+Show pictures such as 😀 in their colors, and find out which font and which character has them.
+Words: emoji, color font, emoticon, smiley, flag, skin tone, Noto Color Emoji, Segoe UI Emoji, COLR, CBDT, twemoji
+
+Emoji come from a font of their own. Put it into `spare`, and every text shows them, also with skin tones and as flags and families. On Linux its file is usually `NotoColorEmoji.ttf` and on Windows `seguiemj.ttf`.
+
+```duoryn check
+use draw
+use font
+use png
+
+fn main() uses console, env, files {
+    let fonts = systemFonts()
+    let usual = firstFont(fonts, ["UbuntuSans", "DejaVuSans", "LiberationSans-Regular", "segoeui"])?
+    let pictures = openFont(firstFont(fonts, ["NotoColorEmoji", "seguiemj"])?, 400)?
+    print("in colors:", hasColors(pictures))
+    var painter = Painter { width: 260, height: 50, fonts: [openFont(usual, 400)?], spare: [pictures] }
+    painter = paint(painter, [Shape { x: 10.0, width: 240.0, height: 50.0, text: "Well done 😀 👍🏽 🇯🇵", size: 24.0 }])
+    writeFile("done.png", writePng(imageOf(260, 50, painter.pixels)?))?
+}
+```
+
+Some newer fonts have gradients in their pictures (COLR version 1). `hasColors` is `false` for them when they have no others, and they show no colors. `isEmoji` takes the number of a character in Unicode and says whether it is such a picture:
+
+```duoryn
+use font
+use unicode
+
+fn main() {
+    for letter in ["😀", "⏰", "a", "1"] { print(letter, isEmoji(codesOf(letter)[0])) }
+}
+```
+
+```output
+😀 true
+⏰ true
+a false
+1 false
+```
+
+Windows from the module [ui](/docs/libraries/ui) find the font by themselves.
+
+```edges
+> isEmoji(0x1F600)
+= true
+> isEmoji(65)
+= false
+> isEmoji(0x2764)
+# ❤ is a plain sign unless the sign U+FE0F stands behind it.
+= false
+> isEmoji(0x1F1E9)
+# One half of a flag
+= true
+```
+
+### evenDigits
+Give all digits of a font the same width, so that numbers stand still and line up.
+Words: tabular numbers, tabular-nums, font-variant-numeric, tnum, monospaced digits, timer, table of numbers, lining figures
+
+In many fonts a 1 is narrower than an 8. Then a number that counts shakes, and numbers below each other do not line up. It gives the same font back with other digits. In a window of `ui` the field `even` of `Type` and `Entry` does this.
+
+```duoryn check
+use draw
+use font
+
+fn main() uses console, env, files {
+    let font = openFont(firstFont(systemFonts(), ["UbuntuSans", "DejaVuSans", "LiberationSans-Regular", "segoeui"])?, 400)?
+    let painter = Painter { width: 200, height: 40, fonts: [font, evenDigits(font)] }
+    for number in ["1111", "8888"] { print(number, textWidth(painter, 0, 16.0, number), textWidth(painter, 1, 16.0, number)) }
+}
+```
+
+The letters stay as they are. A font that has digits of equal width for this purpose gives its own.
 
 ### textWidth
 Measure how long a line of text is.
@@ -589,11 +663,11 @@ fn main() uses console, env, files {
 
 `paint` uses the functions of this part itself. You need them only for something else than a picture on the screen, such as a cutter, a plotter or a stamp from letters.
 
-### pathPieces, strokePieces, outlineMask
+### pathPieces, outlineMask
 Turn a path into straight pieces, and straight pieces into covered pixels.
-Words: flatten path, polygon, bezier, stroke to path, rasterizer, antialiasing, mask, plotter, cnc
+Words: flatten path, polygon, bezier, rasterizer, antialiasing, mask, plotter, cnc
 
-A piece is four numbers: x and y of its start, x and y of its end. `strokePieces` gives the outline of a line along them with this width. `outlineMask` tells for each pixel how much of it lies inside, from 0 to 255.
+A piece is four numbers: x and y of its start, x and y of its end. `outlineMask` tells for each pixel how much of it lies inside, from 0 to 255.
 
 ```duoryn
 use draw
@@ -607,8 +681,6 @@ fn main() {
         for x in 0..mask.width { line += intText(mask.cover[y * mask.width + x]).padStart(4, " ") }
         print(line)
     }
-    let thick = outlineMask(strokePieces(pathPieces("M5 5 H25", 1.0), 4.0))
-    print(thick.width, thick.height)
 }
 ```
 
@@ -622,10 +694,52 @@ starts at 1 1
  255 128   0   0   0   0   0
  128   0   0   0   0   0   0
    0   0   0   0   0   0   0
-25 5
 ```
 
 `pathPieces` closes each form, as filling needs it. Parts of a path that it does not understand are left out. A mask can be one pixel larger than the form needs.
+
+### strokeMask
+Get how much of each pixel a line covers that goes along straight pieces.
+Words: stroke, stroke to path, line width, stroke-width, round cap, round join, polyline, antialiasing, pen
+
+The second value is the width of the line. Its ends and corners are round. The pieces have the form of those from `pathPieces`.
+
+```duoryn
+use draw
+
+fn main() {
+    // Two pieces: to the right, and then down
+    let mask = strokeMask([2.0, 2.0, 9.0, 2.0, 9.0, 2.0, 9.0, 6.0], 2.0)
+    for y in 0..mask.height {
+        var line = ""
+        for x in 0..mask.width { line += intText(mask.cover[y * mask.width + x]).padStart(4, " ") }
+        print(line)
+    }
+}
+```
+
+```output
+   0   1   0   0   0   0   0   0   1   1   0
+   1 211 255 255 255 255 255 255 255 211   1
+   1 211 255 255 255 255 255 255 255 255   1
+   0   1   0   0   0   0   0   0 255 255   0
+   0   0   0   0   0   0   0   0 255 255   0
+   0   0   0   0   0   0   0   0 255 255   0
+   0   0   0   0   0   0   0   1 211 211   1
+   0   0   0   0   0   0   0   0   1   1   0
+```
+
+`pathPieces` closes each form, so a line along its result also goes back to the start. For a line with two ends leave out its last piece, or write the pieces yourself. To draw a line in a picture use a `Shape` with `path` and `line`, which does all of this.
+
+```edges
+> strokeMask([], 2.0).width
+= 0
+> strokeMask([1.0, 1.0, 5.0, 1.0], 0.0).width
+= 0
+> strokeMask([5.5, 5.5, 5.5, 5.5], 3.0).cover.len > 0
+# A piece without a length is a dot.
+= true
+```
 
 ### glyphOf, fontHas, pairMove, glyphPieces
 Look up a letter in a font and get its outline.
@@ -648,6 +762,27 @@ fn main() uses console, env, files {
 ```
 
 Characters are numbers of Unicode: 65 is A and `0x20ac` is €.
+
+### glyphPicture, glyphLayers
+Get the colored picture of an emoji out of its font.
+Words: emoji image, export emoji, color glyph, bitmap glyph, CBDT, CBLC, COLR, CPAL, sprite
+
+There are two kinds of fonts with colors. Those on Linux have a small PNG file for each picture, and `glyphPicture` gives it. Those on Windows put several outlines with one color each on top of each other, and `glyphLayers` gives these, the lowest first. A `glyph` is the number from `glyphOf`.
+
+```duoryn check
+use font
+
+fn main() uses console, env, files {
+    let font = openFont(firstFont(systemFonts(), ["NotoColorEmoji", "seguiemj"])?, 400)?
+    let glyph = glyphOf(font, 0x1F600)
+    let picture = glyphPicture(font, glyph)
+    if picture.data.len > 0 { writeFile("smile.png", picture.data)? } else {
+        for layer in glyphLayers(font, glyph) { print("outline", layer.glyph, "in the color", layer.color) }
+    }
+}
+```
+
+Without a picture `data` is empty. A plain letter has one layer, which is itself with the color 0. This stands for the color of the text. An emoji from several characters, such as a flag, has a glyph of its own that only `shaped` finds.
 
 ### shaped, scriptOf, isShaped
 Get the glyphs of a text in Arabic, Hindi and other scripts whose letters change.

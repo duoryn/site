@@ -3,6 +3,7 @@ title: Bytes
 group: Values
 summary: Raw data such as pictures, compressed files and network messages, byte by byte.
 from: Bytes
+guide: Files inside the program
 ---
 
 `Bytes` is a row of numbers from 0 to 255. Use it for data that is no text. Everything that wants Bytes also takes a Text, so `"abc"` needs no conversion on the way in. On the way out, from Bytes to a Text, use `tryText`.
@@ -13,6 +14,7 @@ from: Bytes
 | Join two values | `a + b` |
 | Go through all bytes | `for byte in data { ... }` |
 | Show them as text | `hexText(data)` or `base64(data)` from the module `crypto` |
+| A file inside the finished program | `const LOGO: Bytes = embed("logo.png")` |
 
 ## Make and measure
 
@@ -629,4 +631,67 @@ fn main() {
 = true
 > bytes(1).asText().len
 = 1
+```
+
+## A file inside the program
+
+### embed
+Put a file into the program when it is built, such as a picture, a font or a page.
+Words: include bytes, include_bytes, go:embed, embedFile, resource file, assets, bundle, xxd, static file, single file, ship with the program
+
+The finished program then needs no file beside it and no permission for files. Give the bytes a name with `const`, because every place with `embed` has all of them once more. This small program has its own source inside:
+
+```duoryn
+const SOURCE: Bytes = embed("main.duo")
+
+fn main() {
+    let lines = tryText(SOURCE)?.lines()
+    print("My source has", lines.len, "lines and begins with", lines[0])
+}
+```
+
+```output
+My source has 6 lines and begins with const SOURCE: Bytes = embed("main.duo")
+```
+
+The file lies beside the source file or in a folder below it. Its name is a text that stands right there, and not a variable.
+
+```file shop/page.html
+<h1>Open until six</h1>
+```
+
+```file shop/main.duo
+const PAGE: Bytes = embed("page.html")
+
+fn main() uses console { print(PAGE.asText().trim()) }
+```
+
+```console
+$ duoryn build shop/main.duo -o shop.bin
+shop.bin
+$ rm shop/page.html
+$ ./shop.bin
+<h1>Open until six</h1>
+```
+
+After a change of the file build the program again. `duoryn lock` does not watch these files.
+
+| You want | Write |
+| --- | --- |
+| A page of a server | `Response { contentType: "text/html; charset=utf-8", body: PAGE }` |
+| A picture in a window | `readPng(embed("logo.png"), 1000000)?` |
+| A font of your own | `readFont(embed("font.ttf"), 400)?` |
+
+```edges
+> embed("missing.png").len
+x E112  cannot open missing.png, no such file or folder
+> let name = "main.duo"
+  embed(name).len
+x E112  embed takes the name of a file as a text that stands here, such as embed("logo.png"), because the build reads it
+> embed("../main.duo").len
+x E112  embed takes a file beside this one or in a folder below it, such as embed("pictures/logo.png")
+> embed("/etc/hostname").len
+x E112  embed takes a file beside this one or in a folder below it, such as embed("pictures/logo.png")
+> embed("main.duo").len > 20
+= true
 ```

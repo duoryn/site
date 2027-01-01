@@ -1098,6 +1098,41 @@ uses net
 ! connectionLimit expects 16 to 900000 connections, found 900001
 ```
 
+### addressLimit
+Choose how many connections one address may have open at the same time.
+Words: rate limit, per ip, limit_conn, ddos, abuse, flood, max connections per client, slowloris, block visitor
+
+Without it nobody counts them, and one visitor can take all places of `connectionLimit`. A connection above the limit is closed without an answer, and a line on standard error names the address.
+
+A browser opens up to six connections, or one with HTTP/2. Many people can share one address, such as a whole school, so 100 is a careful choice. An IPv6 address counts with its first 64 bits, because one customer usually has all behind them.
+
+```duoryn check
+use http
+
+fn handle(_req: Request) -> Response { return Response { body: "Welcome\n" } }
+
+fn main() uses net {
+    listen(8080)?
+    addressLimit(100)
+    serveHttp(handle, 4)
+}
+```
+
+Leave it out behind a proxy or a load balancer. There all visitors have the address of the proxy.
+
+```edges
+uses net
+> addressLimit(100)
+  "set"
+= "set"
+> addressLimit(0)
+  "set"
+! addressLimit expects 1 to 900000 connections, found 0
+> addressLimit(900001)
+  "set"
+! addressLimit expects 1 to 900000 connections, found 900001
+```
+
 ### idleLimit
 Choose how long a client may stay connected between two requests.
 Words: keep-alive, keepalive timeout, idle timeout, load balancer, 502

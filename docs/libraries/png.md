@@ -95,6 +95,42 @@ use draw
 ! the picture has 2 x 2 pixels, more than the 3 that are allowed
 ```
 
+### pngPixels
+Get only the pixels of a PNG file, for a program that does not draw.
+Words: raw pixels, decode png, rgba, bgra, pixel buffer, texture, getImageData, stb_image
+
+The result has four bytes for each pixel, row by row: blue, green, red and how solid it is. The second value is again how many pixels are allowed. The width and the height stand in the file itself:
+
+```duoryn
+use draw
+use png
+
+fn main() {
+    let file = writePng(imageOf(3, 2, bytes(24, 255))?)
+    let pixels = pngPixels(file, 1000)?
+    // In the file the highest byte of a number comes first.
+    let width = file[18] * 256 + file[19]
+    let height = file[22] * 256 + file[23]
+    print(width, height, pixels.len)
+}
+```
+
+```output
+3 2 24
+```
+
+Take it for `setIcon` of the module [window](/docs/libraries/window), or for a texture. To draw the picture use `readPng`.
+
+```edges
+use draw
+> pngPixels("GIF89a", 100)?.len
+! this is not a PNG file
+> pngPixels(writePng(imageOf(2, 2, bytes(16))?), 3)?.len
+! the picture has 2 x 2 pixels, more than the 3 that are allowed
+> pngPixels(writePng(imageOf(1, 1, bytes(4, 255))?), 1)?.len
+= 4
+```
+
 ### writePng
 Turn a picture into the bytes of a PNG file.
 Words: encode png, save image, export, toDataURL, toBlob, screenshot, image response, og image
