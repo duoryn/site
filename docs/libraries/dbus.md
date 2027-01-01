@@ -28,7 +28,7 @@ There are two buses. That of the user has the programs of the desktop, such as t
 | Call something and get its answer | `askBus(bus, BusCall { ... }, 5000)?` |
 | Hear when something happens | `hearBus(bus, rule)?` and then `busNews(bus, 60000)?` |
 | Be called by others | `nameOnBus(bus, "org.example.Notes")?` and then `busNews` |
-| A text, a number or a list from a value | `busTextOf(value)`, `busNumberOf(value)`, `busItemsOf(value)` |
+| A text, a number or a list from a value | `busTextOf(value)`, `busNumberOf(value)`, `busRealOf(value)`, `busItemsOf(value)` |
 
 For some things you need no bus. `noticeOutside` of the module [ui](/docs/libraries/ui) shows a notice of the desktop, and `barIcon` puts a picture into its bar.
 
@@ -148,15 +148,7 @@ fn main() uses clock, connect, console, env, files, workspace {
         name: "Get",
         values: [busText("org.freedesktop.UPower.Device"), busText("Percentage")]
     }, 5000)?
-    print("charged to", realOf(said[0]), "percent")
-}
-
-fn realOf(value: BusValue) -> Float {
-    return match value {
-        Real(x) { x }
-        Any(inner) { realOf(inner) }
-        else { 0.0 }
-    }
+    print("charged to", busRealOf(said[0]), "percent")
 }
 ```
 
@@ -224,7 +216,7 @@ You can call it several times, for several rules.
 Get the signals and calls that have come, or wait for the next one.
 Words: event loop, dispatch, dbus_connection_dispatch, sd_bus_process, sd_bus_wait, receive, message loop, poll
 
-Without any it waits up to so many milliseconds and then gives an empty list. With 0 it never waits. There is no number for as long as it takes, so call it again in a loop.
+Without any it waits up to so many milliseconds and then gives an empty list. With 0 it never waits, and with -1 it waits until something comes.
 
 ```duoryn check
 use dbus
@@ -422,11 +414,11 @@ a{sv}
 = "()"
 ```
 
-### busTextOf, busNumberOf, busItemsOf
-Get a text, a whole number or the items of a list out of a value.
+### busTextOf, busNumberOf, busRealOf, busItemsOf
+Get a text, a number or the items of a list out of a value.
 Words: unpack, g_variant_get, QDBusReply, read value, variant, parse reply, dictionary
 
-They also look into `Any`. Of a value of another kind you get `""`, 0 or an empty list, so a wrong answer does not stop the program. `busNumberOf` gives 1 and 0 for yes and no.
+They also look into `Any`. Of a value of another kind you get `""`, 0 or an empty list, so a wrong answer does not stop the program. `busNumberOf` gives 1 and 0 for yes and no. `busRealOf` gives a number with a point, also of a whole one.
 
 ```duoryn
 use dbus
@@ -466,6 +458,10 @@ For a number with a point write a `match` as in the example of `askBus`.
 > busNumberOf(BusValue.Real(2.5))
 # Only whole numbers
 = 0
+> busRealOf(BusValue.Real(2.5))
+= 2.5
+> busRealOf(busInt(5))
+= 5.0
 > busNumberOf(busText("5"))
 = 0
 > busItemsOf(BusValue.Any(BusValue.List("i", [busInt(1), busInt(2)]))).len

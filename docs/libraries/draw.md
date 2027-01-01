@@ -663,7 +663,7 @@ fn main() uses console, env, files {
 
 `paint` uses the functions of this part itself. You need them only for something else than a picture on the screen, such as a cutter, a plotter or a stamp from letters.
 
-### pathPieces, outlineMask
+### pathPieces, linePieces, outlineMask
 Turn a path into straight pieces, and straight pieces into covered pixels.
 Words: flatten path, polygon, bezier, rasterizer, antialiasing, mask, plotter, cnc
 
@@ -696,13 +696,13 @@ starts at 1 1
    0   0   0   0   0   0   0
 ```
 
-`pathPieces` closes each form, as filling needs it. Parts of a path that it does not understand are left out. A mask can be one pixel larger than the form needs.
+`pathPieces` closes each form, as filling needs it, and `linePieces` leaves it as the path has it, for a line along it. Parts of a path that it does not understand are left out. A mask can be one pixel larger than the form needs.
 
 ### strokeMask
 Get how much of each pixel a line covers that goes along straight pieces.
 Words: stroke, stroke to path, line width, stroke-width, round cap, round join, polyline, antialiasing, pen
 
-The second value is the width of the line. Its ends and corners are round. The pieces have the form of those from `pathPieces`.
+The second value is the width of the line. Its ends and corners are round. For a path take the pieces from `linePieces`.
 
 ```duoryn
 use draw
@@ -729,7 +729,7 @@ fn main() {
    0   0   0   0   0   0   0   0   1   1   0
 ```
 
-`pathPieces` closes each form, so a line along its result also goes back to the start. For a line with two ends leave out its last piece, or write the pieces yourself. To draw a line in a picture use a `Shape` with `path` and `line`, which does all of this.
+To draw a line in a picture use a `Shape` with `path` and `line`, which does all of this.
 
 ```edges
 > strokeMask([], 2.0).width

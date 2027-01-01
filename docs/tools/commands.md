@@ -368,9 +368,9 @@ Words: setup, update, upgrade, path
 
 ```console
 $ duoryn install tools
-tools/current/duoryn -> 0.22.0
+tools/current/duoryn -> 0.23.0
 $ ls tools
-0.22.0
+0.23.0
 current
 ```
 
