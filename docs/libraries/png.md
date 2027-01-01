@@ -122,3 +122,15 @@ fn main() uses net, console {
 ```
 
 The same picture always gives the same bytes. With `back: 0` in the painter the background stays clear, as in the first example of this page.
+
+```edges
+use draw
+> writePng(imageOf(1, 1, bytes(4))?).slice(1, 4).asText()
+= "PNG"
+> writePng(imageOf(1, 1, bytes(4, 255))?) == writePng(imageOf(1, 1, bytes(4, 255))?)
+= true
+> colorAt(readPng(writePng(imageOf(1, 1, bytes(4, 255))?), 1)?, 0, 0) == rgb(255, 255, 255)
+= true
+> writePng(imageOf(1000, 1000, bytes(4000000))?).len < 10000
+= true
+```

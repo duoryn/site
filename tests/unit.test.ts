@@ -173,7 +173,10 @@ describe('function reference', () => {
     const read = topics.map((topic) => readTopic(topic, release))
     let count = 0
     const without: string[] = []
-    for (const topic of read.filter(({ section }) => section !== 'tools')) {
+    // What a window shows, or a machine without a system does, is no value for a table. These functions have programs as examples.
+    for (const topic of read.filter(
+      ({ section, group }) => section !== 'tools' && !['Desktop', 'Systems'].includes(group),
+    )) {
       const having = new Set(edgesOf(topic).map(({ entry }) => entry))
       without.push(
         ...topic.chapters.flatMap((c) => c.entries.filter((e) => !having.has(e)).map((e) => e.names[0]!)),
