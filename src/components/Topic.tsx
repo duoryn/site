@@ -34,18 +34,22 @@ export const topicEntries = (section: Section) => () => topicsIn(section).map(({
 export const topicHead = (section: Section, key: string) => {
   const { path, title, summary } = find(section, key)
   const [, name, text] = words[section]
-  const start = section === 'libraries' ? `use ${key} — ${title}` : title
+  const start = section === 'libraries' ? `use ${find(section, key).uses.join(', ')} — ${title}` : title
   return metadata(path, `${start} · ${name}`, `${summary} ${text}`)
 }
 // What the page of a package says at its top: the name, what is in it and what it may reach.
 function Facts({ topic, content }: { topic: TopicInfo; content: Content }) {
   const { permissions } = content
+  const lines = topic.uses.map((name) => 'use ' + name).join('\n')
   return (
     <div class="library-facts">
-      <p>This line at the top of your file loads the library. There is nothing to install.</p>
+      <p>
+        {topic.uses.length > 1 ? 'These lines' : 'This line'} at the top of your file{' '}
+        {topic.uses.length > 1 ? 'load' : 'loads'} the library. There is nothing to install.
+      </p>
       <div class="library-use">
-        <code>use {topic.key}</code>
-        <Copy value={'use ' + topic.key} label="Copy" />
+        <code>{lines}</code>
+        <Copy value={lines} label="Copy" />
       </div>
       <dl>
         <div>
@@ -69,7 +73,9 @@ function Facts({ topic, content }: { topic: TopicInfo; content: Content }) {
         <div>
           <dt>Source</dt>
           <dd>
-            <a href={`${repository}/blob/v${release.version}/std/${topic.key}.duo`}>{topic.key}.duo</a>
+            <For each={topic.uses}>
+              {(name) => <a href={`${repository}/blob/v${release.version}/std/${name}.duo`}>{name}.duo</a>}
+            </For>
           </dd>
         </div>
       </dl>

@@ -54,6 +54,13 @@ const pages = Object.entries(order).flatMap(([section, keys]) => {
       group: field('group'),
       summary: field('summary'),
       from: field('from'),
+      // What a program loads with `use`. Most pages have the name of their module, and the others show all of theirs.
+      uses:
+        section !== 'libraries'
+          ? []
+          : field('module').split(', ').includes(key)
+            ? [key]
+            : field('module').split(', '),
     }
   })
 })

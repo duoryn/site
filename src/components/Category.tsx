@@ -33,7 +33,7 @@ export function Category(p: { section: Section; title: string; intro: string }) 
                 {(topic) => (
                   <a class="box" href={topic.path}>
                     <strong>{topic.title}</strong>
-                    {library && <code>use {topic.key}</code>}
+                    {library && <code>use {topic.uses.join(', ')}</code>}
                     <span>{topic.summary}</span>
                     <small>{countOf(contents[topic.id]!, p.section)}</small>
                   </a>
@@ -52,7 +52,7 @@ export function Category(p: { section: Section; title: string; intro: string }) 
           return (
             <section class="name-list">
               <h3>
-                <a href={topic.path}>{library ? 'use ' + topic.key : topic.title}</a>
+                <a href={topic.path}>{library ? 'use ' + topic.uses.join(', ') : topic.title}</a>
               </h3>
               <ul class="fn-names">
                 <For each={names}>

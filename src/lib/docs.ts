@@ -13,11 +13,11 @@ const guide = (key: Guide): DocPage => ({ path: guidePath(key), ...guides[key] }
 const pagesOf = (section: Section) =>
   groupsIn(section).map(({ title, topics }) => ({
     title: section === 'syntax' || section === 'tools' ? '' : title,
-    pages: topics.map(({ path, title, summary, key }) => ({
+    pages: topics.map(({ path, title, summary, uses }) => ({
       path,
       title,
       summary,
-      ...(section === 'libraries' ? { name: key } : {}),
+      ...(section === 'libraries' ? { name: uses.join(', ') } : {}),
     })),
   }))
 

@@ -12,6 +12,7 @@ import {
   isShell,
   sessionHash,
   sessionOf,
+  usesOf,
 } from './functions'
 import type { Entry, Example, File, Part, Release, Topic, Type } from './functions'
 import { breakableCode, relink, render, slug } from './pages'
@@ -112,7 +113,7 @@ export const permissionsOf = (topic: Topic) =>
     ...new Set(
       topic.chapters.flatMap(({ entries }) =>
         entries.flatMap(({ known }) =>
-          known.flatMap(({ signature }) => (/ uses (.+)$/.exec(signature)?.[1] ?? '').split(', ')),
+          known.flatMap(({ signature }) => (/ uses ([^()]+)$/.exec(signature)?.[1] ?? '').split(', ')),
         ),
       ),
     ),
@@ -398,7 +399,12 @@ export const topicCopy = (topic: Topic, extra: Extra) => {
     [
       `# ${topic.title}`,
       topic.summary,
-      topic.section === 'libraries' && '```duoryn\nuse ' + topic.key + '\n```',
+      topic.section === 'libraries' &&
+        '```duoryn\n' +
+          usesOf(topic)
+            .map((name) => 'use ' + name)
+            .join('\n') +
+          '\n```',
       start?.example && '## Quick start\n\n' + copyPart(start.example),
       ...topic.intro.filter((part) => typeof part === 'string'),
       edgesOf(topic).length &&
@@ -457,7 +463,9 @@ export const topicFinds = (topic: Topic, chapters: GuideChapter[]): Found[] => [
     topic.title,
     topic.path,
     topic.summary,
-    topic.section === 'libraries' ? `use ${topic.key},${topic.key},library,module,package` : '',
+    topic.section === 'libraries'
+      ? `use ${usesOf(topic).join(',use ')},${usesOf(topic)},library,module,package`
+      : '',
   ],
   ...topic.chapters.flatMap(({ entries }) =>
     entries.flatMap((entry) =>

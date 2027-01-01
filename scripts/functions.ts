@@ -61,6 +61,7 @@ export type Topic = {
 // One field of a record, or one variant of an enum with the types of its values.
 export type Field = { name: string; type: string; usual?: string; text: string }
 export type Type = Known & { kind: 'record' | 'enum'; fields: Field[]; hidden: boolean }
+export const usesOf = ({ id }: Pick<TopicInfo, 'id'>) => topics.find((topic) => topic.id === id)!.uses
 export const fileOf = ({ section, key }: Pick<TopicInfo, 'section' | 'key'>) => `docs/${section}/${key}.md`
 export const exampleHash = (e: Example) =>
   hash(new TextEncoder().encode([e.kind, e.code, e.input ?? '', e.output ?? ''].join('\0'))).slice(0, 24)
