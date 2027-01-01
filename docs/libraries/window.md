@@ -3,6 +3,7 @@ title: A window with your own pixels
 group: Desktop
 summary: Open a window, show your own picture in it, and learn what the user does with keys, mouse and fingers.
 module: window
+hidden: windowBar, windowNotice, windowOutside
 ---
 
 ```duoryn check
@@ -42,6 +43,15 @@ This program shows a red ball, and the arrow keys move it. Every program with th
 The module has no buttons, fields or texts. It is for games, viewers and drawings that fill the whole window. For a program with controls take the module `ui`, which is built on this one. Shapes, texts and pictures for your window come from [draw](/docs/libraries/draw).
 
 The same source makes a program for Linux and, with `--target windows`, one for Windows. On Linux it speaks the protocol X11. Desktops with Wayland understand it through Xwayland, which nearly all of them have. Nothing has to be installed for it. There are no windows on macOS, in a browser and in the portable edition.
+
+| You want | Use |
+| --- | --- |
+| Keys, clicks and moves | `nextEvents(w, -1)?` |
+| The whole screen | `setForm(w, WindowForm.FullScreen)?` |
+| The size and place of last time | `WindowOptions { like: text }` and `windowMemory(w)?` |
+| Files from the file manager | `takeFiles(w)?` and `filesDropped(w)` |
+| Text with the input method of the user | `typeAt(w, Some(area))?` |
+| A window and connections at once | `waitBeside([w], [bus.id], -1)` |
 
 ## Points and pixels
 
@@ -237,6 +247,32 @@ fn main() uses clock, connect, console, env, files, workspace {
 
 It gives no answer. It only ends when there may be something to fetch, or when the milliseconds are over.
 
+### waitBeside
+Wait for windows and for connections at the same time.
+Words: select, poll, epoll, socket and window, chat, network events, file descriptor, MsgWaitForMultipleObjects, event loop
+
+It works as `waitWindows`, and it also ends when something can be read from one of the connections. These are the numbers from `connect`, or `bus.id` of the module [dbus](/docs/libraries/dbus). This window tells when a charger is plugged in:
+
+```duoryn check
+use dbus
+use window
+
+fn main() uses clock, connect, console, env, files, workspace {
+    let w = openWindow(WindowOptions { title: "Charger" })?
+    let bus = openBus("system")?
+    hearBus(bus, "type='signal',sender='org.freedesktop.UPower',member='PropertiesChanged'")?
+    while true {
+        for one in busNews(bus, 0)? { print(one.name, "of", one.path) }
+        for event in nextEvents(w, 0)? { if event == Event.Close { return } }
+        waitBeside([w], [bus.id], -1)
+    }
+}
+```
+
+Ask all of them without waiting first, and call `waitBeside` at the end of the round. What came together with an answer is already in your program, and then the connection itself stays silent.
+
+On Windows it waits for the windows only. Give it a short time there and look at the connections in each round.
+
 ## Keys
 
 A `Key` has a `name` and a `text`. Use the name for commands and the text for writing. Shift and the letter a give the name `a` and the text `A`. With Control or Alt the text is empty. Enter writes a line end, `\n`.
@@ -272,7 +308,44 @@ fn main() uses clock, connect, console, env, files, workspace {
 }
 ```
 
-Programs of the system for writing Chinese, Japanese and Korean cannot send their text to a window yet. The event `Compose` is there for them, but no window sends it so far.
+## Chinese, Japanese and Korean
+
+### typeAt
+Say where the cursor of a text stands, so that an input method can write there.
+Words: ime, input method, ibus, chinese, japanese, korean, pinyin, hangul, kana, composition, compositionstart, preedit, QInputMethod, ImmSetCompositionWindow
+
+Thousands of characters do not fit on a keyboard. So people write the sound, and a program of the system, the input method, makes characters from it. It gets the keys first and needs to know where its list of words has to stand.
+
+Give it the place of your cursor in pixels, and call `typeAt` again whenever the cursor has moved. Its texts then come as `Event.Compose`. With `done` a text is finished and belongs to yours. Before that it shows what the text may become, and the next `Compose` takes its place.
+
+```duoryn check
+use window
+
+fn main() uses clock, connect, console, env, files, workspace {
+    let w = openWindow(WindowOptions { title: "Write" })?
+    var text = ""
+    while true {
+        typeAt(w, Some(Area { x: 20, y: 20, width: 2, height: 24 }))?
+        for event in nextEvents(w, -1)? {
+            var unfinished = ""
+            match event {
+                // Keys that the input method does not need come as usual.
+                Press(key) { text += key.text }
+                Compose(new, _, done) { if done { text += new } else { unfinished = new } }
+                Close { return }
+                else {}
+            }
+            print(text + unfinished)
+        }
+    }
+}
+```
+
+With `None` the program gets all keys itself. Do this when no text is being written, and for a password. The result is `true` when an input method takes the keys.
+
+- On Linux this works with IBus, which GNOME brings along. Without it `typeAt` does nothing.
+- On Windows the system shows the unfinished text in a window of its own at the cursor. The finished one comes as `Event.Press`, so no `Compose` comes there.
+- `field` of the module [ui](/docs/libraries/controls#field) does all this by itself.
 
 ## Fingers
 
@@ -301,6 +374,64 @@ fn main() uses clock, connect, console, env, files, workspace {
     }
 }
 ```
+
+## Files from other programs
+
+### takeFiles, filesDropped
+Let the user drop files on the window, and get them.
+Words: drag and drop, drop files, dropEvent, ondrop, dataTransfer, WM_DROPFILES, DragAcceptFiles, xdnd, file manager, upload
+
+Call `takeFiles` once after `openWindow`. Without it the file manager shows that nothing can be dropped here. `filesDropped` gives the files since the last call, each with its whole path. The last `Move` before them tells where the user has let them go.
+
+```duoryn check
+use window
+
+fn main() uses clock, connect, console, env, files, workspace {
+    let w = openWindow(WindowOptions { title: "Drop files here" })?
+    takeFiles(w)?
+    while true {
+        for event in nextEvents(w, -1)? { if event == Event.Close { return } }
+        for path in filesDropped(w) {
+            print(path, "has", fileInfo(path)?[0], "bytes")
+        }
+    }
+}
+```
+
+A dropped folder is one path. Only files come in this way, no texts and no pictures out of a browser.
+
+### filesAbove
+Find out whether the user holds files over the window now.
+Words: dragover, dragenter, dragleave, drop zone, highlight, hover
+
+Show then that they can be dropped here. Meanwhile the pointer comes as `Event.Move`.
+
+```duoryn check
+use draw
+use window
+
+fn main() uses clock, connect, console, env, files, workspace {
+    let w = openWindow(WindowOptions { title: "Files", width: 300, height: 200 })?
+    takeFiles(w)?
+    var painter = Painter { width: w.width, height: w.height, scale: w.scale }
+    while true {
+        let ground = if filesAbove(w) { rgb(190, 230, 200) } else { rgb(240, 240, 240) }
+        painter = paint(painter, [Shape { width: 3000.0, height: 3000.0, color: ground }])
+        showPixels(w, painter.pixels, painter.width, painter.changed)?
+        for event in nextEvents(w, -1)? {
+            match event {
+                Resize(width, height) { painter = resized(painter, width, height) }
+                Expose(_, _, _, _) { painter = resized(painter, painter.width, painter.height) }
+                Close { return }
+                else {}
+            }
+        }
+        for path in filesDropped(w) { print(path) }
+    }
+}
+```
+
+Windows tells of files only when they are dropped, so this is always `false` there.
 
 ## The clipboard
 
@@ -379,6 +510,30 @@ fn main() uses clock, connect, env, files, workspace {
     }
 }
 ```
+
+### titleOf
+Get the title that the window has now.
+Words: document.title, windowTitle, GetWindowText, caption
+
+```duoryn check
+use window
+
+fn main() uses clock, connect, env, files, workspace {
+    let w = openWindow(WindowOptions { title: "Letter" })?
+    while true {
+        for event in nextEvents(w, -1)? {
+            match event {
+                // A star for what is not saved yet
+                Press(_) { if !titleOf(w).startsWith("*") { setTitle(w, "*" + titleOf(w))? } }
+                Close { return }
+                else {}
+            }
+        }
+    }
+}
+```
+
+After `closeWindow` it is empty.
 
 ### setIcon
 Give the window a picture for the bar of the desktop and the list of windows.
@@ -495,6 +650,88 @@ fn main() uses clock, connect, env, files, workspace {
 ```
 
 Use it only when the user waits for this window. A window that comes by itself takes the keys away from what somebody is writing.
+
+## The whole screen, and the place of last time
+
+### setForm, formOf
+Show the window on the whole screen, as large as possible, in the bar or not at all, and ask how it stands.
+Words: fullscreen, requestFullscreen, maximize, minimize, showFullScreen, ShowWindow, SW_MAXIMIZE, hide window, windowState, F11, kiosk, presentation
+
+| Form | What the user sees |
+| --- | --- |
+| `WindowForm.Usual` | The size and the place that the user has chosen |
+| `WindowForm.Maximized` | As large as the desktop allows, with its frame |
+| `WindowForm.FullScreen` | The whole screen, without a frame |
+| `WindowForm.Minimized` | Only an entry in the bar of the desktop |
+| `WindowForm.Hidden` | Nothing. The window is there and waits until you show it again |
+
+The user can change the form too, so ask `formOf` instead of remembering it.
+
+```duoryn check
+use window
+
+fn main() uses clock, connect, env, files, workspace {
+    let w = openWindow(WindowOptions { title: "F11 for the whole screen" })?
+    while true {
+        for event in nextEvents(w, -1)? {
+            match event {
+                Press(key) {
+                    if key.name == "F11" { setForm(w, if formOf(w)? == WindowForm.FullScreen { WindowForm.Usual } else { WindowForm.FullScreen })? }
+                    if key.name == "Escape" { setForm(w, WindowForm.Usual)? }
+                }
+                Close { return }
+                else {}
+            }
+        }
+    }
+}
+```
+
+The desktop makes the change, so `formOf` can still give the old form for a moment. The new size comes as `Event.Resize`.
+
+Before you hide a window, give the user another way back to it, such as the picture in the bar from `barIcon` of the module [ui](/docs/libraries/ui#barIcon).
+
+### windowMemory
+Keep the place, the size and the form of the window for the next start.
+Words: remember position, save geometry, restoreGeometry, saveGeometry, window state, electron-window-state, GetWindowPlacement, last position, restore
+
+It gives a short text. Put it into a file before the program ends, and hand it to `like` at the next start.
+
+```duoryn check
+use window
+
+fn main() uses clock, connect, env, files, workspace {
+    let file = "window.txt"
+    // Without the file the text is empty, and the window opens as usual.
+    let w = openWindow(WindowOptions { title: "Where you left me", like: readText(file, 100).getOr("") })?
+    var open = true
+    while open {
+        for event in nextEvents(w, -1)? { if event == Event.Close { open = false } }
+    }
+    writeFile(file, windowMemory(w)?)?
+}
+```
+
+Ask for it while the window is still open. When the place is no longer on the screen, because a second screen is gone, the desktop chooses one. A window that was hidden or in the bar comes back as usual.
+
+### windowPlace
+Get the place and the size of the window on the screen, in pixels.
+Words: window position, screenX, screenY, GetWindowRect, geometry, frameGeometry, coordinates
+
+It is the inside of the window, without its frame. This works on Linux only, and on Windows the result is an error. To bring a window back to its place use `windowMemory`, which works on both.
+
+```duoryn check
+use window
+
+fn main() uses clock, connect, console, env, files, workspace {
+    let w = openWindow(WindowOptions { title: "Move me" })?
+    while true {
+        for event in nextEvents(w, 1000)? { if event == Event.Close { return } }
+        let place = windowPlace(w)?
+        print(place.x, place.y, "with", place.width, "x", place.height)
+    }
+}
+```
 
 ## Only one program at a time
 

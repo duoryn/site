@@ -249,7 +249,7 @@ Each one is a `BusMessage`: `kind` is a signal or a call, `name` what it is call
 
 When the bus closes the connection or sends something broken, the result is an error, and the connection is gone. Open a new one then.
 
-A program with a window of its own waits for both at once with `waitBeside` of the module [window](/docs/libraries/window#waitbeside).
+A program with a window of its own waits for both at once with `waitBeside` of the module [window](/docs/libraries/window#waitBeside).
 
 ## Be called by others
 

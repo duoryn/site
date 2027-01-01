@@ -176,7 +176,7 @@ The name is not shown. Put a `label` beside the slider when the user needs one.
 A field for an exact number, with two small buttons for more and less.
 Words: number input, spinner, spinbox, stepper, input type number, QSpinBox, amount, quantity
 
-It gives the new number as soon as there is one between `from` and `to`. Until then the field has a red border and the old number stays. A comma counts as a point, so `2,5` is 2.5. The arrow keys up and down go one step.
+It gives the new number as soon as there is one between `from` and `to`. Until then the field has a red border and the old number stays. A comma counts as a point, so `2,5` is 2.5. The arrow keys up and down go one step. Its digits have equal width, and `align: Align.Right` puts the number at the end of the field.
 
 ```duoryn check
 use ui

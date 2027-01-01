@@ -634,7 +634,7 @@ Hold: Presses a key and keeps it down.
 LetGo: Lets it go.
 Wheel: Turns the wheel so many steps down there, or up below zero.
 Clipboard: Puts this text into the clipboard.
-Files: Drops files with these paths on the control with this name. An empty name stands for the whole window.
+Files: Drops files with these paths on the control with this name, as from the file manager.
 Wait: Lets so many milliseconds go by.
 Happen: Any other event, with places in pixels.
 ## Type

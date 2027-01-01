@@ -45,6 +45,9 @@ This way of making windows is called immediate mode. There are no objects for bu
 | A list with very many rows | `for i in rows("name", count, 32.0, Look { grow: 1.0 }) { ... }` and `end()` |
 | A dark window | `useTheme(plainTheme(true))` |
 | A new picture every second | `wakeAfter(1000)` |
+| The size and place of last time | `WindowOptions { like: text }` and `windowMemory(uiWindow())?` |
+| A notice of the desktop | `noticeOutside("Ready", Outside {})?` |
+| A picture in the bar of the desktop | `barIcon(Some(BarIcon { picture: logo }))?` |
 | A test | `openUnseen(Unseen {})?` and `act([Act.Click("Save")])` |
 
 Five rules keep you out of trouble:
@@ -63,7 +66,7 @@ $ duoryn build bill.duo -o bill
 $ duoryn build bill.duo -o bill.exe --target windows
 ```
 
-The program draws everything itself and needs no library on the computer. On Linux it speaks X11, which desktops with Wayland understand through Xwayland. Screen readers cannot read such a window yet.
+The program draws everything itself and needs no library on the computer. On Linux it speaks X11, which desktops with Wayland understand through Xwayland. On Linux [screen readers](#about-screen-readers) read every window by themselves.
 
 ## The window and its loop
 
@@ -165,7 +168,7 @@ fn main() uses clock, connect, env, files, workspace {
             wakeAfter(100)
         }
         column(Look { pad: 20.0 })
-        words(fixed(toFloat(shown) / 1000.0, 1) + " s", Type { size: 36.0 })
+        words(fixed(toFloat(shown) / 1000.0, 1) + " s", Type { size: 36.0, even: true })
         if button(if runs { "Stop" } else { "Start" }) {
             runs = !runs
             began = uiMillis()
@@ -176,10 +179,10 @@ fn main() uses clock, connect, env, files, workspace {
 ```
 
 ### uiWindow
-The window itself, for its title and its icon.
-Words: window title, set title, document.title, icon, favicon
+The window itself, for its title, its icon and the whole screen.
+Words: window title, set title, document.title, icon, favicon, fullscreen, maximize, remember position
 
-The functions that take it stand in the module `window`: `setTitle`, `setIcon` and `bringForward`. They need a real window and fail after `openUnseen`. `uiWindow().theme` is `dark` when the user has chosen a dark desktop.
+The functions that take it stand in the module [`window`](/docs/libraries/window): `setTitle`, `setIcon`, `setForm` for the whole screen, `windowMemory` for the place of last time, and `bringForward`. They need a real window and fail after `openUnseen`. `uiWindow().theme` is `dark` when the user has chosen a dark desktop.
 
 ```duoryn check
 use ui
@@ -297,6 +300,172 @@ fn main() uses clock, connect, env, files, workspace {
             None {}
         }
         label(if front { "Plays" } else { "Waits until you come back" })
+    }
+}
+```
+
+## Notices and the bar of the desktop
+
+These parts stand outside of your window, so the user also sees them while it is hidden or another program is in front.
+
+### noticeOutside
+Show a notice of the desktop, outside of the window.
+Words: notification, system notification, desktop notification, new Notification, notify-send, libnotify, QSystemTrayIcon showMessage, toast, balloon, alert
+
+The first value is the title, and `Outside` has the rest. Call it once, when something has happened. It gives `false` when this desktop shows no notices.
+
+```duoryn check
+use ui
+
+fn main() uses clock, connect, env, files, workspace {
+    openUi(WindowOptions { title: "Tea", width: 300, height: 140 })?
+    var end = 0
+    while picture()? {
+        column(Look { pad: 20.0 })
+        if button("Three minutes") { end = uiMillis() + 180000 }
+        if end > 0 {
+            let left = end - uiMillis()
+            label(intText(max(0, left) / 1000) + " seconds")
+            if left <= 0 {
+                end = 0
+                noticeOutside("The tea is ready", Outside { name: "tea", text: "Take out the bag.", buttons: ["One more"] })?
+            } else { wakeAfter(1000) }
+        }
+        if outsideUsed("tea") == "One more" { end = uiMillis() + 180000 }
+        end()
+    }
+}
+```
+
+| In `Outside` | What it does |
+| --- | --- |
+| `name` | For `outsideUsed`. A new notice with the same name takes the place of the old one |
+| `text` | More words below the title |
+| `buttons` | Up to a few words that the user can press |
+| `urgent: true` | It stays until the user has seen it |
+
+Windows shows no buttons, so do not make them the only way to something. After `openUnseen` nothing appears, and the result is `false`. For a message inside of the window take [`notice`](/docs/libraries/controls#notice).
+
+### outsideUsed
+What the user has just done with a notice of the desktop.
+Words: notification click, notification action, onclick, notificationclick, ActionInvoked, reply
+
+It gives the text of the button, or `"open"` for a click on the notice itself. Otherwise it is empty. Ask in every round.
+
+```duoryn check
+use ui
+
+fn main() uses clock, connect, env, files, workspace {
+    openUi(WindowOptions { title: "Mail", width: 340, height: 160 })?
+    var shown = "Nothing new"
+    while picture()? {
+        column(Look { pad: 20.0 })
+        label(shown)
+        if button("Look for mail") { noticeOutside("New mail", Outside { name: "mail", text: "From Ann" })? }
+        end()
+        if outsideUsed("mail") == "open" {
+            shown = "Ann: See you at six."
+            bringForward(uiWindow())?
+        }
+    }
+}
+```
+
+### isInFront
+Whether the user works with this window now.
+Words: document.hasFocus, visibilitychange, window active, isActiveWindow, foreground, focus, background
+
+Somebody who looks at the window needs no notice. With several windows it counts for the main one.
+
+```duoryn check
+use ui
+
+fn main() uses clock, connect, env, files, workspace {
+    openUi(WindowOptions { title: "Backup", width: 300, height: 120 })?
+    var end = 0
+    while picture()? {
+        if button("Begin") { end = uiMillis() + 10000 }
+        if end > 0 && uiMillis() >= end {
+            end = 0
+            if isInFront() { notice("All is copied") } else { noticeOutside("All is copied", Outside {})? }
+        }
+        if end > 0 { wakeAfter(500) }
+    }
+}
+```
+
+### barIcon
+Show a picture in the bar of the desktop, with a menu.
+Words: tray icon, system tray, notification area, status bar, menu bar extra, QSystemTrayIcon, Tray, NotifyIcon, Shell_NotifyIcon, appindicator, StatusNotifierItem, background program
+
+With it a program goes on when its window is closed, for example one for music or messages. `None` takes the picture away, and another call changes it.
+
+```duoryn check
+use ui
+
+fn dot(color: Int) -> Result<Image> uses workspace {
+    let painter = paint(Painter { width: 64, height: 64, back: 0 }, [Shape { x: 4.0, y: 4.0, width: 56.0, height: 56.0, radius: 28.0, color: color }])
+    return imageOf(64, 64, painter.pixels)
+}
+
+fn main() uses clock, connect, env, files, workspace {
+    openUi(WindowOptions { title: "Radio", width: 300, height: 140 })?
+    let hasBar = barIcon(Some(BarIcon { picture: dot(rgb(30, 140, 90))?, hint: "Radio", choices: ["Open", "", "Quit"] }))?
+    while true {
+        if !picture()? {
+            // Without a place in the bar nobody could bring the window back.
+            if !hasBar { break }
+            setForm(uiWindow(), WindowForm.Hidden)?
+        }
+        match barUsed() {
+            "open", "Open" { setForm(uiWindow(), WindowForm.Usual)? }
+            "Quit" { break }
+            else {}
+        }
+        column(Look { pad: 20.0 })
+        label("It plays on when you close this window.")
+        end()
+    }
+}
+```
+
+| In `BarIcon` | What it does |
+| --- | --- |
+| `picture` | The picture, from `readPng` or `imageOf`. A square fits best |
+| `hint` | What the pointer shows there. Without it that is the title of the window |
+| `choices` | The entries of the menu. An empty text is a line between two parts |
+
+It gives `false` when the desktop has no place for such pictures. Then keep the window. GNOME needs an extension for them, which Ubuntu brings along and other systems do not.
+
+### barUsed
+What the user has just done with the picture in the bar of the desktop.
+Words: tray click, tray menu, context menu, activated, NotifyIcon click, menu item click
+
+It gives `"open"` for a click on the picture and otherwise the text of the entry. It is empty when nothing has happened. Ask in every round, also while the window is hidden.
+
+```duoryn check
+use ui
+
+fn show(rests: Bool) -> Result<Bool> uses clock, connect, workspace {
+    let square = imageOf(16, 16, bytes(1024, if rests { 120 } else { 255 }))?
+    return barIcon(Some(BarIcon { picture: square, hint: if rests { "You rest" } else { "You work" }, choices: [if rests { "Work" } else { "Rest" }, "", "Quit"] }))
+}
+
+fn main() uses clock, connect, env, files, workspace {
+    openUi(WindowOptions { title: "Break", width: 300, height: 120 })?
+    var rests = false
+    show(rests)?
+    while picture()? {
+        match barUsed() {
+            "Rest", "Work" {
+                rests = !rests
+                show(rests)?
+            }
+            "Quit" { break }
+            "open" { bringForward(uiWindow())? }
+            else {}
+        }
+        label(if rests { "You rest" } else { "You work" })
     }
 }
 ```
@@ -632,7 +801,7 @@ fn main() uses clock, connect, env, files, workspace {
 }
 ```
 
-With `lines: 2` a text has at most two lines and ends with three dots.
+With `lines: 2` a text has at most two lines and ends with three dots. With `even: true` all digits have the same width. Take it for a number that counts, so that it does not shake, and for numbers below each other.
 
 ### image
 Show a picture, with round corners when you want them.
@@ -959,6 +1128,42 @@ fn main() uses clock, connect, env, files, workspace {
 }
 ```
 
+## Screen readers
+
+People who cannot see the screen let a program read it to them. On Linux every window of `ui` works with such a screen reader, and you do nothing for it. The reader learns what each control is, its name, its value and its state, and it hears what changes. It can press, tick, write and choose a number. Lists, tables and dialogs are known too. This has been tried with Orca. On Windows a reader finds only the window itself.
+
+A few things are up to you:
+
+- The name of a `field` is read out. Call it `"Street"` and not `"f3"`.
+- A button that is only a picture has no name. Give it a `hint`, which is read out.
+- A control of your own says what it is with `says`. Without that a reader knows nothing of it.
+- A change that matters should also stand in the window as a text, and not only as a color.
+
+```duoryn check
+use ui
+
+fn volume(name: Text, before: Float) -> Float uses clock, connect, workspace {
+    let touch = control(name, Look { width: 200.0, height: 20.0, color: theme().colors.track })
+    let now = match touch.key.name { "Left", "Down" { max(0.0, before - 10.0) } "Right", "Up" { min(100.0, before + 10.0) } else { before } }
+    says(Says { role: "slider", name: name, value: fixed(now, 0), least: 0.0, most: 100.0, step: 10.0 })
+    drawing(2.0 * now, 20.0, [Shape { width: 2.0 * now, height: 20.0, color: theme().colors.accent.strong }])
+    end()
+    return now
+}
+
+fn main() uses clock, connect, env, files, workspace {
+    openUi(WindowOptions { title: "Music", width: 300, height: 120 })?
+    var loud = 40.0
+    while picture()? {
+        column(Look { pad: 20.0 })
+        loud = volume("Volume", loud)
+        end()
+    }
+}
+```
+
+With `least`, `most` and `step` a reader knows the range, and `value` has to be a number then. To change the number it presses the keys Up and Down, so the control has to know these two.
+
 ## Try a program without a screen
 
 A test can open a window that nobody sees, click and type in it, and then look at what it shows. No display is needed, so it also runs on a server. Put the contents of your window into a function. Then the program and the test use the same one.
@@ -1010,6 +1215,7 @@ PASS a click and the key Enter count
 | `Act.Over("Save")` | Moves the pointer there |
 | `Act.Drag("Volume", 40.0, 0.0)` | Presses there, moves to the right and down, and lets go |
 | `Act.Wheel("Row 3", 1)` | Turns the wheel one step down |
+| `Act.Files("Pictures", ["/home/ann/cat.png"])` | Drops files on the control with this name |
 | `Act.Wait(500)` | Lets 500 milliseconds go by |
 
 The name of a control is the text that the user reads on it, and the name of a field is its first value. When two controls have the same name, put the kind in front: `"button Save"`. A name that cannot be seen makes `picture()` fail, and the error lists the names that are there.
@@ -1020,7 +1226,7 @@ The clock stands still between the steps, and movements are over at once. So eve
 List all controls of the last picture with their names, values and places.
 Words: accessibility tree, aria, query selector, getByRole, inspect, dom, snapshot, screen reader
 
-Each one is a `Says`. `role` is its kind: `button`, `field`, `tick`, `switch`, `choice`, `list` for a `dropDown`, `row`, `tree`, `branch`, `leaf`, `menu`, `item`, `popup`, `notice`, `tip`, `heading` and `control`. Usual texts are not in the list, see `lastTexts`.
+Each one is a `Says`. `role` is its kind: `button`, `field`, `tick`, `switch`, `choice`, `list` for a `dropDown`, `row`, `tree`, `branch`, `leaf`, `menu`, `item`, `popup`, `notice`, `tip`, `heading` and `control`. Those of `uiparts` and `uitable` are `slider`, `progress`, `tab`, `bar`, `calendar`, `day`, `table` and `column`. Usual texts are not in the list, see `lastTexts`.
 
 ```duoryn
 use ui
@@ -1050,10 +1256,12 @@ button Send  false false
 ```
 
 ### says
-Tell what a box or text of your own is, so that tests can find it.
+Tell what a box or text of your own is, for screen readers and for tests.
 Words: aria-label, role, test id, data-testid, accessibility, semantics, accessible name
 
 It counts for what is open now or stands just before it. The library does this for its own controls.
+
+`role` is one of the kinds that `described` lists. `radio`, `link`, `picture` and `dialog` are for controls of your own, and [screen readers](#about-screen-readers) know them too. Of any other word they make a group without a meaning. For a number that the user can change also give `least`, `most` and `step`.
 
 ```duoryn
 use ui

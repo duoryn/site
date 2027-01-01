@@ -51,11 +51,13 @@ A control is a function that you call in every round of the loop. It shows itsel
 | A menu at the top | `menuBar()`, `menu("File")`, `item("Save")` |
 | A menu for the right button of the mouse | `contextMenu()` behind the thing it belongs to |
 | A short message | `notice("Saved")` |
+| A message on the desktop | `noticeOutside` on [the page before](/docs/libraries/ui#noticeOutside) |
+| Files from the file manager | `for path in droppedFiles("pictures") { ... }` |
 | A key of the keyboard | `if pressed("Control+s") { ... }` |
 
 Sliders, tabs, tables, number fields and calendars stand on [the next page](/docs/libraries/tables-and-files).
 
-All controls work with the mouse, with the keyboard and with a finger. The Tab key goes from one to the next, and Enter or the space bar presses the one that has the keys. You do not need to do anything for that.
+All controls work with the mouse, with the keyboard and with a finger. The Tab key goes from one to the next, and Enter or the space bar presses the one that has the keys. You do not need to do anything for that. Screen readers on Linux know all of them, too.
 
 Do not change a list while you still go through it. Remember the row, as `gone` does here, and remove it after the loop.
 
@@ -210,7 +212,7 @@ fn main() uses clock, connect, env, files, workspace {
 A field in which the user writes a text. It gives the new text.
 Words: input, textarea, text box, text field, password, placeholder, editor, QLineEdit, QTextEdit, onchange, contenteditable
 
-The first value is the name of the field, and every field of a window needs another one. The user does not see it. Selecting, copying, pasting, undo and a menu for the right button of the mouse work by themselves.
+The first value is the name of the field, and every field of a window needs another one. The user does not see it, but a screen reader reads it out. So choose a word that says what belongs there. Selecting, copying, pasting, undo and a menu for the right button of the mouse work by themselves.
 
 ```duoryn check
 use ui
@@ -238,11 +240,41 @@ fn main() uses clock, connect, env, files, workspace {
 | `hint` | Stands there while the field is empty |
 | `secret: true` | Shows dots, for a password |
 | `lines: 4` | Makes room for a longer text, which scrolls when it needs more |
+| `lines: 1, most: 6` | Begins with one line, gets higher with the text up to six, and then scrolls |
+| `align: Align.Right`, `even: true` | For amounts: the text at the end of the field, and digits of equal width |
 | `wrong: true` | Gives the field a red border. Your program decides when |
 | `fixed: true` | The text can be selected and copied, but not changed |
 | `code: true`, `numbers: true` | For the text of a program: letters of equal width, and the number of each line |
 | `colors` | A function that gives parts of the text a color of their own |
 | `bare: true` | Only the text, without a border and a ground, so that you draw them yourself |
+
+A field that grows is for messages. Enter begins a new line in it, so this one sends with a button or with Control and Enter:
+
+```duoryn check
+use ui
+
+fn main() uses clock, connect, env, files, workspace {
+    openUi(WindowOptions { title: "Message", width: 380, height: 300 })?
+    var said = ["Where are you?"]
+    var text = ""
+    while picture()? {
+        column(Look { pad: 16.0, grow: 1.0 })
+        for line in said { words(line, Type { wrap: true }) }
+        space(1.0)
+        row(Look { stand: Stand.Bottom })
+        text = field("Your message", text, Entry { most: 6, grow: 1.0, wrap: true })
+        let key = keyIn("Your message")
+        if (buttonWith("Send", Push { main: true }) || key.name == "Enter" && key.control) && text != "" {
+            said.push(text)
+            text = ""
+        }
+        end()
+        end()
+    }
+}
+```
+
+People who write Chinese, Japanese or Korean use the input method of their desktop in every field. The unfinished text stands in the field, and the list of words below the cursor. On Linux this needs IBus, which GNOME brings along. On Windows the unfinished text has a window of its own. A field with `secret` gets the keys alone.
 
 `colors` gets the whole text and the part that can be seen, as two places in bytes. It returns a list of `Ink`:
 
@@ -875,7 +907,7 @@ fn main() uses clock, connect, env, files, workspace {
 }
 ```
 
-`notices` in the theme says in which corner they stand, how many there are at most and how long they stay. This message is only in your window. It is not one of the desktop.
+`notices` in the theme says in which corner they stand, how many there are at most and how long they stay. This message is only in your window. One that the user also sees while the window is hidden comes from [`noticeOutside`](/docs/libraries/ui#noticeOutside).
 
 ### noticeWith, noticeUsed
 A message with a button in it, such as Undo.
@@ -924,6 +956,79 @@ fn main() uses clock, connect, env, files, workspace {
         row(Look { pad: 20.0 })
         if button("Lose the network") { noticeWith("No network", Notice { name: "network", millis: 3600000 }) }
         if button("Find it again") { closeNotice("network") }
+        end()
+    }
+}
+```
+
+## Files from other programs
+
+### droppedFiles
+The files that the user has just dropped here, from the file manager or another program.
+Words: drag and drop, drop files, ondrop, dataTransfer, file upload, dropzone, dropEvent, TkinterDnD, attach
+
+The name is that of a control, a zone or a field. `""` stands for the whole window. Each file comes with its whole path, and a folder is one path too. Ask in every round: a window that never asks takes no files at all.
+
+```duoryn check
+use ui
+
+fn main() uses clock, connect, env, files, workspace {
+    openUi(WindowOptions { title: "Album", width: 420, height: 300 })?
+    var photos = emptyList<Text>()
+    while picture()? {
+        column(Look { pad: 20.0, grow: 1.0 })
+        control("Photos", Look { height: 90.0, radius: 8.0, line: 2.0, lineColor: if filesOver("Photos") { theme().colors.accent.strong } else { theme().colors.line }, align: Align.Center, stand: Stand.Middle })
+        says(Says { role: "picture", name: "Photos" })
+        label("Drop photos here")
+        end()
+        for path in droppedFiles("Photos") { if path.lower().endsWith(".png") { photos.push(path) } else { notice("Only PNG files") } }
+        for photo in photos { label(photo) }
+        end()
+    }
+}
+```
+
+`askFile` of [the next page](/docs/libraries/tables-and-files) lets the user choose files in a dialog. Offer both, because not everybody can drag.
+
+A test drops files with `Act.Files`. It finds a control by its name, and a `zone` only after `says`:
+
+```duoryn
+use ui
+
+fn main() uses clock, connect, console, env, files, workspace {
+    openUnseen(Unseen { width: 300, height: 200 })?
+    act([Act.Files("Photos", ["/home/ann/cat.png", "/home/ann/two dogs.png"])])
+    while picture()? {
+        zone("Photos", Look { pad: 20.0 })
+        says(Says { role: "picture", name: "Photos" })
+        label("Drop photos here")
+        end()
+        for path in droppedFiles("Photos") { print(path) }
+    }
+}
+```
+
+```output
+/home/ann/cat.png
+/home/ann/two dogs.png
+```
+
+### filesOver
+Whether the user holds files over this place now and could let them go.
+Words: dragover, dragenter, dragleave, drop target, highlight drop zone, hover files
+
+Show then where the files will go. The names are those of `droppedFiles`. Windows tells of files only when they are dropped, so this is always `false` there.
+
+```duoryn check
+use ui
+
+fn main() uses clock, connect, env, files, workspace {
+    openUi(WindowOptions { title: "Send files", width: 400, height: 240 })?
+    var count = 0
+    while picture()? {
+        count += droppedFiles("").len
+        column(Look { pad: 20.0, grow: 1.0, color: if filesOver("") { theme().colors.good.fill } else { 0 } })
+        label(if filesOver("") { "Let go to send" } else { intText(count) + " files sent" })
         end()
     }
 }
@@ -1110,12 +1215,10 @@ use ui
 fn main() uses clock, connect, env, files, workspace {
     openUi(WindowOptions { title: "Map", width: 360, height: 240 })?
     var x = 20.0
-    var from = 20.0
     while picture()? {
         let map = control("map", Look { width: 360.0, height: 240.0 })
         pointer("move")
-        if !map.held { from = x }
-        if map.held { x = from + map.goneX }
+        if map.held { x = whenTaken(x) + map.goneX }
         drawing(360.0, 240.0, [Shape { x: x, y: 60.0, width: 120.0, height: 90.0, radius: 8.0, color: theme().colors.good.fill }])
         end()
     }
@@ -1188,11 +1291,11 @@ fn stars(name: Text, before: Int) -> Int uses clock, connect, workspace {
     let touch = control(name, Look { width: 140.0, height: 28.0, gap: 0.0, radius: 4.0 })
     if touch.clicked && touch.hot { now = min(5, (touch.x / 28.0).toInt() + 1) }
     match touch.key.name {
-        "Left" { now = max(0, now - 1) }
-        "Right" { now = min(5, now + 1) }
+        "Left", "Down" { now = max(0, now - 1) }
+        "Right", "Up" { now = min(5, now + 1) }
         else {}
     }
-    says(Says { role: "slider", name: name, value: intText(now) })
+    says(Says { role: "slider", name: name, value: intText(now), least: 0.0, most: 5.0, step: 1.0 })
     var shapes = emptyList<Shape>()
     for i in 0..5 { shapes.push(Shape { x: 28.0 * toFloat(i) + 2.0, y: 2.0, path: STAR, color: if i < now { rgb(240, 170, 30) } else { theme().colors.track } }) }
     drawing(140.0, 28.0, shapes)
@@ -1212,7 +1315,40 @@ fn main() uses clock, connect, env, files, workspace {
 }
 ```
 
-The name has to stay the same from round to round and may stand only once in a window. Call `says`, so that tests find the control.
+The name has to stay the same from round to round and may stand only once in a window. Call `says`, so that screen readers and tests know what the control is.
+
+### whenTaken
+A number as it was when the user took the control, until it is let go.
+Words: drag start, dragging, onmousedown position, resize handle, move, splitter, initial value
+
+`goneX` and `goneY` count from the place where the user has pressed. So the new place is the one at the beginning plus how far the pointer has gone. `whenTaken` remembers the beginning for you. Ask for `held` first, because `goneX` also changes when the control is not held.
+
+```duoryn
+use ui
+
+fn main() uses clock, connect, console, env, files, workspace {
+    openUnseen(Unseen { width: 400, height: 200 })?
+    act([Act.Drag("edge", 50.0, 0.0), Act.Drag("edge", -20.0, 0.0)])
+    var wide = 100.0
+    while picture()? {
+        row(Look { gap: 0.0 })
+        column(Look { width: wide, height: 100.0, color: theme().colors.hover })
+        end()
+        let edge = control("edge", Look { width: 8.0, height: 100.0, color: theme().colors.line })
+        pointer("wide")
+        end()
+        if edge.held { wide = whenTaken(wide) + edge.goneX }
+        end()
+    }
+    print(wide)
+}
+```
+
+```output
+130
+```
+
+It is for the control that you have described last. You can call it for several numbers, such as x and y, in the same order in each round.
 
 ### zone
 The same as `control`, but the Tab key goes past it.
