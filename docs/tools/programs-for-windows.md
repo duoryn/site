@@ -38,7 +38,7 @@ Copy `hello.exe` to a computer with Windows and start it there, in a terminal wi
 - Files and folders, the clock and random values
 - `fetch` and other clients, TCP connections with `connect` and `listen`, and UDP
 - `together` and `togetherMap`, to wait for several things at once
-- Windows with the modules [ui](/docs/libraries/ui) and [window](/docs/libraries/window), from the same source as on Linux
+- Windows with the modules [ui](/docs/libraries/ui) and [window](/docs/libraries/window), from the same source as on Linux, also with full screen, files that the user drops, notices and a picture in the bar of the screen
 
 ## What does not work
 
@@ -73,6 +73,14 @@ A server belongs on Linux. On a computer with Windows you can run the program fo
 **Windows and the console.** A program with a window opens no console. What it prints goes nowhere, unless somebody sends it into a file. When such a program fails, its message stands in a small window.
 
 **Fingers.** On a touch screen the fingers work like a mouse. Lists do not follow them.
+
+**Notices.** A notice from `noticeOutside` has no buttons. A click on it works.
+
+**Screen readers.** They find the window and its title, but not the controls in it.
+
+**Chinese, Japanese and Korean.** The unfinished text stands in a window of the system at the cursor, and the finished one in the field.
+
+**Linux only.** The module `dbus`, `windowPlace` of `window`, and `filesOver`, which is always `false` on Windows.
 
 For the registry, shortcuts and other things that only Windows has, there are [operations of their own](/docs/functions/windows-system).
 

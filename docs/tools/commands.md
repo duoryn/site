@@ -127,7 +127,7 @@ Total: 8
 for Ada
 ```
 
-With `--library` a program answers calls from other languages, see [Use from JavaScript](/docs/tools/javascript). `--target arm64` makes a program for servers with an ARM64 processor and `--target x86-64` one for those of Intel and AMD, on any machine. `--target windows` makes an `.exe`, see [Programs for Windows](/docs/tools/programs-for-windows), and `--target kernel` a program that needs no operating system, see [The machine itself](/docs/functions/machine). With `--debug` the debugger `gdb` stops at a line and shows the variables, see [Editor and AI tools](/docs/tools/editor).
+With `--library` a program answers calls from other languages, see [Use from JavaScript](/docs/tools/javascript). `--target arm64` makes a program for servers with an ARM64 processor and `--target x86-64` one for those of Intel and AMD, on any machine. `--target windows` makes an `.exe`, see [Programs for Windows](/docs/tools/programs-for-windows), and `--target kernel` a program that needs no operating system. With a name such as `-o app.img` this is a disk from which a computer starts, see [The machine itself](/docs/functions/machine#about-start-from-a-disk). With `--debug` the debugger `gdb` stops at a line and shows the variables, see [Editor and AI tools](/docs/tools/editor).
 
 ### package
 Make a file that installs the program, for the people who use it.

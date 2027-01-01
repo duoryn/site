@@ -321,7 +321,7 @@ fn main() uses console, env, files {
 }
 ```
 
-Only files ending in `.ttf` or `.ttc` are found. In a container there are often no fonts at all. Then give your program a font file of its own.
+Only files ending in `.ttf` or `.ttc` are found. In a container there are often no fonts at all. Then put a font into your program: `readFont(embed("font.ttf"), 400)?`, see [`embed`](/docs/functions/bytes#embed).
 
 ### openFont, readFont
 Open a font from a file, or from bytes that you have already.

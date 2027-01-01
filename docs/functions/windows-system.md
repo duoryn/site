@@ -132,6 +132,8 @@ The second value is how many milliseconds to wait, or -1 for as long as it takes
 | 12 | The user has written a character | Its number in Unicode |
 | 13 | It is on another screen now | How many pixels this has for 96 points |
 | 14 | Somebody has started the program again | See `systemStart` |
+| 15 | Files were dropped on the window | x and y, see `systemDropped` |
+| 16 | The user has clicked on the picture in the bar | 1 for a click, 2 for the right button, 3 for a click on the notice, see `systemBar` |
 
 ```duoryn check
 fn main() uses connect, console {
@@ -181,6 +183,10 @@ The second value says what to change:
 | 5 | The clipboard | 0 and the text |
 | 6 | It closes the window | |
 | 7 | It brings the window to the front | |
+| 8 | Whether the user can drop files on it | 1 for yes |
+| 9 | How it stands on the screen | 0 as the user has made it, 1 as large as possible, 2 over the whole screen, 3 only in the bar, 4 nowhere |
+| 10 | Its place and size with the frame | x plus 65536 times y, plus 4294967296 times the width, plus 281474976710656 times the height |
+| 11 | Where the text of an input method appears | x plus 65536 times y, plus 4294967296 times the height of the cursor. With -1 the window gets all keys itself |
 
 ```duoryn check
 fn main() uses clock, connect, console {
@@ -232,3 +238,69 @@ fn main() uses connect, console {
     if screen.len == 4 { print(screen[1], "x", screen[2], "pixels, scaled to", screen[0] * 100 / 96, "percent") }
 }
 ```
+
+### systemPlace
+Ask where a window stands and how large it is.
+Words: GetWindowPlacement, GetWindowRect, window position, maximized, IsZoomed, IsIconic
+
+The list has x, y, width and height with the frame, as they are when the window has its usual size. The fifth number is its form now, as in `systemChange` with 9. So you can put it back at the next start. The list is empty when the window is closed.
+
+```duoryn check
+fn main() uses clock, connect, console {
+    let id = systemWindow("Place", 300, 200)?
+    systemChange(id, 9, 1, "")
+    sleepMillis(1000)
+    let place = systemPlace(id)
+    if place.len == 5 { print(place[2], "x", place[3], "and the form", place[4]) }
+}
+```
+
+### systemDropped
+Get the files that the user has dropped on a window.
+Words: WM_DROPFILES, DragQueryFile, DragAcceptFiles, drag and drop, explorer
+
+Allow it first with `systemChange` and 8. Each line is the path of one file, and an event of the kind 15 tells that there are some.
+
+```duoryn check
+fn main() uses connect, console {
+    let id = systemWindow("Drop files here", 300, 200)?
+    systemChange(id, 8, 1, "")
+    while true {
+        let events = systemEvents(id, -1)
+        for i in 0..events.len / 6 {
+            if events[6 * i] == 15 { for path in systemDropped().lines() { print(path) } }
+            if events[6 * i] == 11 { return }
+        }
+    }
+}
+```
+
+### systemBar
+Show a picture of the program in the bar of the screen, a notice beside it, or a menu.
+Words: Shell_NotifyIcon, NOTIFYICONDATA, NIM_ADD, tray icon, notification area, balloon, toast, TrackPopupMenu
+
+The second value says what to do:
+
+| Number | What it does | The result |
+| --- | --- | --- |
+| 1 | Shows the picture, a square as for `systemIcon`. The text appears under the pointer | 0 when it did not work |
+| 0 | Takes the picture away | The same |
+| 2 | Shows a notice. The first line of the text is its title | The same |
+| 3 | Opens a menu at the pointer, with a choice for each line of the text | The number of the chosen line, or 0 |
+
+```duoryn check
+fn main() uses connect, console {
+    let id = systemWindow("Radio", 300, 200)?
+    if systemBar(id, 1, 32, bytes(4 * 32 * 32, 255), "Radio") == 0 { return }
+    systemBar(id, 2, 0, bytes(0), "Radio\nIt plays now")
+    while true {
+        let events = systemEvents(id, -1)
+        for i in 0..events.len / 6 {
+            if events[6 * i] == 16 && events[6 * i + 1] == 2 { print("chosen:", systemBar(id, 3, 0, bytes(0), "Louder\nQuit")) }
+            if events[6 * i] == 11 { return }
+        }
+    }
+}
+```
+
+`barIcon` and `noticeOutside` of the module [ui](/docs/libraries/ui#barIcon) do this on Windows and on Linux.

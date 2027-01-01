@@ -29,6 +29,29 @@ $ qemu-system-x86_64 -kernel keys -serial stdio
 
 `print` goes to the serial port and to the screen. With `-serial stdio` you see the serial port in your terminal.
 
+## Start from a disk
+
+The end of the name after `-o` says what the build makes:
+
+| Name | What it is |
+| --- | --- |
+| `app` | A kernel for `qemu-system-x86_64 -kernel` and other loaders of PVH kernels |
+| `app.img` | A whole disk, from which a computer with UEFI or a virtual machine starts |
+| `app.efi` | The program alone for UEFI. On a stick with FAT32 it has to be `EFI/BOOT/BOOTX64.EFI` |
+
+```text
+$ duoryn build keys.duo -o keys.img --target kernel
+$ cp /usr/share/OVMF/OVMF_VARS_4M.fd vars.fd
+$ qemu-system-x86_64 -m 512 -serial stdio \
+    -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
+    -drive if=pflash,format=raw,file=vars.fd \
+    -drive format=raw,file=keys.img
+```
+
+The first two drives are the firmware with UEFI. It is the package `ovmf` in Debian and Ubuntu. For a real computer copy `keys.img` onto a USB stick with a program that writes images. This replaces everything on the stick.
+
+Switch Secure Boot off in the settings of the computer, because the program has no signature.
+
 ## What works without a system
 
 Lists, maps, texts, numbers, `together`, `togetherMap`, the clock, `sleepMillis` and random numbers work as always. When something goes wrong, such as an index outside of a list, the program prints the message with the line and ends. Then the machine stands still.
@@ -38,14 +61,14 @@ Files, connections, arguments, the environment and other processes belong to a s
 A few more limits:
 
 - It is for processors of Intel and AMD with 64 bits, and it uses one of them.
-- It needs a loader that starts PVH kernels, such as QEMU with `-kernel`. It does not start from a disk or with UEFI.
 - It runs in QEMU. Nobody has tried it on a real computer yet.
+- The functions for the keyboard here are for one at the old plug, which QEMU has. Most computers have theirs at USB, which needs a driver. `usb.duo` in the folder of the example below is one, for keyboards and mice.
 
 All functions on this page need the permission `machine`. A program with it cannot run under Linux or Windows, and `duoryn run` says so with E417. `duoryn check` and `duoryn lint` work as usual.
 
 No function of your program is ever interrupted in the middle. An interrupt waits until the program asks for it with `nextInterrupt`, so you need no locks. For several tasks use `togetherMap`: they take turns where they wait.
 
-The folder [examples/kernel](https://github.com/duoryn/duoryn/tree/main/examples/kernel) of the sources has a small kernel with a keyboard, a command line and programs that take turns.
+The folder [examples/kernel](https://github.com/duoryn/duoryn/tree/main/examples/kernel) of the sources has a small kernel with a keyboard, a command line and programs that take turns. Copy `usb.duo` and `pci.duo` from there beside your program when you need a keyboard at USB.
 
 ## Interrupts
 
@@ -92,7 +115,7 @@ In QEMU `portWrite(0x604, 2, 0x2000)` switches the machine off.
 Read or write a number in the memory of a device, in one step.
 Words: mmio, memory mapped io, volatile, readl, writel, vga, framebuffer, register
 
-The address is that of the machine, and the size is 1, 2, 4 or 8 bytes. The screen for text begins at `0xB8000`. Each character has two bytes there: the letter and its colors.
+The address is that of the machine, and the size is 1, 2, 4 or 8 bytes. After a start with `-kernel` the screen for text begins at `0xB8000`. Each character has two bytes there: the letter and its colors. [`screenWrite`](#screenWrite) does this for you, and it also works after a start from a disk.
 
 ```duoryn check
 const SCREEN = 0xB8000
@@ -118,6 +141,73 @@ fn main() uses console, machine {
     print(rows.len, "bytes moved")
 }
 ```
+
+### deviceMemory
+Get memory that a device reads and writes by itself.
+Words: dma, dma_alloc_coherent, physical memory, ring buffer, descriptor, xhci, nvme, network card, driver, contiguous
+
+Disks, network cards and USB do not hand over each byte. They want the address of a part of the memory and work there alone. You get such an address. The bytes stand behind each other and are zeros, and it is a multiple of 4,096.
+
+```duoryn check
+fn main() uses console, machine {
+    let ring = deviceMemory(4096)?
+    // The program reads and writes it in the same way as the device.
+    deviceWrite(ring, 8, 0x1234)
+    print(deviceRead(ring, 8) == 0x1234, ring % 4096)
+}
+```
+
+It stays until the machine stops. So ask for it once at the start, and not for each transfer.
+
+## The screen
+
+### screenWrite
+Write a text at any place of the screen, in 16 colors.
+Words: vga text mode, console colors, cursor position, status line, gotoxy, setcolor, 0xB8000, framebuffer console
+
+The screen has 25 rows with 80 columns, counted from 0. It also works where the letters are drawn from points, as after a start from a disk. The color is the number for the letters plus 16 times the one for the ground:
+
+| Number | Color |
+| --- | --- |
+| 0 | Black |
+| 1, 2, 4 | Blue, green, red |
+| 3, 5, 6, 7 | Sums of these: cyan, purple, brown, light gray |
+| 8 to 15 | The same, but brighter. 15 is white |
+
+```duoryn check
+fn main() uses clock, console, machine {
+    print("The line at the top counts the seconds.")
+    for second in 0..60 {
+        // White on blue
+        screenWrite(0, 0, (" Running for " + intText(second) + " s").padEnd(80, " "), 15 + 16 * 1)
+        sleepMillis(1000)
+    }
+}
+```
+
+What does not fit into the row is left out. Letters that are not in ASCII become a question mark. A place outside of the screen stops the program. `print` goes on at its own place.
+
+### bootScreen
+Get the address and the size of the screen, to draw with points.
+Words: framebuffer, gop, graphics output protocol, uefi screen, linear framebuffer, pixels, resolution, draw, vesa
+
+The list has the address of the first point, the width, the height, and how many points the memory has for one row, which can be more than the width. Each point has four bytes: blue, green, red and one that does not count.
+
+```duoryn check
+fn main() uses console, machine {
+    let screen = bootScreen()
+    if screen.len == 0 {
+        print("This screen shows letters only")
+        return
+    }
+    var red = bytes(4 * 200)
+    for i in 0..200 { red.putNumber(4 * i, 4, 0xDC2828) }
+    for y in 100..200 { devicePut(screen[0] + 4 * (y * screen[3] + 100), red) }
+    print(screen[1], "x", screen[2], "points")
+}
+```
+
+The list is empty when the screen shows letters itself, as in QEMU with `-kernel`. The module [draw](/docs/libraries/draw) makes whole pictures with texts in the same form. Put its pixels there row by row.
 
 ## The processor
 

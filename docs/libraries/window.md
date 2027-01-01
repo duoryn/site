@@ -262,7 +262,7 @@ fn main() uses clock, connect, console, env, files, workspace {
     let bus = openBus("system")?
     hearBus(bus, "type='signal',sender='org.freedesktop.UPower',member='PropertiesChanged'")?
     while true {
-        for one in busNews(bus, 0)? { print(one.name, "of", one.path) }
+        for one in busNews(bus, 0)? { if one.name == "PropertiesChanged" { print("news from", one.path) } }
         for event in nextEvents(w, 0)? { if event == Event.Close { return } }
         waitBeside([w], [bus.id], -1)
     }

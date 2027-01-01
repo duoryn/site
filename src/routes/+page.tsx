@@ -173,7 +173,7 @@ const included = [
   [
     cpu,
     'Without a system',
-    'The same language for a kernel of your own, started in QEMU.',
+    'The same language for a kernel of your own, started from a disk or in QEMU.',
     '/docs/functions/machine',
   ],
   [
